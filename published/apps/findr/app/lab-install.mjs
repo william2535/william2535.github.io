@@ -7,14 +7,14 @@ const current=(s,i)=>s.mode==='terminate'?s.zone.done(i):s.mode==='strip'?s.job.
 const anchor=([x,y])=>'left:'+x+'px;top:'+y+'px';
 export const workModes=['fix','clips','strip','terminate'];
 const pointTitle=(s,i)=>!i||i>s.zone.count?s.kit.short:i===s.zone.mcp?'MCP '+i:'SD '+i;
-const label=(s,i)=>pointTitle(s,i)+' → '+pointTitle(s,i+1);
+const label=(s,i)=>s.alarm?s.label(i):pointTitle(s,i)+' → '+pointTitle(s,i+1);
 export function routeControls(s,btn){
  const {zone:z,mode:m,job,selectedRun:k,mounts,feedback}=s;
  const example=m==='setup'||m==='study',all=job?.complete,drag=job?.draft,active=s.animation;
  const nav='<div class="lcsections">'+z.links.map((_,i)=>{
   const done=current(s,i),selected=k===i;
   const caption=label(s,i);
-  return btn('section-'+i,'<i>'+(done?'✓':i+1)+'</i>'+(example&&z.links.length<5?'<span>'+caption+'</span>':''),'lsub',!!active,
+  return btn('section-'+i,'<i>'+(done?'✓':i+1)+'</i>'+(s.alarm?'<span>'+s.device(i)+'</span>':example&&z.links.length<5?'<span>'+caption+'</span>':''),'lsub',!!active,
    'aria-label="Section '+(i+1)+' · '+caption+'" aria-pressed="'+selected+'"');
  }).join('')+'</div>';
  if(example)return {nav};
@@ -24,12 +24,12 @@ export function routeControls(s,btn){
  let title,status,go,foot,f;
  const next=(name,off=false)=>btn('next',name+' →','lgo',off||!!active);
  if(m==='fix'){
-  title='Draw fire cable';
+  title=s.alarm?'Draw alarm cable':'Draw fire cable';
   status=job.routed+' / '+count+' runs';
   f=all?info('All sections routed','Select a cable to change the route, or start fitting clips.',true):
    drag?info('Tap the board to add bends','Tap the other socket to finish. Use Undo to change a bend.'):
    job.paths[k]?info('Cable selected','Remove this cable to draw it again or choose another section.'):
-    info('Tap either numbered socket','Tap bends as you go, or drag between the two ends.');
+    info(s.alarm?label(s,k):'Tap either numbered socket',s.alarm?'Join matching numbers. Tap the board for bends or drag between sockets.':'Tap bends as you go, or drag between the two ends.');
   go=all?next('Fit cable clips'):btn('draw',drag?'Finish section':job.paths[k]?'Next unlaid cable':'Start cable','lgo');
   foot=undo(!job.canUndo)+(drag?btn('cancel-route','Cancel run','lsub'):remove)+btn('edit-layout','Edit layout','lsub');
  }else if(m==='clips'){
@@ -41,16 +41,16 @@ export function routeControls(s,btn){
   foot=undo(!mounts.canUndo)+btn('guides',s.guides?'✓ Guides':'Guides','lsub',false,'aria-pressed="'+s.guides+'"')+btn('routes','Routes','lsub');
  }else if(m==='strip'){
   title='Strip the ends';status=job.prepared+' / '+count+' runs';
-  f=active?info('Stripping section '+(k+1),'Removing the sheath and preparing the brown and blue cores.'):
+  f=active?info('Stripping section '+(k+1),s.alarm?'Removing the white sheath and exposing the '+s.cores(k)+' coloured cores.':'Removing the sheath and preparing the brown and blue cores.'):
    job.ready?info('Both ends prepared','Choose a cable section to wire.',true):
-    info(label(s,k),'Strip both ends of each run before connecting the cores.');
+    info(label(s,k),s.alarm?s.cores(k)+'-core alarm cable · Prepare both ends of this run.':'Strip both ends of each run before connecting the cores.');
   go=job.ready?next('Choose terminals'):btn('strip',active?'Stripping…':job.stripped[k]?'Next cable':'Strip ends · '+(k+1),'lgo',!!active);
   foot=btn('back-clips','Fixings','lsub',!!active);
  }else{
-  title='Wire the circuit';status=z.linked+' / '+count*2+' leads';
+  title='Wire the circuit';status=z.linked+' / '+(s.alarm?s.total:count*2)+' leads';
   f=info(label(s,k),'Tap a cable number to zoom into the terminals. Green ticks show completed sections.');
   go=next('Zoom to terminals');
-  foot=undo(!z.canUndo)+btn('restart','New circuit','lsub');
+  foot=s.alarm?btn('back-strip','Cable ends','lsub')+btn('reset','Restart','lsub'):undo(!z.canUndo)+btn('restart','New circuit','lsub');
  }
  return {nav,title,status,go,foot,f:feedback||f};
 }

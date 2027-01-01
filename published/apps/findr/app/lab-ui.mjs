@@ -352,7 +352,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   const reset=btn('restart','New circuit','lsub');
   $('.lfoot').innerHTML=`${setup||study?btn('guided',guided?'✓ Guided':'Try alone','lsub',false,'aria-pressed="'+guided+'"'):wire||cap||heads?btn('undo',icon('undo')+' Undo','lsub',!z.canUndo):reset}
    ${wire||cap?btn('hint','Hint','lsub',showAll||(wire?z.done(leg):!!z.eol))+btn('overview',showAll?'Close-up':loop?'Whole loop':'Whole zone','lsub'):study?btn('kit','Edit kit','lsub'):''}
-   <span class="lspacer"></span><span class="linstruction">${setup?state.wood?'Drag to pan · Pinch to zoom':'Drag to rotate · Pinch to zoom':study?kit.gent?'Brown line · Blue 0V · Detector pair only':'Brown + · Blue − · Detector pair only':test?'Simulated indications':'Training only · '+z.misses+' '+(z.misses===1?'retry':'retries')}</span>
+   <span class="lspacer"></span><span class="linstruction">${setup?'Drag to rotate · Pinch to zoom':study?kit.gent?'Brown line · Blue 0V · Detector pair only':'Brown + · Blue − · Detector pair only':test?'Simulated indications':'Training only · '+z.misses+' '+(z.misses===1?'retry':'retries')}</span>
    ${wire||cap||heads?reset:''}`;
   if(work)$('.lfoot').innerHTML=install.foot;
   if(placing){
@@ -530,7 +530,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  }
  function zoomBy(delta){
   const v=state.view;
-  v.zoom=clamp(v.zoom*delta,1,3.35);if(v.zoom===1)v.dx=v.dy=0;
+  v.zoom=clamp(v.zoom*delta,state.wood?.45:1,4.5);if(v.zoom<=1)v.dx=v.dy=0;
  }
  const pointer=e=>{const r=stage.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
  function nearest(x,y){
@@ -550,20 +550,20 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  };
  stage.onpointermove=e=>{
   if(!gesture||!fingers.has(e.pointerId)){
-   if(!gesture&&state.mode==='fix'&&state.job.draft&&e.pointerType==='mouse'){
+   if(!gesture&&geo?.facing&&state.mode==='fix'&&state.job.draft&&e.pointerType==='mouse'){
     state.cursor=controller.point(...pointer(e));paint();
    }
    return;
   }
   const [x,y]=pointer(e);fingers.set(e.pointerId,[x,y]);
   if(gesture.pinch){
-   if(fingers.size===2){state.view.zoom=clamp(gesture.zoom*span()/gesture.pinch,1,3.35);paint()}
+   if(fingers.size===2){state.view.zoom=clamp(gesture.zoom*span()/gesture.pinch,state.wood?.45:1,4.5);paint()}
    return;
   }
   const {from,v}=gesture,dx=x-gesture.x,dy=y-gesture.y;
   if(!gesture.moved&&Math.hypot(dx,dy)<6)return;
   gesture.moved=true;
-  if(state.mode==='fix'&&(gesture.action?.startsWith('socket')||state.job.draft)){
+  if(state.mode==='fix'&&geo.facing&&(gesture.action?.startsWith('socket')||state.job.draft&&!dragPans(wrap))){
    if(!state.job.draft)controller.hit(gesture.action);
    gesture.drawing=true;
    state.cursor=controller.point(x,y);paint();return;

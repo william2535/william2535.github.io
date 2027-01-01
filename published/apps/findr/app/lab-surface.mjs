@@ -61,11 +61,35 @@ const shrink='M3 9h6V3M3 3l6 6m12 0h-6V3m6 0-6 6M3 15h6v6m-6 0 6-6m12 0h-6v6m6 0
 const arrows='M2 12h20M12 2v20M6 8l-4 4 4 4M18 8l4 4-4 4M8 6l4-4 4 4M8 18l4 4 4-4';
 const sliders='M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7zM13 10h4v4h-4zM7 16h4v4H7z';
 export const isWood=wrap=>wrap.dataset?.board==='wood';
-export const dragPans=wrap=>isWood(wrap)||wrap.classList.contains('lbpan');
+export const dragPans=wrap=>wrap.classList.contains('lbpan');
+
+// Gold motes live behind the transparent renderer. Only their transforms
+// and opacity animate, so a parked 3D view needs no extra draws.
+function sparks(canvas,inspector){
+ const sky=document.createElement('span');
+ sky.className='lbsky';sky.setAttribute('aria-hidden','true');
+ const points=[[5,11],[22,19],[45,5],[74,9],[89,22],[96,6],[13,34],[32,43],
+  [64,29],[81,41],[95,55],[5,62],[22,75],[48,69],[71,54],[88,81],[61,92],
+  [37,88],[8,94],[98,96],[57,49],[47,24],[28,58],[3,45],[80,70],[90,34]];
+ for(const [i,[x,y]] of points.entries()){
+  const p=document.createElement('i');
+  p.style.cssText='left:'+x+'%;top:'+y+'%;animation-duration:'+(11+i%7)+'s;animation-delay:-'+(3+i*7%17)+'s';
+  sky.append(p);
+ }
+ if(inspector){
+  const viewport=document.createElement('span');
+  viewport.className='lbviewport';
+  canvas.before(viewport);viewport.append(sky,canvas);
+  return ()=>viewport.replaceWith(canvas);
+ }
+ canvas.before(sky);
+ return ()=>sky.remove();
+}
 
 export function boardControls(wrap){
  const canvas=wrap.querySelector('canvas');
  const header=wrap.querySelector('.lhead');
+ const removeSparks=sparks(canvas,!header);
  const tools=document.createElement('span');
  tools.className='lbtools';
  tools.innerHTML=`
@@ -88,7 +112,6 @@ export function boardControls(wrap){
   canvas.dataset.board=wrap.dataset.board=useWood?'wood':'black';
   wood.setAttribute('aria-pressed',String(useWood));
   wood.title=useWood?'Switch to black board':'Switch to wooden board';
-  pan.hidden=useWood;
   panning(false);
   wrap.dispatchEvent(new Event('boardchange'));
  }
@@ -147,6 +170,7 @@ export function boardControls(wrap){
   doc.removeEventListener('fullscreenchange',changed);
   doc.removeEventListener('keydown',escape,true);
   if(wide)leave();
+  removeSparks();
   tools.remove();
  };
 }
@@ -154,8 +178,68 @@ export function boardControls(wrap){
 // Convert a screen drag back to board coordinates. Looking from behind
 // reverses an axis. Limit the gain when the board is nearly edge-on.
 export function panDelta(wrap,view,dx,dy,scale){
- if(isWood(wrap))return [dx/scale,dy/scale];
  const stable=c=>Math.sign(c||1)*Math.max(.28,Math.abs(c));
  const u=dx/(scale*stable(Math.cos(view.yaw)));
  return [u,(dy/scale-u*Math.sin(view.yaw)*Math.sin(view.pitch))/stable(Math.cos(view.pitch))];
+}
+
+// A full 18 mm plywood slab. The mounting face sits 1 mm below the
+// devices. Round the corners and bevel both veneers.
+const front=-1,back=-19;
+function slab(m,w,h){
+ const radius=9;
+ function rim(z,cut){
+  const points=[];
+  for(let c=0;c<4;c++){
+   const x=(c===0||c===3?1:-1)*(w/2-radius);
+   const y=(c<2?1:-1)*(h/2-radius);
+   for(let j=0;j<=6;j++){
+    const t=(c+j/6)*Math.PI/2;
+    points.push([x+(radius-cut)*Math.cos(t),y+(radius-cut)*Math.sin(t),z]);
+   }
+  }
+  return points;
+ }
+ let ring=rim(back,2);
+ function face(z,reverse){
+  ring.forEach((p,i)=>{
+   const q=ring[(i+1)%ring.length];
+   m.tri([0,0,z],reverse?q:p,reverse?p:q,reverse?'#efece5':'#ffffff');
+  });
+ }
+ function layer(z,cut,colour){
+  const next=rim(z,cut);
+  ring.forEach((p,i)=>{
+   const j=(i+1)%ring.length;
+   m.quad(p,ring[j],next[j],next[i],colour);
+  });
+  ring=next;
+ }
+ face(back,true);
+ layer(-18.4,.6,'#fffaed');layer(-17,0,'#ecd2b0');
+ for(let i=0;i<7;i++)layer(-15+i*2,0,i%2?'#ffe9d0':'#bb936e');
+ layer(-1.6,.6,'#f0d5af');layer(front,2,'#fffbee');
+ face(front,false);
+}
+function fixings(m,w,h){
+ for(const x of [14-w/2,w/2-14])for(const y of [14-h/2,h/2-14]){
+  // Countersunk screw heads and backed washers.
+  m.cyl(x,y,front,5.4,.17,'#785137',4.8,20);
+  m.cyl(x,y,-.83,4.8,.64,'#a8a29a',4.1,20);
+  m.cyl(x,y,-.19,3.9,.14,'#49443b',3.9,20);
+  m.screw(x,y,.42,3.37,x*.35+y*.17);
+  m.cyl(x,y,back-.45,6,.5,'#62462f',6.4,20);
+  m.cyl(x,y,back-.9,5.6,.5,'#acaaa6',6,20);
+  m.cyl(x,y,back-2,3.85,1.1,'#747782',4.2,6);
+  m.cyl(x,y,back-2.25,2.33,.25,'#c2c3be',2.45,14);
+ }
+}
+// Close-ups without an explicit board use a fixed backing below the
+// terminal banks. Zooming and panning must never resize the wood.
+export function mountingBoard(mesh,view){
+ const {width=420,height=376,x=0,y=0}=view.board||{};
+ const id=width+'x'+height;
+ const wood=mesh('ply/'+id,m=>slab(m,width,height));
+ const metal=mesh('mounts/'+id,m=>fixings(m,width,height));
+ return {plate:{key:wood,x,y,finish:-2},screws:{key:metal,x,y}};
 }

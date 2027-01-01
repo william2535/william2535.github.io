@@ -1,7 +1,36 @@
+/* The backing stays in screen space, independent of camera and zoom. */
+.ldir .linspect .lbviewport{display:block;position:relative;overflow:hidden;isolation:isolate}
+.wirelab .lstage .lbsky,.ldir .lbviewport .lbsky{
+ position:absolute;inset:0;z-index:-1;display:block;overflow:hidden;
+ background:#000;pointer-events:none;user-select:none;contain:strict
+}
+.wirelab .lstage .lbsky i,.ldir .lbviewport .lbsky i{
+ position:absolute;display:block;width:2px;height:2px;border-radius:50%;
+ background:#ffdc36;box-shadow:0 0 4px #ffbf1566;opacity:.7;
+ animation:lb-float linear infinite
+}
+:is(.wirelab .lstage,.ldir .lbviewport) .lbsky i:nth-child(3n){
+ width:1.5px;height:1.5px;background:#d4a71c;box-shadow:none
+}
+:is(.wirelab .lstage,.ldir .lbviewport) .lbsky i:nth-child(5n+1){
+ width:3px;height:3px;background:#ffe66d;box-shadow:0 0 5px #ffc32899
+}
+@keyframes lb-float{
+ 0%{opacity:0;transform:translate(0,25px)}
+ 24%{opacity:.75;transform:translate(3px,13px)}
+ 63%{opacity:.56;transform:translate(-2px,-6px)}
+ 82%{opacity:.84;transform:translate(1px,-16px)}
+ 100%{opacity:0;transform:translate(2px,-25px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .wirelab .lstage .lbsky i,.ldir .lbviewport .lbsky i{animation:none}
+}
 /* Shared board toolbar. Keep the controls outside every pointer hit area. */
 :is(.wirelab,.ldir .linspect) .lbtools{
  display:flex;align-items:center;gap:5px;flex:none
 }
+:is(.wirelab,.ldir .linspect).lbpan canvas{cursor:move}
+:is(.wirelab,.ldir .linspect):not(.lbpan) canvas:active{cursor:grabbing}
 .ldir .linspect .lbtools{padding:6px 10px;border-bottom:1px solid #313e49}
 .ldir .linspect .lbtools strong{margin-right:auto;font-size:14px;color:#ffdc36}
 :is(.wirelab,.ldir .linspect) .lbtools button{
@@ -55,7 +84,8 @@ html:has(.lbfull),body:has(.lbfull){overflow:hidden}
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
 }
 .ldir .linspect.lbfull{display:flex;flex-direction:column}
-.ldir .linspect.lbfull canvas{height:0;min-height:0;flex:1}
+.ldir .linspect.lbfull .lbviewport{height:0;min-height:0;flex:1}
+.ldir .linspect.lbfull canvas{height:100%}
 .ldir .linspect.lbfull p{display:none}
 .wirelab.lbfull .lhead{position:sticky;top:0;z-index:5;padding:5px 9px;min-height:0}
 .wirelab.lbfull .lhead>:not(.lbtools){display:none}
@@ -63,7 +93,7 @@ html:has(.lbfull),body:has(.lbfull){overflow:hidden}
 .wirelab.lbfull .lbtools [data-surface=controls]{margin-right:auto}
 .wirelab.lbfull .lwrap{max-width:none;padding-inline:6px}
 .wirelab.lbfull:not(.lbmenus) .lwrap{min-height:0;padding:0}
-.wirelab.lbfull:not(.lbmenus) :is(.lsteps,.lfoot,.lside,.itray,.lftray){display:none}
+.wirelab.lbfull:not(.lbmenus) .lwrap :is(.lsteps,.lfoot,.lside,.itray,.lftray){display:none}
 .wirelab.lbfull:not(.lbmenus) .lbody{display:flex;flex-direction:column;gap:0}
 .wirelab.lbfull:not(.lbmenus) .lbody>:not(.lside){flex:1;min-height:0}
 .wirelab.lbfull:not(.lbmenus) .lstage{border:0;border-radius:0;min-height:0}
@@ -76,6 +106,9 @@ html:has(.lbfull),body:has(.lbfull){overflow:hidden}
 .ilab .ipoints{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650}
 .ilab .ipoints output{color:var(--gold);font-variant-numeric:tabular-nums}
 @media(max-width:760px){
+ .wirelab.ilab .icabinet{max-width:calc(100% - 120px)}
+ .wirelab.ilab .icabinet button{line-height:1.06;text-align:center;padding-block:2px}
+ .wirelab.ilab .icabinet [data-sec=panel]{flex:none}
  .ilab[data-step=setup] .lfoot .llabel{letter-spacing:.15px}
  .ilab .ipoints{gap:5px;font-size:12px}
  .ilab .ipoints .lsq{width:34px;min-height:36px}

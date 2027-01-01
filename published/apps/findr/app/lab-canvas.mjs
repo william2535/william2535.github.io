@@ -1,10 +1,29 @@
 // Small software renderer for devices without WebGL 2. The same 3D parts,
 // terminal projections, depth ordering and pointer targets work in either mode.
-import {woodTexture,boardSpan,isWood} from './lab-surface.mjs';
+import {woodTexture,boardSpan,isWood,mountingBoard} from './lab-surface.mjs';
 import {geometry} from './lab-mesh.mjs';
 
+// Reconstruct world height from each visible device pixel. Project it
+// onto the wood with the same oblique light as the GPU. This keeps
+// shadows attached to the board as the camera orbits.
+function cast(depth,shadow,W,H,s,cs,sn,cp,sp){
+ const u=(.34*cs-sn)*s,v=(.49*cp+sp*(.34*sn+cs))*s;
+ for(let j=0;j<H;j++){
+  const start=1-(sn*W*.5+(j-H*.5)*cs*sp)/s;
+  for(let i=0;i<W;i++){
+   const z=depth[j*W+i];
+   if(z<=-1e6)continue;
+   const height=start+i*sn/s+cs*cp*z;
+   const x=Math.round(i+u*height),y=Math.round(j+v*height);
+   if(height<0||x<0||x>=W-1||y<0||y>=H-1)continue;
+   const p=y*W+x;
+   shadow[p]=shadow[p+1]=shadow[p+W]=shadow[p+W+1]=1;
+  }
+ }
+}
+
 export function canvas3D(canvas){
- const ctx=canvas.getContext('2d',{alpha:false});
+ const ctx=canvas.getContext('2d',{alpha:true});
  if(!ctx)throw Error('Canvas unavailable');
  const parts=new Map();
  const mesh=(key,build)=>{if(!parts.has(key))parts.set(key,geometry(build));return key};
@@ -14,7 +33,7 @@ export function canvas3D(canvas){
   const w=view.displayWidth??canvas.clientWidth,h=view.displayHeight??canvas.clientHeight;
   if(!w||!h)return;
   const wood=isWood(canvas);
-  const {x=0,y=0,width,height,yaw=0,pitch=.4}=wood&&!view.allowTilt?{...view,yaw:0,pitch:0}:view;
+  const {x=0,y=0,width,height,yaw=0,pitch=.4}=view;
   const scale=Math.min(w/width,h/height);
   // Bound work and memory on phones. Supersample smaller boards for fine labels.
   const d=Math.min(2,Math.sqrt(1140000/(w*h))),s=scale*d;
@@ -28,10 +47,16 @@ export function canvas3D(canvas){
   const cs=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const project=([X,Y,Z=0])=>[w*.5+scale*((X-x)*cs+Z*sn),h*.5+scale*((Y-y)*cp+sp*((X-x)*sn-Z*cs))];
   const B=img.data;
-  depth.fill(-1e6);shadow.fill(0);
+  B.fill(0);depth.fill(-1e6);if(wood)shadow.fill(0);
   const letters=[];
-  for(const instance of items){
+  const box=wood?mountingBoard(mesh,view):null;
+  const texture=wood?woodTexture():null;
+  const unit=wood?texture.size/boardSpan:0;
+  const back=cs*cp<=0;
+  for(const instance of wood?[...items,box.screws,box.plate]:items){
    const {key,x:ox=0,y:oy=0,z:oz=0,scale:k=1,angle=0,tilt=0,clip,finish=0}=instance;
+   const ply=finish===-2;
+   if(ply&&!back)cast(depth,shadow,W,H,s,cs,sn,cp,sp);
    const {data:v,labels}=parts.get(key);
    const co=Math.cos(angle),si=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
    const X=ox-x,Y=oy-y;
@@ -57,12 +82,14 @@ export function canvas3D(canvas){
     }
     const ax=corners[0],ay=corners[1],az=corners[2],bx=corners[7]-ax,by=corners[8]-ay,cx=corners[14]-ax,cy=corners[15]-ay;
     const det=bx*cy-by*cx;
-    if(Math.abs(det)<.001)continue;
+    if(Math.abs(det)<.001||ply&&det<0)continue;
     const x1=Math.max(0,Math.ceil(ax+Math.min(0,bx,cx))),x2=Math.min(W-1,Math.floor(ax+Math.max(0,bx,cx)));
     const y1=Math.max(0,Math.ceil(ay+Math.min(0,by,cy))),y2=Math.min(H-1,Math.floor(ay+Math.max(0,by,cy)));
     if(x1>x2||y1>y2)continue;
     const du=cy/det,dv=-by/det;
     const br=v[i+6]*255,bg=v[i+7]*255,bb=v[i+8]*255;
+    const side=ply&&Math.abs(v[i+5])<.99;
+    const sheen=side?.81+.32*Math.max(0,v[i+5]*.865-v[i+3]*.31-v[i+4]*.405):1;
     for(let j=y1;j<=y2;j++){
      let u=((x1-ax)*cy-(j-ay)*cx)/det,vv=((j-ay)*bx-(x1-ax)*by)/det;
      for(let l=j*W+x1,last=j*W+x2;l<=last;l++,u+=du,vv+=dv){
@@ -75,6 +102,20 @@ export function canvas3D(canvas){
        if(a<left||a>right||b<top||b>bottom||t*corners[6]+u*corners[13]+vv*corners[20]<-1)continue;
       }
       depth[l]=z;
+      if(ply){
+       const X=t*corners[4]+u*corners[11]+vv*corners[18];
+       const Y=t*corners[5]+u*corners[12]+vv*corners[19];
+       const tx=side?X+Y:back?X+118:X;
+       const ty=side?4*(t*corners[6]+u*corners[13]+vv*corners[20]):back?Y+245:Y;
+       const mask=texture.size-1;
+       const q=((Math.floor(unit*tx)&mask)+(Math.floor(unit*ty)&mask)*texture.size)*4;
+       const cover=back?0:.5*shadow[l]+.125*((shadow[l-1]||0)+(shadow[l+1]||0)+(shadow[l-W]||0)+(shadow[l+W]||0));
+       const light=side?sheen:.99-.08*Math.min(1,(X*X+Y*Y)/300000);
+       const gain=light*(1-.48*cover)/255;
+       B[l*4]=texture.pixels[q]*br*gain;B[l*4+1]=texture.pixels[q+1]*bg*gain;
+       B[l*4+2]=texture.pixels[q+2]*bb*gain;B[l*4+3]=255;
+       continue;
+      }
       const light=t*corners[3]+u*corners[10]+vv*corners[17];
       B[l*4]=br*light;B[l*4+1]=bg*light;B[l*4+2]=bb*light;B[l*4+3]=255;
      }
@@ -85,34 +126,6 @@ export function canvas3D(canvas){
     const u=l.x*ct-l.z*st,h=oz+k*(l.x*st+l.z*ct);
     const a=X+k*(u*co-l.y*si),b=Y+k*(u*si+l.y*co),z=cs*h-sn*a;
     letters.push([l,W*.5+s*(a*cs+h*sn),H*.5+s*(b*cp-z*sp),b*sp+z*cp,k*s,angle,tilt]);
-   }
-  }
-  const off=Math.ceil(d*7),offset=off*(2*W+1);
-  for(let j=0;j<depth.length-offset;j++)if(depth[j]>-1e6&&j%W+off<W)shadow[j+offset]=1;
-  const grid=Math.max(15,Math.round(29*d));
-  const surface=wood?woodTexture():null;
-  const unit=wood?surface.size/boardSpan:0;
-  const back=cs*cp<=0;
-  // Invert the camera transform on the z=-1 mounting plane. The grain
-  // moves with the workpiece, including during scripted test animations.
-  const step=1/(s*cs),slope=sn*sp/cp;
-  const start=(sn-W*.5/s)/cs;
-  for(let j=0;j<H;j++){
-   for(let i=0;i<W;i++){
-    const l=j*W+i;
-    if(depth[l]>-1e6)continue;
-    if(wood&&!back){
-     const dx=start+i*step;
-     const X=x+dx,Y=y+((j-H*.5)/s-sp*cs)/cp-dx*slope;
-     const k=(Math.floor(unit*X)&(surface.size-1))+(Math.floor(unit*Y)&(surface.size-1))*surface.size;
-     const dim=(shadow[l]?.55:1)*(1-.14*Math.min(1,(X*X+Y*Y)/300000));
-     const q=k*4,a=l*4;
-     B[a]=surface.pixels[q]*dim;B[a+1]=surface.pixels[q+1]*dim;
-     B[a+2]=surface.pixels[q+2]*dim;B[a+3]=255;
-     continue;
-    }
-    const shade=back?-5:(i%grid===0||j%grid===0?5:0)-(shadow[l]?12:0);
-    B[l*4]=22+shade;B[l*4+1]=30+shade;B[l*4+2]=38+shade;B[l*4+3]=255;
    }
   }
   ctx.putImageData(img,0,0);

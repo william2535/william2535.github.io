@@ -66,6 +66,11 @@ export function circuit(kit){
   else return false;
   first=null;return true;
  }
+ // In the board overview, any section can be wired first.
+ function selectWire(index){
+  if(stage!=='wire'||!Number.isInteger(index)||index<0||index>=devices.length)return false;
+  first=null;leg=index;return true;
+ }
  function back(){
   if(stage==='wire'){if(leg)leg--;else stage='setup'}
   else if(stage!=='setup'){stage='wire';leg=2}
@@ -82,7 +87,7 @@ export function circuit(kit){
   }
   return true;
  }
- return {devices,links,walked,checked,fit,pick,enrol,next,back,test,wired,
+ return {devices,links,walked,checked,fit,pick,enrol,next,selectWire,back,test,wired,
   get stage(){return stage},get leg(){return leg},get first(){return first},
   get open(){return open},get last(){return last},
   get lcd(){

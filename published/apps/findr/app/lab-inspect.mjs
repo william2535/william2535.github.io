@@ -11,20 +11,26 @@ export function inspectCabinet(root,model){
  root.innerHTML=`<canvas aria-label="3D cabinet"></canvas>
   <div><button data-cover="lid">Remove cover</button>
   <button data-cover="minus" aria-label="Zoom out">−</button><button data-cover="plus" aria-label="Zoom in">+</button><button data-cover="fit">Fit view</button></div>
-  <p>Illustrative interior · <span data-instruction></span><br><a href="${url}" target="_blank" rel="noopener">${source} ↗</a></p>`;
+  <p>Illustrative interior · Drag to rotate 360°. Use the arrows to pan.<br><a href="${url}" target="_blank" rel="noopener">${source} ↗</a></p>`;
  const canvas=root.querySelector('canvas'),button=root.querySelector('[data-cover=lid]');
  const gl=view3D(canvas);
  const releaseBoard=boardControls(root);
  gl.mesh('back',model.panel);gl.mesh('cover',model.lid);
  const home=()=>({yaw:-.14,pitch:.32,x:0,y:-12,zoom:1});
+ const board={width:width+64,height:height+64};
  let cam=home(),open=0,gesture,scale;
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+ function zoom(value){
+  cam.zoom=clamp(value,.48,3.6);
+  if(cam.zoom<=1){cam.x=0;cam.y=-12}
+ }
  function draw(){
   const body={key:'back',x:0,y:0};
   const items=[body];
   const put=(key,x,y,z,scale,attrs)=>items.push({key,x,y,z,scale,...attrs});
   placeLid(put,'cover',body,width,height,open);
-  const result=gl.draw(items,{...cam,width:(width+48)/cam.zoom,height:(height+58)/cam.zoom});
+  const margin=isWood(root)?94:48;
+  const result=gl.draw(items,{...cam,board,width:(width+margin)/cam.zoom,height:(height+margin+10)/cam.zoom});
   if(result)scale=result.scale;
  }
  const lid=coverMotion(t=>{
@@ -37,19 +43,27 @@ export function inspectCabinet(root,model){
   const action=e.target.dataset.cover;
   if(action==='lid'){lid.set(!lid.open,true);return}
   if(action==='fit')cam=home();
-  if(action==='plus'||action==='minus'){
-   cam.zoom=clamp(cam.zoom*(action==='plus'?1.35:1/1.35),1,3.6);
-   if(cam.zoom===1){cam.x=0;cam.y=-12}
-  }
+  if(action==='plus'||action==='minus')zoom(cam.zoom*(action==='plus'?1.35:1/1.35));
   draw();
  };
+ const pointers=new Map();
+ const span=()=>{
+  const [[x,y],[u,v]]=pointers.values();
+  return Math.hypot(x-u,y-v)||1;
+ };
  canvas.onpointerdown=e=>{
-  if(!scale||gesture)return;
-  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,start:{...cam}};
+  if(!scale||e.button!==0)return;
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  gesture=pointers.size>1?{pinch:span(),zoom:cam.zoom}:{x:e.clientX,y:e.clientY,start:{...cam}};
   canvas.setPointerCapture(e.pointerId);
  };
  canvas.onpointermove=e=>{
-  if(!gesture||gesture.id!==e.pointerId)return;
+  if(!gesture||!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(gesture.pinch){
+   if(pointers.size===2){zoom(gesture.zoom*span()/gesture.pinch);draw()}
+   return;
+  }
   const {x,y,start}=gesture,dx=e.clientX-x,dy=e.clientY-y;
   if(dragPans(root)){
    const [u,v]=panDelta(root,start,dx,dy,scale);
@@ -60,12 +74,12 @@ export function inspectCabinet(root,model){
   }
   draw();
  };
- canvas.onlostpointercapture=()=>{gesture=null};
- function boardChange(){
-  root.querySelector('[data-instruction]').textContent=isWood(root)?'Drag to pan the board.':'Drag to rotate 360°. Use the arrows to pan.';
-  draw();
- }
- root.addEventListener('boardchange',boardChange);
- const resize=new ResizeObserver(draw);resize.observe(canvas);boardChange();
- return ()=>{root.removeEventListener('boardchange',boardChange);releaseBoard();lid.dispose();resize.disconnect();root.onclick=null;gl.dispose()};
+ canvas.onlostpointercapture=e=>{pointers.delete(e.pointerId);if(!pointers.size)gesture=null};
+ canvas.onwheel=e=>{
+  if(!root.classList.contains('lbfull'))return;
+  e.preventDefault();zoom(cam.zoom*(e.deltaY<0?1.13:1/1.13));draw();
+ };
+ root.addEventListener('boardchange',draw);
+ const resize=new ResizeObserver(draw);resize.observe(canvas);draw();
+ return ()=>{root.removeEventListener('boardchange',draw);releaseBoard();lid.dispose();resize.disconnect();root.onclick=null;gl.dispose()};
 }

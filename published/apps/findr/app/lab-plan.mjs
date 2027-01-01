@@ -3,7 +3,10 @@ import {layout,snap,trace} from './lab-first-fix.mjs';
 // Freeze the board's world coordinates at first fix. A screen rotation,
 // camera spin or full-screen change must not reroute the user's work.
 export function firstFix(kit,zone,vertical){
- const board=layout(kit,zone.count,vertical,zone.mcp);
+ return planRuns(layout(kit,zone.count,vertical,zone.mcp));
+}
+
+export function planRuns(board){
  const paths=board.legs.map(()=>null),stripped=paths.map(()=>false);
  const history=[];
  let draft=null;

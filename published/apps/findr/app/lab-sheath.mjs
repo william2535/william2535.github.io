@@ -10,6 +10,26 @@ const angle=(a,b)=>atan2(b[1]-a[1],b[0]-a[0]);
 const move=(p,d,n)=>[p[0]+d[0]*n,p[1]+d[1]*n];
 const distance=(a,b)=>hypot(b[0]-a[0],b[1]-a[1]);
 const direction=(a,b)=>{const n=distance(a,b);return [(b[0]-a[0])/n,(b[1]-a[1])/n]};
+const entryDepth=8;
+// On an addressable base the entry can be 20 units off centre to clear
+// the address card. Leave the entire collar within that curved rim.
+export const fireEntryDepth=16;
+
+// The editable route stops at the housing. Extend a private copy into the
+// enclosure so stripping leaves the whole visible run fully jacketed.
+export function mountedRun(path,depth=entryDepth){
+ const copy=path?.map(([x,y])=>[x,y])||[];
+ for(const step of [1,-1]){
+  const i=step===1?0:copy.length-1;
+  for(let j=i+step;j>=0&&j<copy.length;j+=step){
+   if(distance(path[i],path[j])<.1)continue;
+   copy[i]=move(path[i],direction(path[j],path[i]),depth);
+   break;
+  }
+ }
+ return copy;
+}
+
 const tube=(m,x,r,y,z,c,len,n=16)=>m.tube([[x,y,z],[x+len,y,z]],r,c,n);
 function part(gl,put,key,make,x,y,z,scale=1,attrs={}){
  const name='fp/'+key;
@@ -62,7 +82,7 @@ function joint(m,r,colour){
 
 // Fit a tangent arc at each right angle, retaining room for short returns.
 // Freely drawn bends follow a quadratic through the selected waypoint.
-function layout(points){
+function layout(points,extension=0){
  const path=[];
  for(const point of points){
   if(!point||!Number.isFinite(point[0])||!Number.isFinite(point[1]))continue;
@@ -79,7 +99,9 @@ function layout(points){
  for(let i=1;i<path.length-1;i++){
   const a=path[i-1],p=path[i],b=path[i+1];
   const u=direction(a,p),v=direction(p,b);
-  const limit=.45*Math.min(distance(a,p),distance(p,b));
+  // The extension inside a box must not change an existing bend radius.
+  const limit=.45*Math.min(distance(a,p)-(i===1?extension:0),
+   distance(p,b)-(i===path.length-2?extension:0));
   const dot=u[0]*v[0]+u[1]*v[1];
   const r=[18,14,10,7,5].find(r=>r<=limit);
   if(r&&Math.abs(dot)<.0005){
@@ -104,11 +126,12 @@ function layout(points){
  return {legs,arcs,joins};
 }
 
-export function addSheath(gl,put,points,{selected=false,dim=false,strip=0,preview=false,clips=[]}={}){
- const {legs,arcs,joins}=layout(points);
+const fire={colour:red,preview:'#fd7b48',selected:'#f43929',dim:'#c33436',key:'pair',outlet,cutback:18};
+export function addSheath(gl,put,points,{selected=false,dim=false,strip=0,preview=false,clips=[],mounted=false,depth=entryDepth}={},profile=fire){
+ const {legs,arcs,joins}=layout(points,mounted?depth:0);
  if(!legs.length)return;
- const colour=preview?'#fd7b48':selected?'#f43929':dim?'#873a40':red;
- const finish=selected?.19:preview?.27:.05;
+ const colour=preview?profile.preview:selected?profile.selected:dim?profile.dim:profile.colour;
+ const finish=selected?.19:preview?.27:mounted?.13:.05;
  const layers=[[colour,radius,4,finish]];
  if(selected||preview)layers.unshift([brass,5.36,.3,.44]);
  const cut=preview?0:smooth(strip);
@@ -117,7 +140,7 @@ export function addSheath(gl,put,points,{selected=false,dim=false,strip=0,previe
  for(const last of [false,true]){
   const leg=last?legs.length-1:0;
   const [a,b]=legs[leg],end=last?b:a,other=last?a:b;
-  const max=Math.min(18,room[leg]*(legs.length===1?.32:.68));
+  const max=Math.min(mounted?5:profile.cutback,room[leg]*(legs.length===1?.32:.68));
   const exposed=cut*max;
   const neck=move(end,direction(end,other),exposed);
   legs[leg][last?1:0]=neck;
@@ -126,8 +149,8 @@ export function addSheath(gl,put,points,{selected=false,dim=false,strip=0,previe
    // Preserve the lead spacing at the box lip, even at short doglegs.
    // The full-scale terminal dress joins these exact two positions.
    const length=Math.ceil(exposed);
-   part(gl,put,'pair/'+last+'/'+length,m=>outlet(m,last,length),end[0],end[1],4,1,
-    {angle:heading,finish:.2,clip:[0,-6,exposed+.1,6]});
+   part(gl,put,profile.key+'/'+last+'/'+length,m=>profile.outlet(m,last,length),end[0],end[1],4,1,
+    {angle:heading,finish:.2,clip:[0,-14,exposed+.1,14]});
    part(gl,put,'collar',m=>m.ring(0,0,-.21,3.13,3.66,.58,'#d9d6c6',0,2*PI,20),
     neck[0],neck[1],4,1,{tilt:roll,angle:heading});
   }else if(last){
@@ -148,6 +171,9 @@ export function addSheath(gl,put,points,{selected=false,dim=false,strip=0,previe
   part(gl,put,'saddle',saddle,x,y,0,scale,{angle});
  }
 }
+
+// Shared mechanical parts of the two cable preparation views.
+export {smooth,saddle,die as stripJaw};
 
 // The enlarged cutaway uses a single fixed frame. The gripping carriage
 // travels along the cable, leaving the inner pair in the stationary clamp.

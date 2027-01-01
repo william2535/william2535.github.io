@@ -8,7 +8,7 @@ import * as series from './lab-series65.mjs';
 import {curve} from './lab-routing.mjs';
 import {layout} from './lab-first-fix.mjs';
 import {guides} from './lab-fixings.mjs';
-import {addSheath,stripDetail} from './lab-sheath.mjs';
+import {addSheath,stripDetail,mountedRun,fireEntryDepth} from './lab-sheath.mjs';
 import {frontLead,pairPath} from './lab-dress.mjs';
 import {view3D} from './lab-gl.mjs';
 import {tester,projectCup} from './lab-smoke.mjs';
@@ -90,7 +90,8 @@ export function makeScene(canvas,kit=cfpKit){
     placeLid(put,zone.fire?'fire':zone.removed&&blink?'fault':'normal',loc.get(0),w*2,h*2,open);
    }
    for(let i=1;i<=count;i++)addBase(i,board.devices[i].x,board.devices[i].y);
-   width=board.width;height=board.height;cy=-5;
+   const space=state.wood?1.1:1;
+   width=board.width*space;height=board.height*space;cy=-5;
    if(state.inspection==='panel'){
     width=loop&&!kit.xfp?179:248;height=topEntry?184:164;cx=px;cy=py-9;
    }else if(fitting&&animation?.kind==='head'&&animation.close){
@@ -131,7 +132,7 @@ export function makeScene(canvas,kit=cfpKit){
     const [x,y,z]=callPins[k];
     pin=[box.x+x,box.y+y+7,z-2];
    }else pin=wirePoint(p,loc,full);
-   const path=frontLead({pin,box:!full&&i===0?terminalBox:box,entry,line,panel:i===0,call,top:topEntry,full,reverse});
+   const path=frontLead({pin,box:!full&&i===0?terminalBox:box,entry,line,panel:i===0,call,top:topEntry,wide:kit.gent,full,reverse});
    cable(path.reverse(),line,true);
   }
   if(!cap&&!placing){
@@ -151,7 +152,11 @@ export function makeScene(canvas,kit=cfpKit){
     }
     if(!path)continue;
     const active=section===j;
-    if(state.wood)addSheath(gl,put,path,{
+    // The drawn centreline ends on the case perimeter. Keep the jacket
+    // intact through that entry and fan the pair out inside the enclosure.
+    const route=state.wood?mountedRun(path,fireEntryDepth):path;
+    if(state.wood)addSheath(gl,put,route,{
+     mounted:true,depth:fireEntryDepth,
      selected:full&&active&&tagsVisible,
      dim:full&&section>=0&&!active,
      clips:full&&state.wood?(example?guides(path):state.mounts?.clips[j]):[],
@@ -163,9 +168,22 @@ export function makeScene(canvas,kit=cfpKit){
      if(j&&line)pair[0][1]='com2';
      const ref=zone.links[j][line]||(example?pair:null);
      if(!state.wood&&(ref||full))cable(pairPath(path,line),line);
-     if(!ref)continue;
-     attach(ref[0],line,path[0],false);
-     attach(ref[1],line,path.at(-1),true);
+     if(ref){
+      attach(ref[0],line,route[0],false);
+      attach(ref[1],line,route.at(-1),true);
+     }else if(state.wood){
+      // Before termination show the prepared ends inside the two boxes.
+      for(const reverse of [false,true]){
+       const i=reverse?end:start;
+       if(full&&covered(i))continue;
+       const [x,y]=route.at(reverse?-1:0),[a,b]=route.at(reverse?-2:1);
+       const dx=Math.sign(x-a),dy=Math.sign(y-b);
+       const lane=(line?4.3:-4.3)*(reverse?-1:1);
+       const tip=(d,z)=>[x+dx*d-dy*lane,y+dy*d+dx*lane,z];
+       const h=i===0&&full?24:18;
+       cable([tip(8,h),tip(5,h),...curve([tip(4,h),tip(0,h),tip(0,9),tip(0,4)],8)],line,true);
+      }
+     }
     }
    }
    if(draw&&fixed?.draft){
@@ -247,10 +265,12 @@ export function makeScene(canvas,kit=cfpKit){
    cx+=(animation.x-cx)*f;cy+=(animation.y-cy)*f;
   }
   const visible=state.inspection==='panel'?items.filter(o=>['panel','normal','fault','fire'].includes(o.key)):items;
-  const result=gl.draw(visible,{width:width/view.zoom,height:height/view.zoom,x:cx+view.dx,y:cy+view.dy,yaw,pitch,allowTilt:smoking});
+  const slab=full?{width:board.width,height:board.height,x:0,y:0}:
+   {width:vertical?214:386,height:vertical?386:222,x:0,y:0};
+  const result=gl.draw(visible,{board:slab,width:width/view.zoom,height:height/view.zoom,x:cx+view.dx,y:cy+view.dy,yaw,pitch,allowTilt:smoking});
   if(!result)return;
   const {project,scale}=result;
-  const facing=smoking||state.wood||Math.cos(yaw)*Math.cos(pitch)>.16;
+  const facing=smoking||Math.cos(yaw)*Math.cos(pitch)>.16;
   if(facing&&animation?.kind!=='zoom')for(const [i,o] of loc){
    if(!full){
     if(mode==='detail')continue;

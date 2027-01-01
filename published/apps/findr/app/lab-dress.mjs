@@ -52,7 +52,7 @@ function around(points,tip){
 
 // Route the exposed cores over the rim. The centre of each screw remains
 // free so the next connection can still be tapped in the terminal view.
-export function frontLead({pin,box,entry,line,panel,call,top,full,reverse}){
+export function frontLead({pin,box,entry,line,panel,call,top,full,reverse,wide}){
  const [x,y,z]=pin;
  const [a,b]=entry;
  // The offset bottom entries on wider cabinets can sit further from
@@ -103,7 +103,7 @@ export function frontLead({pin,box,entry,line,panel,call,top,full,reverse}){
   aim=[x+9*dx/r,y+9*dy/r,z+1.5];
   // On S4 bases the auxiliary clamps sit directly at the side entry.
   // Take the cores around their outside before crossing the open centre.
-  if(!vert&&Math.abs(a-box.x)>55){
+  if(!vert&&(wide??Math.abs(a-box.x)>55)){
    const side=b+u*(line?18:12);
    return around([start,[a+2*u,side,h],[a-29*u,side,h],aim],pin);
   }

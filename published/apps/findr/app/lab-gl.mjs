@@ -1,4 +1,4 @@
-import {woodTexture,boardSpan,isWood} from './lab-surface.mjs';
+import {woodTexture,boardSpan,isWood,mountingBoard} from './lab-surface.mjs';
 import {canvas3D} from './lab-canvas.mjs';
 import {geometry,labelAtlas} from './lab-mesh.mjs';
 const vert=`#version 300 es
@@ -30,7 +30,7 @@ void main(){
  vec3 q=p-vec3(viewport.xy,0.);
  vec2 xz=mat2(cam.x,-cam.y,cam.y,cam.x)*q.xz;
  vec2 yz=mat2(cam.z,cam.w,-cam.w,cam.z)*vec2(q.y,xz.y);
- gl_Position=vec4(xz.x*viewport.z,-yz.x*viewport.w,-yz.y/640.,1.);
+ gl_Position=vec4(xz.x*viewport.z,-yz.x*viewport.w,-yz.y/1600.,1.);
 }`;
 const frag=`#version 300 es
 precision highp float;
@@ -70,19 +70,11 @@ void main(){
  float lambert=max(0.,dot(N,L));
  float s=cam.x*cam.z>0.?occlusion(shadow,.00038+.00048*(1.-lambert)):1.;
  if(material < -1.5){
-   vec3 wood=texture(board,p.xy/${boardSpan}.0).rgb;
-   float vignette=smoothstep(95.,610.,length(p.xy));
-   outColour=vec4(wood*(1.-.14*vignette)*mix(.46,1.,s),1.);return;
- }
- if(material<0.){
-   vec2 g=abs(fract(p.xy/10.+.5)-.5)*10.;
-   vec2 fw=max(fwidth(p.xy),vec2(.005));
-   float line=1.-smoothstep(.0,.9,min(g.x/fw.x,g.y/fw.y));
-   float dotty=1.-smoothstep(.005,.71,length(g/fw));
-   float vignette=smoothstep(35.,490.,length(p.xy));
-   vec3 bg=mix(vec3(.094,.131,.158),vec3(.036,.052,.065),vignette);
-   bg+=vec3(.5,.72,.9)*(.040*line+.12*dotty);
-   outColour=vec4(bg*mix(.40,1.,s),1.);return;
+   bool side=abs(N.z)<.99;
+   vec2 uv=side?vec2(local.x+local.y,p.z*4.):local+(N.z<0.?vec2(118.,245.):vec2(0.));
+   vec3 wood=texture(board,uv/${boardSpan}.0).rgb*c;
+   float light=side?.81+.32*lambert:.99-.08*smoothstep(80.,560.,length(local));
+   outColour=vec4(wood*light*mix(.52,1.,s),1.);return;
  }
  vec3 H=normalize(V+L);
  float spec=pow(max(0.,dot(N,H)),32.);
@@ -97,7 +89,7 @@ void main(){
 }`;
 
 export function view3D(canvas){
- const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+ const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:true});
  if(!gl)return canvas3D(canvas);
  const program=gl.createProgram();
  for(const [kind,code] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]){
@@ -142,7 +134,7 @@ export function view3D(canvas){
   gl.activeTexture(gl.TEXTURE0);
  }
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
- gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  const parts=new Map();
  function buffer(data){
   const vao=gl.createVertexArray(),buf=gl.createBuffer();gl.bindVertexArray(vao);
@@ -164,7 +156,6 @@ export function view3D(canvas){
   }
   parts.set(key,part);return key;
  }
- mesh('floor',m=>m.box(0,0,-3,4000,3000,2,'#252934'));
  let lastLight='';
  const full=[-4000,-4000,4000,4000];
  function emit(part){gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.length)}
@@ -174,15 +165,19 @@ export function view3D(canvas){
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
   const wood=isWood(canvas);
   if(wood)bindBoard();
-  const {yaw=0,pitch=.4,x=0,y=0,width,height}=wood&&!cam.allowTilt?{...cam,yaw:0,pitch:0}:cam;
+  const {yaw=0,pitch=.4,x=0,y=0,width,height}=cam;
   const scale=Math.min(w/width,h/height),cs=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const span=Math.max(width,height)*1.25;
   gl.uniform4f(uni.cam,cs,sn,cp,sp);gl.uniform4f(uni.viewport,x,y,2*scale/w,2*scale/h);
   gl.uniform4f(uni.light,x,y,1/span,1/span);
+  let sceneItems=items;
+  if(wood){
+   const box=mountingBoard(mesh,cam);
+   sceneItems=[box.plate,box.screws,...items];
+  }
   function scene(shadowPass){
    gl.uniform1i(uni.shadowPass,shadowPass?1:0);
-   // Viewed from behind, the dark workspace has no opaque floor.
-   for(const item of shadowPass||cs*cp<=0?items:[{key:'floor',finish:wood?-2:-1},...items]){
+   for(const item of shadowPass?items:sceneItems){
     const {key,x=0,y=0,z=0,scale=1,angle=0,tilt=0,clip=full,finish=0}=item;
     const part=parts.get(key);
     if(!part)throw Error('Unknown part '+key);
@@ -202,7 +197,7 @@ export function view3D(canvas){
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);lastLight=lightKey;
   }
   gl.activeTexture(gl.TEXTURE1);bind(shadow);gl.activeTexture(gl.TEXTURE0);bind(dummy);
-  gl.viewport(0,0,W,H);gl.clearColor(.068,.095,.112,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   scene(false);
   gl.bindVertexArray(null);
   function project([X,Y,Z=0]){
