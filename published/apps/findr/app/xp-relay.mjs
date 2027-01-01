@@ -5,7 +5,7 @@ import {relayIcon,relayMarquee,reelMotionCSS} from './xp-relay-art.mjs';
 import {menuFor,advanceWalkPanel,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=relay-works';
 import {relayCollector,collectRelayTool} from './xp-relay-collector.mjs';
 import {createRelaySound} from './xp-relay-sound.mjs';
-import {STAKE,SERVICE_XP,FREE_SPINS,SYMBOLS,WEIGHTS,CURRENT_WEIGHTS,LOGO,TOOL,BAG_CAP,BONUS_ODDS,LINES,evaluate,payTable,oldRound,oldRules,replayGame,GAMES} from './xp-relay-engine.mjs?findr_release=relay-collector';
+import {STAKE,SERVICE_XP,FREE_SPINS,SYMBOLS,WEIGHTS,CURRENT_WEIGHTS,LOGO,TOOL,BAG_CAP,BONUS_ODDS,SCATTER_ODDS,logoRun,reelDelay,LINES,evaluate,payTable,oldRound,oldRules,replayGame,GAMES} from './xp-relay-engine.mjs?findr_release=relay-four-logos';
 
 const colours=['#ffe375','#63e2fe','#ff8ab8','#9ff794','#f2a1ff','#ffaf56','#70ffe1','#a4adff','#fc7564',
  '#abfa44','#67bfff','#ff686f','#ffa645','#a3fff2','#db93ff','#fdf379','#22ecd6','#aad3ff','#ff7fd3','#86ef97','#e3b3ff'];
@@ -20,17 +20,17 @@ const points=(line,length=5)=>LINES[line-1].slice(0,length).map((row,i)=>(i*60+3
 function trace(line,length,animate=false){
  return '<svg aria-hidden="true" class="rw-line '+(animate?'is-tracing':'')+'" viewBox="0 0 300 180" preserveAspectRatio="none"><polyline pathLength="1" points="'+points(line,length)+'" stroke="'+colours[line-1]+'"/></svg>';
 }
-function table(old,legacy){
- const odds=legacy?WEIGHTS:CURRENT_WEIGHTS,denom=legacy?19:38;
+function table(old,rule){
+ const legacy=rule<3,odds=legacy?WEIGHTS:CURRENT_WEIGHTS,denom=legacy?19:38;
  const count=old?9:LINES.length;
  return '<details class="rw-table"><summary>Paytable · '+count+' fixed lines</summary><p>Start at reel 1, left to right. Only the longest unbroken run of 3, 4 or 5 identical symbols pays per line. Lines may share symbols. A regular spin costs '+STAKE+' XP in total. Free spins cost 0 XP and use the same symbols, chances and line awards.</p>'+
  '<div class="rw-paths">'+LINES.slice(0,count).map((_,i)=>button('path', 'L'+(i+1)+'<svg viewBox="0 0 300 180" aria-hidden="true">'+Array.from({length:15},(_,n)=>'<circle cx="'+(30+60*Math.floor(n/3))+'" cy="'+(30+60*(n%3))+'" r="10" fill="#817e70"/>').join('')+'<polyline fill="none" stroke-width="13" points="'+points(i+1)+'" stroke="'+colours[i]+'"/></svg>','data-line="'+(i+1)+'" aria-label="Show line '+(i+1)+'"')).join('')+'</div><output data-path-info>Tap a line to inspect its route.</output>'+
- '<table><caption>XP per line · chance per cell</caption><thead><tr><th>Symbol</th><th>Odds</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>'+payTable(old).map((row,i)=>'<tr><th>'+icons[i]+SYMBOLS[i]+'</th><td>'+odds[i]+'/'+denom+'</td>'+row.map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
- '<p>'+(legacy?icons[TOOL]+' Existing reward round keeps the original tool trigger (4.12% of spins).':icons[LOGO]+' Three or more FINDR logos anywhere ('+(BONUS_ODDS*100).toFixed(2)+'% of spins) reveal a random bonus. '+icons[TOOL]+' Every collected tool banks 1 XP, up to '+BAG_CAP+' XP; three logos pay out the toolbag. Neither symbol pays on lines.')+' Solve the bonus for '+SERVICE_XP+' XP and '+FREE_SPINS+' free spins. Free spins automatically run 1.75× faster, with a pause control; only earned free spins run automatically. Bonuses during reward spins can earn another '+SERVICE_XP+' XP, with no extra spins. A wrong answer or exit earns no extra bonus XP. Each of the 15 cells is drawn independently.</p></details>';
+ '<table><caption>XP per line · base symbol weight</caption><thead><tr><th>Symbol</th><th>Odds</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>'+payTable(old).map((row,i)=>'<tr><th>'+icons[i]+SYMBOLS[i]+'</th><td>'+odds[i]+'/'+denom+'</td>'+row.map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
+ '<p>'+(legacy?icons[TOOL]+' Existing reward round keeps the original tool trigger (4.12% of spins).':rule===3?icons[LOGO]+' Existing round keeps its three-logo scatter rule ('+(SCATTER_ODDS*100).toFixed(2)+'%).':icons[LOGO]+' Four consecutive FINDR logos on the same horizontal row reveal a random bonus. A separate linked draw gives a fixed '+(BONUS_ODDS*100).toFixed(2)+'% chance per spin (65 in 10,000); on other spins a four-logo run cannot land. The base symbol weights above apply to unreserved cells. ')+(!legacy?icons[TOOL]+' Each collected tool banks 1 XP, up to '+BAG_CAP+' XP; a qualifying logo bonus pays out the toolbag. Neither symbol pays on ordinary lines.':'')+' Solve the bonus for '+SERVICE_XP+' XP and '+FREE_SPINS+' free spins. Free spins run automatically 1.75× faster, with pause. Only earned free spins run automatically. Bonuses during reward spins can earn another '+SERVICE_XP+' XP, with no extra spins. A wrong answer or exit earns no extra bonus XP. Reel speed never changes the result.</p></details>';
 }
 function result(receipt){
  if(!receipt)return '<strong>Ready for shift</strong>Match 3 or more from the left on any line.';
- const {wins,paid}=evaluate(receipt.grid,oldRules(receipt));
+ const {wins,paid}=evaluate(receipt.grid,oldRules(receipt),receipt.version??0);
  if(receipt.status==='open')return '<strong>'+bonusName(receipt)+' in progress</strong>'+(receipt.freeSpin?'Reward spin':STAKE+' XP spent')+' · '+paid+' XP from lines'+(receipt.bagPaid?' · '+receipt.bagPaid+' XP toolbag paid':'');
  const extra=receipt.status==='solved'?SERVICE_XP:0,total=paid+extra+(receipt.bagPaid??0),net=total-(receipt.freeSpin?0:STAKE);
  const name=bonusName(receipt);
@@ -103,13 +103,13 @@ export function renderRelay(balance,receipt){
  const call=receipt?.status==='open',free=receipt?.freeSpins>0;
  const round=free||!!receipt?.freeSpin,cost=free?0:STAKE;
  const label=free?'FREE SPIN':'SPIN';
- const legacy=!!receipt&&receipt.version!==3&&(free||call);
+ const rule=receipt&&(free||call)?receipt.version??0:4;
  return '<section class="rw-machine'+(round?' rw-round':'')+(reduced()?' rw-reduced':'')+'" aria-label="Relay Works"><style>'+reelMotionCSS+toastCSS+nightCSS+loopCSS+'</style><div class="rw-marquee">'+relayMarquee()+'</div><div class="rw-strip">'+strip(receipt)+'</div>'+
- (call?panel(receipt):'<div class="rw-grid">'+gridHtml(receipt?.grid||initial,!!receipt&&receipt.version!==3)+'</div>')+
- relayCollector(receipt?.bag??0)+'<div class="rw-console"><div><small>BALANCE</small><b data-rw-balance>'+fmt(balance)+' XP</b></div>'+
+ (call?panel(receipt):'<div class="rw-grid">'+gridHtml(receipt?.grid||initial,!!receipt&&!(receipt.version>=3))+'</div>')+
+ relayCollector(receipt?.bag??0,rule===3?3:4)+'<div class="rw-console"><div><small>BALANCE</small><b data-rw-balance>'+fmt(balance)+' XP</b></div>'+
  (call?'':'<div><small>NEXT SPIN</small><b>'+cost+' XP</b></div>'+button('spin',label,balance<cost?'disabled':free?'class="rw-free"':''))+'</div>'+
  (balance<cost&&!call?'<p>'+STAKE+' XP required. <a href="#training">Earn XP on a course</a></p>':'')+
- '<div role="status" class="rw-result">'+result(receipt)+'</div>'+lessonLink(receipt)+(free&&!call?button('auto','Pause free spins','aria-pressed="true"'):'')+'<div class="rw-switches">'+pref('mute',read('mute'))+pref('reduce',reduced())+'</div>'+table(oldRound(receipt),legacy)+'<p class="rw-fine">Only XP earned in FINDR. No cash value, purchases of XP, transfers or cash-outs.</p></section>';
+ '<div role="status" class="rw-result">'+result(receipt)+'</div>'+lessonLink(receipt)+(free&&!call?button('auto','Pause free spins','aria-pressed="true"'):'')+'<div class="rw-switches">'+pref('mute',read('mute'))+pref('reduce',reduced())+'</div>'+table(oldRound(receipt),rule)+'<p class="rw-fine">Only XP earned in FINDR. No cash value, purchases of XP, transfers or cash-outs.</p></section>';
 }
 
 // The whole light show sits inside the glass. It never owns wallet state.
@@ -169,7 +169,7 @@ export function createRelay({app,transaction,current}){
    const {receipt,balance}=await transaction(command);
    success=true;speed=receipt.freeSpin?1.75:1;
    if(!present())return;
-   const {wins,paid}=evaluate(receipt.grid,oldRules(receipt));
+   const {wins,paid}=evaluate(receipt.grid,oldRules(receipt),receipt.version??0);
    const net=paid-(receipt.freeSpin?0:STAKE);
    const solved=receipt.status==='solved',open=receipt.status==='open';
    const last=receipt.freeSpin&&!receipt.freeSpins&&!open;
@@ -177,7 +177,7 @@ export function createRelay({app,transaction,current}){
     spin.disabled=false;spin.dataset.rw='skip';spin.textContent='Skip';
     status.textContent=receipt.freeSpin?'Free spin · 0 XP':'Reading reels…';
     const grid=root.querySelector('.rw-grid');
-    grid.innerHTML=gridHtml(receipt.grid,receipt.version!==3);
+    grid.innerHTML=gridHtml(receipt.grid,!(receipt.version>=3));
     const reels=[...grid.children];
     for(const [i,reel] of reels.entries()){
      const track=reel.firstElementChild;
@@ -190,7 +190,9 @@ export function createRelay({app,transaction,current}){
      track.style.animationDuration=((.29+i*.017)/speed)+'s';
     }
     for(const [i,reel] of reels.entries()){
-     await pause(i?175:380);
+     const extra=reelDelay(receipt.grid,i,receipt.version);
+     if(extra)reel.firstElementChild.style.animationDuration=((.43+i*.017)/speed)+'s';
+     await pause((i?175:380)+extra);
      if(!motion())break;
      const track=reel.firstElementChild;
      track.classList.remove('rw-running');track.firstElementChild.remove();
@@ -208,14 +210,15 @@ export function createRelay({app,transaction,current}){
       drawLine(grid,w.line,w.length,true);
       await pause(500);
      }
-     if(receipt.version===3&&motion()){
+     if(receipt.version>=3&&motion()){
       const tools=cells.filter((_,i)=>receipt.grid[i]===TOOL);
       if(tools.length){status.textContent=tools.length+' tool'+(tools.length===1?'':'s')+' collected';for(const cell of tools){if(!motion())break;await collectRelayTool(root,cell,speed,signal);audio.play('key');}}
      }
      if(open&&motion()){
       grid.querySelector('.rw-line')?.remove();
-      highlight(i=>receipt.grid[i]===5);
-      status.textContent=bonusName(receipt)+' · '+receipt.grid.filter(n=>n===LOGO).length+(receipt.version===3?' FINDR logos':' tools');
+      const run=receipt.version===4?logoRun(receipt.grid):receipt.grid.map((n,i)=>n===LOGO?i:-1).filter(n=>n>=0);
+      highlight(i=>run.includes(i));
+      status.textContent=bonusName(receipt)+' · '+run.length+(receipt.version>=3?' FINDR logos':' tools');
       grid.classList.add('rw-call');
       audio.play('call');
       await pause(520);
@@ -311,7 +314,7 @@ export function createRelay({app,transaction,current}){
   if(job)return true;
   if(action==='path'||action==='inspect'){
    const line=Number(b.dataset.line);
-   const count=action==='path'?5:evaluate(receipt.grid,oldRules(receipt)).wins.find(w=>w.line===line).length;
+   const count=action==='path'?5:evaluate(receipt.grid,oldRules(receipt),receipt.version??0).wins.find(w=>w.line===line).length;
    if(action==='path'){
     root.querySelector('[data-path-info]').textContent='L'+line+' · '+LINES[line-1].map(i=>['Top','Middle','Bottom'][i]).join(' → ');
     root.querySelectorAll('[data-rw=path]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));

@@ -1,7 +1,7 @@
 // Classic engineer and smoke-pole animation; Relay wallet remains separate.
 const fmt=n=>n.toLocaleString('en-GB');
-const sackLabel=n=>n?'Banked until 3 FINDR logos':'Toolbag empty';
-export const relayCollector=(xp=0)=>`<aside class="findr-sack" aria-label="Toolbag collector">
+const sackLabel=(n,logos)=>n?'Banked until '+logos+' FINDR logos':'Toolbag empty';
+export const relayCollector=(xp=0,logos=4)=>`<aside class="findr-sack" aria-label="Toolbag collector">
  <svg viewBox="0 0 100 112" class="findr-sack__engineer" aria-hidden="true" focusable="false">
  <ellipse cx="67" cy="103" rx="31" ry="6" fill="#0008"/>
  <path d="M53 73l-4 21-9 5v4h19l5-15 7 13h15v-4l-9-4-4-20" fill="#292633" stroke="#62523d" stroke-width="2"/>
@@ -29,7 +29,7 @@ export const relayCollector=(xp=0)=>`<aside class="findr-sack" aria-label="Toolb
  <path d="M82 92h4" stroke="#ffe3a2" stroke-width="1.8" stroke-linecap="round"/>
  <circle data-sack-anchor cx="84" cy="81" r="1" fill="transparent"/>
  </svg>
- <div><small>TOOLBAG</small><strong data-sack-score>${fmt(xp)} XP</strong><small data-sack-count>${sackLabel(xp)}</small></div></aside>`;
+ <div><small>TOOLBAG</small><strong data-sack-score>${fmt(xp)} XP</strong><small data-sack-count>${sackLabel(xp,logos)}</small></div></aside>`;
 export async function collectRelayTool(scope,cell,speed,signal){
  const symbol=cell.querySelector('svg'),anchor=scope.querySelector('[data-sack-anchor]'),cup=scope.querySelector('[data-sack-cup]'),engineer=scope.querySelector('.findr-sack__engineer');
  if(!symbol||!anchor||!cup||!engineer||signal.aborted||!symbol.animate||document.hidden)return;

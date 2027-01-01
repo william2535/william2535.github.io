@@ -1,4 +1,5 @@
-// One independent weighted draw per cell, column-major. No post-draw substitutions.
+// Relay Works: disclosed linked four-logo bonus draw, plus weighted reel symbols.
+// The complete outcome is settled before animation; no near-miss substitution after settlement.
 import {advanceWalkPanel} from './xp-walk-bonus.mjs?findr_release=relay-works';
 import {toast} from './rw-toast.mjs';
 import {night} from './rw-night.mjs';
@@ -8,7 +9,21 @@ export const STAKE=12, SERVICE_XP=40, FREE_SPINS=3;
 export const SYMBOLS=['detector','bell','camera','key','panel','logo','service'];
 export const CURRENT_WEIGHTS=[8,8,8,6,6,1,1];
 export const LOGO=5,TOOL=6,BAG_CAP=60;
-export const BONUS_ODDS=1-(37/38)**15-15*(1/38)*(37/38)**14-105*(1/38)**2*(37/38)**13;
+export const SCATTER_ODDS=1-(37/38)**15-15*(1/38)*(37/38)**14-105*(1/38)**2*(37/38)**13;
+export const BONUS_ODDS=.0065; // 65 in 10,000, comparable to Classic baseline.
+export function logoRun(grid){
+ for(let row=0;row<3;row++)for(let start=0;start<2;start++){
+  const cells=Array.from({length:4},(_,i)=>(start+i)*3+row);
+  if(cells.every(i=>grid[i]===LOGO)){
+   if(start===0&&grid[12+row]===LOGO)cells.push(12+row);return cells;
+  }
+ }
+ return [];
+}
+export function reelDelay(grid,i,version){
+ // A visible logo on the preceding reel earns a brief, purely cosmetic slower stop.
+ return version===4&&i>0&&grid.slice((i-1)*3,i*3).includes(LOGO)?240:0;
+}
 export const WEIGHTS=[4,4,4,3,3,1];
 // Keep the original awards for any existing receipt and outstanding free spins.
 export const PAYS=[[4,14,47],[6,16,58],[7,21,69],[10,30,107],[15,45,161]];
@@ -22,7 +37,7 @@ export const payTable=old=>old?originalPayouts:PAYS;
 export const CALLS=['active-fault','zone-check','isolations','device-address'];
 const pool=WEIGHTS.flatMap((n,i)=>Array(n).fill(i));
 const currentPool=CURRENT_WEIGHTS.flatMap((n,i)=>Array(n).fill(i));
-export function evaluate(grid,old=false){
+export function evaluate(grid,old=false,version=4){
  const pays=payTable(old);
  const wins=[];
  (old?LINES.slice(0,9):LINES).forEach((rows,index)=>{
@@ -32,7 +47,7 @@ export function evaluate(grid,old=false){
   while(length<5&&grid[length*3+rows[length]]===id)length++;
   if(length>=3)wins.push({line:index+1,id,length,xp:pays[id][length-3]});
  });
- return {wins,paid:wins.reduce((sum,w)=>sum+w.xp,0),bonus:grid.filter(n=>n===5).length>=3};
+ return {wins,paid:wins.reduce((sum,w)=>sum+w.xp,0),bonus:version===4&&!old?logoRun(grid).length>=4:grid.filter(n=>n===LOGO).length>=3};
 }
 // Replay the stored inputs rather than trusting a score from the UI.
 export function replayGame({call,seed,moves}){
@@ -47,10 +62,10 @@ export function replayGame({call,seed,moves}){
 }
 export function validReceipt(r){
  if(!Number.isSafeInteger(r?.id)||r.id<=0||!Array.isArray(r.grid)||r.grid.length!==15||
-    !Array.from(r.grid).every(n=>Number.isInteger(n)&&n>=0&&n<(r.version===3?SYMBOLS.length:6)))return false;
- if(!oldRules(r)&&r.version!==2&&r.version!==3)return false;
- const {bonus,paid}=evaluate(r.grid,oldRules(r));
- if(r.version===3){
+    !Array.from(r.grid).every(n=>Number.isInteger(n)&&n>=0&&n<(r.version>=3?SYMBOLS.length:6)))return false;
+ if(!oldRules(r)&&r.version!==2&&r.version!==3&&r.version!==4)return false;
+ const {bonus,paid}=evaluate(r.grid,oldRules(r),r.version??0);
+ if(r.version>=3){
   const caught=r.grid.filter(n=>n===TOOL).length;
   if(!Number.isSafeInteger(r.bag)||r.bag<0||r.bag>BAG_CAP||!Number.isSafeInteger(r.bagPaid)||r.bagPaid<0||r.bagPaid>BAG_CAP||r.caught!==caught||
      (bonus?r.bag!==0:r.bagPaid!==0)||(!bonus&&r.bag<Math.min(BAG_CAP,caught)))return false;
@@ -70,7 +85,7 @@ export function validReceipt(r){
  if(!r.freeSpin)return r.roundXP===0&&r.freeSpins===(r.status==='solved'?FREE_SPINS:0);
  const used=FREE_SPINS-r.freeSpins;
  const earlier=r.roundXP-paid-(r.bagPaid??0)-(r.status==='solved'?SERVICE_XP:0);
- const ceiling=Math.max(...payTable(oldRules(r)).map(row=>row[2]))*(oldRules(r)?9:LINES.length)+SERVICE_XP+(r.version===3?BAG_CAP:0);
+ const ceiling=Math.max(...payTable(oldRules(r)).map(row=>row[2]))*(oldRules(r)?9:LINES.length)+SERVICE_XP+(r.version>=3?BAG_CAP:0);
  return used>=1&&used<=FREE_SPINS&&earlier>=0&&earlier<=(used-1)*ceiling;
 }
 // Run only in the settings read/write transaction. A second tab must match
@@ -83,19 +98,36 @@ export function settleRelay(previous,command,balance,seq,draw){
   const freeSpin=previous?.freeSpins>0, cost=freeSpin?0:STAKE;
   if(balance<cost)throw Error('You need '+STAKE+' XP to spin.');
   // Outstanding rewards from older releases retain their original draw/payout rules.
-  const version=freeSpin&&previous?.version!==3?previous?.version:3;
-  const old=version===undefined, draws=version===3?currentPool:pool;
-  const grid=Array.from({length:15},()=>draws[draw(draws.length)]);
-  const {bonus,paid}=evaluate(grid,old);
+  const version=freeSpin&&previous?.version!==4?previous?.version:4;
+  const old=version===undefined, draws=version>=3?currentPool:pool;
+  const weightedGrid=()=>Array.from({length:15},()=>draws[draw(draws.length)]);
+  let grid;
+  if(version===4){
+   // Linked event is fixed at 0.65%. Construct the selected row first; normal
+   // draws are conditional on no four-logo run. The displayed grid is the
+   // actual single saved outcome, not a near-miss generated after settlement.
+   const linked=draw(10000)<65;
+   if(linked){
+    const row=draw(3),start=draw(2);
+    const reserved=new Set(Array.from({length:4},(_,i)=>(start+i)*3+row));
+    grid=Array.from({length:15},(_,i)=>reserved.has(i)?LOGO:draws[draw(draws.length)]);
+   }else{
+    for(let attempt=0;attempt<32;attempt++){
+     grid=weightedGrid();if(!logoRun(grid).length)break;
+    }
+    if(logoRun(grid).length)throw Error('Could not complete draw. No XP was spent.');
+   }
+  }else grid=weightedGrid();
+  const {bonus,paid}=evaluate(grid,old,version??0);
   // Random challenge is recorded atomically. UI preferences cannot influence it.
   const game=bonus&&!old?[null,'toast','night','loop'][draw(4)]:null;
   const challenge=game?{call:game,seed:draw(65536),moves:[]}:bonus?{call:CALLS[draw(CALLS.length)]}:{};
-  const caught=version===3?grid.filter(n=>n===TOOL).length:0;
+  const caught=version>=3?grid.filter(n=>n===TOOL).length:0;
   const bank=Math.min(BAG_CAP,(previous?.bag??0)+caught);
-  const bagPaid=version===3&&bonus?bank:0;
+  const bagPaid=version>=3&&bonus?bank:0;
   return {receipt:{id:seq,grid,...(old?{}:{version}),freeSpin,freeSpins:freeSpin?previous.freeSpins-1:0,
    roundXP:freeSpin?previous.roundXP+paid+bagPaid:0,
-   ...(version===3?{bag:bonus?0:bank,bagPaid,caught}:{}),
+   ...(version>=3?{bag:bonus?0:bank,bagPaid,caught}:{}),
    ...challenge,status:bonus?'open':'none'},delta:paid+bagPaid-cost};
  }
  if(previous?.status!=='open')throw Error('This call has already closed.');
