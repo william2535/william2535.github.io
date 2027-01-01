@@ -1,4 +1,5 @@
 import {view3D} from './lab-gl.mjs';
+import {testView,testerLayer} from './lab-test-effects.mjs';
 import {freeModels} from './lab-free-models.mjs';
 import {outlets,direction,dims,used,findItem} from './lab-free-board.mjs';
 import {addGalv,addGland,screwPoints} from './lab-galv.mjs';
@@ -31,6 +32,7 @@ function detectorLead(m,origin,pin,device,line,color){
 }
 export function freeScene(canvas,kit,alarm){
  const gl=view3D(canvas),models=freeModels(gl,kit,alarm);
+ let chamber;
  const jacket=alarm?addAlarmCable:addSheath;
  function render(s){
   const {board:b,tool,preview,view,animation:a,power}=s;
@@ -70,7 +72,7 @@ export function freeScene(canvas,kit,alarm){
     }
    }
    const lift=active&&(a.kind==='mount'||a.kind==='base')?1-smooth(a.t,0,.8):0;
-   const screws=models.draw(put,{...o,ghost,cover,lift},power,singlePanel);
+   const screws=models.draw(put,{...o,ghost,cover,lift},power,singlePanel,active?a:null);
    if(!ghost){
     const contacts=screws.map(pin=>({...pin,owner:o.id}));
     allPins.push(...contacts);
@@ -136,7 +138,12 @@ export function freeScene(canvas,kit,alarm){
   }
   const line=s.route?.preview();
   if(line?.length>1)jacket(gl,put,line,{preview:true});
-  const camera=gl.draw(items,{...view,grid:!!s.grid,width:sheet.width*1.08/view.zoom,height:sheet.height*1.08/view.zoom,board:sheet,x:0,y:0});
+  const original={...view,grid:!!s.grid,width:sheet.width*1.08/view.zoom,height:sheet.height*1.08/view.zoom,board:sheet,x:0,y:0};
+  const target=a&&power&&!alarm&&findItem(b,a.id);
+  const cam=testView(canvas,original,target,a,gl,items);
+  const camera=gl.draw(items,cam);
+  if(cam.cup&&!chamber)chamber=testerLayer(canvas,kit);
+  chamber?.(camera,camera&&cam.cup,a,power?.alarmId===a?.id);
   if(!camera)return;
   const {scale,project}=camera;
   const runs=paths.map(path=>path.map(([x,y])=>project([x,y,4])));
@@ -148,6 +155,6 @@ export function freeScene(canvas,kit,alarm){
   if(strippingActive(a))geo.effect=snipsFrame({wood:true,alarm,animation:a,cores:i=>b.runs[i].count,job:{boxes:true}},geo,canvas);
   return geo;
  }
- return {render,dimensions:models.dimensions,dispose:gl.dispose};
+ return {render,dimensions:models.dimensions,dispose(){chamber?.();gl.dispose()}};
 }
 function strippingActive(a){return a?.kind==='strip'}

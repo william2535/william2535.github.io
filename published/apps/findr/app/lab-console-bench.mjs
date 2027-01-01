@@ -60,7 +60,7 @@ export async function benchSession({id,board,signal,emit}){
   'Silence and reset are available after sign-in. The board supplies the active events. Wider menu exercises use training data.'].join('\n');
  function device(n){
   const o=findItem(board,n);
-  return o?(o.head===false?'Base':names[o.type])+' '+o.id:'Practice board';
+  return o?(o.head===false?'Base':o.sensor==='heat'?'Heat':names[o.type])+' '+o.id:'Practice board';
  }
  function sync(next){
   if(next.alarmId!=null&&signal?.alarmId!==next.alarmId){

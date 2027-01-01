@@ -28,6 +28,9 @@ async function engine(id,alarm){
  if(['gent-vigilon','gent-nano','xfp16','xfp32'].includes(id))return import('./lab-console-addressable.mjs');
  return import('./lab-console-bench.mjs');
 }
+// Fetch the engine during assembly. Its volatile session starts at power-up.
+export function preparePanel(id,alarm){engine(id,alarm).then(m=>m.preload?.()).catch(()=>{})}
+
 function face(mount){
  const host=document.createElement('div');
  mount.append(host);
@@ -42,6 +45,12 @@ function face(mount){
   button:disabled{cursor:default}
   button,svg,span,div{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
   [hidden]{display:none!important}
+  :host([data-mounted]) .lc-conventional :is(.cfp-face-controls,.cfp-zoom-note,.sigma-internal-panel,.lc-reading,.lc-time,.lc-delay){display:none!important}
+  :host([data-mounted]) .lc-conventional :is(.cfp-viewport,.sigma-viewport){border-radius:0;overflow:hidden;scrollbar-width:none}
+  :host([data-mounted]) .lc-conventional :is(.cfp-cabinet,.sigma-cabinet){min-width:0!important;width:100%!important}
+  :host([data-mounted]) .lc-conventional button:enabled{pointer-events:auto;cursor:pointer}
+  :host([data-mounted]) button:active{filter:brightness(1.45)}
+  :host([data-mounted]) .lc-conventional button:active{outline:3px solid #ffdc36}
  `;
  const root=document.createElement('div');
  shadow.append(style,root);
@@ -58,7 +67,7 @@ function face(mount){
  return {host,root,css};
 }
 
-export function panelConsole(wrap,{board,kit,id,alarm,power,title,command}){
+export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice}){
  const dialog=document.createElement('dialog');
  dialog.className='pfconsole';dialog.setAttribute('aria-label','Panel controls');
  dialog.innerHTML=`<div class="pcbar">
@@ -73,6 +82,47 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command}){
  wrap.append(dialog);
  const $=q=>dialog.querySelector(q);
  const sessions=new Map();
+ const stage=wrap.querySelector('.lstage'),deck=document.createElement('div');
+ const direct=!alarm&&!kit.loop;
+ deck.className='pcdeck';
+ stage.insertBefore(deck,stage.querySelector('.ltargets'));
+ const panels=board.objects.filter(o=>o.type==='panel');
+ let last;
+ function position(geo,hand,flat){
+  last={geo,hand,flat};
+  for(const entry of sessions.values()){
+   const {panel,api,host}=entry;
+   if(host.parentNode!==deck)continue;
+   const item=geo.objects.find(p=>p.id===panel.id);
+   const width=item&&item.w*geo.scale;
+   const armed=hand===panel.id;
+   host.hidden=!api||!flat||power.booting||!item||(!direct&&!armed);
+   if(host.hidden)continue;
+   host.inert=!armed;
+   if(!direct)continue;
+   const height=item.h*geo.scale;
+   Object.assign(host.style,{left:(item.u-width/2)+'px',top:(item.v-height/2)+'px',
+    transform:'scale('+width/720+','+height/(720*(kit.activeEol?.805:.64))+')'});
+  }
+  const text=wrap.querySelector('.pflevel');
+  if(text){
+   const session=sessions.get(hand);
+   text.textContent=session?.api?.level()||'';
+   text.hidden=!text.textContent;
+  }
+ }
+ function dock(entry){
+  entry.host.hidden=true;
+  entry.host.className=direct?'pcskin lcamera':'pcunit lcamera';
+  entry.host.dataset.mounted=entry.panel.id;
+  deck.append(entry.host);
+  if(last)position(last.geo,last.hand,last.flat);
+ }
+ function returnToBoard(){
+  if(!current)return;
+  const entry=current;
+  current=null;entry.api?.mount?.();dock(entry);
+ }
  let current=null,disposed=false;
  const status=()=>{
   if(!current||disposed)return;
@@ -91,50 +141,84 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command}){
   for(const {api,panel} of sessions.values())api?.sync(panelSignal(board,power,panel));
   status();
  }
- async function open(panel){
-  if(!panel||disposed)return;
-  if(!dialog.open)dialog.showModal();
-  if(current)current.host.hidden=true;
-  $('.pcbody').scrollTop=0;
-  $('.pcguide').open=false;
-  let entry=sessions.get(panel.id);
-  if(entry){
-   current=entry;entry.host.hidden=false;
-   $('.pcwait').hidden=!!entry.api;status();return;
-  }
-  const {host,root,css}=face($('.pcfaces'));
-  entry={host,panel};sessions.set(panel.id,entry);current=entry;
-  $('.pcwait').hidden=false;$('.pcwait').textContent='Opening controls…';status();
+ function prepare(panel){
+  const found=sessions.get(panel.id);
+  if(found)return found;
+  const {host,root,css}=face(deck);
+  const entry={host,panel};
+  sessions.set(panel.id,entry);
+  dock(entry);
+  host.addEventListener('click',e=>{
+   if(!host.hasAttribute('data-mounted'))return;
+   const key=e.composedPath().find(n=>n.tagName==='BUTTON');
+   if(!key)return;
+   const msg=root.querySelector('.lc-reading span')?.textContent;
+   if(msg)notice(msg);
+   const r=key.getBoundingClientRect(),box=deck.getBoundingClientRect();
+   const x=(r.width?r.left+r.width/2:e.clientX)-box.left;
+   const y=(r.height?r.top+r.height/2:e.clientY)-box.top;
+   const touch=document.createElement('span');
+   touch.className='pchand';
+   touch.innerHTML='<svg viewBox="0 0 32 36" aria-hidden="true"><path d="M12 21 8 7a2.7 2.7 0 0 1 5-1l3.2 10c.2-3 3.7-3 4.6-.9.7-2.3 4-2 4.5.1 1.9-1.1 3.4.2 4.1 2.6l1.1 4.4c1.3 5.3-1.9 8.8-3 10.9l-10.7 1.1-5.1-4.5-7-5.6c-2.5-2.9.9-5.1 3.1-3.8L13 23z"/></svg>';
+   touch.style.left=x+'px';touch.style.top=y+'px';deck.append(touch);
+   setTimeout(()=>touch.remove(),390);
+  });
   const emit=action=>{
-   if(disposed||entry!==current)return;
-   if(action==='level')return status();
-   if(!dialog.open||!entry.api||!panelSignal(board,power,panel).alarmId)return;
+   if(disposed)return;
+   if(action==='level'){
+    if(last)position(last.geo,last.hand,last.flat);
+    return status();
+   }
+   if(!entry.api||!panelSignal(board,power,panel).alarmId)return;
    if(['silence','resound','reset'].includes(action))command(action);
   };
-  try{
-   const {createConsole}=await engine(id,alarm);
-   if(disposed)return;
-   const initial=panelSignal(board,power,panel);
-   const api=await createConsole({root,id,kit,board,panel,signal:initial,emit,css});
-   if(disposed){api.dispose();return}
-   entry.api=api;
-   if(initial.alarmId!==panelSignal(board,power,panel).alarmId)api.sync(panelSignal(board,power,panel));
-   if(entry===current){$('.pcwait').hidden=true;status()}
-  }catch(error){
-   if(disposed)return;
-   console.error('Panel controls could not load',error);
-   entry.api?.dispose();sessions.delete(panel.id);host.remove();
-   if(current===entry){$('.pcwait').hidden=false;$('.pcwait').textContent='Controls unavailable. Reopen the panel to retry or update FINDR online.'}
-  }
+  entry.ready=(async()=>{
+   try{
+    const {createConsole}=await engine(id,alarm);
+    if(disposed)return;
+    const initial=panelSignal(board,power,panel);
+    const api=await createConsole({root,id,kit,board,panel,signal:initial,emit,css});
+    if(disposed){api.dispose();return}
+    entry.api=api;
+    api.sync(panelSignal(board,power,panel));
+    if(last)position(last.geo,last.hand,last.flat);
+    if(entry===current){host.hidden=false;$('.pcwait').hidden=true;status()}
+   }catch(error){
+    if(disposed)return;
+    console.error('Panel controls could not load',error);
+    entry.api?.dispose();sessions.delete(panel.id);host.remove();
+    if(entry===current){
+     current=null;$('.pcwait').hidden=false;
+     $('.pcwait').textContent='Controls unavailable. Reopen the panel to retry or update FINDR online.';
+    }
+   }
+  })();
+  return entry;
  }
+ function open(panel){
+  if(!panel||disposed)return;
+  returnToBoard();
+  const entry=prepare(panel);
+  current=entry;
+  const {host}=entry;
+  host.className='';delete host.dataset.mounted;
+  host.removeAttribute('style');host.inert=false;host.hidden=!entry.api;
+  $('.pcfaces').append(host);
+  $('.pcwait').hidden=!!entry.api;$('.pcwait').textContent='Opening controls…';
+  $('.pcbody').scrollTop=0;$('.pcguide').open=false;
+  status();
+  if(!dialog.open)dialog.showModal();
+ }
+ const ready=Promise.all(panels.map(panel=>prepare(panel).ready));
+ dialog.addEventListener('close',()=>{if(!dialog.open&&!disposed)returnToBoard()});
  $('[data-console-back]').onclick=()=>dialog.close();
  dialog.addEventListener('click',e=>e.stopPropagation());
- return {open,sync,disabled:(panel,zone,id)=>sessions.get(panel)?.api?.disabled?.(zone,id),
+ return {ready,open,sync,position,disabled:(panel,zone,id)=>sessions.get(panel)?.api?.disabled?.(zone,id),
   sounders:panel=>sessions.get(panel)?.api?.sounders?.(),
   dispose(){
    disposed=true;
    for(const {api} of sessions.values())api?.dispose();
    if(dialog.open)dialog.close();
-   dialog.remove();sessions.clear();current=null;
+   dialog.remove();deck.remove();sessions.clear();current=null;
   }};
 }

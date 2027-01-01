@@ -3,7 +3,7 @@ import {checkPower} from './lab-free-power.mjs';
 import {checkNetwork} from './lab-free-network.mjs';
 
 export const bare=o=>o?.type==='smoke'&&o.head===false;
-export const partName=o=>bare(o)?'Base':names[o.type];
+export const partName=o=>bare(o)?'Base':o.sensor==='heat'?'Heat':names[o.type];
 export const baseIcon='<svg class="pfbase" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#dddeda" stroke="#848c91"/><circle cx="24" cy="24" r="17" fill="#8b9295" stroke="#fcfdfc" stroke-width="3"/><circle cx="24" cy="24" r="9" fill="#656c6f" stroke="#c2c8ca"/><path d="M12 26h9m6-4h9" stroke="#eff0ef" stroke-width="4" stroke-linecap="round"/>'+[32,137,226,314].map(a=>'<g transform="rotate('+a+' 24 24)"><rect x="17" y="3" width="14" height="7" rx="2" fill="#aaaeb0" stroke="#616872"/><path d="M19 6.5h4m-2-2v4m4-2h4m-2-2v4" stroke="#262b2e" stroke-width="1.7"/></g>').join('')+'</svg>';
 export function inspect(board,kit,alarm,pins){
  const report=alarm||kit.loop?checkNetwork(board,kit,{alarm,pins}):checkPower(board,kit);
@@ -26,7 +26,7 @@ export function powerPanel(p,board,alarm,button){
  let html='<header><i></i><b>'+escape(status)+'</b><span>'+tag+'</span></header>';
  if(booting)return {mode,html:html+'<div class="pfboot"><i></i></div>'};
  if(tripped){
-  html+='<section><span>'+escape(part(findItem(board,tripped.id)))+' · Test activated</span>'+button('locate','Show device')+'</section>';
+  html+='<section><span>'+escape(part(findItem(board,tripped.id)))+' · Test activated</span>'+(p.operated?button('restore-call','Reset key','','pfgo'):button('locate','Show device'))+'</section>';
  }else{
   if(issue){
    const obj=findItem(board,issue.id);
@@ -40,7 +40,7 @@ export function powerPanel(p,board,alarm,button){
    html+='<section><select aria-label="Device to test">'+tests.map(({id,zone},i)=>option(i,zoneName(zone)+' · '+part(findItem(board,id)),i===p.test)).join('')+'</select>'+button('test','Test device','','pfgo')+'</section>';
   }
  }
- html+='<section class="pcopen">'+button('controls',alarm?'Keypad controls':'Panel controls','','pfgo')+'</section>';
+ html+='<section class="pcopen">'+button('controls',alarm?'Full keypad':'Full controls','','pfgo')+'</section>';
  return {mode,html};
 }
 export const eolTargets=b=>b.objects.filter(o=>['smoke','mcp'].includes(o.type));

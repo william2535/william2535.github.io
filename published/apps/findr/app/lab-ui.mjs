@@ -413,6 +413,9 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    applying?btn('cancel-test','Cancel test','lsub'):z.operated?btn('reset',state.animation?.kind==='key'?'Restoring call point…':'Reset panel','lgo',true):z.fire?btn('reset',z.fire===z.mcp?'Reset panel':'Reset simulation','lgo'):z.removed?btn('refit','Refit head','lgo'):btn('remove',state.action==='remove'?'Smoke test':'Remove a head','lgo');
   const tray=$('.lftray');
   const choosingKey=test&&z.operated&&!state.animation;
+  // Restore the pictured reset keys if the learner operated a call point
+  // with the controls folded away in the full-screen view.
+  if(choosingKey&&wrap.matches('.lbfull:not(.lbmenus)'))wrap.querySelector('[data-surface=controls]')?.click();
   tray.hidden=!placing&&!choosingKey;
   tray.classList.toggle('lfkeys',!!choosingKey);
   const tile=(id,art,name,detail,off=false)=>btn('add-'+id,`<img src="./lab-${art}.webp" alt=""><span><b>${name}</b><small>${detail}</small></span>${icon('plus')}`,'lfpick',off,`aria-pressed="${pending?pending.type===id:id==='panel'?state.panel:state.devices[selected-1]===id}"`);
@@ -562,6 +565,11 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   else if(m==='eol'&&z.eol)mode('heads');
   else if(m==='heads'&&z.heads.size===z.count)mode('test');
  }
+ // With reduced motion the tray moves under the finger before the browser
+ // synthesises a click for the call-point tap. Only accept a pointer click
+ // that began on the same key. Keyboard activation has detail zero.
+ let pressedKey;
+ $('.lftray').onpointerdown=e=>{pressedKey=e.target.closest('[data-lab^="key-"]')};
  function click(e){
   const el=e.target.closest('button,[data-head]');if(!el||el.disabled||e.detail>0&&targets.contains(el))return;
   if(state.animation&&!(state.wood&&['minus','plus','fit'].includes(el.dataset.lab))){
@@ -605,6 +613,8 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   }
   if(k==='lid'){toggleCover();return}
   if(k.startsWith('key-')&&z.operated){
+   if(e.detail&&pressedKey!==el)return;
+   pressedKey=null;
    const expected=matchingKey(kit);
    if(k!=='key-'+expected.id){
     state.feedback=info('That key doesn’t fit','Look for the '+expected.name+' '+expected.key+' key. The call point is still operated.',false);

@@ -14,7 +14,8 @@ function practiceLoop(board,signal,xfp,nano){
  for(const id of ids){
   const o=objects.get(id);
   if(o?.type!=='mcp'&&o?.type!=='smoke')continue;
-  const call=o.type==='mcp',label=(call?'Call point ':'Smoke ')+id;
+  const call=o.type==='mcp',heat=o.sensor==='heat';
+  const label=(call?'Call point ':heat?'Heat ':'Smoke ')+id;
   let address=Number(o.address);
   if(!address||used.has(address)){
    address=1;
@@ -22,9 +23,9 @@ function practiceLoop(board,signal,xfp,nano){
   }
   used.add(address);
   const point=xfp?{id:'1:'+address,address,loop:1,zone:1,location:label,input:true,benchDevice:true,
-   type:call?'Manual call point':'Optical detector'}:
+   type:call?'Manual call point':heat?'Heat detector':'Optical detector'}:
    {id:(nano?'D':'L1D')+address,address,loop:1,zone:'Z1',label,type:call?'mcp':'sensor',
-    sector:'S1',model:call?'MCP':'S4 Optical',sounder:false,safeAddress:true};
+    sector:'S1',model:call?'MCP':heat?'S4 Heat':'S4 Optical',sounder:false,safeAddress:true};
   points.set(id,point);
  }
  return points;
@@ -33,8 +34,7 @@ function practiceLoop(board,signal,xfp,nano){
 export function addressableSession({id,board,signal,data,emit=()=>{}}){
  const nano=id==='gent-nano',xfp=id.startsWith('xfp');
  const points=practiceLoop(board,signal,xfp,nano);
- const faults=signal.faults.map((f,i)=>({id:'board-'+i,message:f.message,
-  device:points.get(f.id)?.id,kind:['head','missing'].includes(f.code)?'device':'loop'}));
+ let faults=[];
  const fixture={...data.fixture,id:'wiring-board',title:'Practice board',localLabel:'PRACTICE BOARD',
   customLabel:'Loop 1',site:'Practice board',practiceSiteId:null,history:[],faults,loops:[{id:1,label:'Loop 1'}],
   zones:[{id:'Z1',number:1,label:'Practice board',enabled:true,populated:!!points.size}],
@@ -43,15 +43,40 @@ export function addressableSession({id,board,signal,data,emit=()=>{}}){
  const model=xfp?buildXfpModel(source,{variant:id.slice(-2)}):nano?buildNanoModel(source):buildGentModel(source);
  let state=xfp?createXfpState(model):nano?createNanoState(model):createGentState(model,{access:1});
  let alarm=null,faultIndex=0;
- function record(text){state.history.unshift({text,sequence:++state.eventSequence})}
+ function record(text){
+  state.history.unshift({text,sequence:++state.eventSequence});
+  if(state.history.length>150)state.history.length=150;
+ }
  if(xfp){
   state.history=[];state.eventSequence=0;state.message='';
-  state.connected=state.connected.filter(d=>!faults.some(f=>f.device===d.id&&f.kind==='device'));
-  state.inputs.missing=faults.some(f=>f.kind==='loop');
-  state.buzzer=!!faults.length;
-  for(const fault of faults)record(fault.message);
- }else{
-  for(const f of faults)state=(nano?setNanoFault:setGentFault)(model,state,f.id,true);
+ }
+ // The fitted bases and learned addresses stay on the same loop throughout
+ // a power cycle. A removed head changes the physical input only. Use stable
+ // identities so refitting one head never reintroduces an acknowledged fault.
+ function syncFaults(next){
+  const current=next.faults.map(f=>({id:'board-'+f.id+'-'+f.code+'-'+f.message,message:f.message,
+   device:points.get(f.id)?.id,kind:['head','missing'].includes(f.code)?'device':'loop'}));
+  const oldIds=new Set(faults.map(f=>f.id)),newIds=new Set(current.map(f=>f.id));
+  const cleared=faults.filter(f=>!newIds.has(f.id)),added=current.filter(f=>!oldIds.has(f.id));
+  if(!cleared.length&&!added.length)return;
+  faults=current;faultIndex=0;
+  model.fixture.faults=faults;
+  if(xfp){
+   const absent=new Set(faults.filter(f=>f.kind==='device').map(f=>f.device));
+   state.connected=[...points.values()].filter(d=>!absent.has(d.id)).map(d=>({...d}));
+   state.inputs.missing=faults.some(f=>f.kind==='loop');
+   if(added.length)state.buzzer=true;
+   else if(!faults.length&&!state.fireLatched&&!state.inputs.earth)state.buzzer=false;
+   for(const f of cleared)record('Restored · '+f.message);
+   for(const f of added)record(f.message);
+  }else{
+   const setFault=nano?setNanoFault:setGentFault;
+   for(const f of cleared)state=setFault(model,state,f.id,false);
+   for(const f of added){
+    model.knownFaults[f.id]=f;
+    state=setFault(model,state,f.id,true);
+   }
+  }
  }
  const guide=xfp?'Turn the access key for level 2 or press Menu, select an access level and press Accept. FINDR practice codes for level 2 and level 3 are '+state.settings.code2+' and '+state.settings.code3+' respectively. Use Up 1, Accept 2, Down 3, Escape 4. Hold Escape to leave.':
   nano?'Press an alarm control. Set the FINDR practice PIN '+fixture.trainingPin+' with + and −. Press Next between digits, then the left key to accept. Press the alarm control again.':
@@ -80,6 +105,7 @@ export function addressableSession({id,board,signal,data,emit=()=>{}}){
   return v;
  }
  function sync(next){
+  syncFaults(next);
   const before=alarm;
   alarm=next.alarmId??null;
   const point=points.get(alarm);

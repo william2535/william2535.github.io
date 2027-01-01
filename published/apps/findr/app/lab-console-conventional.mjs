@@ -109,13 +109,19 @@ export function conventionalSession(model,board,emit){
  };
 }
 
+let profile;
+export function preload(){
+ if(!profile)profile=fetch(new URL('data/conventional-fire.json',import.meta.url))
+  .then(response=>{
+   if(!response.ok)throw Error('Conventional training profiles unavailable');
+   return response.json();
+  }).catch(error=>{profile=null;throw error});
+ return profile;
+}
 export async function createConsole({root,id,kit,board,signal,emit,css}){
  const sigma=id?id==='kentec-sigma-cp':!!kit.activeEol;
  const [data]=await Promise.all([
-  fetch(new URL('data/conventional-fire.json',import.meta.url)).then(response=>{
-   if(!response.ok)throw Error('Conventional training profiles unavailable');
-   return response.json();
-  }),css('conventional-fire.css'),css('lab-console-conventional.css')
+  preload(),css('conventional-fire.css'),css('lab-console-conventional.css')
  ]);
  const model=buildConventionalModel(data,sigma?'kentec-sigma-cp':'c-tec-cfp-standard');
  const panel=conventionalSession(model,board,emit);
@@ -226,7 +232,7 @@ export async function createConsole({root,id,kit,board,signal,emit,css}){
   if(adjust&&action==='focus-delay')root.querySelector('input')?.focus();
  });
  panel.sync(signal);render();
- return {guide,level:panel.level,disabled:panel.disabled,sounders:panel.sounders,
+ return {guide,level:panel.level,mount(){zoom='fit';render()},disabled:panel.disabled,sounders:panel.sounders,
   sync(nextSignal){panel.sync(nextSignal);render()},
   dispose(){controller.abort();hold=null;root.replaceChildren();root.classList.remove('lc-conventional')}
  };

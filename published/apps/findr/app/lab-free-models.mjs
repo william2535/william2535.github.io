@@ -1,7 +1,8 @@
 // Reuse the trainer meshes on the free practice board. Screw coordinates
 // and conductor entry points always undergo the same transform as the body.
 import {placeLid} from './lab-cover.mjs';
-import {mcpPinsFor,mcpBase,mcpFront,mcpTrim,placeTrim} from './lab-mcp.mjs';
+import {heatHead} from './lab-test-effects.mjs';
+import {mcpPinsFor,mcpBase,mcpFront,mcpTrim,placeTrim,mcpKey,placeKey} from './lab-mcp.mjs';
 import * as cfp from './lab-cfp.mjs';
 import * as sigma from './lab-sigma.mjs';
 import * as s4 from './lab-s4.mjs';
@@ -122,9 +123,14 @@ export function freeModels(gl,kit,alarm){
   else register(kit.pins.flat());
  }
 
- function draw(put,item,power,singlePanel){
+ function draw(put,item,power,singlePanel,animation){
   const {type,ghost=false,lift=0}=item;
-  const lit=!power?.booting&&power?.alarmId===item.id;
+  const keying=animation?.kind==='key',call=type==='mcp';
+  // Returning the operating element releases the call point. The
+  // panel may still be latched until the user operates its own Reset.
+  const lit=call&&power&&Object.hasOwn(power,'operated')?
+   (keying?animation.t<.6:power.operated===item.id):
+   !power?.booting&&power?.alarmId===item.id;
   if(type==='box')return [];
   const panel=type==='panel',s=panel?scale:1;
   const x=item.x+14*lift,y=item.y-25*lift,z=(panel?0:22)+65*lift;
@@ -165,12 +171,20 @@ export function freeModels(gl,kit,alarm){
    const address=kit.loop&&!kit.gent&&Number.isInteger(item.address)&&item.address>0&&item.address<=126?item.address:0;
    body+='-'+address;
    mesh(body,m=>detector.base(m,address));
-   mesh(front,m=>detector.head(m,lit));
+   const heat=item.sensor==='heat';
+   if(heat)front+='-heat';
+   mesh(front,m=>heat?heatHead(m,kit.gent,lit):detector.head(m,lit));
    points=fieldScrews(kit,false);
   }
   const mount=emit(body,x,y,z,s);
   const lid=placeLid(emit,front,mount,w/s,h/s,open);
-  if(type==='mcp'&&lid)placeTrim(emit,lid,kit);
+  if(call&&lid){
+   placeTrim(emit,lid,kit,keying?animation.t:0);
+   if(keying){
+    mesh('mcp-key',m=>mcpKey(m,kit));
+    placeKey(emit,lid,kit,animation.t);
+   }
+  }
   if(panel&&!alarm&&!kit.loop&&lid&&open===0)lamps(mesh,emit,lid,kit.activeEol,power,fire,faults);
   if(open>.5&&!alarm&&!kit.loop){
    for(const part of item.eols??[item.eol]){

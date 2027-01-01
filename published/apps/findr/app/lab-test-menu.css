@@ -1,0 +1,51 @@
+.pfboard dialog.pftestmenu{
+ width:min(410px,calc(100vw - 24px));max-width:100%;max-height:calc(100dvh - 26px);
+ margin:auto;padding:14px;overflow:auto;overscroll-behavior:contain;
+ background:#10161d;color:#f5f7fc;color-scheme:dark;border:1px solid #3b4754;border-radius:20px;
+ box-shadow:0 18px 56px #0009;font:500 14px/1.35 system-ui,sans-serif
+}
+.pfboard .pftestmenu::backdrop{background:#03060aa8;backdrop-filter:blur(4px)}
+.pfboard .pftestmenu header{display:flex;align-items:center;gap:10px;padding-bottom:14px}
+.pfboard .pftestmenu header>img,.pfboard .pftestmenu .ptbase{width:54px;height:54px;border-radius:12px}
+.pfboard .pftestmenu .ptbase{background:radial-gradient(circle,#495764 17%,#a5afba 18% 29%,#364452 30% 46%,#dae1e8 47% 57%,#9fa8b0 58% 61%,transparent 62%)}
+.pfboard .pftestmenu .ptheat{
+ flex:none;width:54px;height:54px;border-radius:50%;
+ background:radial-gradient(circle at 49% 83%,#942f2a 0 1px,#9ca3aa 1.2px 2px,transparent 2.4px),
+ radial-gradient(circle,#d48a56 0 1px,#684028 1.6px 2px,#30353a 2.5px 5px,#f4f3ec 5.8px 8px,transparent 8.4px 10px,#e7e7df 11px 12px,#dc862b 12.5px 13px,#f4f3ec 13.5px 20px,#b3b7b7 25px,#f4f3ec 26px),
+ repeating-conic-gradient(#f4f3ec 0 10deg,#30353a 11deg 45deg)
+}
+.pfboard .pftestmenu header b{display:block;font-size:clamp(15px,4.3vw,18px);letter-spacing:-.4px}
+.pfboard .pftestmenu header small{display:block;margin-top:2px;font-size:12px;color:#b7c5d1}
+.pfboard .pftestmenu button{
+ background:#1a222b;color:#f5f7fc;border:1px solid #3b4956;min-height:46px;
+ border-radius:12px;-webkit-tap-highlight-color:transparent
+}
+.pfboard .pftestmenu [data-test-close]{margin-left:auto;flex:none;width:40px;min-height:40px}
+.pfboard .pftestmenu .ptpair,.pfboard .pftestmenu .ptkeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pfboard .pftestmenu .ptpair button{flex-direction:column;gap:9px;padding:14px 4px;font-size:15px}
+.pfboard .pftestmenu .ptpair svg{width:27px;height:27px;color:#81cfff}
+.pfboard .pftestmenu [data-test-action=heat] svg{color:#ffad73}
+.pfboard .pftestmenu>[data-test-action]{width:100%;font-size:14px}
+.pfboard .pftestmenu [data-test-action=remove]{margin-top:8px;color:#d4dbe4;background:transparent}
+.pfboard .pftestmenu :is([data-test-action=operate],[data-test-action=refit]):enabled{background:var(--gold);color:#161609;border-color:transparent}
+.pfboard .pftestmenu .ptcaption{display:block;border-top:1px solid #2c3641;padding:12px 0 10px;font-size:14px}
+.pfboard .pftestmenu .ptkeys{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pfboard .pftestmenu [data-test-key]{flex-direction:column;padding:5px 4px 9px;gap:3px;min-width:0}
+.pfboard .pftestmenu .ptkeys img{display:block;width:100%;max-width:98px;height:auto;aspect-ratio:1;object-fit:contain;border-radius:8px}
+.pfboard .pftestmenu .ptkeys small{font-size:clamp(9px,2.8vw,11px);color:#bcc8d3;letter-spacing:-.2px}
+.pfboard .pftestmenu .ptwrong{border-color:#ff896c}
+.pfboard .pftestmenu .ptresult:not(:empty){margin-top:12px;color:#ffd289;font-size:13px}
+.pfboard .pftestmenu button:enabled:active,.wirelab .lftray.lfkeys button:enabled:active{border-color:var(--gold);background:#332d18}
+.pfboard .pftestmenu img,.wirelab .lftray.lfkeys img{pointer-events:none;-webkit-touch-callout:none}
+/* Keep all three keys legible at phone widths, even in a full-screen test. */
+.wirelab .lftray.lfkeys .lfpick img{display:block;width:62px;height:62px;object-fit:contain}
+@media(max-width:1120px){
+ .wirelab .lftray.lfkeys .lfpick{flex-direction:column;text-align:center;gap:2px;padding:5px 2px}
+ .wirelab .lftray.lfkeys .lfpick img{width:clamp(46px,13vw,64px);height:clamp(46px,13vw,64px)}
+ .wirelab .lftray.lfkeys .lfpick small{display:block;font-size:10px;letter-spacing:-.2px}
+ .wirelab .lftray.lfkeys .lfpick b{font-size:13px}
+}
+@media(max-height:680px){
+ .wirelab .lftray.lfkeys .lfpick img{width:40px;height:40px}
+ .wirelab .lftray.lfkeys .lfpick small{display:none}
+}

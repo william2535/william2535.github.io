@@ -83,6 +83,17 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
   const travel=Math.hypot(p.x-two.x,p.y-two.y);
   // Each touch arrives separately. Sample both once per frame and
   // ignore small changes in finger spacing during a slide.
+  // Focused parts are fixed on screen. A two-finger slide must not
+  // unlock them, even when one finger reports its new position first.
+  if(two.focusLock){
+   const delta=p.d-two.d;
+   if(!two.scaling&&Math.abs(delta)<Math.max(8,two.d*.05,travel*1.65))return;
+   two.scaling=true;
+   const z=bound(two.zoom*p.d/two.d);
+   if(z<two.zoom*.98)two.view.focusLock=null;
+   reframe(two.view,{...two,x:0,y:0},rect,0,0,z);
+   draw();return;
+  }
   if(Math.abs(p.d-two.d)>=Math.max(3,two.d*.018,travel*.35))two.scaling=true;
   reframe(two.view,two,rect,p.x,p.y,two.scaling?bound(two.zoom*p.d/two.d):two.zoom);
   draw();
@@ -128,11 +139,12 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
   if(!one.moved&&Math.hypot(dx,dy)<6)return;
   one.moved=true;
   if(one.move){
+   if(view.focusLock)return;
    reframe(view,{...start,x:0,y:0},rect,dx,dy,start.zoom);
   }else{
    // Keep the intermediate samples of a fast pen or finger stroke.
    const samples=one.drawing||one.action?.startsWith('socket')?e.getCoalescedEvents?.().map(position):null;
-   if(drag?.(one,x,y,samples)||flat())return;
+   if(drag?.(one,x,y,samples)||view.focusLock||flat())return;
    view.yaw=start.yaw+dx*speed;
    view.pitch=start.pitch-dy*speed;
   }
@@ -154,6 +166,10 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
  }
  function zoomBy(factor,x=0,y=0){
   const view=camera();
+  if(view.focusLock){
+   x=y=0;
+   if(factor<1)view.focusLock=null;
+  }
   reframe(view,{...view,x,y},canvas.getBoundingClientRect(),x,y,bound(view.zoom*factor));
  }
  function scroll(e){
