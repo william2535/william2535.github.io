@@ -1220,7 +1220,7 @@ function acc161Fascia(){
  </div></div><div class="lcd" role="status" aria-label="FINDR practice playback status"></div><ul class="leds" hidden></ul>`;
 }
 function acc161Screen(s){
- const mark=s.screen==='history'?`Zone ${s.zone} · ${s.index+1}/${s.total}`:s.screen==='done'?'Two end beeps':'0 Log starts playback';
+ const mark=s.screen==='history'?s.lines[1]:s.screen==='done'?'Two end beeps':'0 Log starts playback';
  return `<small>FINDR playback status</small><strong>${esc(s.title)}</strong><div aria-current="true">${esc(mark)}</div><div class="acc161-pulse" aria-hidden="true">${'● '.repeat(s.pulse)}</div>`;
 }
 
@@ -1287,7 +1287,7 @@ function rad157Screen(s){
 function aba156Fascia(){
  const k=(id,label,aria=label)=>`<button type="button" data-key="${id}" aria-label="${aria}">${label}</button>`;
  return `<div class="aba156-case"><div class="aba156-left"><div class="aba156-stripe" aria-hidden="true"></div><div class="aba156-bezel"><div class="lcd" role="status" aria-label="Abacus LCD practice display"></div></div><div class="aba156-markers" aria-hidden="true"><span>!</span><span>!</span></div></div>
- <div class="aba156-keys">${Array.from({length:9},(_,i)=>[1,3].includes(i+1)?k(String(i+1),i+1,String(i+1)):`<span aria-hidden="true">${i+1}</span>`).join('')}${k('no','NO')}${k('esc','0<small>ESC</small>','0 / ESC')}${k('yes','YES<small>PART</small>','YES / PART')}</div><ul class="leds" hidden></ul></div>`;
+ <div class="aba156-keys">${Array.from({length:9},(_,i)=>k(String(i+1),i+1,String(i+1))).join('')}${k('no','NO')}${k('esc','0<small>ESC</small>','0 / ESC')}${k('yes','YES<small>PART</small>','YES / PART')}</div><ul class="leds" hidden></ul></div>`;
 }
 function aba156Screen(s){
  return s.lines.map((x,i)=>`<div${i===(s.screen==='menu'?1:s.description?1:0)?' aria-current="true"':''}>${esc(x)}</div>`).join('');
@@ -2606,7 +2606,7 @@ function ts510Fascia(){
 function sterlingFascia() {
   const key = (id, label, hint = '', inactive = false) => `<button type="button" data-key="${id}"${inactive?' aria-disabled="true" tabindex="-1"':''} aria-label="${esc(hint || label)}">${esc(label)}</button>`;
   const digits = ['ABC','DEF','GHI','JKL','MNO','PQR','STU','VWX','YZ','SPACE'];
-  const number = n => `<div>${key('inert-'+n,''+n,'Display-only number '+n,true)}<small aria-hidden="true">${digits[(n+9)%10]}</small></div>`;
+  const number = n => `<div>${n===2?key('2','2','2: Event log after FUNC'):key('inert-'+n,''+n,'Display-only number '+n,true)}<small aria-hidden="true">${digits[(n+9)%10]}</small></div>`;
   return `<div class="sl10-shell" tabindex="0" aria-label="Sterling 10 legacy LCD remote">
     <div class="sl10-bezel"><div class="lcd sl10-lcd" role="status" aria-live="polite" aria-atomic="true"></div><b>STERLING</b></div>
     <div id="sl10-keys" class="sl10-keys" role="group" aria-label="Sterling keypad controls">
@@ -2992,7 +2992,8 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       ${emin ? `<details class="mx-map" open><summary>EURO mini area walk test</summary><ul class="mx-tree">
         <li>Standard or Manager can open Walk Test. Select A–D, press YES, then trigger all the fictional detectors selected for that area. The test completes automatically.</li>
         <li>Reset Demo restarts the fictional quiz at any time. This is not a claim about a separate physical cancellation shortcut.</li></ul></details>` : ''}
-      ${sl10 ? `<details class="mx-map" open><summary>Sterling 10 LCD walk test</summary><ul class="mx-tree">
+      ${sl10 ? `<details class="mx-map" open><summary>Sterling 10 LCD history and walk test</summary><ul class="mx-tree">
+        <li>Press FUNC then 2 for history. ▲ goes older, ▼ goes newer. FUNC returns to status. After unsetting a walk test, check the log for the front door.</li>
         <li>Master and Engineer can enter via FUNC and the down arrow to WALK TEST. Choose the fictional set and use the local practice control to finish its countdown.</li>
         <li>The fictional Unset action ends the test, matching the older LCD guide. No credentials, real arming, alarm sound, or ICON controls.</li></ul></details>` : ''}
       ${r8p || vr8 ? `<details class="mx-map" open><summary>Fictional LED walk test</summary><ul class="mx-tree">
@@ -3274,7 +3275,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       const panel=content.querySelector('.acc161-unit');
       panel.querySelector('[data-key="0"]').setAttribute('aria-disabled',String(screen.screen==='history'));
       for(const led of panel.querySelectorAll('[data-zone]')){
-        if(Number(led.dataset.zone)===screen.zone)led.setAttribute('aria-current','true');
+        if(screen.zones.includes(Number(led.dataset.zone)))led.setAttribute('aria-current','true');
         else led.removeAttribute('aria-current');
       }
     }
@@ -4528,8 +4529,8 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(sl10)content.querySelector('.sl10-shell').addEventListener('keydown',event=>{
-    if(event.altKey||event.ctrlKey||event.metaKey)return;
-    const key={ArrowUp:'up',ArrowDown:'down',Escape:'func'}[event.key];
+    if(event.repeat||event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
+    const key={ArrowUp:'up',ArrowDown:'down',Enter:'func','2':'2',Escape:'func'}[event.key];
     if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(emin)content.querySelector('.emin-shell').addEventListener('keydown',event=>{

@@ -1,5 +1,5 @@
 const guide='https://www.ukwatchsecurity.co.uk/engineer-manuals/Manuals/Ademco%20Accord%20Installation%20.pdf';
-const records=Object.freeze([3,3,1,7,2,2,5,4,8,3,1,4,5,5,7,2]);
+const records=Object.freeze([3,3,1,'PA',2,2,5,4,8,3,1,4,5,5,7,2]);
 const initialState=()=>({screen:'ready',index:-1});
 function press(s,key){
  if(key==='0'&&s.screen!=='history')return {screen:'history',index:0};
@@ -10,7 +10,10 @@ function view(s){
  const zone=records[s.index]??null;
  const title=s.screen==='ready'?'Zone log':s.screen==='history'?'Sample zone history':'End of sample log';
  const pulse=s.screen==='history'?1:s.screen==='done'?2:0;
- return {...s,title,zone,pulse,total:records.length,lines:[title,zone?`Zone ${zone} · ${s.index+1}/${records.length}`:pulse===2?'Two confirmation beeps (shown visually)':'0 Log starts playback'],note:'A sample User session is already open. The keypad advances newest-first. Lights and on-screen pulse marks represent the beeps, so the exercise works without sound.'};
+ // Issue B, printed p. 26. A recorded keypad PA lights every zone.
+ const zones=zone==='PA'?[1,2,3,4,5,6,7,8]:zone?[zone]:[];
+ const label=zone==='PA'?'Keypad panic · all zones':'Zone '+zone;
+ return {...s,title,zone,zones,pulse,total:records.length,lines:[title,zone?`${label} · ${s.index+1}/${records.length}`:pulse===2?'Two confirmation beeps (shown visually)':'0 Log starts playback'],note:'A sample User session is already open. The keypad advances newest-first. Lights and on-screen pulse marks represent the beeps, so the exercise works without sound.'};
 }
 export const trainer={
  id:'ademco-accord-led-log',menuMapId:'ademco-accord-led-log',title:'Ademco Accord (LED keypad)',category:'Intruder',packId:'ademco-security',

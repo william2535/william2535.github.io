@@ -1,6 +1,6 @@
 // Pyronix Sterling 10 LCD user guide RINS211-4, PDF p. 2.
 // Demonstration snapshots only: the switches below belong to FINDR,
-// not to the panel. The keypad's command sequences are not modelled.
+// not to the panel. Event history follows RINS211-4 printed p. 5.
 const faults = Object.freeze({
   bell: Object.freeze({name: 'Bell fuse failure', teaching: 'The recorded fault refers to the bell circuit fuse.'}),
   auxiliary: Object.freeze({name: 'Auxiliary fuse failure', teaching: 'This is separate from the bell circuit fuse fault.'}),
@@ -30,6 +30,7 @@ const controls = Object.freeze([
   Object.freeze({id: 'down', label: 'Down: newer entry'}),
   Object.freeze({id: 'func', label: 'FUNC / ENTER: close event log'}),
   Object.freeze({id: 'cover', label: 'Keypad cover'}),
+  Object.freeze({id: '2', label: '2 · Event log after FUNC'}),
   ...Object.entries(faults).map(([id, fault]) => Object.freeze({
     id: `show-${id}`, label: `Demo: ${fault.name}`, demo: true,
   })),
@@ -45,10 +46,20 @@ function press(state, key) {
   if(role&&role.id!==state.role)return {...initialState(role.id),covered:state.covered};
   if(!controlAvailable(state,key))return state;
   if(key==='demo-sterling-arm')return {...state,screen:'walk-live',triggered:false};
-  if(key==='demo-sterling-zone')return {...state,triggered:!state.triggered};
+  if(key==='demo-sterling-zone'){
+    if(state.triggered)return {...state,triggered:false};
+    const entry={title:'WALK TEST SET '+sets[state.profile],detail:'F DOOR'};
+    return {...state,triggered:true,entries:[entry,...(state.entries??history)].slice(0,100)};
+  }
   if(key==='demo-sterling-unset')return {...state,screen:'status',triggered:false};
+  if(!state.covered){
+    if(state.screen==='status'&&key==='func')return {...state,screen:canWalk(state)?'test-menu':'log-choice'};
+    if(['test-menu','log-choice'].includes(state.screen)){
+      if(key==='2')return {...state,screen:'log',index:0};
+      if(key==='func')return {...state,screen:'status'};
+    }
+  }
   if(!state.covered&&canWalk(state)){
-    if(state.screen==='status'&&key==='func')return {...state,screen:'test-menu'};
     if(state.screen==='test-menu'&&(key==='down'||key==='up'))return {...state,screen:'walk-menu'};
     if(state.screen==='walk-menu'&&key==='func')return {...state,screen:'test-set',profile:0};
     if(state.screen==='test-set'){
@@ -62,7 +73,7 @@ function press(state, key) {
   if (state.screen === 'log' && !state.covered) {
     if (key === 'func') return {...state, screen: 'status'};
     if (key === 'up' || key === 'down') {
-      const index = Math.max(0, Math.min(history.length - 1, state.index + (key === 'up' ? 1 : -1)));
+      const index = Math.max(0, Math.min((state.entries??history).length - 1, state.index + (key === 'up' ? 1 : -1)));
       return index === state.index ? state : {...state, index};
     }
   }
@@ -75,24 +86,27 @@ function press(state, key) {
 
 function view(state) {
   const test={
-    'test-menu':['USER MENU','▼ Select Walk Test'],
+    'test-menu':['2 EVENT LOG','▼ WALK TEST'],
+    'log-choice':['USER MENU','2 EVENT LOG'],
     'walk-menu':['WALK TEST','FUNC to select'],
     'test-set':['WALK TEST','SET '+sets[state.profile]],
     'test-authorised':['WALK TEST','DEMO SET '+sets[state.profile]],
     'walk-live':['SYSTEM ARMED',state.triggered?'F DOOR':'WALK TEST · SET '+sets[state.profile]],
   }[state.screen];
+  if(test&&['test-menu','log-choice'].includes(state.screen))return {title:'User menu',display:test,lines:test,current:test.join(' · '),note:'Press 2 to read the log or FUNC to return.'};
   if(test)return {title:'Fictional walk test',display:test,lines:test,current:test[1],
       note:state.screen==='walk-live'?'Use the fictional trigger and Unset scenario buttons. Unsetting clears the test. Nothing affects a real alarm.':'Master/Engineer exercise only. A FINDR button represents authorised countdown completion without credentials.'};
 
   const fault = state.fault && faults[state.fault];
   const note = 'Text and context represent an LCD training snapshot, not a live connection. This model is the LCD version, not the separate ICON keypad. No fault tone is played.';
   if (state.screen === 'log') {
-    const entry = history[state.index];
+    const entries=state.entries??history;
+    const entry = entries[state.index];
     return {
       title: 'Read-only event log',
       lines: [entry.title, entry.detail],
       display: [entry.title, entry.detail],
-      current: `Entry ${state.index + 1} of ${history.length}: ${entry.title}, ${entry.detail.replace(/ +/g, ' ')}`,
+      current: `Entry ${state.index + 1} of ${entries.length}: ${entry.title}, ${entry.detail.replace(/ +/g, ' ')}`,
       note: 'Fictional history. Up is older; Down is newer. FUNC / ENTER returns to status.',
     };
   }
@@ -134,7 +148,7 @@ export const trainer = Object.freeze({
     Object.freeze({label:'Practise and clear a fictional LCD walk test',description:'In Master or Engineer mode use FUNC, then scroll to Walk Test. Choose a demo set and complete the fictional countdown with the FINDR button. Use Unset This Fictional Test to end.',pdfPage:3}),
     Object.freeze({
       label: 'Read the latest event and scroll back',
-      description: 'Open the practice log. Up selects the previous entry; Down moves toward the latest entry. FUNC / ENTER leaves the exercise.',
+      description: 'Press FUNC then 2. Up selects an older entry and Down moves towards the latest. FUNC / ENTER leaves the log.',
       pdfPage: 4,
     }),
     Object.freeze({
