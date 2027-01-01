@@ -266,7 +266,7 @@ export function makeSecurityScene(canvas,kit){
    width*=1-.56*f;height*=1-.56*f;
    x+=f*(rig.zoomPoint.x-x);cy+=f*(rig.zoomPoint.y-cy);
   }
-  const cam={board:slab,width:width/view.zoom,height:height/view.zoom,x:x+view.dx,y:cy+view.dy,yaw:view.yaw,pitch:view.pitch};
+  const cam={board:slab,width:width/view.zoom,height:height/view.zoom,x,y:cy,dx:view.dx,dy:view.dy,yaw:view.yaw,pitch:view.pitch};
   const result=gl.draw(items,cam);if(!result)return;
   const {project,scale}=result;
   const pos=point=>{const [x,y]=project(point);return {x,y}};

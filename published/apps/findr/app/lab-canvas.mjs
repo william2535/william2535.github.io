@@ -6,10 +6,10 @@ import {geometry} from './lab-mesh.mjs';
 // Reconstruct world height from each visible device pixel. Project it
 // onto the wood with the same oblique light as the GPU. This keeps
 // shadows attached to the board as the camera orbits.
-function cast(depth,shadow,W,H,s,cs,sn,cp,sp){
+function cast(depth,shadow,W,H,s,cs,sn,cp,sp,centerX,centerY){
  const u=(.34*cs-sn)*s,v=(.49*cp+sp*(.34*sn+cs))*s;
  for(let j=0;j<H;j++){
-  const start=1-(sn*W*.5+(j-H*.5)*cs*sp)/s;
+  const start=1-(sn*centerX+(j-centerY)*cs*sp)/s;
   for(let i=0;i<W;i++){
    const z=depth[j*W+i];
    if(z<=-1e6)continue;
@@ -33,7 +33,7 @@ export function canvas3D(canvas){
   const w=view.displayWidth??canvas.clientWidth,h=view.displayHeight??canvas.clientHeight;
   if(!w||!h)return;
   const wood=isWood(canvas);
-  const {x=0,y=0,width,height,yaw=0,pitch=.4}=view;
+  const {x=0,y=0,dx=0,dy=0,width,height,yaw=0,pitch=.4}=view;
   const scale=Math.min(w/width,h/height);
   // Bound work and memory on phones. Supersample smaller boards for fine labels.
   const d=Math.min(2,Math.sqrt(1140000/(w*h))),s=scale*d;
@@ -45,7 +45,8 @@ export function canvas3D(canvas){
    shadow=new Uint8Array(W*H);
   }
   const cs=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-  const project=([X,Y,Z=0])=>[w*.5+scale*((X-x)*cs+Z*sn),h*.5+scale*((Y-y)*cp+sp*((X-x)*sn-Z*cs))];
+  const centerX=W*.5+dx*d,centerY=H*.5+dy*d;
+  const project=([X,Y,Z=0])=>[w*.5+dx+scale*((X-x)*cs+Z*sn),h*.5+dy+scale*((Y-y)*cp+sp*((X-x)*sn-Z*cs))];
   const B=img.data;
   B.fill(0);depth.fill(-1e6);if(wood)shadow.fill(0);
   const letters=[];
@@ -56,7 +57,7 @@ export function canvas3D(canvas){
   for(const instance of wood?[...items,box.screws,box.plate]:items){
    const {key,x:ox=0,y:oy=0,z:oz=0,scale:k=1,angle=0,tilt=0,clip,finish=0}=instance;
    const ply=finish===-2;
-   if(ply&&!back)cast(depth,shadow,W,H,s,cs,sn,cp,sp);
+   if(ply&&!back)cast(depth,shadow,W,H,s,cs,sn,cp,sp,centerX,centerY);
    const {data:v,labels}=parts.get(key);
    const co=Math.cos(angle),si=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
    const X=ox-x,Y=oy-y;
@@ -69,8 +70,8 @@ export function canvas3D(canvas){
      const u=v[p]*ct-v[p+2]*st;
      const a=X+k*(u*co-v[p+1]*si),b=Y+k*(u*si+v[p+1]*co),c=oz+k*(v[p]*st+v[p+2]*ct);
      const z=cs*c-sn*a;
-     corners[q]=W*.5+s*(a*cs+c*sn);
-     corners[q+1]=H*.5+s*(b*cp-z*sp);
+     corners[q]=centerX+s*(a*cs+c*sn);
+     corners[q+1]=centerY+s*(b*cp-z*sp);
      corners[q+2]=b*sp+z*cp;
      const normal=v[p+3]*ct-v[p+5]*st;
      const nx=normal*co-v[p+4]*si,ny=normal*si+v[p+4]*co,nz=v[p+3]*st+v[p+5]*ct;
@@ -125,7 +126,7 @@ export function canvas3D(canvas){
     if(l.x<left||l.x>right||l.y<top||l.y>bottom||l.h*k*s<2)continue;
     const u=l.x*ct-l.z*st,h=oz+k*(l.x*st+l.z*ct);
     const a=X+k*(u*co-l.y*si),b=Y+k*(u*si+l.y*co),z=cs*h-sn*a;
-    letters.push([l,W*.5+s*(a*cs+h*sn),H*.5+s*(b*cp-z*sp),b*sp+z*cp,k*s,angle,tilt]);
+    letters.push([l,centerX+s*(a*cs+h*sn),centerY+s*(b*cp-z*sp),b*sp+z*cp,k*s,angle,tilt]);
    }
   }
   ctx.putImageData(img,0,0);

@@ -10,6 +10,7 @@ uniform vec4 model;
 uniform vec4 rot;
 uniform vec4 cam;
 uniform vec4 viewport;
+uniform vec2 slide;
 uniform vec4 light;
 uniform bool shadowPass;
 out vec3 c,n,p,shadow;
@@ -30,7 +31,7 @@ void main(){
  vec3 q=p-vec3(viewport.xy,0.);
  vec2 xz=mat2(cam.x,-cam.y,cam.y,cam.x)*q.xz;
  vec2 yz=mat2(cam.z,cam.w,-cam.w,cam.z)*vec2(q.y,xz.y);
- gl_Position=vec4(xz.x*viewport.z,-yz.x*viewport.w,-yz.y/1600.,1.);
+ gl_Position=vec4(xz.x*viewport.z+slide.x,-yz.x*viewport.w-slide.y,-yz.y/1600.,1.);
 }`;
 const frag=`#version 300 es
 precision highp float;
@@ -100,7 +101,7 @@ export function view3D(canvas){
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);
- const uni=Object.fromEntries('cam clipBox model viewport light rot labels depthMap shadowPass material texel board'.split(' ').map(k=>[k,gl.getUniformLocation(program,k)]));
+ const uni=Object.fromEntries('cam clipBox model viewport slide light rot labels depthMap shadowPass material texel board'.split(' ').map(k=>[k,gl.getUniformLocation(program,k)]));
  const shadow=gl.createTexture(),fbo=gl.createFramebuffer(),size=1536;
  const bind=t=>gl.bindTexture(gl.TEXTURE_2D,t);
  function texture(t,mode=gl.LINEAR){
@@ -165,9 +166,10 @@ export function view3D(canvas){
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
   const wood=isWood(canvas);
   if(wood)bindBoard();
-  const {yaw=0,pitch=.4,x=0,y=0,width,height}=cam;
+  const {yaw=0,pitch=.4,x=0,y=0,dx=0,dy=0,width,height}=cam;
   const scale=Math.min(w/width,h/height),cs=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-  const span=Math.max(width,height)*1.25;
+  const span=Math.max(width,height,cam.board?.width||0,cam.board?.height||0)*1.25;
+  gl.uniform2f(uni.slide,2*dx/w,2*dy/h);
   gl.uniform4f(uni.cam,cs,sn,cp,sp);gl.uniform4f(uni.viewport,x,y,2*scale/w,2*scale/h);
   gl.uniform4f(uni.light,x,y,1/span,1/span);
   let sceneItems=items;
@@ -202,7 +204,7 @@ export function view3D(canvas){
   gl.bindVertexArray(null);
   function project([X,Y,Z=0]){
    X-=x;Y-=y;
-   return [w/2+scale*(X*cs+Z*sn),h/2+scale*(Y*cp+sp*(sn*X-cs*Z))];
+   return [w/2+dx+scale*(X*cs+Z*sn),h/2+dy+scale*(Y*cp+sp*(sn*X-cs*Z))];
   }
   return {project,scale};
  }

@@ -1,4 +1,5 @@
-import {boardControls,isWood,dragPans,panDelta} from './lab-surface.mjs';
+import {boardControls,isWood} from './lab-surface.mjs';
+import {boardGestures,gestureHint} from './lab-gestures.mjs';
 import {buildController,routeControls,boardLayer,workModes} from './lab-install.mjs';
 import {panelChooser} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
@@ -20,7 +21,8 @@ const btn=(id,label,cls='',off=false,attrs='')=>`<button type="button" data-lab=
 const tool=(id,k,label)=>btn(id,icon(k),'lsq',false,`aria-label="${label}" title="${label}"`);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const colour=leads.map(lead=>lead.index);
-const camera=mode=>({yaw:mode==='setup'?-.075:0,pitch:['setup','place','heads','test'].includes(mode)?.34:.16,zoom:1,dx:0,dy:0});
+const flatStages=new Set(['place',...workModes,'wire','eol','heads']);
+const camera=mode=>({yaw:mode==='setup'?-.075:0,pitch:flatStages.has(mode)?0:['setup','test'].includes(mode)?.34:.16,zoom:1,dx:0,dy:0});
 const next=(label,disabled=false)=>btn('next',label+icon('next'),'lgo',disabled);
 const info=(title,detail,ok=null)=>({title,detail,ok});
 const num=n=>String(n).padStart(2,'0');
@@ -129,12 +131,15 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  try{renderer=makeScene(canvas,kit)}catch(err){
   console.error(err);root.innerHTML='<h2>Wiring Lab</h2><p>The 3D board could not start. Try reloading or use the drawings.</p><a href="#downloads/wiring">View wiring pictures</a>';return ()=>{};
  }
- dialog.insertAdjacentHTML('beforeend',`<h3>${mcpName(kit)}</h3>
+ dialog.insertAdjacentHTML('beforeend',`<h3>Moving the board</h3>
+  <p>${gestureHint()}. The view stays flat when fitting cables and connecting terminals.</p>
+  <h3>${mcpName(kit)}</h3>
   <p>Manual call point · ${keyName(kit)}. Match the incoming and outgoing pair. The terminal view is simplified for practice. ${loop?'The address is preset.':'This example uses a resistor-equipped call point before the final diode base.'} Press the face to test, release the element with its key, then reset the simulation.</p>
   ${mcpSource(kit)}`);
  const vapour=smokeLayer(stage,kit.gent);
- let geo,gesture,raf,disposed=false,blinkTimer;
+ let geo,raf,disposed=false,blinkTimer;
  const wrap=$('.wirelab'),lidButton=$('[data-lab=lid]'),detailButton=$('[data-lab=panel-view]');
+ const flat=()=>flatStages.has(state.mode)&&state.inspection!=='panel'&&!state.showAll;
  const controller=buildController(state,()=>geo,mode,update,animate);
  const surface=boardControls(wrap);
  state.wood=isWood(wrap);
@@ -352,7 +357,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   const reset=btn('restart','New circuit','lsub');
   $('.lfoot').innerHTML=`${setup||study?btn('guided',guided?'✓ Guided':'Try alone','lsub',false,'aria-pressed="'+guided+'"'):wire||cap||heads?btn('undo',icon('undo')+' Undo','lsub',!z.canUndo):reset}
    ${wire||cap?btn('hint','Hint','lsub',showAll||(wire?z.done(leg):!!z.eol))+btn('overview',showAll?'Close-up':loop?'Whole loop':'Whole zone','lsub'):study?btn('kit','Edit kit','lsub'):''}
-   <span class="lspacer"></span><span class="linstruction">${setup?'Drag to rotate · Pinch to zoom':study?kit.gent?'Brown line · Blue 0V · Detector pair only':'Brown + · Blue − · Detector pair only':test?'Simulated indications':'Training only · '+z.misses+' '+(z.misses===1?'retry':'retries')}</span>
+   <span class="lspacer"></span><span class="linstruction">${setup?gestureHint():study?kit.gent?'Brown line · Blue 0V · Detector pair only':'Brown + · Blue − · Detector pair only':test?'Simulated indications':'Training only · '+z.misses+' '+(z.misses===1?'retry':'retries')}</span>
    ${wire||cap||heads?reset:''}`;
   if(work)$('.lfoot').innerHTML=install.foot;
   if(placing){
@@ -362,6 +367,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   }
   if(study)$('.lfoot').innerHTML=btn('back','Full circuit','lsub')+(detail?btn('study','See all wiring','lsub'):'');
   if(setup)$('.lfoot').insertAdjacentHTML('beforeend','<span class="lfmode">'+(state.wood?'Wood · First fix':'Black · 360°')+'</span>');
+  wrap.dataset.camera=flat()?'flat':'orbit';
   wrap.dataset.step=m;
   paint();
  }
@@ -452,7 +458,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   else if(m==='heads'&&z.heads.size===z.count)mode('test');
  }
  function click(e){
-  const el=e.target.closest('button,[data-head]');if(!el||el.disabled)return;
+  const el=e.target.closest('button,[data-head]');if(!el||el.disabled||e.detail>0&&targets.contains(el))return;
   if(state.animation){
    const k=el.dataset.lab;
    if(state.animation.kind!=='smoke')return;
@@ -503,7 +509,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    place('example');mode('setup',0);
   }
   if(k==='fit')state.view=camera(m);
-  if(k==='plus'||k==='minus')zoomBy(k==='plus'?1.28:1/1.28);
+  if(k==='plus'||k==='minus')gestures.zoomBy(k==='plus'?1.28:1/1.28);
   if(k==='overview'&&m==='wire'){controller.stage('terminate');update();return}
   if(k==='overview'){
    state.showAll=!state.showAll;state.view=camera(m);z.clear();state.feedback=null;
@@ -528,96 +534,56 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(k==='remove'){state.action=state.action==='smoke'?'remove':'smoke';state.inspection='all';state.view=camera(m)}
   update();
  }
- function zoomBy(delta){
-  const v=state.view;
-  v.zoom=clamp(v.zoom*delta,state.wood?.45:1,4.5);if(v.zoom<=1)v.dx=v.dy=0;
- }
- const pointer=e=>{const r=stage.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
  function nearest(x,y){
   return geo.targets.map(q=>({q,d:Math.hypot(q.x-x,q.y-y)})).filter(q=>q.d<=Math.max(14,q.q.r*1.4)).sort((a,b)=>a.d-b.d)[0]?.q;
  }
- const line=$('.ldrag path'),fingers=new Map();
- const span=()=>{const [[x,y],[u,v]]=[...fingers.values()];return Math.hypot(u-x,v-y)||1};
- stage.onpointerdown=e=>{
-  if(!geo||state.animation||e.target.closest('.lcamera')||e.button!==0)return;
-  const [x,y]=pointer(e);fingers.set(e.pointerId,[x,y]);
-  stage.setPointerCapture(e.pointerId);
-  if(fingers.size>=2){gesture={pinch:span(),zoom:state.view.zoom};line.removeAttribute('d');return}
-  const id=Number(e.target.closest('[data-head]')?.dataset.head)||0;
-  const action=e.target.closest('[data-board]')?.dataset.board;
-  const slot=e.target.closest('[data-lab^=slot]')?.dataset.lab;
-  gesture={x,y,from:nearest(x,y),action,slot,id,v:{...state.view}};
- };
- stage.onpointermove=e=>{
-  if(!gesture||!fingers.has(e.pointerId)){
-   if(!gesture&&geo?.facing&&state.mode==='fix'&&state.job.draft&&e.pointerType==='mouse'){
-    state.cursor=controller.point(...pointer(e));paint();
-   }
-   return;
-  }
-  const [x,y]=pointer(e);fingers.set(e.pointerId,[x,y]);
-  if(gesture.pinch){
-   if(fingers.size===2){state.view.zoom=clamp(gesture.zoom*span()/gesture.pinch,state.wood?.45:1,4.5);paint()}
-   return;
-  }
-  const {from,v}=gesture,dx=x-gesture.x,dy=y-gesture.y;
-  if(!gesture.moved&&Math.hypot(dx,dy)<6)return;
-  gesture.moved=true;
-  if(state.mode==='fix'&&geo.facing&&(gesture.action?.startsWith('socket')||state.job.draft&&!dragPans(wrap))){
-   if(!state.job.draft)controller.hit(gesture.action);
-   gesture.drawing=true;
-   state.cursor=controller.point(x,y);paint();return;
-  }
-  if(from){
+ const line=$('.ldrag path');
+ const gestures=boardGestures(stage,{
+  camera:()=>state.view,draw:paint,enabled:()=>!!geo&&!state.animation,flat,speed:.011,
+  minZoom:()=>state.wood?.45:1,maxZoom:4.5,
+  begin(e,x,y){
+   return {from:nearest(x,y),action:e.target.closest('[data-board]')?.dataset.board,
+    slot:e.target.closest('[data-lab^=slot]')?.dataset.lab,
+    id:Number(e.target.closest('[data-head]')?.dataset.head)||0};
+  },
+  hover(x,y){
+   if(geo.facing&&state.mode==='fix'&&state.job.draft){state.cursor=controller.point(x,y);paint()}
+  },
+  cancel(g){line.removeAttribute('d');controller.abortDrag(g)},
+  drag(g,x,y){
+   if(controller.dragCable(g,x,y)){paint();return true}
+   const {from}=g;
+   if(!from)return false;
    const k=from.p[1];
    const conductor=/^(plus|backPlus|twoPlus|in2?|out2?)$/.test(k)?0:/^(minus|backMinus|twoMinus|com2?)$/.test(k)?1:-1;
    line.style.stroke=state.mode==='wire'&&conductor>=0?colour[conductor]:'';
    const end=nearest(x,y);
-   line.setAttribute('d',`M${from.x} ${from.y} Q${(from.x+x)/2} ${(from.y+y)/2+25} ${end?.x??x} ${end?.y??y}`);return;
+   line.setAttribute('d',`M${from.x} ${from.y} Q${(from.x+x)/2} ${(from.y+y)/2+25} ${end?.x??x} ${end?.y??y}`);
+   return true;
+  },
+  finish(g,x,y){
+   line.removeAttribute('d');
+   if(g.drawing)return controller.dropCable(x,y);
+   if(g.moved&&g.from){
+    const end=nearest(x,y);
+    if(!end||end.id===g.from.id)return;
+    const {zone:z,leg}=state;z.clear();
+    const res=z.pick(leg,g.from.p);
+    if(z.first)pick(end.p);else{state.feedback=res;update()}
+   }else if(!g.moved){
+    if(g.slot){
+     if(state.mode==='place')place(g.slot);
+     else if(state.mode==='setup')state.selected=Number(g.slot.slice(4));
+     update();
+    }else if(g.from)pick(g.from.p);else if(g.id)seat(g.id);
+    else controller.hit(g.action,x,y);
+   }
   }
-  if(dragPans(wrap)){
-   const [du,dv]=panDelta(wrap,v,dx,dy,geo.scale);
-   state.view.dx=v.dx-du;state.view.dy=v.dy-dv;
-  }else{
-   state.view.yaw=v.yaw+dx*.011;
-   state.view.pitch=v.pitch-dy*.011;
-  }
-  paint();
- };
- stage.onpointerup=e=>{
-  if(!fingers.delete(e.pointerId)||!gesture)return;
-  const g=gesture;if(!fingers.size)gesture=null;
-  line.removeAttribute('d');if(g.pinch||state.animation)return;
-  if(g.drawing){
-   const [x,y]=pointer(e);
-   if(!state.job?.draft)return;
-   const {index,reverse}=state.job.draft;
-   const endpoint=state.job.board.legs[index][reverse?'from':'to'];
-   const [u,v]=geo.project([...endpoint,4]);
-   controller.hit(Math.hypot(x-u,y-v)<29?'socket-'+index+'-'+Number(!reverse):null,x,y);
-   return;
-  }
-  if(g.moved&&g.from){
-   const end=nearest(...pointer(e));
-   if(!end||end.id===g.from.id)return;
-   const {zone:z,leg}=state;z.clear();
-   const res=z.pick(leg,g.from.p);
-   if(z.first)pick(end.p);else{state.feedback=res;update()}
-  }else if(!g.moved){
-   if(g.slot){
-    if(state.mode==='place')place(g.slot);
-    else if(state.mode==='setup')state.selected=Number(g.slot.slice(4));
-    update();
-   }else if(g.from)pick(g.from.p);else if(g.id)seat(g.id);
-   else controller.hit(g.action,...pointer(e));
-  }
- };
- stage.onpointercancel=()=>{gesture=null;state.cursor=null;line.removeAttribute('d');fingers.clear()};
- stage.onpointerleave=()=>{if(!gesture&&state.cursor){state.cursor=null;paint()}};
- stage.onwheel=e=>{e.preventDefault();if(state.animation)return;zoomBy(e.deltaY<0?1.13:1/1.13);paint()};
+ });
+ stage.onpointerleave=()=>{if(state.cursor){state.cursor=null;paint()}};
  root.addEventListener('click',click);
  const resize=new ResizeObserver(paint);resize.observe(stage);
  blinkTimer=setInterval(()=>{if(state.zone.removed&&!state.animation){state.blink=!state.blink;paint()}},540);
  update();
- return ()=>{disposed=true;wrap.removeEventListener('boardchange',changeBoard);surface();resetCovers();lid.dispose();clearInterval(blinkTimer);cancelAnimationFrame(raf);vapour(null);resize.disconnect();root.removeEventListener('click',click);renderer.dispose()};
+ return ()=>{disposed=true;gestures.dispose();wrap.removeEventListener('boardchange',changeBoard);surface();resetCovers();lid.dispose();clearInterval(blinkTimer);cancelAnimationFrame(raf);vapour(null);resize.disconnect();root.removeEventListener('click',click);renderer.dispose()};
 }

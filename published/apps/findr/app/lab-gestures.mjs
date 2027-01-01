@@ -1,0 +1,123 @@
+// A screen-space anchor stays under the fingers even if the board is
+// upside down or viewed exactly edge-on.
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+export function reframe(view,start,rect,x,y,zoom){
+ const ratio=zoom/start.zoom;
+ const limit=(v,size)=>clamp(v,-size*Math.max(.33,zoom*.5),size*Math.max(.33,zoom*.5));
+ view.dx=limit(x-(start.x-start.dx)*ratio,rect.width);
+ view.dy=limit(y-(start.y-start.dy)*ratio,rect.height);
+ view.zoom=zoom;
+}
+
+export const gestureHint=()=>matchMedia('(pointer:coarse)').matches
+ ?'One finger to rotate · Two to move · Pinch to zoom'
+ :'Drag to rotate · Shift + drag to move · Scroll to zoom';
+
+function pair(points,rect){
+ const [[x,y],[u,v]]=points.values();
+ return {x:(x+u-rect.width)/2,y:(y+v-rect.height)/2,d:Math.max(1,Math.hypot(x-u,y-v))};
+}
+
+// One pointer belongs to the tool or to orbit. A second pointer takes
+// ownership until both lift, so the trailing finger cannot trigger a tap.
+export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.008,
+ minZoom,maxZoom,begin,drag,finish,cancel,hover,wheel=()=>true}){
+ const points=new Map();
+ let one,two,rect,frame=0;
+ const position=e=>[e.clientX-rect.left,e.clientY-rect.top];
+ const bound=z=>clamp(z,minZoom(),maxZoom);
+ function applyPair(){
+  frame=0;
+  if(!two||points.size!==2||!enabled()||camera()!==two.view)return;
+  const p=pair(points,rect);
+  const travel=Math.hypot(p.x-two.x,p.y-two.y);
+  // Each touch arrives separately. Sample both once per frame and
+  // ignore small changes in finger spacing during a slide.
+  if(Math.abs(p.d-two.d)>=Math.max(3,two.d*.018,travel*.35))two.scaling=true;
+  reframe(two.view,two,rect,p.x,p.y,two.scaling?bound(two.zoom*p.d/two.d):two.zoom);
+  draw();
+ }
+ function clear(){
+  cancelAnimationFrame(frame);frame=0;
+  const active=one;
+  one=two=null;points.clear();
+  if(active)cancel?.(active);
+ }
+ function down(e){
+  if(e.button!==0||e.target.closest('.lcamera,.icabinet')||!enabled())return;
+  if(e.isPrimary&&points.size&&!points.has(e.pointerId))clear();
+  if(points.size>=2||points.has(e.pointerId))return;
+  if(!points.size)rect=stage.getBoundingClientRect();
+  const [x,y]=position(e),view=camera();
+  points.set(e.pointerId,[x,y]);
+  stage.setPointerCapture(e.pointerId);
+  if(points.size===2){
+   if(one)cancel?.(one);
+   one=null;
+   two={...view,...pair(points,rect),view};
+   return;
+  }
+  const move=e.pointerType==='mouse'&&e.shiftKey;
+  one={x,y,view,start:{...view},move,...(move?null:begin?.(e,x,y))};
+ }
+ function motion(e){
+  if(!points.has(e.pointerId)){
+   if(!points.size&&e.pointerType==='mouse'&&hover&&enabled()){
+    rect=stage.getBoundingClientRect();hover(...position(e));
+   }
+   return;
+  }
+  const [x,y]=position(e);
+  points.set(e.pointerId,[x,y]);
+  if(two){
+   if(!frame)frame=requestAnimationFrame(applyPair);
+   return;
+  }
+  if(!one||!enabled()||camera()!==one.view)return;
+  const dx=x-one.x,dy=y-one.y,{view,start}=one;
+  if(!one.moved&&Math.hypot(dx,dy)<6)return;
+  one.moved=true;
+  if(one.move){
+   reframe(view,{...start,x:0,y:0},rect,dx,dy,start.zoom);
+  }else{
+   if(drag?.(one,x,y)||flat())return;
+   view.yaw=start.yaw+dx*speed;
+   view.pitch=start.pitch-dy*speed;
+  }
+  draw();
+ }
+ function end(e){
+  if(!points.has(e.pointerId))return;
+  const up=e.type==='pointerup';
+  if(two){
+   cancelAnimationFrame(frame);frame=0;
+   if(up){points.set(e.pointerId,position(e));applyPair()}
+   two=null;
+  }
+  points.delete(e.pointerId);
+  const g=one;one=null;
+  if(!g||g.move)return;
+  if(!up||!enabled()||camera()!==g.view){cancel?.(g);return}
+  finish?.(g,...position(e));
+ }
+ function zoomBy(factor,x=0,y=0){
+  const view=camera();
+  reframe(view,{...view,x,y},stage.getBoundingClientRect(),x,y,bound(view.zoom*factor));
+ }
+ function scroll(e){
+  if(!wheel()||!enabled())return;
+  e.preventDefault();
+  const box=stage.getBoundingClientRect();
+  zoomBy(e.deltaY<0?1.13:1/1.13,e.clientX-box.left-box.width/2,e.clientY-box.top-box.height/2);
+  draw();
+ }
+ const events={pointerdown:down,pointermove:motion,pointerup:end,pointercancel:end,
+  lostpointercapture:e=>{if(e.target===stage)end(e)},wheel:scroll};
+ for(const [type,fn] of Object.entries(events))stage.addEventListener(type,fn,{passive:false});
+ window.addEventListener('blur',clear);
+ return {zoomBy,dispose(){
+  window.removeEventListener('blur',clear);
+  for(const [type,fn] of Object.entries(events))stage.removeEventListener(type,fn);
+  clear();
+ }};
+}

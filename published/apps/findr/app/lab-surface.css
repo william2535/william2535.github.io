@@ -29,8 +29,9 @@
 :is(.wirelab,.ldir .linspect) .lbtools{
  display:flex;align-items:center;gap:5px;flex:none
 }
-:is(.wirelab,.ldir .linspect).lbpan canvas{cursor:move}
-:is(.wirelab,.ldir .linspect):not(.lbpan) canvas:active{cursor:grabbing}
+:is(.wirelab,.ldir .linspect) canvas:active{cursor:grabbing}
+.wirelab[data-camera=flat] .lstage{cursor:default}
+.wirelab[data-camera=flat] .lstage canvas:active{cursor:default}
 .ldir .linspect .lbtools{padding:6px 10px;border-bottom:1px solid #313e49}
 .ldir .linspect .lbtools strong{margin-right:auto;font-size:14px;color:#ffdc36}
 :is(.wirelab,.ldir .linspect) .lbtools button{

@@ -58,10 +58,8 @@ const storageKey='findr.wiring.board';
 const icon=path=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 const expand='M9 3H3v6M3 3l7 7M15 3h6v6M21 3l-7 7M9 21H3v-6m0 6 7-7m5 7h6v-6m0 6-7-7';
 const shrink='M3 9h6V3M3 3l6 6m12 0h-6V3m6 0-6 6M3 15h6v6m-6 0 6-6m12 0h-6v6m6 0-6-6';
-const arrows='M2 12h20M12 2v20M6 8l-4 4 4 4M18 8l4 4-4 4M8 6l4-4 4 4M8 18l4 4 4-4';
 const sliders='M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7zM13 10h4v4h-4zM7 16h4v4H7z';
 export const isWood=wrap=>wrap.dataset?.board==='wood';
-export const dragPans=wrap=>wrap.classList.contains('lbpan');
 
 // Gold motes live behind the transparent renderer. Only their transforms
 // and opacity animate, so a parked 3D view needs no extra draws.
@@ -94,25 +92,18 @@ export function boardControls(wrap){
  tools.className='lbtools';
  tools.innerHTML=`
   ${header?`<button type="button" data-surface="controls">${icon(sliders)}Controls</button>`:'<strong>Cabinet view</strong>'}
-  <button type="button" data-surface="pan" aria-label="Pan board" title="Pan board" aria-pressed="false">${icon(arrows)}</button>
   <button type="button" data-surface="wood" aria-label="Wooden board" title="Wooden board" aria-pressed="false"><i aria-hidden="true"></i></button>
   <button type="button" data-surface="full" aria-label="Full screen" title="Full screen">${icon(expand)}</button>`;
  if(header)header.insertBefore(tools,header.querySelector('.lsub'));
  else wrap.prepend(tools);
  const get=name=>tools.querySelector('[data-surface='+name+']');
- const wood=get('wood'),full=get('full'),pan=get('pan'),menu=get('controls');
+ const wood=get('wood'),full=get('full'),menu=get('controls');
  const doc=wrap.ownerDocument;
  let wide=false,disposed=false;
- function panning(on){
-  wrap.classList.toggle('lbpan',on);
-  pan.setAttribute('aria-pressed',String(on));
-  pan.title=on?'Return to 360° rotation':'Pan board';
- }
  function material(useWood){
   canvas.dataset.board=wrap.dataset.board=useWood?'wood':'black';
   wood.setAttribute('aria-pressed',String(useWood));
   wood.title=useWood?'Switch to black board':'Switch to wooden board';
-  panning(false);
   wrap.dispatchEvent(new Event('boardchange'));
  }
  let useWood=false;
@@ -153,8 +144,7 @@ export function boardControls(wrap){
   if(el===wood){
    material(!isWood(wrap));
    try{localStorage.setItem(storageKey,wrap.dataset.board)}catch{}
-  }else if(el===pan)panning(!dragPans(wrap));
-  else if(el===menu)controls(!wrap.classList.contains('lbmenus'));
+  }else if(el===menu)controls(!wrap.classList.contains('lbmenus'));
   else if(el===full){
    if(wide)return leave();
    immersive(true);
@@ -173,14 +163,6 @@ export function boardControls(wrap){
   removeSparks();
   tools.remove();
  };
-}
-
-// Convert a screen drag back to board coordinates. Looking from behind
-// reverses an axis. Limit the gain when the board is nearly edge-on.
-export function panDelta(wrap,view,dx,dy,scale){
- const stable=c=>Math.sign(c||1)*Math.max(.28,Math.abs(c));
- const u=dx/(scale*stable(Math.cos(view.yaw)));
- return [u,(dy/scale-u*Math.sin(view.yaw)*Math.sin(view.pitch))/stable(Math.cos(view.pitch))];
 }
 
 // A full 18 mm plywood slab. The mounting face sits 1 mm below the

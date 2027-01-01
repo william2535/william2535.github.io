@@ -195,5 +195,28 @@ export function buildController(s,geometry,mode,update,animate){
   }
   update();
  }
- return {command,hit,startInstall,stage,resumeWiring,finished,point};
+ // Only commit a cable on a single-pointer release. Starting a pinch
+ // removes a provisional socket but keeps any bends already chosen by tap.
+ function dragCable(g,x,y){
+  if(s.mode!=='fix'||!geometry().facing||(!s.job.draft&&!g.action?.startsWith('socket')))return false;
+  if(!s.job.draft){
+   hit(g.action);
+   g.started=s.job.draft;
+  }
+  g.drawing=true;
+  s.cursor=point(x,y);
+  return true;
+ }
+ function abortDrag(g){
+  s.cursor=null;
+  if(g.started&&g.started===s.job?.draft){s.job.cancel();update()}
+ }
+ function dropCable(x,y){
+  if(!s.job?.draft)return;
+  const {index,reverse}=s.job.draft;
+  const end=s.job.board.legs[index][reverse?'from':'to'];
+  const [u,v]=geometry().project([...end,4]);
+  hit(Math.hypot(x-u,y-v)<29?'socket-'+index+'-'+Number(!reverse):null,x,y);
+ }
+ return {command,hit,startInstall,stage,resumeWiring,finished,point,dragCable,abortDrag,dropCable};
 }

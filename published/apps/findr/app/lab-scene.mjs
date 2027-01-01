@@ -267,7 +267,7 @@ export function makeScene(canvas,kit=cfpKit){
   const visible=state.inspection==='panel'?items.filter(o=>['panel','normal','fault','fire'].includes(o.key)):items;
   const slab=full?{width:board.width,height:board.height,x:0,y:0}:
    {width:vertical?214:386,height:vertical?386:222,x:0,y:0};
-  const result=gl.draw(visible,{board:slab,width:width/view.zoom,height:height/view.zoom,x:cx+view.dx,y:cy+view.dy,yaw,pitch,allowTilt:smoking});
+  const result=gl.draw(visible,{board:slab,width:width/view.zoom,height:height/view.zoom,x:cx,y:cy,dx:view.dx,dy:view.dy,yaw,pitch,allowTilt:smoking});
   if(!result)return;
   const {project,scale}=result;
   const facing=smoking||Math.cos(yaw)*Math.cos(pitch)>.16;

@@ -1,6 +1,7 @@
 import {alarmInstaller} from './lab-alarm-install.mjs';
-import {routeControls,boardLayer} from './lab-install.mjs';
-import {boardControls,dragPans,isWood,panDelta} from './lab-surface.mjs';
+import {routeControls,boardLayer,workModes} from './lab-install.mjs';
+import {boardControls,isWood} from './lab-surface.mjs';
+import {boardGestures,gestureHint} from './lab-gestures.mjs';
 import {circuit,addr,deviceLabels,detectors,names,colours} from './lab-intruder-circuit.mjs';
 import {makeSecurityScene} from './lab-security-scene.mjs';
 import {actionLabel} from './lab-intruder-devices.mjs';
@@ -21,11 +22,11 @@ const tool=(k,label)=>button(k,svg(k),'lsq',false,'aria-label="'+label+'" title=
 const pressed=b=>'aria-pressed="'+b+'"';
 const pos=(x,y,w,h)=>'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const camera=stage=>({dx:0,dy:0,zoom:1,pitch:stage==='setup'?.37:stage==='wire'?.19:.23,yaw:stage==='setup'?-.12:0});
+const camera=stage=>({dx:0,dy:0,zoom:1,pitch:stage==='setup'?.37:(stage==='wire'||workModes.includes(stage))?0:.23,yaw:stage==='setup'?-.12:0});
 
 export function mountIntruder(root,kit,family){
  let z=circuit(kit),selected=0,overview=false,inspection='',hint=-1,feedback=null;
- let view=camera('setup'),geo,frame,animation,gesture,disposed=false;
+ let view=camera('setup'),geo,frame,animation,disposed=false;
  let lidOpen=0,lidPhase='setup';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const zone=i=>'Zone '+addr(kit,i);
@@ -57,6 +58,7 @@ export function mountIntruder(root,kit,family){
    <p>${kit.note}</p>
    <a href="${kit.url}" target="_blank" rel="noopener">${kit.source} ↗</a>
    <h3>About this exercise</h3>
+   <p>${gestureHint()}. The view stays flat while you fit and wire cables.</p>
    <p>Pick a detector for each position. Use the labelled screw terminals in the close-up. Tap one end then the other, or drag a lead across. Select any conductor in the list for a hint.</p>
    <p>The PIR senses infrared movement. The DT exercise checks infrared and microwave together. Complete the walk test, then open and refit both covers.</p>
    <p>Isolated practice only. Cabinet detail, detector connections, keypad backplates, cable colours and test displays are illustrative. Resistors and device addresses are preset. Power installation and commissioning are outside this exercise.</p>
@@ -71,6 +73,7 @@ export function mountIntruder(root,kit,family){
  const {state:rig,controller}=installer;
  rig.wood=isWood(wrap);
  let chosen=rig.wood?-1:0;
+ const flat=()=>!overview&&!inspection&&(rig.active||z.stage==='wire');
  const installed=i=>i<0?rig.panel:i===2?rig.keypad:!!z.devices[i];
  const placing=()=>z.stage==='setup'&&!rig.active;
  function installMotion(kind,i){
@@ -170,6 +173,7 @@ export function mountIntruder(root,kit,family){
   const k=rig.wood?(setup?0:work?['','fix','clips','strip','terminate'].indexOf(rig.mode):wiring?4:5):setup?0:wiring?(leg===2?2:1):3;
   const heading=work?spec.title:wiring?(wireless?'Pair ':'Wire ')+deviceName(leg):
    {ready:'Start the walk test',walk:'Walk test',tamper:'Cover tamper test',pass:'Circuit complete'}[s];
+  wrap.dataset.camera=flat()?'flat':'orbit';
   wrap.dataset.step=work?rig.mode:s;
   $('.lsteps').innerHTML=setup?panelChooser:'<div><small class="llabel">'+kit.name.toUpperCase()+'</small><h1>'+heading+'</h1></div><div class="lpath">'+
    path.map((t,i)=>'<span class="'+(k===i?'lcurrent':k>i?'ldone':'')+'"><i>'+(k>i?svg('tick'):i+1)+'</i>'+t+'</span>').join('')+'</div>';
@@ -367,7 +371,7 @@ export function mountIntruder(root,kit,family){
    }
   }
   if(action==='fit')view=camera(overview?'setup':rig.active?rig.mode:z.stage);
-  if(action==='plus'||action==='minus')zoom(view.zoom*(action==='plus'?1.28:1/1.28));
+  if(action==='plus'||action==='minus')gestures.zoomBy(action==='plus'?1.28:1/1.28);
   update();
  }
  function click(e){
@@ -378,13 +382,7 @@ export function mountIntruder(root,kit,family){
   if(b.dataset.sec)return handle(b.dataset.sec);
   if(b.dataset.port&&e.detail===0)connect(b.dataset.port[0],Number(b.dataset.port[1]));
  }
- const fingers=new Map(),line=$('.ldrag path');
- function zoom(v){
-  view.zoom=clamp(v,rig.wood?.45:1,4.6);
-  if(view.zoom<=1)view.dx=view.dy=0;
- }
- const pointer=e=>{const r=stage.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
- const span=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
+ const line=$('.ldrag path');
  function near(x,y){
   let best,dist=clamp(geo.scale*6.5,18,40);
   for(const p of [...geo.ports,...geo.spares]){
@@ -399,77 +397,45 @@ export function mountIntruder(root,kit,family){
   feedback={ok:false,text:i<0?'Connections complete.':'That screw is outside this run. Try the highlighted pair.'};
   update();
  }
- stage.onpointerdown=e=>{
-  if(!geo||rig.animation||e.target.closest('.icabinet,.lcamera')||e.button!==0)return;
-  const action=e.target.closest('button[data-board]')?.dataset.board;
-  const command=e.target.closest('button[data-sec]')?.dataset.sec;
-  const [x,y]=pointer(e);
-  fingers.set(e.pointerId,[x,y]);stage.setPointerCapture(e.pointerId);
-  line.removeAttribute('d');
-  gesture=fingers.size>1?{pinch:span(),zoom:view.zoom}:{x,y,v:{...view},from:near(x,y),action,command};
- };
- stage.onpointermove=e=>{
-  if(!gesture||!fingers.has(e.pointerId)){
-   if(!gesture&&geo?.facing&&rig.mode==='fix'&&rig.job?.draft&&e.pointerType==='mouse'){
-    rig.cursor=controller.point(...pointer(e));draw();
-   }
-   return;
-  }
-  const [x,y]=pointer(e);fingers.set(e.pointerId,[x,y]);
-  if(gesture.pinch){
-   if(fingers.size===2){zoom(gesture.zoom*span()/gesture.pinch);draw()}
-   return;
-  }
-  const {from,v}=gesture,dx=x-gesture.x,dy=y-gesture.y;
-  if(!gesture.moved&&Math.hypot(dx,dy)<6)return;
-  gesture.moved=true;
-  if(rig.mode==='fix'&&geo.facing&&(gesture.action?.startsWith('socket')||rig.job.draft&&!dragPans(wrap))){
-   if(!rig.job.draft)controller.hit(gesture.action);
-   gesture.drawing=true;rig.cursor=controller.point(x,y);draw();return;
-  }
-  if(from){
+ const gestures=boardGestures(stage,{
+  camera:()=>view,draw,enabled:()=>!!geo&&!rig.animation,flat,
+  minZoom:()=>rig.wood?.45:1,maxZoom:4.6,
+  begin(e,x,y){
+   return {from:near(x,y),action:e.target.closest('button[data-board]')?.dataset.board,
+    command:e.target.closest('button[data-sec]')?.dataset.sec};
+  },
+  hover(x,y){
+   if(geo.facing&&rig.mode==='fix'&&rig.job?.draft){rig.cursor=controller.point(x,y);draw()}
+  },
+  cancel(g){line.removeAttribute('d');controller.abortDrag(g)},
+  drag(g,x,y){
+   if(controller.dragCable(g,x,y)){draw();return true}
+   const {from}=g;
+   if(!from)return false;
    const dest=near(x,y);line.style.stroke=colours[from.i]||'#ffdc36';
-   line.setAttribute('d','M'+from.x+' '+from.y+' Q'+(from.x+x)/2+' '+((from.y+y)/2+20)+' '+(dest?.x??x)+' '+(dest?.y??y));return;
+   line.setAttribute('d','M'+from.x+' '+from.y+' Q'+(from.x+x)/2+' '+((from.y+y)/2+20)+' '+(dest?.x??x)+' '+(dest?.y??y));
+   return true;
+  },
+  finish(g,x,y){
+   line.removeAttribute('d');
+   if(g.drawing)return controller.dropCable(x,y);
+   if(!g.from){
+    if(!g.moved&&g.command)return handle(g.command);
+    if(!g.moved&&rig.active)controller.hit(g.action,x,y);
+    return;
+   }
+   if(!g.from.side)return spare();
+   if(g.moved){
+    const to=near(x,y);if(!to||to===g.from)return;
+    if(!to.side)return spare();
+    z.clear();feedback=z.pick(g.from.side,g.from.i);
+    if(z.first)connect(to.side,to.i);else update();
+   }else connect(g.from.side,g.from.i);
   }
-  if(dragPans(wrap)){
-   const [u,w]=panDelta(wrap,v,dx,dy,geo.scale);
-   const max=Math.max(stage.clientWidth,stage.clientHeight)*v.zoom/(geo.scale*2);
-   view.dx=clamp(v.dx-u,-max,max);view.dy=clamp(v.dy-w,-max,max);
-  }else{
-   view.yaw=v.yaw+dx*.008;
-   view.pitch=v.pitch-dy*.008;
-  }
-  draw();
- };
- stage.onpointerup=e=>{
-  if(!fingers.delete(e.pointerId)||!gesture)return;
-  const g=gesture;if(!fingers.size)gesture=null;
-  line.removeAttribute('d');if(g.pinch||rig.animation)return;
-  if(g.drawing&&rig.job?.draft){
-   const [x,y]=pointer(e),{index,reverse}=rig.job.draft;
-   const end=rig.job.board.legs[index][reverse?'from':'to'];
-   const [u,v]=geo.project([...end,4]);
-   controller.hit(Math.hypot(x-u,y-v)<29?'socket-'+index+'-'+Number(!reverse):null,x,y);
-   return;
-  }
-  if(!g.from){
-   if(!g.moved&&g.command)return handle(g.command);
-   if(!g.moved&&rig.active)controller.hit(g.action,...pointer(e));
-   return;
-  }
-  if(!g.from.side)return spare();
-  if(g.moved){
-   const to=near(...pointer(e));if(!to||to===g.from)return;
-   if(!to.side)return spare();
-   z.clear();feedback=z.pick(g.from.side,g.from.i);
-   if(z.first)connect(to.side,to.i);else update();
-  }else connect(g.from.side,g.from.i);
- };
- stage.onpointerleave=()=>{if(!gesture&&rig.cursor){rig.cursor=null;draw()}};
- stage.onpointercancel=()=>{gesture=null;rig.cursor=null;line.removeAttribute('d');fingers.clear()};
- stage.onwheel=e=>{e.preventDefault();zoom(view.zoom*(e.deltaY<0?1.13:1/1.13));draw()};
+ });
+ stage.onpointerleave=()=>{if(rig.cursor){rig.cursor=null;draw()}};
  const resize=new ResizeObserver(draw);
  wrap.addEventListener('boardchange',material);
  root.addEventListener('click',click);resize.observe(stage);update();
- return ()=>{disposed=true;wrap.removeEventListener('boardchange',material);releaseBoard();resize.disconnect();cancelAnimationFrame(frame);lid.dispose();for(const cover of covers)cover.dispose();root.removeEventListener('click',click);scene.dispose()};
+ return ()=>{disposed=true;gestures.dispose();wrap.removeEventListener('boardchange',material);releaseBoard();resize.disconnect();cancelAnimationFrame(frame);lid.dispose();for(const cover of covers)cover.dispose();root.removeEventListener('click',click);scene.dispose()};
 }
