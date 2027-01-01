@@ -1,0 +1,74 @@
+import {findItem,names} from './lab-free-board.mjs';
+import {checkPower} from './lab-free-power.mjs';
+import {checkNetwork} from './lab-free-network.mjs';
+
+export const bare=o=>o?.type==='smoke'&&o.head===false;
+export const partName=o=>bare(o)?'Base':names[o.type];
+export const baseIcon='<svg class="pfbase" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#dddeda" stroke="#848c91"/><circle cx="24" cy="24" r="17" fill="#8b9295" stroke="#fcfdfc" stroke-width="3"/><circle cx="24" cy="24" r="9" fill="#656c6f" stroke="#c2c8ca"/><path d="M12 26h9m6-4h9" stroke="#eff0ef" stroke-width="4" stroke-linecap="round"/>'+[32,137,226,314].map(a=>'<g transform="rotate('+a+' 24 24)"><rect x="17" y="3" width="14" height="7" rx="2" fill="#aaaeb0" stroke="#616872"/><path d="M19 6.5h4m-2-2v4m4-2h4m-2-2v4" stroke="#262b2e" stroke-width="1.7"/></g>').join('')+'</svg>';
+export function inspect(board,kit,alarm,pins){
+ const report=alarm||kit.loop?checkNetwork(board,kit,{alarm,pins}):checkPower(board,kit);
+ const tests=report.zones.flatMap(z=>(z.testable??(z.ok?z.devices:[])).filter(id=>{
+  const o=findItem(board,id);
+  return o&&!bare(o)&&!['panel','box','keypad'].includes(o.type);
+ }).map(id=>({id,zone:z.zone,panel:z.id})));
+ return {...report,tests,booting:true,index:0,test:0,alarmId:null};
+}
+const escape=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const option=(value,text,active)=>'<option value="'+value+'"'+(active?' selected':'')+'>'+escape(text)+'</option>';
+const part=o=>partName(o)+' '+o.id;
+const zoneName=z=>z?/^[0-9]+$/.test(z)?'Zone '+z:String(z):'Board';
+export function powerPanel(p,board,alarm,button){
+ const {faults,tests,booting,index,alarmId}=p,issue=faults[index],tripped=tests.find(t=>t.id===alarmId);
+ const status=booting?'Starting up…':tripped?(alarm?'Intruder alarm':'Fire')+' · '+zoneName(tripped.zone):
+  issue?zoneName(issue.zone)+' fault':tests.length?'System normal':'Supply present';
+ const mode=booting?'starting':tripped?'alarm':issue?'fault':'normal';
+ const tag=booting?'Lamp test':tripped?'Alarm latched':issue?(index+1)+' of '+faults.length:tests.length+' available';
+ let html='<header><i></i><b>'+escape(status)+'</b><span>'+tag+'</span></header>';
+ if(booting)return {mode,html:html+'<div class="pfboot"><i></i></div>'};
+ if(tripped){
+  html+='<p>'+escape(part(findItem(board,tripped.id)))+' · Test activated</p><section>'+button('locate','Show device')+button('silence',p.silenced?'Silenced':'Silence','','',p.silenced)+button('restore','Reset')+'</section>';
+ }else{
+  if(issue){
+   const obj=findItem(board,issue.id);
+   html+='<p><b>Trainer</b> '+escape(issue.message)+'</p><section>';
+   if(obj)html+=button('locate','Show '+partName(obj).toLowerCase());
+   html+=button('repair','Edit board');
+   if(faults.length>1)html+=button('next-fault','Next fault');
+   html+='</section>';
+  }else if(!tests.length)html+='<p>Panel on · No devices to test</p>';
+  if(tests.length){
+   html+='<section><select aria-label="Device to test">'+tests.map(({id,zone},i)=>option(i,zoneName(zone)+' · '+part(findItem(board,id)),i===p.test)).join('')+'</select>'+button('test','Test device','','pfgo')+'</section>';
+  }
+ }
+ return {mode,html};
+}
+export const eolTargets=b=>b.objects.filter(o=>['smoke','mcp'].includes(o.type));
+export function eolMenu(dialog,board,kit,focus,button){
+ const choices=eolTargets(board),target=choices.find(o=>o.id===focus)||choices.at(-1);
+ dialog.innerHTML='<header><b>End of line</b>'+button('cancel-eol','×','Cancel end of line','pfkey')+'</header>'+
+  '<label>Device<select name="device">'+choices.map(o=>option(o.id,part(o)+(o.eol?' · EOL':''),o===target)).join('')+'</select></label>'+
+  '<label>Component<select name="kind">'+option('capacitor','Capacitor')+option('active','LCMU · Active')+'</select></label>'+
+  '<div class="pfleads"></div><p></p><footer>'+button('remove-eol','Remove')+button('fit-eol','Fit EOL','','pfgo')+'</footer>';
+ const field=k=>dialog.querySelector('[name="'+k+'"]');
+ const current=()=>findItem(board,+field('device').value);
+ function show(reset){
+  const device=current(),old=device.eol;
+  if(reset)field('kind').value=old?.kind||(kit.activeEol?'active':'capacitor');
+  const active=field('kind').value==='active';
+  const pins=device.type==='mcp'?{in:'+ IN',com:'− IN',out:'+ OUT',com2:'− OUT'}:
+   {in:'L1 IN',in2:'L1 IN · 2',out:'L1 OUT',out2:'L1 OUT · 2',com:'L2',com2:'L2 · 2'};
+  const lead=(name,title,defaultPin)=>'<label>'+title+'<select name="'+name+'">'+
+   Object.entries(pins).map(([key,label])=>option(key,label,key===(old?.[name]||defaultPin))).join('')+'</select></label>';
+  dialog.querySelector('.pfleads').innerHTML=lead('a',active?'Pink +':'Lead 1','out')+lead('b',active?'Black −':'Lead 2','com2');
+  dialog.querySelector('p').textContent=(kit.activeEol?'Sigma CP · LCMU':'CFP · Capacitor')+' on the final device in this exercise.';
+  dialog.querySelector('[data-free=remove-eol]').hidden=!old;
+  dialog.querySelector('[data-free=fit-eol]').textContent=old?'Update EOL':'Fit EOL';
+ }
+ dialog.onchange=e=>{
+  if(e.target.name==='kind'||e.target.name==='device')show(e.target.name==='device');
+  dialog.querySelector('[data-free=fit-eol]').disabled=field('a').value===field('b').value;
+ };
+ show(true);
+ dialog.showModal();
+ return ()=>({device:current(),eol:{kind:field('kind').value,a:field('a').value,b:field('b').value}});
+}

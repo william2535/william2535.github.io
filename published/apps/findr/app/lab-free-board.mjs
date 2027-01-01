@@ -127,6 +127,7 @@ export function liftDevice(b,id){
  const part=findItem(b,id);
  if(!part||part.type==='panel'||part.type==='box')return null;
  const box={...part,type:'box',w:70,h:70,open:false};
+ delete box.eol;delete box.head;
  const runs=b.runs.map(r=>{
   if(!touches(r,id))return r;
   const side=r.a.startsWith(id+':')?'0:':'1:';

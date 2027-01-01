@@ -75,6 +75,12 @@ function effect(ctx,name){
   }
  }
  switch(name){
+  case 'buzzer':
+   for(let i=0;i<out.length;i++){
+    const t=i/rate;
+    out[i]=.046*Math.sin(2*Math.PI*1680*t)*Math.min(1,i/140,(out.length-i)/290);
+   }
+   break;
   case 'place':knock(.93);snap(.013,.46);break;
   case 'mount':knock(1);strike(.003,.13,1268,.036);strike(.017,.07,2401,.023);break;
   case 'base':knock(.67);snap(.008,.96);snap(.055,.47);break;

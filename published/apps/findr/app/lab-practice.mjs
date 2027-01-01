@@ -10,7 +10,9 @@ import {freeRoute} from './lab-free-route.mjs';
 import {boxNames,names,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant,snapped,
  mount,addRun,removeItem,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs';
 
+import {bare,partName,baseIcon,inspect,powerPanel,eolTargets,eolMenu} from './lab-free-controls.mjs';
 const icons={
+ power:'M12 2v9m-5-6a9 9 0 1 0 10 0',
  check:'M4 13l5 5L20 6',
  grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',
  down:'M6 9l6 6 6-6',
@@ -125,7 +127,10 @@ function practiceDrawer(wrap){
  };
  mobile.addEventListener('change',change);
  state();
- return ()=>{motion?.cancel();mobile.removeEventListener('change',change)};
+ return {
+  expand(){if(mobile.matches)settle(null,false)},
+  dispose(){motion?.cancel();mobile.removeEventListener('change',change)}
+ };
 }
 
 export function practiceBoard(owner,kit,alarm,leave){
@@ -133,6 +138,8 @@ export function practiceBoard(owner,kit,alarm,leave){
  const storage='findr.wiring.sandbox.v1.'+id;
  const title=alarm?kit.name:kit.title;
  const elements=alarm?['panel','box','pir','dt','keypad']:['panel','box','smoke','mcp'];
+ const conventional=!alarm&&!kit.loop;
+ const tiles=alarm?elements:['panel','box','base','smoke','mcp'];
  const art={panel:kit.xfp?'xfp':id,smoke:kit.sen?'sen':kit.gent?'s4':kit.loop?'xp95':'series65',
   mcp:kit.gent?'mcp-gent':kit.loop?'mcp-apollo':'mcp-zone',keypad:'pad-'+id,pir:'pir',dt:'dt'};
  const wrap=document.createElement('section');
@@ -150,12 +157,13 @@ export function practiceBoard(owner,kit,alarm,leave){
   ${btn('place',icon('check')+'<span>Place</span>','','pfgo')}
   ${key('grid','Grid')}
  </div>
+ <div class="lcamera pfstart">${btn('power',icon('power')+'<span>Power on</span>','','pfswitch')}${btn('show-panel',icon('zoom')+'Panel','Zoom to powered panel','pfpanel')}${btn('eol','EOL','End of line','pfterm')}</div>
  <div class="pfmessage" role="status" hidden></div>
  <div class="pfrail"><div class="lcamera pfleft">${key('undo','Undo')}${key('redo','Redo')}</div>
  <button type="button" class="pfgrip" aria-controls="pf-tools" aria-expanded="true"><i></i><span>Tools</span></button>
  <div class="lcamera">${key('zoom','Zoom to selection')}${key('minus','Zoom out')}${key('plus','Zoom in')}${key('reset','Fit whole board')}</div>
  </div></div></div>
- <div class="pfdrawer" id="pf-tools"><aside class="pfdesk"><nav class="pftools">${Object.entries({fit:'Place',cable:'Cable',clip:'Clips',wire:'Wire',orbit:'View'}).map(([k,t])=>btn(k,icon(k)+t)).join('')}</nav>
+ <div class="pfdrawer" id="pf-tools"><aside class="pfdesk"><div class="pftest" role="status" hidden></div><nav class="pftools">${Object.entries({fit:'Place',cable:'Cable',clip:'Clips',wire:'Wire',orbit:'View'}).map(([k,t])=>btn(k,icon(k)+t)).join('')}</nav>
  <div class="pftray"></div><div class="pfline"></div>
  <div class="pffoot"><span class="pfstats"></span>${btn('hints','Hints')}${btn('example','Worked example')}</div></aside></div></div>
  <dialog class="lref"><header><b>Practice board</b>${btn('shut',icon('close'),'Close options','pfkey')}</header>
@@ -164,8 +172,10 @@ export function practiceBoard(owner,kit,alarm,leave){
  <p>In Cable, drag between glands or tap bends along the way. Tap any cable in Clips to add or remove a fixing. In Wire, select a cable, strip the ends, then drag each core to a terminal. Tap an end of the cable in the toolbar to see its terminals. Tap a ticked core to disconnect just that end.</p>
  <p>Drag empty space with one finger to spin and tilt. In View, drag anywhere. Pinch to zoom and slide with two fingers. Tap Fit whole board to return to the front. On desktop, use the wheel and Shift + drag.</p>
  <p>On a phone, drag or tap the small bar between Undo and Zoom to hide or restore the tools.</p>
- <p>Free practice has no marking. Use Worked example for a checked circuit and tests.</p>
+ <p>${alarm?'':'Choose Base for an empty detector base. Use Fit head or Remove head to change it without disturbing the wiring. '}${conventional?'Tap EOL to fit or remove a component at a detector or call point. ':''}Power on starts a simulation with a virtual supply and checks the circuits you built. Unused zones are assumed healthy. Use Test device to trigger an alarm, then Silence and Reset. Power off to edit.</p>
+ <p>Training simulation only. It cannot verify a real installation.</p>
  ${btn('quick','Quick wire')}${btn('empty','Clear board')}</dialog>
+ <dialog class="pfeoldialog" aria-label="End of line"></dialog>
  <dialog class="pfboxmenu" aria-label="Back box type">
   <header><b>Back box</b>${btn('cancel-box',icon('close'),'Cancel box selection','pfkey')}</header>
   <div></div>
@@ -175,13 +185,15 @@ export function practiceBoard(owner,kit,alarm,leave){
  $('.pftop a span').textContent=title;
  const stage=$('.lstage'),canvas=$('canvas'),layer=$('.ltargets'),options=$('dialog.lref');
  const menu=$('.pfboxmenu'),placeButton=el('place');
- const surface=boardControls(wrap),disposeDrawer=practiceDrawer(wrap);
+ const surface=boardControls(wrap),drawer=practiceDrawer(wrap);
  canvas.dataset.board=wrap.dataset.board='wood';
  $('[data-surface=wood]').hidden=true;
  const scene=freeScene(canvas,kit,alarm),fx=boardSound(wrap);
  const s={tool:'fit',hints:false,grid:false,board:freshBoard(),view:centre(),selected:null,preview:null,
   animation:null,route:null,drag:null};
  const history=[],redo=[];
+ const eolDialog=$('.pfeoldialog');
+ let readEol,bootTimer,alarmTone,editState;
  let geo,first,chosen,activeCable,busyFrame,disposed=false,notice,box=alarm?'stop':'through',turn=alarm?0:1,cores=alarm?4:2;
  const tasks=boardTasks(stage,()=>s.view,draw);
  function tell(msg){
@@ -191,7 +203,13 @@ export function practiceBoard(owner,kit,alarm,leave){
  }
  try{
   const saved=JSON.parse(localStorage.getItem(storage));
-  if(saved?.objects&&saved.runs&&Number.isFinite(saved.size)&&saved.objects.every(o=>elements.includes(o.type)))s.board=saved;
+  if(saved?.objects&&saved.runs&&Number.isFinite(saved.size)&&saved.objects.every(o=>elements.includes(o.type))){
+   // In older boards opening a smoke detector meant taking its head off.
+   for(const part of saved.objects)if(part.type==='smoke'&&part.head==null&&part.open){
+    part.head=false;part.open=false;
+   }
+   s.board=saved;
+  }
  }catch{}
  const selected=()=>findItem(s.board,s.selected),run=()=>findRun(s.board,s.selected);
  function save(){
@@ -233,7 +251,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   for(const p of objects){
    const active=p.id===s.selected&&!s.preview;
    html+=badge('pfpart'+(active?' pfsel':''),p.u,p.v,'data-object="'+p.id+'"',size(p.w*scale,p.h*scale)+tilt);
-   if(s.hints)html+=badge('pfname',p.u,p.v-p.h*scale/2-10,'','',names[p.type]+' '+p.id);
+   if(s.hints&&!s.power)html+=badge('pfname',p.u,p.v-p.h*scale/2-10,'','',partName(p)+' '+p.id);
   }
   if(s.preview){
    const p=s.preview;
@@ -245,7 +263,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   }
   runs.forEach((path,i)=>{
    const r=s.board.runs[i];
-   if(r.id!==s.selected&&!s.hints)return;
+   if(s.power||r.id!==s.selected&&!s.hints)return;
    const [x,y]=halfway(path);
    html+=badge('pfrun',x,y,'data-run="'+r.id+'"','',String(i+1));
   });
@@ -305,13 +323,33 @@ export function practiceBoard(owner,kit,alarm,leave){
  };
  function update(){
   const b=s.board,p=s.preview,o=selected(),r=run(),tool=s.tool;
+  const on=!!s.power;
+  el('power').hidden=!on&&!b.objects.some(o=>o.type==='panel');
+  el('power').querySelector('span').textContent=on?'Power off':'Power on';
+  shade('power',on);
+  el('eol').hidden=on||!conventional||!['wire','fit'].includes(tool)||!!p||!eolTargets(b).length;
+  shade('eol',!!o?.eol);
+  $('.pftop select').disabled=el('bigger').disabled=on;
+  el('smaller').disabled=on||b.size<=.75;
+  $('.pftest').hidden=!on;
+  el('show-panel').hidden=!on;
+  if(on){
+   placeButton.hidden=true;
+   el('undo').disabled=el('redo').disabled=true;
+   const {mode,html}=powerPanel(s.power,b,alarm,btn);
+   wrap.dataset.power=mode;
+   $('.pftest').innerHTML=html;
+   return;
+  }
+  delete wrap.dataset.power;
+  $('.pftest').innerHTML='';
   for(const k of ['fit','cable','clip','wire','orbit'])shade(k,k===tool);
   shade('hints',s.hints);
   shade('grid',s.grid);
   placeButton.hidden=tool!=='fit'||!p;
   $('output').textContent=pct(b.size);
   $('.pftop select').value=b.landscape?'landscape':'portrait';
-  el('smaller').disabled=b.size<=.75;
+
   el('undo').disabled=!history.length&&!s.route&&!p;
   el('redo').disabled=!redo.length||!!s.route||!!p;
   $('.pfstats').textContent=b.objects.length+' fitted · '+b.runs.length+(b.runs.length===1?' run':' runs');
@@ -319,19 +357,21 @@ export function practiceBoard(owner,kit,alarm,leave){
   const label=(t,sub='')=>'<div class="pfinfo"><b>'+t+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>';
   const cancel=key('cancel','Cancel');
   if(tool==='fit'){
-   tray=elements.map(k=>btn('pick-'+k,(k==='box'?'<span class="pfbox"></span>':'<img alt="" src="./lab-'+art[k]+'.webp">')+names[k]+(k==='box'?icon('down'):''),'',p?.type===k?'pfactive':'')).join('');
+   const tile=bare(p)?'base':p?.type;
+   tray=tiles.map(k=>btn('pick-'+k,(k==='base'?baseIcon:k==='box'?'<span class="pfbox"></span>':'<img alt="" src="./lab-'+art[k]+'.webp">')+(k==='base'?'Base':names[k])+(k==='box'?icon('down'):''),'',tile===k?'pfactive':'')).join('');
    if(p){
     const warning=trouble(b,p);
     const old=findItem(b,p.id);
-    line=label(p.type==='box'?boxNames[p.box]:names[p.type],p.type==='panel'?title:p.type==='box'?'Back box':boxNames[p.box]);
+    line=label(p.type==='box'?boxNames[p.box]:partName(p),p.type==='panel'?title:p.type==='box'?'Back box':boxNames[p.box]);
     if(p.type!=='panel')line+=btn('turn',icon('turn')+(p.turn*90)+'°','Rotate box clockwise');
     line+=cancel;
     placeButton.disabled=!!warning;
     placeButton.querySelector('span').textContent=warning||(old?.type===p.type?'Confirm':'Place');
    }else if(o){
-    line=label(o.type==='box'?boxNames[o.box]:names[o.type],o.type==='panel'?title:o.type==='box'?'Back box':boxNames[o.box]);
+    line=label(o.type==='box'?boxNames[o.box]:partName(o),o.type==='panel'?title:o.type==='box'?'Back box':boxNames[o.box]);
     if(o.type!=='panel')line+=key('turn','Rotate box clockwise');
-    if(o.type!=='box')line+=btn('cover',o.open?'Refit cover':'Remove cover');
+    if(o.type==='smoke')line+=btn('head',bare(o)?'Fit head':'Remove head','','pfhead');
+    else if(o.type!=='box')line+=btn('cover',o.open?'Refit cover':'Remove cover');
     if(isDevice(o.type))line+=btn('lift','Lift off','Remove device and keep the back box','pftake');
     line+=removeButton();
    }else line=label('Equipment',title);
@@ -353,14 +393,14 @@ export function practiceBoard(owner,kit,alarm,leave){
     const choices=b.runs.map((t,i)=>'<option value="'+t.id+'"'+(t===target?' selected':'')+'>Cable '+(i+1)+'</option>');
     tray='<select aria-label="Cable">'+choices.join('')+'</select>';
     for(const side of ['a','b']){
-     const part=endpoint(target,side),name=names[part.type];
+     const part=endpoint(target,side),name=partName(part);
      tray+=btn('end-'+side,icon('zoom')+'<span>'+name+'</span>','Zoom to '+name+' '+part.id,'pfend');
     }
     tray+=target.stripped?btn('release','Unwire','Disconnect both ends of this cable','',!Object.keys(target.ends).length):
      btn('strip','Strip ends','','pfgo');
     const n=target.count*2-Object.keys(target.ends).length;
     line=chosen?label('Core '+(chosen.line+1),'Cable '+(1+b.runs.indexOf(findRun(b,chosen.run))))+cancel:
-     label(o?names[o.type]:target.stripped?n?n+(n===1?' loose end':' loose ends'):'Connected':'Sheathed',o?target.count+' core':target.stripped&&n?'Drag a core to a screw':target.count+' core');
+     label(o?partName(o):target.stripped?n?n+(n===1?' loose end':' loose ends'):'Connected':'Sheathed',o?target.count+' core':target.stripped&&n?'Drag a core to a screw':target.count+' core');
     const focus=chosen?findItem(b,chosen.owner):o;
     if(focus?.type==='panel'){
      const sets=banks(focus.id);
@@ -401,7 +441,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  function animate(kind,id,done,i){
   tasks.stop();
   const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:
-    {drive:2240,mount:450,base:590,cover:380,strip:3350}[kind];
+    {drive:2240,mount:450,base:590,head:380,cover:380,strip:3350}[kind];
   const at=performance.now(),sound=placementSound(fx,kind);
   function step(now){
    if(disposed)return;
@@ -413,6 +453,8 @@ export function practiceBoard(owner,kit,alarm,leave){
   step(at);
  }
  function pick(type,point){
+  const baseOnly=type==='base';
+  if(baseOnly)type='smoke';
   if(!facing()){s.view.pitch=s.view.yaw=0;draw()}
   const b=s.board,chosenBox=selected();
   const base=s.preview?.type==='box'?s.preview:chosenBox;
@@ -421,6 +463,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   const o={id:b.serial+1,type,turn,box,...scene.dimensions(type),open:false,
    address:b.objects.reduce((n,p)=>Math.max(n,p.address||0),0)+1};
   s.preview=old?{...old,type,...scene.dimensions(type)}:vacant(b,o,q);
+  if(type==='smoke')s.preview.head=!baseOnly;
  }
  function place(){
   const p=s.preview,old=findItem(s.board,p.id);
@@ -437,7 +480,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   // the touch ray with the whole part and prefer the nearest visible hit.
   const [c,d]=world(x,y,11);
   const hitDepth=p=>{
-   let low=0,high=p.type==='box'?22:p.open?35:p.type==='smoke'?72:50;
+   let low=0,high=p.type==='box'?22:bare(p)||p.open&&!s.power?35:p.type==='smoke'?72:50;
    for(const [offset,step,size] of [[a-p.x,c-a,p.w],[b-p.y,d-b,p.h]]){
     const radius=Math.max(16/geo.scale,size/2+8);
     if(Math.abs(step)<1e-7){
@@ -456,6 +499,7 @@ export function practiceBoard(owner,kit,alarm,leave){
    const z=hitDepth(p);
    if(z>depth){item=p;depth=z}
   }
+  if(s.power)return {item};
   if(s.tool==='fit'){
    const p=s.preview||item;
    if(!p)return {};
@@ -497,13 +541,19 @@ export function practiceBoard(owner,kit,alarm,leave){
  }
  function finish(g,x,y){
   if(g.inspect)return;
+  if(s.power){
+   const index=s.power.tests.findIndex(t=>t.id===g.item?.id);
+   if(index>=0&&!s.power.booting&&!s.power.alarmId)testDevice(index);
+   else if(g.item){s.selected=g.item.id;draw()}
+   return;
+  }
   const [u,v]=world(x,y)||[0,0];
   const r=s.board.runs[nearRun(geo.runs,x,y,Math.max(15,geo.scale*5))];
   if(s.tool==='fit'){
    if(g.part&&(g.draft||g.moved)){
     const target=geo.objects.find(o=>o.type==='box'&&o.id!==g.part.id&&Math.hypot(o.x-u,o.y-v)<48);
     if(!findItem(s.board,g.part.id)&&isDevice(g.part.type)&&target){
-     s.selected=target.id;pick(g.part.type);
+     s.selected=target.id;pick(bare(g.part)?'base':g.part.type);
     }else movePart(g,x,y);
    }else s.selected=g.item?.id;
   }else if(s.tool==='cable'){
@@ -584,6 +634,11 @@ export function practiceBoard(owner,kit,alarm,leave){
   commit(next);s.view=centre();s.route=first=null;
  }
  wrap.addEventListener('change',e=>{
+  if(e.target.closest('dialog'))return;
+  if(s.power){
+   if(e.target.closest('.pftest')){s.power.test=+e.target.value;s.selected=s.power.tests[s.power.test].id;draw()}
+   return;
+  }
   if(!s.animation){
    const v=e.target.value;
    if(e.target.closest('.pftop'))resize({landscape:v==='landscape'});
@@ -592,6 +647,75 @@ export function practiceBoard(owner,kit,alarm,leave){
   }
   refresh();
  });
+ // Power is a temporary inspection of the saved build. The view and the
+ // currently selected cable are restored when returning to the tools.
+ function powerOn(){
+  if(s.preview)return tell('Place or cancel the preview first');
+  if(s.route)return tell('Finish or cancel the cable first');
+  const panel=s.board.objects.find(o=>o.type==='panel');
+  if(!panel)return tell('Fit a panel first');
+  if(wrap.matches('.lbfull:not(.lbmenus)'))$('[data-surface=controls]')?.click();
+  drawer.expand();tell('');
+  editState={tool:s.tool,selected:s.selected,view:s.view,chosen};
+  chosen=null;
+  s.power=inspect(s.board,kit,alarm,geo.allPins);
+  s.tool='test';s.selected=panel.id;s.view=centre();
+  el('empty').disabled=true;
+  fx.play('clip');refresh();
+  bootTimer=setTimeout(()=>{
+   if(!s.power||disposed)return;
+   s.power.booting=false;
+   if(s.power.faults.length)fx.play('buzzer');
+   refresh();
+  },matchMedia('(prefers-reduced-motion: reduce)').matches?180:1200);
+ }
+ function powerOff(repair){
+  clearTimeout(bootTimer);clearInterval(alarmTone);fx.cancel();
+  s.power=null;
+  const {tool,view,selected:previous,chosen:core}=editState;
+  s.tool=tool;s.selected=previous;s.view=view;chosen=core;
+  editState=null;el('empty').disabled=false;
+  if(repair){
+   s.tool=repair.code==='head'||repair.code==='panel'?'fit':'wire';
+   chosen=null;s.selected=repair.id;s.view=centre();bankIndex=0;
+  }
+  refresh();
+  if(repair&&(selected()||run()))zoomSelection();
+ }
+ function testDevice(index){
+  const p=s.power;
+  if(!p.tests[index])return;
+  p.test=index;p.alarmId=p.tests[index].id;p.silenced=false;
+  s.selected=p.alarmId;
+  clearInterval(alarmTone);
+  const beep=()=>{if(!document.hidden)fx.play('buzzer')};
+  beep();alarmTone=setInterval(beep,850);
+  drawer.expand();refresh();
+ }
+ function liveAction(k){
+  const p=s.power;
+  if(p.booting&&k!=='show-panel')return;
+  const issue=p.faults[p.index];
+  if(k==='show-panel'){
+   const target=p.tests.find(t=>t.id===p.alarmId);
+   const area=p.zones.find(z=>z.zone===issue?.zone&&(z.id===issue?.id||z.devices.includes(issue?.id)));
+   s.selected=target?.panel??area?.id??s.board.objects.find(o=>o.type==='panel').id;
+   s.view=centre();refresh();return zoomSelection();
+  }
+  if(k==='repair')return powerOff(issue);
+  if(k==='next-fault'){p.index=(p.index+1)%p.faults.length;s.selected=p.faults[p.index].id;s.view=centre()}
+  if(k==='locate'){
+   s.selected=p.alarmId??issue?.id;
+   s.view=centre();refresh();return zoomSelection();
+  }
+  if(k==='test')return testDevice(p.test);
+  if(k==='restore'||k==='silence'){
+   clearInterval(alarmTone);fx.cancel();p.silenced=true;
+   if(k==='restore'){p.alarmId=null;s.selected=p.faults[p.index]?.id}
+  }
+  refresh();
+ }
+
  const hints={
   fit:'Move the preview, turn the box, then tap Place.',
   cable:'Drag from a blue entry to another. Tap the board to add bends.',
@@ -615,7 +739,24 @@ export function practiceBoard(owner,kit,alarm,leave){
   if(k==='reset'){s.view=centre();bankIndex=0;return refresh()}
   if(s.animation)return;
   const o=selected(),r=selectedRun(),b=s.board;
+  if(k==='power')return s.power?powerOff():powerOn();
+  if(s.power&&k!=='zoom')return liveAction(k);
   if(k==='zoom'||k==='zoom-item'){tell('');return zoomSelection()}
+  if(k==='head'&&o?.type==='smoke'){
+   record(o,{head:bare(o),open:false});return animate('head',o.id);
+  }
+  if(k==='eol'){
+   readEol=eolMenu(eolDialog,b,kit,chosen?.owner??o?.id,btn);return;
+  }
+  if(k==='cancel-eol')return eolDialog.close();
+  if(k==='fit-eol'||k==='remove-eol'){
+   const {device,eol}=readEol();
+   eolDialog.close();readEol=null;
+   record(device,{eol:k==='fit-eol'?eol:null});
+   s.selected=device.id;chosen=null;
+   s.tool='wire';s.view=centre();refresh();zoomSelection();
+   return;
+  }
   if(k==='front')s.view.yaw=s.view.pitch=0;
   if(k==='empty'){
    options.close();activeCable=null;
@@ -672,6 +813,9 @@ export function practiceBoard(owner,kit,alarm,leave){
    el('pick-box').focus({preventScroll:true});
    return;
   }
+  if(k==='pick-smoke'&&!s.preview&&bare(o)){
+   record(o,{head:true,open:false});return animate('head',o.id);
+  }
   if(k.startsWith('pick-'))pick(k.slice(5));
   if(k==='turn'){
    s.preview={...(s.preview||o)};turn=s.preview.turn=(s.preview.turn+1)%4;
@@ -699,7 +843,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  if(geo&&!s.board.objects.length)pick('panel',[0,-dims(s.board).height*.23]);
  refresh();
  return ()=>{
-  disposed=true;clearTimeout(notice);cancelAnimationFrame(busyFrame);watcher.disconnect();
-  disposeDrawer();gestures.dispose();tasks.dispose();fx.dispose();scene.dispose();surface();wrap.remove();
+  disposed=true;clearTimeout(bootTimer);clearInterval(alarmTone);clearTimeout(notice);cancelAnimationFrame(busyFrame);watcher.disconnect();
+  drawer.dispose();gestures.dispose();tasks.dispose();fx.dispose();scene.dispose();surface();wrap.remove();
  };
 }

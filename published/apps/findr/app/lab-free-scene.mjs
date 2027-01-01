@@ -11,21 +11,41 @@ import {curve} from './lab-routing.mjs';
 import {snipsFrame} from './lab-snips.mjs';
 
 const pair=['#ad6331','#1396e8'];
+// Bring the pair through the back of the base and curl it out to the
+// clamps. Keep the centre clear for the end-of-line component.
+function detectorLead(m,origin,pin,device,line,color){
+ const {x,y}=device,u=pin.x-x,v=pin.y-y,r=Math.hypot(u,v);
+ const dx=u/r,dy=v/r,side=Math.sign(u)||1;
+ const at=(d,z)=>[pin.x-dx*d,pin.y-dy*d,pin.z+z];
+ const [a,b]=origin,h=pin.z+4+line*2.6;
+ const entry=[x+side*(line?20:17),y+v*.25,h];
+ const start=curve([origin,[a,b,h-6],[entry[0]-side*7,entry[1]-7*dy,h],entry],14);
+ const end=curve([entry,[entry[0]+side*7,entry[1]+7*dy,h],at(12,1.5),at(7,-1.1)],14);
+ const lead=[...start,...end.slice(1)];
+ m.tube(lead,1.53,color,14);
+ // A narrow reflection follows the insulation over the bend. The exposed
+ // copper disappears beneath the pressure plate instead of crossing the head.
+ m.tube(lead.slice(7,-1).map(([u,v,z])=>[u-.46,v-.38,z+1.31]),.17,line?'#60bff3':'#ce8856',6);
+ m.tube([lead.at(-1),at(4.6,-2.5),at(2.7,-3.4)],.81,'#d58143',12);
+ m.tube([at(6.9,-.42),at(4.55,-1.78),at(3.5,-2.45)],.13,'#ffcf88',6);
+}
 export function freeScene(canvas,kit,alarm){
  const gl=view3D(canvas),models=freeModels(gl,kit,alarm);
  const jacket=alarm?addAlarmCable:addSheath;
  function render(s){
-  const {board:b,tool,preview,view,animation:a}=s;
-  const sheet=dims(b),items=[],pins=[],ports=[],loose=[],landed=[],seen=[],paths=[];
+  const {board:b,tool,preview,view,animation:a,power}=s;
+  const sheet=dims(b),items=[],pins=[],allPins=[],ports=[],loose=[],landed=[],seen=[],paths=[];
   const put=(key,x,y,z=0,scale=1,extra={})=>items.push({key,x,y,z,scale,...extra});
   const drive=a?.kind==='drive';
   let driver;
-  const exposed=tool==='wire';
+  const exposed=new Set();
+  const singlePanel=power&&b.objects.filter(o=>o.type==='panel').length===1;
   function object(o,ghost=false){
    const active=a?.id===o.id;
-   const closing=active&&a.kind==='cover';
-   const opening=exposed||o.open;
-   const cover=closing?(o.open?smooth(a.t):1-smooth(a.t)):Number(opening);
+   const bare=o.type==='smoke'&&o.head===false;
+   const opening=bare||!power&&(tool==='wire'||o.open);
+   const moving=active&&(a.kind==='head'||a.kind==='cover'&&!bare);
+   const cover=moving?(opening?smooth(a.t):1-smooth(a.t)):Number(!!opening);
    const p=outlets(o);
    if(!ghost){ports.push(...p);seen.push(o)}
    if(o.type==='panel'){
@@ -50,8 +70,12 @@ export function freeScene(canvas,kit,alarm){
     }
    }
    const lift=active&&(a.kind==='mount'||a.kind==='base')?1-smooth(a.t,0,.8):0;
-   const screws=models.draw(put,{...o,ghost,cover,lift});
-   if(!ghost&&cover>.5)for(const pin of screws)pins.push({...pin,owner:o.id});
+   const screws=models.draw(put,{...o,ghost,cover,lift},power,singlePanel);
+   if(!ghost){
+    const contacts=screws.map(pin=>({...pin,owner:o.id}));
+    allPins.push(...contacts);
+    if(cover>.5||o.type==='box'){exposed.add(o.id);pins.push(...contacts)}
+   }
   }
   for(const o of b.objects)if(o.id!==preview?.id)object(o);
   if(preview)object(preview,true);
@@ -76,7 +100,7 @@ export function freeScene(canvas,kit,alarm){
     const key=side?r.b:r.a,port=ends.get(key);
     if(!port)continue;
     const o=findItem(b,port.owner),panel=o.type==='panel';
-    if(!exposed&&!o.open&&o.type!=='box')continue;
+    if(!exposed.has(o.id))continue;
     const siblings=locations.get(o.id);
     const lane=siblings.indexOf(key)-(siblings.length-1)/2;
     for(const [line,color] of colors.entries()){
@@ -91,8 +115,10 @@ export function freeScene(canvas,kit,alarm){
       landed.push({...core,id:endId(core),owner:o.id,color,label:pin.label});
       const [u,v,z]=pin.entry??[pin.x,pin.y,pin.z];
       const h=Math.max(46,z+10)+line*1.2;
-      const id='land/'+JSON.stringify([origin,pin.entry,h,color]);
+      const detector=o.type==='smoke';
+      const id='land/'+JSON.stringify([origin,pin.entry,h,color,detector]);
       gl.mesh(id,m=>{
+       if(detector)return detectorLead(m,origin,pin,o,line,color);
        const [x,y]=origin;
        const bend=curve([origin,[x,y,h],[x,v+18,h],[u,v+(v<y?7:-7),z+6]],18);
        m.tube(bend,alarm?1.05:1.45,color,10);
@@ -115,7 +141,7 @@ export function freeScene(canvas,kit,alarm){
   const {scale,project}=camera;
   const runs=paths.map(path=>path.map(([x,y])=>project([x,y,4])));
   const pos=p=>{const [u,v]=project([p.x,p.y,p.z??10]);return {...p,u,v}};
-  const geo={scale,project,runs,landed,ports:ports.map(pos),pins:pins.map(pos),loose:loose.map(c=>{
+  const geo={scale,project,runs,landed,allPins,ports:ports.map(pos),pins:pins.map(pos),loose:loose.map(c=>{
    const [u,v]=project(c.tip);return {...c,u,v,owner:ends.get(c.side?b.runs.find(r=>r.id===c.run).b:b.runs.find(r=>r.id===c.run).a).owner};
   }),objects:seen.map(pos),effect:''};
   if(driver)geo.effect=driverFrame(...project(driver.point),driver.phase,1,{time:a.t,centre:project(driver.centre),scale});

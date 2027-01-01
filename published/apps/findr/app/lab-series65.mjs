@@ -35,6 +35,12 @@ function slot(m,side) {
     m.box(37.8*side,sign*6.67,1.2,11.31,1.29,7.4,body);
   }
   m.ring(36.25*side,0,3.17,2.98,4.21,.18,inset,a-PI/2,a+PI/2,12);
+  // Countersunk mounting screws seat inside the long adjustment slots.
+  const x=30.7*side;
+  m.cyl(x,0,3.22,3.98,.59,'#5d6366',3.85,24);
+  m.cyl(x,0,3.81,3.83,1.22,nickel,3.69,24);
+  m.screw(x,0,6.68,3.54,.63*side);
+  m.ring(x,0,6.68,2.61,2.92,.05,highlight,3.24,5.64,12);
 }
 
 // Folded spring sliding contact, shown next to its screw bank. The broad
@@ -59,6 +65,22 @@ function spring(m,angle,sign) {
   }
 }
 
+// Rolled lip, dished washer and combination drive. Keep the screw at
+// the height shared by the driver, conductor entry and touch targets.
+function clampScrew(m,x,y,z,slot){
+  m.lathe(x,y,[[3.98,12.42],[3.72,12.85],[3.63,13.06],[2.75,13.07]],'#697680',24);
+  m.lathe(x,y,[[3.63,13.07],[3.57,13.4],[2.52,13.4]],highlight,24);
+  m.lathe(x,y,[[3.33,13.37],[3.34,14.25],[3.24,14.47],[2.72,z],[0,z]],'#bfc8cd',28);
+  m.ring(x,y,z,2.55,2.73,.045,bright,3.4,5.8,12);
+  m.ring(x,y,z,2.58,2.73,.045,lip,.2,2.35,12);
+  for(const [angle,len] of [[slot,5.55],[slot+PI/2,3.83]]){
+    m.box(x,y,z+.05,len,1.02,.05,'#7b868b',angle);
+    m.box(x,y,z+.10,len-.18,.72,.045,'#20282e',angle);
+    m.box(x-sin(angle)*.53,y+cos(angle)*.53,z+.1,len-.26,.14,.05,bright,angle);
+  }
+  m.cyl(x,y,z+.15,.68,.04,'#12191f',.57,10);
+}
+
 // Four contact banks and the separate single-screw earth strap. Angles
 // below are unwrapped so the sheet-metal arcs cannot cross the zero seam.
 function strip(m,keys,start,end,rivet,tab,sign) {
@@ -71,14 +93,18 @@ function strip(m,keys,start,end,rivet,tab,sign) {
   m.ring(0,0,11.2,37.36,37.77,.13,highlight,a,b,n);
   const [X,Y]=xy(41.45,rivet*deg);
   m.lathe(X,Y,[[2.77,11.22],[2.48,11.67],[1.7,12.14],[.72,12.34],[0,12.38]],nickel,18);
+  m.ring(X,Y,12.01,.7,1.69,.17,highlight,3.46,5.2,8);
+  m.cyl(X,Y,12.36,.62,.09,lip,.45,10);
   for(const [i,key] of keys.entries()) {
     const [x,y,z]=seriesPins[key], angle=atan2(y,x)+PI/2;
-    m.box(x,y,11.19,8.13,8.08,.4,grey,angle);
+    m.box(x,y,11.19,8.13,8.08,.4,'#424e56',angle);
     m.box(x,y,11.59,7.84,7.86,.6,nickel,angle);
-    m.box(x,y,12.19,7.62,7.63,.22,highlight,angle);
-    m.cyl(x,y,12.42,3.69,.39,lip,3.59,22);
-    m.cyl(x,y,12.8,3.6,.66,nickel,3.4,22);
-    m.screw(x,y,z,3.22,angle+.48+i*.67);
+    m.box(x,y,12.19,7.62,7.63,.22,'#d9dfe0',angle);
+    for(const sign of [-1,1]){
+      const d=3.62*sign;
+      m.box(x-sin(angle)*d,y+cos(angle)*d,12.4,7.6,.32,.08,sign>0?lip:bright,angle);
+    }
+    clampScrew(m,x,y,z,angle+.48+i*.67);
   }
   if(tab!=null) spring(m,tab,sign);
 }
@@ -119,6 +145,10 @@ export function base(m) {
     [49.77,7.85],[49.29,8.12],[47.83,8.18],[47.7,8.31]],body,80);
   m.ring(0,0,.06,45.66,46.23,12.16,edge,0,tau,80);
   for(const a of [0,PI])m.ring(0,0,.14,31.65,46.14,8.51,body,a+10.3*deg,a+169.7*deg,35);
+  for(const a of [0,PI]){
+    m.lathe(0,0,[[31.69,8.61],[31.27,8.12],[31.27,1.1]],'#c3c8c9',36,a+11*deg,a+169*deg);
+    m.ring(0,0,8.65,31.66,32.12,.12,bright,a+11*deg,a+169*deg,36);
+  }
   for(const sign of [1,-1])slot(m,sign);
   for(const [start,end] of [[-177,-153],[-131,-83],[-81,-62],[-41,-3],[4,34],
       [53,80],[82,105],[127,171]]) {
