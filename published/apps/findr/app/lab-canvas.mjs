@@ -1,6 +1,6 @@
 // Small software renderer for devices without WebGL 2. The same 3D parts,
 // terminal projections, depth ordering and pointer targets work in either mode.
-import {woodTexture,boardSpan,isWood,mountingBoard} from './lab-surface.mjs';
+import {woodTexture,boardSpan,isWood,mountingBoard,boardGrid,gridStep} from './lab-surface.mjs';
 import {geometry} from './lab-mesh.mjs';
 
 // Reconstruct world height from each visible device pixel. Project it
@@ -20,6 +20,13 @@ function cast(depth,shadow,W,H,s,cs,sn,cp,sp,centerX,centerY){
    shadow[p]=shadow[p+1]=shadow[p+W]=shadow[p+W+1]=1;
   }
  }
+}
+
+// Match the shader's antialiased line profile on exposed board pixels.
+function gridInk(mm,pitch,minor,major){
+ const pos=mm/gridStep,nearest=Math.round(pos);
+ const coverage=1-Math.abs(pos-nearest)*pitch;
+ return coverage>0?coverage*(nearest%5?minor:major):0;
 }
 
 export function canvas3D(canvas){
@@ -55,6 +62,7 @@ export function canvas3D(canvas){
   const texture=wood?woodTexture():null;
   const unit=wood?texture.size/boardSpan:0;
   const back=cs*cp<=0;
+  const grid=wood&&view.grid&&boardGrid(scale,cs,sn,cp,sp);
   const solid=previews.length?items.filter(p=>!p.ghost):items;
   const list=wood?[...solid,box.screws,box.plate]:solid;
   if(previews.length)list.push(...previews);
@@ -119,7 +127,11 @@ export function canvas3D(canvas){
        const q=((Math.floor(unit*tx)&mask)+(Math.floor(unit*ty)&mask)*texture.size)*4;
        const cover=back?0:.5*shadow[l]+.125*((shadow[l-1]||0)+(shadow[l+1]||0)+(shadow[l-W]||0)+(shadow[l+W]||0));
        const light=side?sheen:.99-.08*Math.min(1,(X*X+Y*Y)/300000);
-       const gain=light*(1-.48*cover)/255;
+       let gain=light*(1-.48*cover)/255;
+       if(grid&&!side){
+        const a=gridInk(X,grid[0],grid[2],grid[3]),b=gridInk(Y,grid[1],grid[2],grid[3]);
+        gain*=1-Math.max(a,b);
+       }
        B[l*4]=texture.pixels[q]*br*gain;B[l*4+1]=texture.pixels[q+1]*bg*gain;
        B[l*4+2]=texture.pixels[q+2]*bb*gain;B[l*4+3]=255;
        continue;

@@ -110,7 +110,7 @@ export function freeScene(canvas,kit,alarm){
   }
   const line=s.route?.preview();
   if(line?.length>1)jacket(gl,put,line,{preview:true});
-  const camera=gl.draw(items,{...view,width:sheet.width*1.08/view.zoom,height:sheet.height*1.08/view.zoom,board:sheet,x:0,y:0});
+  const camera=gl.draw(items,{...view,grid:!!s.grid,width:sheet.width*1.08/view.zoom,height:sheet.height*1.08/view.zoom,board:sheet,x:0,y:0});
   if(!camera)return;
   const {scale,project}=camera;
   const runs=paths.map(path=>path.map(([x,y])=>project([x,y,4])));

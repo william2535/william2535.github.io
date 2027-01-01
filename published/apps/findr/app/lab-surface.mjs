@@ -165,6 +165,19 @@ export function boardControls(wrap){
  };
 }
 
+// Practice markings are part of the timber face. Measure the perpendicular
+// distance between grid lines in CSS pixels, even when the sheet is tilted.
+// Fade the 40 mm lines first, leaving the 200 mm divisions at lower zoom.
+export const gridStep=40;
+export function boardGrid(scale,cs,sn,cp,sp){
+ if(cs*cp<=0)return null;
+ const dx=gridStep*scale*Math.abs(cs);
+ const dy=dx*Math.abs(cp)/Math.hypot(cs,sn*sp);
+ const gap=Math.min(dx,dy);
+ const fade=pixels=>Math.min(1,Math.max(0,(pixels-6)/7));
+ return gap*5<=6?null:[dx,dy,.29*fade(gap),.42*fade(gap*5)];
+}
+
 // A full 18 mm plywood slab. The mounting face sits 1 mm below the
 // devices. Round the corners and bevel both veneers.
 const front=-1,back=-19;

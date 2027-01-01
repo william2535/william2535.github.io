@@ -1,4 +1,4 @@
-import {woodTexture,boardSpan,isWood,mountingBoard} from './lab-surface.mjs';
+import {woodTexture,boardSpan,isWood,mountingBoard,boardGrid,gridStep} from './lab-surface.mjs';
 import {canvas3D} from './lab-canvas.mjs';
 import {geometry,labelAtlas} from './lab-mesh.mjs';
 const vert=`#version 300 es
@@ -42,6 +42,7 @@ uniform vec4 clipBox;
 uniform bool shadowPass;
 uniform int preview;
 uniform float material;
+uniform vec4 grid;
 uniform sampler2D labels;
 uniform sampler2D board;
 uniform sampler2DShadow depthMap;
@@ -75,6 +76,12 @@ void main(){
    bool side=abs(N.z)<.99;
    vec2 uv=side?vec2(local.x+local.y,p.z*4.):local+(N.z<0.?vec2(118.,245.):vec2(0.));
    vec3 wood=texture(board,uv/${boardSpan}.0).rgb*c;
+   if(grid.w>0.&&n.z>.99){
+    vec2 pos=local/${gridStep}.0,nearest=floor(pos+.5);
+    vec2 ink=mix(grid.ww,grid.zz,step(vec2(.5),mod(nearest,5.)));
+    ink*=max(vec2(0.),1.-abs(pos-nearest)*grid.xy);
+    wood*=1.-max(ink.x,ink.y);
+   }
    float light=side?.81+.32*lambert:.99-.08*smoothstep(80.,560.,length(local));
    outColour=vec4(wood*light*mix(.52,1.,s),1.);return;
  }
@@ -106,7 +113,7 @@ export function view3D(canvas){
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);
- const uni=Object.fromEntries('cam clipBox model viewport slide light rot labels depthMap shadowPass material texel board preview'.split(' ').map(k=>[k,gl.getUniformLocation(program,k)]));
+ const uni=Object.fromEntries('cam clipBox model viewport slide light rot labels depthMap shadowPass material texel board preview grid'.split(' ').map(k=>[k,gl.getUniformLocation(program,k)]));
  const shadow=gl.createTexture(),fbo=gl.createFramebuffer(),size=1536;
  const bind=t=>gl.bindTexture(gl.TEXTURE_2D,t);
  function texture(t,mode=gl.LINEAR){
@@ -174,6 +181,8 @@ export function view3D(canvas){
   const {yaw=0,pitch=.4,x=0,y=0,dx=0,dy=0,width,height}=cam;
   const scale=Math.min(w/width,h/height),cs=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const span=Math.max(width,height,cam.board?.width||0,cam.board?.height||0)*1.25;
+  const grid=wood&&cam.grid&&boardGrid(scale,cs,sn,cp,sp);
+  if(grid)gl.uniform4fv(uni.grid,grid);else gl.uniform4f(uni.grid,0,0,0,0);
   gl.uniform2f(uni.slide,2*dx/w,2*dy/h);
   gl.uniform4f(uni.cam,cs,sn,cp,sp);gl.uniform4f(uni.viewport,x,y,2*scale/w,2*scale/h);
   gl.uniform4f(uni.light,x,y,1/span,1/span);
