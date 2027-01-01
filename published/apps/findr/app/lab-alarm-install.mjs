@@ -1,3 +1,4 @@
+import {beginBoxes} from './lab-boxes.mjs';
 import {alarmFix} from './lab-alarm-layout.mjs';
 import {names,addr} from './lab-intruder-circuit.mjs';
 import {buildController,workModes} from './lab-install.mjs';
@@ -37,7 +38,8 @@ export function alarmInstaller(kit,circuit,geometry,refresh,move,animate){
  const controller=buildController(state,geometry,mode,refresh,animate);
  function start(){
   if(!state.job)state.job=alarmFix(kit,geometry().portrait);
-  controller.stage('fix');
+  const boxes=beginBoxes(state.job)&&state.job.boxes.list.some(p=>!p.fixed);
+  controller.stage(boxes?'boxes':'fix');
  }
  function material(wood){
   const z=circuit();

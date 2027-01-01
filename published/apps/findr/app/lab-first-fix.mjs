@@ -58,7 +58,7 @@ export function layout(kit,count,vertical,mcp=0){
 
 // Reserve space on both sides of a bend for the jacket, saddles and tails.
 // The exclusion also covers the projecting address tab on an XP95.
-const clear=(board,[x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&
+export const clear=(board,[x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&
  Math.abs(x)<=board.width/2-inset&&Math.abs(y)<=board.height/2-inset&&
  board.devices.every(d=>Math.abs(x-d.x)>=d.w/2+lead||Math.abs(y-d.y)>=d.h/2+lead);
 
@@ -77,7 +77,50 @@ export function snap(board,point){
  return clear(board,result)?result:null;
 }
 
-const stub=([x,y],[u,v])=>[x+Math.sign(u-x)*lead,y+Math.sign(v-y)*lead];
+// A finger rounding the edge of a box can fall just inside its clearance
+// margin. Keep the turn on the nearest usable edge instead of discarding
+// it. Explicit taps and the final drop still use the strict snap above.
+export function snapTurn(board,point,leg){
+ const snapped=snap(board,point);
+ // A grid line a few units too close to the gland would force the
+ // planner to go around the enclosure to make its last turn. Snap these
+ // points to the nearest feasible bend axis on that particular run.
+ if(leg?.dirs){
+  const q=[...(snapped||point)];
+  for(const reverse of [false,true]){
+   const end=reverse?leg.to:leg.from;
+   const edge=stub(board,end,leg.path.at(reverse?-2:1),true);
+   const k=edge[0]===end[0]?1:0;
+   if(Math.abs(point[k]-edge[k])<8&&(q[k]-edge[k])*(edge[k]-end[k])<0)q[k]=edge[k];
+  }
+  if(clear(board,q))return q;
+ }
+ if(snapped)return snapped;
+ const [x,y]=point;
+ let best=null,limit=lead;
+ function consider(p){
+  const d=Math.hypot(x-p[0],y-p[1]);
+  if(d<=limit&&clear(board,p)){best=p;limit=d}
+ }
+ consider(point);
+ for(const sign of [-1,1]){
+  consider([sign*(board.width/2-inset),y]);
+  consider([x,sign*(board.height/2-inset)]);
+  for(const d of board.devices){
+   consider([d.x+sign*(d.w/2+lead),y]);
+   consider([x,d.y+sign*(d.h/2+lead)]);
+  }
+ }
+ return best;
+}
+
+function stub(board,[x,y],[u,v],fitted){
+ // A fitted gland already provides part of the straight run out of the
+ // enclosure. Leave space for two bends even between closely spaced boxes.
+ const at=n=>[x+Math.sign(u-x)*n,y+Math.sign(v-y)*n];
+ if(fitted)for(let n=minRun;n<lead;n++)if(clear(board,at(n)))return at(n);
+ return at(lead);
+}
 function simplify(points){
  const out=[];
  for(const p of points){
@@ -95,7 +138,7 @@ export function trace(board,index,waypoints=[]){
  if(!leg||!Array.isArray(waypoints))return null;
  const {from,to,path}=leg;
  if(!waypoints.length)return path;
- const start=stub(from,path[1]),end=stub(to,path.at(-2));
+ const start=stub(board,from,path[1],leg.dirs),end=stub(board,to,path.at(-2),leg.dirs);
  const stops=[start];
  for(const p of waypoints){
   if(!Array.isArray(p)||!clear(board,p))return null;

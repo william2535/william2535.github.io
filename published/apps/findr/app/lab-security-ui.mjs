@@ -77,7 +77,7 @@ export function mountIntruder(root,kit,family){
  const installed=i=>i<0?rig.panel:i===2?rig.keypad:!!z.devices[i];
  const placing=()=>z.stage==='setup'&&!rig.active;
  function installMotion(kind,i){
-  const start=performance.now(),duration=reduced.matches?0:kind==='strip'?2250:290;
+  const start=performance.now(),duration=reduced.matches?0:kind==='drive'?2240:kind==='strip'?2250:290;
   function tick(){
    if(disposed)return;
    const t=duration?clamp((performance.now()-start)/duration,0,1):1;
@@ -169,8 +169,8 @@ export function mountIntruder(root,kit,family){
   const work=rig.active,setup=placing(),wiring=s==='wire'&&!work,wireless=radio(leg);
   const spec=work?routeControls(rig,button):null;
   const phase=setup?'setup':work||wiring?'wire':'test';
-  const path=rig.wood?['Place','Route','Clips','Strip','Wire','Test']:['Devices','Zones','Keypad','Test'];
-  const k=rig.wood?(setup?0:work?['','fix','clips','strip','terminate'].indexOf(rig.mode):wiring?4:5):setup?0:wiring?(leg===2?2:1):3;
+  const path=rig.wood?['Place','Boxes','Route','Clips','Strip','Wire','Test']:['Devices','Zones','Keypad','Test'];
+  const k=rig.wood?(setup?0:work?['',...workModes].indexOf(rig.mode):wiring?5:6):setup?0:wiring?(leg===2?2:1):3;
   const heading=work?spec.title:wiring?(wireless?'Pair ':'Wire ')+deviceName(leg):
    {ready:'Start the walk test',walk:'Walk test',tamper:'Cover tamper test',pass:'Circuit complete'}[s];
   wrap.dataset.camera=flat()?'flat':'orbit';
@@ -191,7 +191,7 @@ export function mountIntruder(root,kit,family){
   const next=(t,off=false)=>button('next',t+svg('next'),'lgo',off);
   let body='',foot=setup?'':button('back',svg('back')+' Back');
   if(work){
-   body=row('Cable sections',spec.status)+spec.nav+msg(spec.f.title,spec.f.detail,spec.f.ok===false?'lbad':spec.f.ok?'lok':'')+spec.go;
+   body=row(spec.caption||'Cable sections',spec.status)+spec.nav+msg(spec.f.title,spec.f.detail,spec.f.ok===false?'lbad':spec.f.ok?'lok':'')+spec.go;
    foot=spec.foot;
   }else if(setup){
    const n=z.devices.slice(0,2).filter(Boolean).length;
@@ -300,7 +300,7 @@ export function mountIntruder(root,kit,family){
   if(rig.animation)return;
   if(rig.active){
    if(action==='back-strip'){controller.stage('strip');update();return}
-   if(action.startsWith('section-')||['next','draw','strip','undo','guides','cancel-route','unroute','routes','back-clips','edit-layout'].includes(action)){
+   if(action.startsWith('box-')||action.startsWith('section-')||['next','draw','strip','undo','guides','cancel-route','unroute','routes','back-clips','edit-layout'].includes(action)){
     controller.command(action);update();return;
    }
   }
@@ -408,8 +408,8 @@ export function mountIntruder(root,kit,family){
    if(geo.facing&&rig.mode==='fix'&&rig.job?.draft){rig.cursor=controller.point(x,y);draw()}
   },
   cancel(g){line.removeAttribute('d');controller.abortDrag(g)},
-  drag(g,x,y){
-   if(controller.dragCable(g,x,y)){draw();return true}
+  drag(g,x,y,samples){
+   if(controller.dragCable(g,x,y,samples)){draw();return true}
    const {from}=g;
    if(!from)return false;
    const dest=near(x,y);line.style.stroke=colours[from.i]||'#ffdc36';

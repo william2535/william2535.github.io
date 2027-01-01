@@ -1,3 +1,4 @@
+import {boxScene} from './lab-boxes.mjs';
 import {placeLid} from './lab-cover.mjs';
 import {mcpPinsFor,mcpBase,mcpFront,mcpKey,placeKey,mcpTrim,placeTrim} from './lab-mcp.mjs';
 import * as cfp from './lab-cfp.mjs';
@@ -74,11 +75,16 @@ export function makeScene(canvas,kit=cfpKit){
   const cap=mode==='eol'&&!full;
   const items=[],loc=new Map(),targets=[],tags=[];
   const put=(key,x,y,z=0,scale=1,more={})=>{const item={key,x,y,z,scale,...more};items.push(item);return item};
+  const galv=full&&fixed?.boxes;
+  const bare=galv&&['boxes','fix','clips','strip'].includes(mode);
+  const raised=galv&&!bare?22:0;
+  const detailFocus=galv?boxScene(gl,put,state):null;
   const addBase=(i,x,y)=>{
+   if(bare){loc.set(i,{x,y,z:0,scale:1});return}
    if(placing&&!state.devices[i-1]){loc.set(i,{x,y});return}
-   if(i===mcp){loc.set(i,put('mcp-base',x,y));return}
+   if(i===mcp){loc.set(i,put('mcp-base',x,y,raised));return}
    if(loop&&!kit.gent)gl.mesh('address'+i,m=>base(m,i));
-   loc.set(i,put(loop&&!kit.gent?'address'+i:'base',x,y));
+   loc.set(i,put(loop&&!kit.gent?'address'+i:'base',x,y,raised));
   };
   let terminalBox,width,height,cx=0,cy=-4;
   const vertical=canvas.clientHeight>canvas.clientWidth*.96;
@@ -133,6 +139,7 @@ export function makeScene(canvas,kit=cfpKit){
     pin=[box.x+x,box.y+y+7,z-2];
    }else pin=wirePoint(p,loc,full);
    const path=frontLead({pin,box:!full&&i===0?terminalBox:box,entry,line,panel:i===0,call,top:topEntry,wide:kit.gent,full,reverse});
+   if(galv)for(const q of path)q[2]+=i?6+16*clamp((q[2]-4)/8,0,1):6*clamp((18-q[2])/14,0,1);
    cable(path.reverse(),line,true);
   }
   if(!cap&&!placing){
@@ -154,9 +161,10 @@ export function makeScene(canvas,kit=cfpKit){
     const active=section===j;
     // The drawn centreline ends on the case perimeter. Keep the jacket
     // intact through that entry and fan the pair out inside the enclosure.
-    const route=state.wood?mountedRun(path,fireEntryDepth):path;
+    const depth=galv?39:fireEntryDepth;
+    const route=state.wood?mountedRun(path,depth):path;
     if(state.wood)addSheath(gl,put,route,{
-     mounted:true,depth:fireEntryDepth,
+     mounted:true,depth,glands:!!galv,
      selected:full&&active&&tagsVisible,
      dim:full&&section>=0&&!active,
      clips:full&&state.wood?(example?guides(path):state.mounts?.clips[j]):[],
@@ -180,8 +188,8 @@ export function makeScene(canvas,kit=cfpKit){
        const dx=Math.sign(x-a),dy=Math.sign(y-b);
        const lane=(line?4.3:-4.3)*(reverse?-1:1);
        const tip=(d,z)=>[x+dx*d-dy*lane,y+dy*d+dx*lane,z];
-       const h=i===0&&full?24:18;
-       cable([tip(8,h),tip(5,h),...curve([tip(4,h),tip(0,h),tip(0,9),tip(0,4)],8)],line,true);
+       const h=i===0&&full?24:18+raised;
+       cable([tip(8,h),tip(5,h),...curve([tip(4,h),tip(0,h),tip(0,galv?14:9),tip(0,galv?10:4)],8)],line,true);
       }
      }
     }
@@ -203,7 +211,7 @@ export function makeScene(canvas,kit=cfpKit){
      m.tube(curve([a,[a[0]+(idx?7:-7),a[1]+3,7],[b[0]*.85,b[1]*.88,11],b]),.72,eolColours?.[idx]||'#babfc6',10);
     }
    });
-   put(key,o.x,o.y,lift);put('end',x,y,5+lift);
+   put(key,o.x,o.y,raised+lift);put('end',x,y,raised+5+lift);
   }
   if(full&&(preview||test||fitting||placing)){
    for(let i=1;i<=count;i++){
@@ -218,7 +226,7 @@ export function makeScene(canvas,kit=cfpKit){
       const keyed=animation?.kind==='key';
       const pressed=animation?.kind==='press';
       const active=zone.operated&&(!keyed||animation.t<.60)&&(!pressed||animation.t>=.38);
-      const front=off?placeLid(put,'mcp-ready',loc.get(i),96,96,off):put(active?'mcp-active':'mcp-ready',x+lift*15,y-lift*18,lift*65,1,{angle:-.08*lift});
+      const front=off?placeLid(put,'mcp-ready',loc.get(i),96,96,off):put(active?'mcp-active':'mcp-ready',x+lift*15,y-lift*18,raised+lift*65,1,{angle:-.08*lift});
       placeTrim(put,front,kit,keyed?animation.t:0);
       if(keyed)placeKey(put,loc.get(i),kit,animation.t);
       continue;
@@ -228,7 +236,7 @@ export function makeScene(canvas,kit=cfpKit){
       face.angle-=.53*Math.max(0,1-off*3);
       continue;
      }
-     put(zone.fire===i?'active':'head',x+lift*45,y-lift*18,lift*66,1,{angle:-.53*turn});
+     put(zone.fire===i?'active':'head',x+lift*45,y-lift*18,raised+lift*66,1,{angle:-.53*turn});
     }
    }
   }
@@ -250,7 +258,7 @@ export function makeScene(canvas,kit=cfpKit){
    yaw+=(-.17-yaw)*close;pitch+=(-1.03-pitch)*close;
    if(animation.lift){
     gl.mesh('tester',tester);
-    tool=put('tester',x,y,420*(1-animation.lift));
+    tool=put('tester',x,y,raised+420*(1-animation.lift));
    }
   }
   if(animation?.kind==='strip'){
@@ -264,6 +272,7 @@ export function makeScene(canvas,kit=cfpKit){
    width*=1-.56*f;height*=1-.56*f;
    cx+=(animation.x-cx)*f;cy+=(animation.y-cy)*f;
   }
+  if(detailFocus)({width,height,x:cx,y:cy}=detailFocus);
   const visible=state.inspection==='panel'?items.filter(o=>['panel','normal','fault','fire'].includes(o.key)):items;
   const slab=full?{width:board.width,height:board.height,x:0,y:0}:
    {width:vertical?214:386,height:vertical?386:222,x:0,y:0};
@@ -271,7 +280,7 @@ export function makeScene(canvas,kit=cfpKit){
   if(!result)return;
   const {project,scale}=result;
   const facing=smoking||Math.cos(yaw)*Math.cos(pitch)>.16;
-  if(facing&&animation?.kind!=='zoom')for(const [i,o] of loc){
+  if(facing&&!detailFocus&&animation?.kind!=='zoom')for(const [i,o] of loc){
    if(!full){
     if(mode==='detail')continue;
     for(const [key,[x,y,z]] of Object.entries(!i?terminals:i===mcp?callPins:seriesPins)){
@@ -281,7 +290,7 @@ export function makeScene(canvas,kit=cfpKit){
     }
    }else if(state.inspection!=='panel'&&(!fitting||!animation||animation.close<.18||animation.i===i)){
     if(smoking&&animation.i!==i||['key','press'].includes(animation?.kind))continue;
-    const [x,y]=project([o.x,o.y,i?i===mcp?26:20:12]);
+    const [x,y]=project([o.x,o.y,i?raised+(i===mcp?26:20):12]);
     const box=board.devices[i];
     const [tx,ty]=project([o.x,o.y+(i?box.h/2+23:-box.h/2-21),0]);
     const title=i?'Base '+i:kit.short;
@@ -289,7 +298,7 @@ export function makeScene(canvas,kit=cfpKit){
    }
   }
   const runs=full&&tagsVisible&&facing?paths.map(path=>path?.map(([x,y])=>project([x,y,4]))):[];
-  return {targets,tags,scale,board,project,runs,facing,cup:tool&&projectCup(project,scale,tool,kit.gent)};
+  return {targets,tags,scale,board,project,runs,facing,focus:detailFocus,cup:tool&&projectCup(project,scale,tool,kit.gent)};
  }
  return {render,dispose:gl.dispose};
 }

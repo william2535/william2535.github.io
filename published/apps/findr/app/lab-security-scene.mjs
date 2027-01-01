@@ -1,3 +1,4 @@
+import {boxScene} from './lab-boxes.mjs';
 import {mountedRun} from './lab-sheath.mjs';
 import {alarmLayout} from './lab-alarm-layout.mjs';
 import {addAlarmCable,alarmOutlet,alarmStripDetail} from './lab-alarm-cable.mjs';
@@ -39,7 +40,7 @@ export function makeSecurityScene(canvas,kit){
    const key='tail/'+JSON.stringify([from,pin,k,appliance,close]);
    gl.mesh(key,m=>{
     const [x,y,z]=from,[u,v,h]=pin,d=appliance?1:-1;
-    const lift=(close?19:appliance?18:29)+k*.65;
+    const lift=(close?19:appliance?Math.max(18,h+4):29)+k*.65;
     const rim=[x,y+d*(close?3:appliance?5:10),lift];
     const path=bezier(from,[x,y+d*2,z+3],[x,y,lift],rim);
     const span=bezier(rim,[x,y+(v-y)*.68,lift],[u,v-d*(close?4:10),h+6],pin);
@@ -63,14 +64,14 @@ export function makeSecurityScene(canvas,kit){
    const key='lead'+JSON.stringify([a,b,i,full]);
    gl.mesh(key,m=>wire(m,a,b,i,full));put(key,0,0,1,{finish:.19});
   }
-  function fit(i,x,y,sc,opened=false){
+  function fit(i,x,y,sc,opened=false,rise=0){
    const t=devices[i],radio=!kit.pins[i].length,key=t+(radio?'-rf':'-back');
    const a=animation?.i===i?animation:null;
    const dz=a?.kind==='mount'?1-a.t:0;
-   const obj={x,y,z:0,scale:sc};
+   const obj={x,y,z:rise,scale:sc};
    if(!t)return obj;
    const status=i===2?z.lcd:z.lcd==='off'?'off':z.stage==='walk'&&z.last===i?'zone1':'normal';
-   const props={z:dz*65,angle:dz*.26};
+   const props={z:rise+dz*65,angle:dz*.26};
    if(!radio||i<2){
     gl.mesh(key,m=>device(m,t,id,radio?[]:deviceLabels(kit,i)));
     put(key,x,y,sc,props);
@@ -93,7 +94,7 @@ export function makeSecurityScene(canvas,kit){
    }
    return obj;
   }
-  let width,height,cy=0,slab;
+  let width,height,cy=0,slab,focus;
   const runs=[];
   const portrait=canvas.clientHeight>canvas.clientWidth*.91;
   const setup=stage==='setup',wiring=stage==='wire',rf=wiring&&!kit.pins[leg].length;
@@ -114,12 +115,16 @@ export function makeSecurityScene(canvas,kit){
    slab={width:board.width,height:board.height,x:0,y:0};
    width=board.width*1.09;height=board.height*1.09;
    const pos=boxes[0],placing=setup&&!work;
+   const galv=!placing&&rig.job?.boxes;
+   if(galv)focus=boxScene(gl,add,rig);
+   const bare=galv&&work&&rig.mode!=='terminate';
    const pb=placing&&!rig.panel?{...pos,z:0}:cabinet(pos.x,pos.y,pos.scale);
    if(placing)targets.push({i:-1,obj:pb,box:pos});
    const objs=boxes.slice(1).map((box,i)=>{
     const {x,y,scale}=box;
     const open=(work||wiring)&&kit.pins[i].length>0||z.open===i;
-    const o=placing&&i===2&&!rig.keypad?{...box,z:0}:fit(i,x,y,scale,open);
+    const wired=galv&&!!kit.pins[i].length;
+    const o=(placing&&i===2&&!rig.keypad||bare&&wired)?{...box,z:0}:fit(i,x,y,scale,open,wired?22:0);
     targets.push({i,obj:o,box});
     if(i===leg&&rf&&!work&&!z.wired(i))anchors.push({action:'enrol',point:world(o,[0,0,28]),r:40});
     if(i===2&&stage==='ready'&&!overview)anchors.push({action:'next',point:world(o,actionPin(id)),r:13});
@@ -134,16 +139,21 @@ export function makeSecurityScene(canvas,kit){
      if(!path)continue;
      const prepared=!work||rig.job.stripped[j];
      const palette=colors(i);
-     const route=mountedRun(path);
-     addAlarmCable(gl,add,route,{mounted:true,colors:palette,clips:rig.mounts?.clips[j],
+     const depth=galv?39:8,route=mountedRun(path,depth);
+     addAlarmCable(gl,add,route,{mounted:true,depth,glands:!!galv,colors:palette,clips:rig.mounts?.clips[j],
       selected:work&&j===rig.selectedRun,dim:work&&j!==rig.selectedRun,strip:prepared?1:0});
      if(!prepared)continue;
+     const outlet=(k,reverse=false)=>{
+      const p=alarmOutlet(route,k,palette,reverse);
+      if(galv)p[2]=10;
+      return p;
+     };
      for(const k of links[i]){
       const pin=kit.pins[i][k];
-      if(lidOpen>.5)tail(alarmOutlet(route,k,palette),world(pb,pin.entry),k);
+      if(lidOpen>.5)tail(outlet(k),world(pb,pin.entry),k);
       if(work||wiring||z.open===i){
        const xy=pinsFor(devices[i])[k];
-       tail(alarmOutlet(route,k,palette,true),world(objs[i],[xy[0],-39.1,14.5]),k,true);
+       tail(outlet(k,true),world(objs[i],[xy[0],-39.1,14.5]),k,true);
       }
      }
     }
@@ -266,14 +276,15 @@ export function makeSecurityScene(canvas,kit){
    width*=1-.56*f;height*=1-.56*f;
    x+=f*(rig.zoomPoint.x-x);cy+=f*(rig.zoomPoint.y-cy);
   }
+  if(focus)({width,height,x,y:cy}=focus);
   const cam={board:slab,width:width/view.zoom,height:height/view.zoom,x,y:cy,dx:view.dx,dy:view.dy,yaw:view.yaw,pitch:view.pitch};
   const result=gl.draw(items,cam);if(!result)return;
   const {project,scale}=result;
   const pos=point=>{const [x,y]=project(point);return {x,y}};
   const facing=Math.cos(view.yaw)*Math.cos(view.pitch)>.16&&!install;
-  return {scale,portrait,facing,project,runs:runs.map(path=>path?.map(([x,y])=>project([x,y,4]))),spares:spares.map(pos),
+  return {scale,portrait,facing,project,focus,runs:runs.map(path=>path?.map(([x,y])=>project([x,y,4]))),spares:spares.map(pos),
    ports:ports.map(({point,...p})=>({...p,...pos(point)})),
-   targets:targets.map(({i,obj:o,box})=>({i,...pos(world(o,[0,0,17])),
+   targets:focus?[]:targets.map(({i,obj:o,box})=>({i,...pos(world(o,[0,0,17])),
     tag:pos(box?[o.x,o.y+(i<0?-1:1)*(box.h/2+22),0]:world(o,[0,71,0])),
     size:scale*o.scale,w:box?.w*scale,h:box?.h*scale})),
    anchors:anchors.map(({point,r,action})=>({action,...pos(point),r:scale*r}))};

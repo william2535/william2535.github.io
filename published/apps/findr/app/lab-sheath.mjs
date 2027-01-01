@@ -127,7 +127,7 @@ function layout(points,extension=0){
 }
 
 const fire={colour:red,preview:'#fd7b48',selected:'#f43929',dim:'#c33436',key:'pair',outlet,cutback:18};
-export function addSheath(gl,put,points,{selected=false,dim=false,strip=0,preview=false,clips=[],mounted=false,depth=entryDepth}={},profile=fire){
+export function addSheath(gl,put,points,{selected=false,dim=false,strip=0,preview=false,clips=[],mounted=false,glands=false,depth=entryDepth}={},profile=fire){
  const {legs,arcs,joins}=layout(points,mounted?depth:0);
  if(!legs.length)return;
  const colour=preview?profile.preview:selected?profile.selected:dim?profile.dim:profile.colour;
@@ -135,6 +135,7 @@ export function addSheath(gl,put,points,{selected=false,dim=false,strip=0,previe
  const layers=[[colour,radius,4,finish]];
  if(selected||preview)layers.unshift([brass,5.36,.3,.44]);
  const cut=preview?0:smooth(strip);
+ const entryZ=glands?10:4;
  const room=legs.map(([a,b])=>distance(a,b));
  // Stop at the first bend. On a short link shorten both tails equally.
  for(const last of [false,true]){
@@ -145,17 +146,34 @@ export function addSheath(gl,put,points,{selected=false,dim=false,strip=0,previe
   const neck=move(end,direction(end,other),exposed);
   legs[leg][last?1:0]=neck;
   const heading=angle(end,other);
+  if(glands){
+   // Lift the jacket off the board into the compression seal. The
+   // spring between saddle and hub sits outside the sealed socket.
+   const lift=Math.min(12,Math.floor((room[leg]-depth*(legs.length===1?2:1))*.45));
+   const run=Math.max(1,lift);
+   const port=move(end,direction(end,other),depth+run);
+   legs[leg][last?1:0]=port;
+   const size=Math.floor(exposed);
+   part(gl,put,'gland/'+[colour,run,size,depth].join('/'),m=>{
+    const knots=[[size,0,10],[depth,0,10]];
+    for(let i=1;i<=8;i++){
+     const t=i/8;
+     knots.push([depth+t*run,0,10-6*t*t*(3-2*t)]);
+    }
+    m.tube(knots,radius,colour,18);
+   },end[0],end[1],0,1,{angle:heading,finish});
+  }
   if(exposed>.08){
    // Preserve the lead spacing at the box lip, even at short doglegs.
    // The full-scale terminal dress joins these exact two positions.
    const length=Math.ceil(exposed);
-   part(gl,put,profile.key+'/'+last+'/'+length,m=>profile.outlet(m,last,length),end[0],end[1],4,1,
+   part(gl,put,profile.key+'/'+last+'/'+length,m=>profile.outlet(m,last,length),end[0],end[1],entryZ,1,
     {angle:heading,finish:.2,clip:[0,-14,exposed+.1,14]});
    part(gl,put,'collar',m=>m.ring(0,0,-.21,3.13,3.66,.58,'#d9d6c6',0,2*PI,20),
-    neck[0],neck[1],4,1,{tilt:roll,angle:heading});
+    neck[0],neck[1],entryZ,1,{tilt:roll,angle:heading});
   }else if(last){
    part(gl,put,'cut/'+colour,m=>m.cyl(0,0,-.01,radius,.1,colour,radius,16),
-    neck[0],neck[1],4,1,{tilt:roll,angle:heading});
+    neck[0],neck[1],entryZ,1,{tilt:roll,angle:heading});
   }
  }
  for(const [tone,r,z,shine] of layers){

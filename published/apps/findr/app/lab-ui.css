@@ -259,3 +259,23 @@ body:has(.wirelab){overflow:hidden}
  .wirelab .lfoot .lcount b{font-size:11px}
 }
 
+
+/* Galvanised back boxes. The arrows follow the projected entry holes. */
+.wirelab .lbtray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.wirelab button.lbtype{min-width:0;min-height:61px;padding:2px 0 5px;gap:1px;display:flex;flex-direction:column;
+ font:700 clamp(10px,2.8vw,12px)/1.2 system-ui;background:#1b232b;border:1px solid #39454e;white-space:nowrap}
+.wirelab .lbtype svg{stroke:none;width:39px;height:39px}
+.wirelab .lbtype[aria-pressed=true]{background:#332d16;color:var(--gold);border-color:var(--gold)}
+.wirelab .lbpointer{display:grid;place-items:center;position:absolute;pointer-events:none;font:900 20px/1 system-ui;
+ width:28px;height:28px;background:#191d21;color:var(--gold);border:1px solid currentColor;border-radius:50%;box-shadow:0 2px 5px #0006}
+.wirelab .lbpointer.lbready{color:#63efb7}
+.wirelab[data-step=boxes] .lfoot button{flex:1;max-width:180px}
+.wirelab[data-step=boxes] .lpath{gap:8px}
+.wirelab[data-step=boxes] .lstage .lcamera{z-index:1}
+@media(max-width:940px){.wirelab[data-step=boxes] .lsteps h1{font-size:18px}}
+@media(max-height:670px){.wirelab button.lbtype{min-height:46px}.wirelab .lbtype svg{width:29px;height:29px}}
+
+.wirelab .lmark.lraised:after{content:'';position:absolute;top:100%;height:7px;width:1px;background:#ffe053;box-shadow:0 1px 1px #181406}
+.wirelab[data-step=boxes] .lside .llabel{text-transform:uppercase}
+@media(max-width:360px){.wirelab[data-step=boxes] .lfoot button{font-size:12px;padding:5px;min-width:0}.wirelab .lmark.lraised{width:21px;height:21px}}
+

@@ -83,7 +83,9 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
   if(one.move){
    reframe(view,{...start,x:0,y:0},rect,dx,dy,start.zoom);
   }else{
-   if(drag?.(one,x,y)||flat())return;
+   // Keep the intermediate samples of a fast pen or finger stroke.
+   const samples=one.drawing||one.action?.startsWith('socket')?e.getCoalescedEvents?.().map(position):null;
+   if(drag?.(one,x,y,samples)||flat())return;
    view.yaw=start.yaw+dx*speed;
    view.pitch=start.pitch-dy*speed;
   }

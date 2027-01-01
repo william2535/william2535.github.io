@@ -1,3 +1,4 @@
+import {boxControls,boxCommand,boxFinished,boxOverlay,beginBoxes} from './lab-boxes.mjs';
 import {firstFix,unproject,halfway,nearRun} from './lab-plan.mjs';
 import {clipSet} from './lab-fixings.mjs';
 
@@ -5,11 +6,12 @@ const info=(title,detail,ok=null)=>({title,detail,ok});
 const current=(s,i)=>s.mode==='terminate'?s.zone.done(i):s.mode==='strip'?s.job.stripped[i]:
  s.mode==='clips'?!!s.mounts.clips[i].length:!!s.job?.paths[i];
 const anchor=([x,y])=>'left:'+x+'px;top:'+y+'px';
-export const workModes=['fix','clips','strip','terminate'];
+export const workModes=['boxes','fix','clips','strip','terminate'];
 const pointTitle=(s,i)=>!i||i>s.zone.count?s.kit.short:i===s.zone.mcp?'MCP '+i:'SD '+i;
 const label=(s,i)=>s.alarm?s.label(i):pointTitle(s,i)+' → '+pointTitle(s,i+1);
 export function routeControls(s,btn){
  const {zone:z,mode:m,job,selectedRun:k,mounts,feedback}=s;
+ if(m==='boxes')return boxControls(s,btn);
  const example=m==='setup'||m==='study',all=job?.complete,drag=job?.draft,active=s.animation;
  const nav='<div class="lcsections">'+z.links.map((_,i)=>{
   const done=current(s,i),selected=k===i;
@@ -27,9 +29,9 @@ export function routeControls(s,btn){
   title=s.alarm?'Draw alarm cable':'Draw fire cable';
   status=job.routed+' / '+count+' runs';
   f=all?info('All sections routed','Select a cable to change the route, or start fitting clips.',true):
-   drag?info('Tap the board to add bends','Tap the other socket to finish. Use Undo to change a bend.'):
+   drag?info('Drag to draw or tap a bend','Follow your route to the matching number. Lift to pause.'):
    job.paths[k]?info('Cable selected','Remove this cable to draw it again or choose another section.'):
-    info(s.alarm?label(s,k):'Tap either numbered socket',s.alarm?'Join matching numbers. Tap the board for bends or drag between sockets.':'Tap bends as you go, or drag between the two ends.');
+    info(s.alarm?label(s,k):'Draw from either socket',s.alarm?'Drag between matching numbers. Follow the route with your finger.':'Drag along your route to the matching number or tap individual bends.');
   go=all?next('Fit cable clips'):btn('draw',drag?'Finish section':job.paths[k]?'Next unlaid cable':'Start cable','lgo');
   foot=undo(!job.canUndo)+(drag?btn('cancel-route','Cancel run','lsub'):remove)+btn('edit-layout','Edit layout','lsub');
  }else if(m==='clips'){
@@ -56,6 +58,7 @@ export function routeControls(s,btn){
 }
 export function boardLayer(s,geo){
  const {mode:m,job,mounts,selectedRun:k,zone:z}=s;
+ if(m==='boxes')return boxOverlay(s,geo);
  if(!geo.facing||s.inspection==='panel'||s.animation)return '';
  const place=(cls,xy,action,content,name)=>'<button type="button" class="lmark '+cls+'" data-board="'+action+'" style="'+anchor(xy)+'" aria-label="'+name+'">'+content+'</button>';
  const xy=([x,y])=>geo.project([x,y,4]);
@@ -82,7 +85,10 @@ export function boardLayer(s,geo){
   if(!path)return '';
   const done=current(s,i)||m==='wire'&&z.done(i);
   const pos=halfway(path);
-  return place('lsection'+(i===k?' lactive':'')+(done?' ldone':''),pos,'section-'+i,i+1,'Inspect section '+(i+1)+' · '+label(s,i));
+  // Short links between facing glands should stay visible under their badges.
+  const short=job?.boxes&&path.length===2&&Math.abs(path[1][0]-path[0][0])<68&&Math.abs(path[1][1]-path[0][1])<8;
+  if(short)pos[1]-=21;
+  return place('lsection'+(short?' lraised':'')+(i===k?' lactive':'')+(done?' ldone':''),pos,'section-'+i,i+1,'Inspect section '+(i+1)+' · '+label(s,i));
  }).join('');
 }
 export function buildController(s,geometry,mode,update,animate){
@@ -119,7 +125,7 @@ export function buildController(s,geometry,mode,update,animate){
  function startInstall(){
   s.job=firstFix(s.kit,s.zone,geometry().board.devices[0].y<0);
   s.mounts=null;s.guides=true;
-  stage('fix');
+  stage(beginBoxes(s.job)?'boxes':'fix');
  }
  function stage(key){
   mode(key,0);
@@ -134,6 +140,7 @@ export function buildController(s,geometry,mode,update,animate){
  function command(key){
   const {job,mode:m,selectedRun:k}=s;
   s.feedback=null;
+  if(m==='boxes'){if(key.startsWith('box-'))boxCommand(s,key,stage,animate);return}
   if(key.startsWith('section-'))return section(+key.slice(8));
   if(key==='edit-layout'){mode('place',0);return}
   if(key==='routes'){stage('fix');return}
@@ -169,6 +176,7 @@ export function buildController(s,geometry,mode,update,animate){
   }
  }
  function finished(kind,i){
+  if(kind==='drive')return boxFinished(s,stage);
   if(kind==='strip'){
    s.job.strip(i);s.selectedRun=s.job.ready?i:s.job.stripped.indexOf(false);
   }else if(kind==='zoom')mode(['setup','study'].includes(s.returnView)?'detail':'wire',i);
@@ -176,7 +184,7 @@ export function buildController(s,geometry,mode,update,animate){
  function point(x,y){const g=geometry();return g.facing?unproject(x,y,g.project,4):null}
  function hit(action,x,y){
   const g=geometry(),{mode:m,job}=s;
-  if(!g.facing||s.inspection==='panel')return;
+  if(m==='boxes'||!g.facing||s.inspection==='panel')return;
   const [type,index,side]=action?.split('-')||[],i=Number(index);
   if(type==='section')section(i);
   else if(type==='socket')socket(i,!!Number(side));
@@ -197,26 +205,50 @@ export function buildController(s,geometry,mode,update,animate){
  }
  // Only commit a cable on a single-pointer release. Starting a pinch
  // removes a provisional socket but keeps any bends already chosen by tap.
- function dragCable(g,x,y){
+ function dragCable(g,x,y,samples){
   if(s.mode!=='fix'||!geometry().facing||(!s.job.draft&&!g.action?.startsWith('socket')))return false;
   if(!s.job.draft){
-   hit(g.action);
+   // Redraw the board only while the pointer is captured. Rebuilding the
+   // controls here can resize the canvas and move the sockets mid-stroke.
+   g.previousRun=s.selectedRun;
+   const [,index,side]=g.action.split('-');
+   socket(Number(index),!!Number(side));
    g.started=s.job.draft;
+   if(!g.started)return false;
+  }else if(!g.drawing&&!g.action&&Number.isFinite(g.x)&&Number.isFinite(g.y)){
+   s.job.follow(point(g.x,g.y));
   }
   g.drawing=true;
+  if(samples)for(const [u,v] of samples)s.job.follow(point(u,v));
   s.cursor=point(x,y);
+  s.job.follow(s.cursor);
   return true;
  }
  function abortDrag(g){
   s.cursor=null;
-  if(g.started&&g.started===s.job?.draft){s.job.cancel();update()}
+  if(!g.drawing||!s.job)return;
+  s.job.cancelStroke();
+  if(g.started&&g.started===s.job.draft){
+   s.job.cancel();
+   s.selectedRun=g.previousRun;
+  }
+  update();
  }
  function dropCable(x,y){
   if(!s.job?.draft)return;
   const {index,reverse}=s.job.draft;
-  const end=s.job.board.legs[index][reverse?'from':'to'];
-  const [u,v]=geometry().project([...end,4]);
-  hit(Math.hypot(x-u,y-v)<29?'socket-'+index+'-'+Number(!reverse):null,x,y);
+  const leg=s.job.board.legs[index],{project}=geometry();
+  const [u,v]=project([...(reverse?leg.from:leg.to),4]);
+  const [a,b]=project([...(reverse?leg.to:leg.from),4]);
+  // On short links the two on-screen sockets may be less than a thumb
+  // apart. A pause in the middle must not complete the entire section.
+  const tolerance=Math.min(29,Math.hypot(u-a,v-b)*.42);
+  const complete=Math.hypot(x-u,y-v)<tolerance;
+  const ok=s.job.release(point(x,y),complete);
+  s.cursor=null;
+  s.feedback=ok?null:info('Choose a clear bend','Keep bends away from devices and avoid doubling back.',false);
+  if(ok)s.selectedRun=complete&&!s.job.complete?first():index;
+  update();
  }
  return {command,hit,startInstall,stage,resumeWiring,finished,point,dragCable,abortDrag,dropCable};
 }

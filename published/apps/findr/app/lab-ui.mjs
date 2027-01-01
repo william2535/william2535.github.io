@@ -149,12 +149,12 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(state.animation&&state.resume){
    cancelAnimationFrame(raf);state.animation=null;
   }
-  if(state.animation?.kind==='strip'||state.animation?.kind==='zoom'){
+  if(state.animation?.kind==='drive'||state.animation?.kind==='strip'||state.animation?.kind==='zoom'){
    cancelAnimationFrame(raf);state.animation=null;
   }
   // A change of surface can pause first fix, even in the middle of
   // drawing a run. Keep the same circuit and all completed connections.
-  if(!state.wood&&['fix','clips','strip'].includes(state.mode)){
+  if(!state.wood&&['boxes','fix','clips','strip'].includes(state.mode)){
    state.resume={key:state.mode,run:state.selectedRun};
    controller.resumeWiring();
   }else if(state.wood&&state.resume){
@@ -307,12 +307,12 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   const n=z.count,selected=state.selected,placed=state.devices.filter(Boolean).length;
   const install=setup||work||m==='study'?routeControls(state,btn):null;
   coverLabel();
-  const hasLid=setup||placing&&(state.panel||placed>0)||m==='study'||work||test||heads||showAll;
+  const hasLid=m!=='boxes'&&(setup||placing&&(state.panel||placed>0)||m==='study'||work||test||heads||showAll);
   wrap.classList.toggle('lfcover',hasLid);
   $('.lcover').hidden=!hasLid||!!state.animation;
   detailButton.hidden=!(setup||placing&&state.panel);
   detailButton.textContent=inspection==='panel'?'Full view':'Panel view';
-  const steps=[['place','Place'],...(state.wood?[['fix','Route'],['clips','Clips'],['strip','Strip']]:[]),['wire','Wire'],...(!loop?[['eol','EOL']]:[]),['heads','Fit'],['test','Test']];
+  const steps=[['place','Place'],...(state.wood?[['boxes','Boxes'],['fix','Route'],['clips','Clips'],['strip','Strip']]:[]),['wire','Wire'],...(!loop?[['eol','EOL']]:[]),['heads','Fit'],['test','Test']];
   const step=steps.findIndex(([key])=>key===(m==='terminate'?'wire':m));
   const installTitle=work?install.title:'';
   const stageName=placing?'Place the panel & devices':work?installTitle:wire||detail?subtitle(leg)+'  →  '+subtitle(loop&&leg===n?0:leg+1):cap?'Base '+n+' · End of line':heads?z.mcp?'Fit the devices':'Seat the heads':test?loop?'Test the loop':'Test the zone':study?'Circuit overview':'Build your circuit';
@@ -320,7 +320,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   $('.lsteps').innerHTML=setup?panelChooser:`<div><span class="llabel">${setup?loop?'ADDRESSABLE FIRE':'CONVENTIONAL FIRE':wire?'SECTION '+num(leg+1)+' / '+num(z.links.length):detector.toUpperCase()}</span><h1>${stageName}</h1></div>
    <div class="lpath">${study?'':steps.map(([,label],j)=>`<span class="${j===step?'lcurrent':j<step?'ldone':''}"><i>${j<step?icon('tick'):j+1}</i>${label}</span>`).join('')}</div>`;
   const f=work?install.f:feedback(),colourKeys=study||wire;
-  const caption=setup||placing?kit.title:work?'CABLE SECTIONS':test?'PANEL RESPONSE':cap?'COMPONENT':heads?'DETECTORS':'WIRE INDEX';
+  const caption=setup||placing?kit.title:work?(install.caption||'CABLE SECTIONS'):test?'PANEL RESPONSE':cap?'COMPONENT':heads?'DETECTORS':'WIRE INDEX';
   const go=setup?next(state.wood?'Place devices':'Start wiring'):placing?next(state.wood?'First fix':'Start wiring',!state.panel||placed!==n):work?install.go:study?next('Back to circuit'):wire?next(z.links.every((_,i)=>z.done(i))?loop?'Fit devices':'End of line':'Next section',!z.done(leg)):cap?next('Fit heads',!z.eol):heads?next(loop?'Test loop':'Test zone',z.heads.size!==n):
    applying?btn('cancel-test','Cancel test','lsub'):z.operated?btn('reset',state.animation?.kind==='key'?'Restoring call point…':'Reset panel','lgo',true):z.fire?btn('reset',z.fire===z.mcp?'Reset panel':'Reset simulation','lgo'):z.removed?btn('refit','Refit head','lgo'):btn('remove',state.action==='remove'?'Smoke test':'Remove a head','lgo');
   const tray=$('.lftray');
@@ -373,7 +373,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  }
  function animate(kind,i,reverse=false){
   const smoke=kind==='smoke';
-  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:kind==='strip'?2250:kind==='zoom'?280:smoke?2580:kind==='key'?2660:kind==='press'?1250:kind==='cap'?410:970;
+  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:kind==='drive'?2240:kind==='strip'?2250:kind==='zoom'?280:smoke?2580:kind==='key'?2660:kind==='press'?1250:kind==='cap'?410:970;
   const start=performance.now();
   let previous=-1;
   function frame(){
@@ -394,7 +394,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
     if(f<1)raf=requestAnimationFrame(frame);
     return;
    }
-   if(kind==='strip'||kind==='zoom'){
+   if(kind==='drive'||kind==='strip'||kind==='zoom'){
     state.animation=f<1?{kind,i,t:f,...(kind==='zoom'?state.zoomPoint:{})}:null;
     if(f===1)controller.finished(kind,i);
     if(first||f===1)update();else paint();
@@ -484,7 +484,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    }
    state.feedback=null;state.inspection='all';state.view=camera(m);return animate('key',z.mcp);
   }
-  if(k.startsWith('section-')||workModes.includes(m)&&['next','draw','strip','undo','guides','cancel-route','unroute','routes','back-clips','edit-layout'].includes(k)&&!(m==='terminate'&&k==='undo')){
+  if(m==='boxes'&&k.startsWith('box-')||k.startsWith('section-')||workModes.includes(m)&&['next','draw','strip','undo','guides','cancel-route','unroute','routes','back-clips','edit-layout'].includes(k)&&!(m==='terminate'&&k==='undo')){
    controller.command(k);update();return;
   }
   if(k==='study')mode('study',0);
@@ -550,8 +550,8 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    if(geo.facing&&state.mode==='fix'&&state.job.draft){state.cursor=controller.point(x,y);paint()}
   },
   cancel(g){line.removeAttribute('d');controller.abortDrag(g)},
-  drag(g,x,y){
-   if(controller.dragCable(g,x,y)){paint();return true}
+  drag(g,x,y,samples){
+   if(controller.dragCable(g,x,y,samples)){paint();return true}
    const {from}=g;
    if(!from)return false;
    const k=from.p[1];
