@@ -15,3 +15,26 @@
  .lab-keypad .practice-risco-keys{row-gap:6px;padding-bottom:9px}
  .lab-keypad .practice-scantronic-navigation{margin-block:6px}
 }
+.lab-keypad-note{overflow-wrap:anywhere}
+.lab-keypad-note span{display:block;color:#eff6ff}
+.lab-keypad .practice-lcd-lines span{min-height:1.45em}
+.lab-keypad-edit{width:100%;max-width:430px;padding:10px;display:flex;align-items:flex-end;gap:8px;border:1px solid #46535f;border-radius:13px;background:#141c25}
+.lab-keypad-edit label{display:grid;gap:5px;flex:1;min-width:0}
+.lab-keypad-edit label span{font-size:12px;font-weight:650;color:#bcc8d4}
+.lab-keypad-edit input,.lab-keypad-edit button{border:1px solid #485767;border-radius:8px;min-height:42px}
+.lab-keypad-edit input{width:100%;padding:7px 9px;color:white;background:#080c11;font:16px/1.25 system-ui;user-select:text;-webkit-user-select:text}
+.lab-keypad-edit button{padding-inline:10px;font-size:13px;font-weight:700;color:#ffdf51;background:#332e18;border-color:#a98e30}
+.lab-keypad-edit input:focus{outline:2px solid #ffdc36}
+:host([data-mounted]) .lab-keypad{padding:1px 0;gap:7px}
+:host([data-mounted]) .practice-keypad.practice-device-orisec{padding-block:9px 13px}
+:host([data-mounted]) .practice-orisec-bezel{padding-block:10px}
+.lab-keypad .practice-keypad.practice-device-orisec .practice-orisec-functions .practice-key{font-size:12px}
+.lab-keypad .practice-keypad.practice-device-orisec .practice-key small{font-size:7px}
+@media(max-width:360px){
+ .lab-keypad .practice-keypad.practice-device-orisec .practice-key small{font-size:6px}
+ .lab-keypad .practice-keypad.practice-device-orisec .practice-key-number{padding-left:2px}
+}
+.lab-keypad-guide{display:none;width:100%;max-width:460px;font:600 12px/1.4 system-ui}
+:host([data-mounted]) .lab-keypad-guide{display:block}
+.lab-keypad-guide summary{padding:4px 8px;cursor:pointer;color:#efda84;touch-action:manipulation}
+.lab-keypad-guide p{margin:3px 8px 8px;color:#e3ecf5;white-space:pre-line;font-weight:500}

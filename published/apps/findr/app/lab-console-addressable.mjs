@@ -2,67 +2,89 @@
 // trainers' engines and faces here, not their stored sites or saved progress.
 import {buildGentModel, createGentState, gentView, pressGentKey, setGentAccess,
  setGentDeviceInput, setGentFault, tickGent} from './gent-engine.mjs';
+import {withVigilonBenchAllocation} from './vigilon-bench-inventory.mjs';
 import {buildNanoModel, createNanoState, nanoView, pressNanoKey, setNanoDeviceInput,
  setNanoFault, tickNano} from './gent-nano-engine.mjs';
 import {buildXfpModel, createXfpState, pressXfpKey, setXfpInput, xfpView} from './xfp-engine.mjs';
 
-function practiceLoop(board,signal,xfp,nano){
- const objects=new Map(board.objects.map(o=>[o.id,o]));
- const ids=new Set([...signal.zones.flatMap(z=>z.devices),...signal.tests.map(t=>t.id),...signal.faults.map(f=>f.id)]);
+function practiceLoop(rows,xfp,nano){
  const points=new Map(),used=new Set();
- const assigned=new Set([...ids].map(id=>Number(objects.get(id)?.address)).filter(Boolean));
- for(const id of ids){
-  const o=objects.get(id);
+ const assigned=new Set(rows.map(o=>Number(o.address)).filter(Boolean));
+ for(const o of rows){
+  const id=o.id;
   if(o?.type!=='mcp'&&o?.type!=='smoke')continue;
   const call=o.type==='mcp',heat=o.sensor==='heat';
-  const label=(call?'Call point ':heat?'Heat ':'Smoke ')+id;
+  const zone=Number(o.zone)||1;
+  const label=o.label||(call?'Call point ':heat?'Heat ':'Smoke ')+id;
   let address=Number(o.address);
-  if(!address||used.has(address)){
+  // Never make a duplicate look like another commissioned address.
+  if(used.has(address))continue;
+  if(!address){
    address=1;
    while(used.has(address)||assigned.has(address))address++;
   }
   used.add(address);
-  const point=xfp?{id:'1:'+address,address,loop:1,zone:1,location:label,input:true,benchDevice:true,
+  const point=xfp?{id:'1:'+address,address,loop:1,zone,location:label,input:true,benchDevice:true,
    type:call?'Manual call point':heat?'Heat detector':'Optical detector'}:
-   {id:(nano?'D':'L1D')+address,address,loop:1,zone:'Z1',label,type:call?'mcp':'sensor',
+   {id:(nano?'D':'L1D')+address,address,loop:1,zone:'Z'+zone,label,type:call?'mcp':'sensor',
     sector:'S1',model:call?'MCP':heat?'S4 Heat':'S4 Optical',sounder:false,safeAddress:true};
   points.set(id,point);
  }
  return points;
 }
 
-export function addressableSession({id,board,signal,data,emit=()=>{}}){
+export function addressableSession({id,board,signal,data,emit=()=>{},panel=board.objects.find(
+ o=>o.type==='panel'&&(!signal.zones[0]?.id||o.id===signal.zones[0].id))}){
  const nano=id==='gent-nano',xfp=id.startsWith('xfp');
- const points=practiceLoop(board,signal,xfp,nano);
+ const ids=new Set([...signal.zones.flatMap(z=>z.devices),...signal.tests.map(t=>t.id)]);
+ const physical=new Map(board.objects.filter(o=>ids.has(o.id)).map(o=>[o.id,o]));
+ const rows=[...ids].map(i=>physical.get(i)).filter(Boolean);
+ const saved=Array.isArray(panel?.learned)?panel.learned.map(o=>{
+  const live=physical.get(o.id);
+  return live&&live.address===o.address?{...o,zone:live.zone??o.zone,label:live.label??o.label}:o;
+ }):rows;
+ const points=practiceLoop(rows,xfp,nano);
+ const directory=practiceLoop(saved,xfp,nano);
+ const zoneNames=panel?.zoneNames||{};
+ const zoneNumbers=new Set([1,...Object.keys(zoneNames).map(Number),...rows.map(o=>Number(o.zone)||1),...saved.map(o=>Number(o.zone)||1)]);
+ const zones=[...zoneNumbers].filter(n=>Number.isInteger(n)&&n>0).sort((a,b)=>a-b).map(number=>({
+  id:'Z'+number,number,label:zoneNames[number]||'Zone '+number,enabled:true,populated:rows.some(o=>(Number(o.zone)||1)===number)
+ }));
+ let loop=signal.zones[0];
  let faults=[];
  const fixture={...data.fixture,id:'wiring-board',title:'Practice board',localLabel:'PRACTICE BOARD',
   customLabel:'Loop 1',site:'Practice board',practiceSiteId:null,history:[],faults,loops:[{id:1,label:'Loop 1'}],
-  zones:[{id:'Z1',number:1,label:'Practice board',enabled:true,populated:!!points.size}],
-  sectors:nano?[{...data.fixture.sectors[0],label:'Practice board'}]:[],devices:[...points.values()]};
+  zones,
+  sectors:nano?[{...data.fixture.sectors[0],label:'Practice board'}]:[],devices:[...(xfp?directory:points).values()]};
  const source={...data,fixture,scenarios:[{id:'normal',title:'Practice board'}]};
- const model=xfp?buildXfpModel(source,{variant:id.slice(-2)}):nano?buildNanoModel(source):buildGentModel(source);
+ const model=xfp?buildXfpModel(source,{variant:id.slice(-2)}):nano?buildNanoModel(source):buildGentModel(withVigilonBenchAllocation(source));
  let state=xfp?createXfpState(model):nano?createNanoState(model):createGentState(model,{access:1});
- let alarm=null,faultIndex=0;
+ let alarm=null,faultIndex=0,walkTime=0;
  function record(text){
   state.history.unshift({text,sequence:++state.eventSequence});
   if(state.history.length>150)state.history.length=150;
  }
  if(xfp){
   state.history=[];state.eventSequence=0;state.message='';
+  state.connected=[...points.values()].map(d=>({...d}));
  }
- // The fitted bases and learned addresses stay on the same loop throughout
- // a power cycle. A removed head changes the physical input only. Use stable
- // identities so refitting one head never reintroduces an acknowledged fault.
+ // A lifted head changes the physical input, never the stored directory.
+ // Stable identities keep other acknowledged faults quiet on a refit.
  function syncFaults(next){
-  const current=next.faults.map(f=>({id:'board-'+f.id+'-'+f.code+'-'+f.message,message:f.message,
-   device:points.get(f.id)?.id,kind:['head','missing'].includes(f.code)?'device':'loop'}));
+  loop=next.zones[0];
+  const current=next.faults.map(f=>{
+   const p=f.code==='lost'?directory.get(f.deviceId):points.get(f.id);
+   const device=p&&(xfp||model.devices[p.id])?p.id:undefined;
+   return {id:'board-'+f.id+'-'+f.code+'-'+f.message,message:f.message,device,code:f.code,
+    kind:['head','missing','lost'].includes(f.code)?'device':'loop'};
+  });
   const oldIds=new Set(faults.map(f=>f.id)),newIds=new Set(current.map(f=>f.id));
   const cleared=faults.filter(f=>!newIds.has(f.id)),added=current.filter(f=>!oldIds.has(f.id));
   if(!cleared.length&&!added.length)return;
   faults=current;faultIndex=0;
   model.fixture.faults=faults;
   if(xfp){
-   const absent=new Set(faults.filter(f=>f.kind==='device').map(f=>f.device));
+   const absent=new Set(faults.filter(f=>f.code==='head'||f.code==='missing').map(f=>f.device));
    state.connected=[...points.values()].filter(d=>!absent.has(d.id)).map(d=>({...d}));
    state.inputs.missing=faults.some(f=>f.kind==='loop');
    if(added.length)state.buzzer=true;
@@ -84,24 +106,38 @@ export function addressableSession({id,board,signal,data,emit=()=>{}}){
  const level=()=>'Level '+Math.max(state.accessLevel,state.authenticatedLevel||0);
  function disabled(zone,id){
   const point=points.get(id);
-  if(!xfp)return state.disabledZones.includes('Z1')||state.disabledDevices.includes(point?.id);
+  if(!xfp)return state.disabledZones.includes(point?.zone||'Z'+(Number(zone)||1))||state.disabledDevices.includes(point?.id);
   const device=state.devices.find(d=>d.id===point?.id);
-  return state.disabled.zones.includes(device?.zone??1)||!!point&&(!device||state.disabled.devices.includes(point.id));
+  return state.disabled.zones.includes(device?.zone||Number(zone)||1)||!!point&&(!device||state.disabled.devices.includes(point.id));
  }
  function view(){
-  if(!xfp)return (nano?nanoView:gentView)(model,state);
+  if(!xfp){
+   const v=(nano?nanoView:gentView)(model,state);
+   if(nano&&state.nodeId==='status'&&state.fireEvents.length){
+    const label=zoneNames[model.zones[state.fireEvents[0].zone]?.number];
+    if(label)v.screen.lines.splice(1,0,label);
+   }
+   if(nano&&state.nodeId==='loop-status'&&!points.size)v.screen.lines[3]='No devices found';
+   return v;
+  }
   const v=xfpView(model,state);
   // The standalone home display refers to a fixed reception detector.
   const d=state.devices.find(d=>d.id===points.get(alarm)?.id),home=state.mode==='home';
+  if(d&&state.fireLatched&&d.zone!==1&&state.mode!=='lamps'){
+   v.zoneStates[d.zone]=v.zoneStates[1];v.zoneStates[1]='off';
+  }
   if(d&&state.fireLatched&&(home||state.nodeId==='fire-events')){
-   v.lcdLines=['FIRE ZONE '+d.zone,state.more?'Loop 1 · Address '+d.address:d.location];
-   if(d.zone!==1){v.zoneStates[d.zone]=v.zoneStates[1];v.zoneStates[1]='off'}
+   v.lcdLines=['FIRE ZONE '+d.zone+(zoneNames[d.zone]?' · '+zoneNames[d.zone]:''),
+    state.more?'Loop 1 · Address '+d.address:d.location||d.type];
   }else if(faults.length&&(home||state.nodeId==='fault-events')){
    const i=home?0:faultIndex;
-   const point=state.devices.find(d=>d.id===faults[i].device);
-   v.lcdLines=['LOOP FAULT '+(i+1)+'/'+faults.length,state.more&&point?'Loop 1 · Address '+point.address:faults[i].message];
+   const f=faults[i],point=state.devices.find(d=>d.id===f.device)||state.connected.find(d=>d.id===f.device);
+   v.lcdLines=['LOOP FAULT '+(i+1)+'/'+faults.length+(point?' · Z'+point.zone:''),
+    state.more&&point?'Loop 1 · Address '+point.address+' · '+point.location:f.message];
    v.leds.generalFault='flash';
-  }else if(home&&!state.fireLatched&&!state.walkZones.length)v.lcdLines=['XFP '+model.zoneCount+' ZONE','FINDR PRACTICE BOARD'];
+  }else if(home&&!state.fireLatched&&!state.walkZones.length&&v.leds.generalFault==='off'){
+   v.lcdLines=['XFP '+model.zoneCount+' ZONE','FINDR PRACTICE BOARD'];
+  }
   return v;
  }
  function sync(next){
@@ -111,7 +147,7 @@ export function addressableSession({id,board,signal,data,emit=()=>{}}){
   const point=points.get(alarm);
   if(!point){
    if(before!=null){
-    if(xfp){state.fireLatched=false;state.sounders=false;state.buzzer=!!faults.length}
+    if(xfp){walkTime=0;state.fireLatched=false;state.sounders=false;state.buzzer=!!faults.length}
     else if(state.fireEvents.length){
      // A different panel now owns the single simulated board alarm.
      // Clear the previous stimulus without entering a privileged key.
@@ -126,8 +162,14 @@ export function addressableSession({id,board,signal,data,emit=()=>{}}){
    if(xfp){
     if(disabled(next.alarmZone,alarm))return;
     state.more=false;state.message='';
+    const d=state.devices.find(d=>d.id===point.id);
+    if(state.walkZones.includes(d.zone)&&physical.get(alarm).type!=='mcp'){
+     state=setXfpInput(model,state,{type:'test-trigger',point:d.id});
+     walkTime=5000;
+     return;
+    }
     state.fireLatched=true;state.buzzer=true;state.alarmCounter++;
-    record('Fire · '+point.location+' · L1 D'+point.address);
+    record('Fire · Zone '+d.zone+' · '+(d.location||d.type)+' · L1 D'+d.address);
    }else{
     // A board test is momentary. The engine retains its own latch until Reset.
     const input=nano?setNanoDeviceInput:setGentDeviceInput;
@@ -135,7 +177,7 @@ export function addressableSession({id,board,signal,data,emit=()=>{}}){
     state=input(model,state,point.id,'normal');
    }
   }
-  if(xfp)state.sounders=state.fireLatched&&!next.silenced;
+  if(xfp)state.sounders=state.fireLatched&&!next.silenced&&!state.disabled.sounders.includes(1);
   else if(state.fireEvents.length){
    if(next.silenced){
     state.alarmSounders=false;state.manualSounders=false;state.sounders=false;
@@ -145,9 +187,40 @@ export function addressableSession({id,board,signal,data,emit=()=>{}}){
    }
   }
  }
+ function saveLabels(before){
+  const after=state.savedConfiguration.labels;
+  const devices=[],zoneNames={};
+  for(const [id,p] of points)if(before.devices[p.id]!==after.devices[p.id])
+   devices.push({id,label:after.devices[p.id]});
+  for(const z of zones)if(before.zones[z.id]!==after.zones[z.id])zoneNames[z.number]=after.zones[z.id];
+  if(devices.length||Object.keys(zoneNames).length)emit('program',{devices,zoneNames});
+ }
+ function saveXfp(before,learn,erase){
+  const devices=[];
+  for(const [id,point] of points){
+   const d=state.devices.find(d=>d.id===point.id);
+   if(!d)continue;
+   const prev=before.devices.find(d=>d.id===point.id);
+   if(learn||prev?.zone!==d.zone)devices.push({id,zone:d.zone,...(erase?{label:''}:{})});
+  }
+  if(devices.length)emit('program',{devices,learn});
+ }
  function press(key,hold=false){
-  const previous=level();
+  const previous=level(),before=state;
   if(xfp){
+   const {nodeId,editor:e}=state;
+   const learn=nodeId==='loop-learn'&&!hold&&(key==='ESCAPE'&&e.stage===2||key==='ACCEPT'&&e.stage===3);
+   const find=nodeId==='find-new'&&key==='ACCEPT'&&e.stage===3;
+   const assign=nodeId==='assign'&&key==='ACCEPT'&&e.stage===2;
+   if((find||learn||assign)&&alarm!=null){
+    state.message='Reset the active fire before programming.';return;
+   }
+   if((find||learn)&&(!(loop?.connected??loop?.ok)||!points.size||e.loop===2||points.size!==rows.length||
+    state.connected.length!==points.size)){
+    state.message='Check the Loop 1 return, heads and addresses before learning.';
+    // Leave the confirmation stage so Escape can still cancel the operation.
+    state.editor.stage=1;return;
+   }
    if(key==='COVER')state=setXfpInput(model,state,{type:'cover',open:!state.coverOpen});
    else if(key==='NVM')state=setXfpInput(model,state,{type:'nvm',enabled:!state.nvmUnlocked});
    else if(key==='SILENCE_RESOUND'){
@@ -158,13 +231,32 @@ export function addressableSession({id,board,signal,data,emit=()=>{}}){
     state=pressXfpKey(model,{...state,devices:[...devices,output],connected:[...connected,output]},key);
     state.devices=devices;state.connected=connected;
    }else state=pressXfpKey(model,state,key,{hold});
+   if(state.lastAction?.ok){
+    // Find New can accept or reject points individually. Only write a full
+    // board scan if the operator accepted every change on a complete loop.
+    const allFound=find&&state.devices.length===points.size&&
+     state.connected.every(d=>state.devices.some(p=>p.id===d.id))&&
+     !faults.some(f=>['lost','changed'].includes(f.code));
+    if(learn||assign||allFound)saveXfp(before,learn||allFound,learn&&key==='ACCEPT');
+    else if(find)state.message='Point accepted in this session. Finish accepting all new points or use Loop Learn to save the board.';
+   }
    if(state.nodeId!=='fault-events')faultIndex=0;
    else if(faults.length&&['UP','DOWN'].includes(key)){
     faultIndex=(faultIndex+(key==='UP'?-1:1)+faults.length)%faults.length;
    }
   }
+  else if(!nano&&state.nodeId==='save'&&key==='F2'&&alarm!=null){
+   state.message='Reset the active fire before saving.';return;
+  }
+  else if(!nano&&key==='ENTER'&&state.nodeId==='vigilon-bench-allocate'&&(!(loop?.connected??loop?.ok)||alarm!=null)){
+   state.message='Reset the fire and check Loop 1 before allocating.';return;
+  }
   else if(!nano&&key==='DOOR')state=setGentAccess(model,state,state.accessLevel===1?2:1);
   else state=(nano?pressNanoKey:pressGentKey)(model,state,key);
+  if(!xfp&&!nano&&state.lastEvent?.sequence!==before.lastEvent?.sequence){
+   if(state.lastEvent?.type==='nvm-saved')saveLabels(before.savedConfiguration.labels);
+   if(state.lastEvent?.type==='bench-loop-allocated')emit('program',{devices:[],learn:true});
+  }
   if(level()!==previous)emit('level');
   if(alarm==null||!state.lastAction?.ok||state.accessLevel<2)return;
   if(key==='RESET'&&!state.fireLatched&&!state.fireEvents?.length)emit('reset');
@@ -173,16 +265,24 @@ export function addressableSession({id,board,signal,data,emit=()=>{}}){
   else if(key==='SOUND_ALARMS')emit('resound');
  }
  function tick(ms){
-  if(xfp)return;
-  const old=level();
+  if(xfp){
+   if(walkTime>0){
+    walkTime=Math.max(0,walkTime-ms);
+    if(!walkTime)emit('reset');
+   }
+   return;
+  }
+  const old=level(),testing=alarm!=null&&state.fireEvents.some(e=>e.test),sounding=state.sounders;
   state=(nano?tickNano:tickGent)(model,state,ms);
+  if(testing&&!state.fireEvents.length)emit('reset');
+  else if(alarm!=null&&state.sounders!==sounding)emit(state.sounders?'resound':'silence');
   if(level()!==old)emit('level');
  }
  sync(signal);
- return {model,guide,level,disabled,sync,press,view,tick,get state(){return state}};
+ return {model,guide,level,disabled,sync,press,view,tick,sounders:()=>state.sounders,get state(){return state}};
 }
 
-export async function createConsole({root,id,board,signal,emit,css}){
+export async function createConsole({root,id,board,signal,emit,css,panel}){
  const xfp=id.startsWith('xfp'),nano=id==='gent-nano';
  const base=xfp?'xfp':nano?'gent-nano':'gent';
  const [data,face]=await Promise.all([
@@ -190,7 +290,7 @@ export async function createConsole({root,id,board,signal,emit,css}){
   xfp?import('./xfp-face.mjs'):nano?import('./gent-nano.mjs'):import('./gent.mjs'),
   css(base+'.css'),css('lab-console-addressable.css')
  ]);
- const session=addressableSession({id,board,signal,data,emit});
+ const session=addressableSession({id,board,signal,data,emit,panel});
  root.className='lab-addressable';
  root.innerHTML='<div class="la-face"></div><div class="la-actions"></div><div class="la-status" role="status"></div>';
  const display=root.firstElementChild,actions=display.nextElementSibling;
@@ -263,7 +363,7 @@ export async function createConsole({root,id,board,signal,emit,css}){
   held=false;
  };
  render();
- const timer=xfp?null:setInterval(()=>{session.tick(1000);render()},1000);
- return {guide:session.guide,level:session.level,disabled:session.disabled,sync(next){session.sync(next);render()},
+ const timer=setInterval(()=>{session.tick(1000);if(!xfp)render()},1000);
+ return {guide:session.guide,level:session.level,disabled:session.disabled,sounders:session.sounders,sync(next){session.sync(next);render()},
   dispose(){cancel();clearInterval(timer);root.onpointerdown=root.onpointerup=root.onpointercancel=root.onpointerleave=root.onclick=button.onclick=null;root.replaceChildren()}};
 }

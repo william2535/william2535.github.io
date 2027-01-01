@@ -49,6 +49,8 @@ function face(mount){
   :host([data-mounted]) .lc-conventional :is(.cfp-viewport,.sigma-viewport){border-radius:0;overflow:hidden;scrollbar-width:none}
   :host([data-mounted]) .lc-conventional :is(.cfp-cabinet,.sigma-cabinet){min-width:0!important;width:100%!important}
   :host([data-mounted]) .lc-conventional button:enabled{pointer-events:auto;cursor:pointer}
+  :host(.pcunit) .la-face{overscroll-behavior-x:auto}
+  :host(.pcunit) .la-face:not(.la-zoom){overflow:visible}
   :host([data-mounted]) button:active{filter:brightness(1.45)}
   :host([data-mounted]) .lc-conventional button:active{outline:3px solid #ffdc36}
  `;
@@ -67,7 +69,68 @@ function face(mount){
  return {host,root,css};
 }
 
-export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice}){
+// The in-board keypad and addressable consoles have a scrollable face.
+// Keep its own scale independent of the board camera and its focused lock.
+function unitZoom(host,root){
+ let scale=1,pinch=null;
+ root.style.transformOrigin='0 0';
+ const visible=()=>!host.hidden&&host.hasAttribute('data-mounted');
+ function anchor(x,y){
+  const r=root.getBoundingClientRect();
+  return {x:(x-r.left)/scale,y:(y-r.top)/scale,scale};
+ }
+ function apply(start,zoom,x,y){
+  scale=Math.max(1,Math.min(5,zoom));
+  root.style.transform=scale===1?'':'scale('+scale+')';
+  const r=root.getBoundingClientRect();
+  host.scrollLeft+=r.left+start.x*scale-x;
+  host.scrollTop+=r.top+start.y*scale-y;
+ }
+ function zoomBy(factor){
+  if(!visible())return false;
+  const r=host.getBoundingClientRect();
+  const x=r.left+r.width/2,y=r.top+r.height/2;
+  apply(anchor(x,y),scale*factor,x,y);
+  return true;
+ }
+ function touch(e){
+  if(!visible()||e.touches.length!==2){pinch=null;return}
+  const [a,b]=e.touches;
+  const x=(a.clientX+b.clientX)/2,y=(a.clientY+b.clientY)/2;
+  const distance=Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
+  if(e.cancelable)e.preventDefault();
+  if(!pinch){
+   // Cancel a pending long-press if a pinch started over Escape.
+   root.dispatchEvent(new PointerEvent('pointercancel'));
+   pinch={...anchor(x,y),distance};
+  }else apply(pinch,pinch.scale*distance/pinch.distance,x,y);
+ }
+ for(const type of ['touchstart','touchmove','touchend','touchcancel'])
+  host.addEventListener(type,touch,{passive:false});
+ host.addEventListener('wheel',e=>{
+  if(!visible())return;
+  // Normal scrolling stays within the panel, including with a trackpad.
+  e.stopPropagation();
+  if(e.ctrlKey||e.metaKey){
+   e.preventDefault();
+   apply(anchor(e.clientX,e.clientY),scale*(e.deltaY<0?1.13:1/1.13),e.clientX,e.clientY);
+  }
+ },{passive:false});
+ function show(){
+  // A short landscape screen can otherwise start on the blank cabinet lid.
+  const fascia=root.querySelector('.xfp-fascia')?.getBoundingClientRect();
+  if(!fascia)return;
+  const box=host.getBoundingClientRect();
+  if(fascia.bottom>box.bottom)
+   host.scrollTop+=fascia.top-box.top-Math.max(6,(box.height-fascia.height)/2);
+ }
+ return {zoomBy,show,reset(){
+  scale=1;pinch=null;root.style.transform='';
+  host.scrollLeft=host.scrollTop=0;
+ }};
+}
+
+export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice,program}){
  const dialog=document.createElement('dialog');
  dialog.className='pfconsole';dialog.setAttribute('aria-label','Panel controls');
  dialog.innerHTML=`<div class="pcbar">
@@ -89,17 +152,21 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
  const panels=board.objects.filter(o=>o.type==='panel');
  let last;
  function position(geo,hand,flat){
+  if(last&&last.hand!==hand)sessions.get(last.hand)?.zoom?.reset();
   last={geo,hand,flat};
   for(const entry of sessions.values()){
    const {panel,api,host}=entry;
    if(host.parentNode!==deck)continue;
    const item=geo.objects.find(p=>p.id===panel.id);
    const width=item&&item.w*geo.scale;
-   const armed=hand===panel.id;
+   const armed=hand===panel.id,wasHidden=host.hidden;
    host.hidden=!api||!flat||power.booting||!item||(!direct&&!armed);
    if(host.hidden)continue;
    host.inert=!armed;
-   if(!direct)continue;
+   if(!direct){
+    if(wasHidden)entry.zoom.show();
+    continue;
+   }
    const height=item.h*geo.scale;
    Object.assign(host.style,{left:(item.u-width/2)+'px',top:(item.v-height/2)+'px',
     transform:'scale('+width/720+','+height/(720*(kit.activeEol?.805:.64))+')'});
@@ -132,8 +199,9 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   $('.pcguide').hidden=!api?.guide;
   $('.pcguide p').textContent=api?.guide||'';
   dialog.dataset.state=s.alarmId?'alarm':s.faults.length?'fault':'normal';
-  const zone=typeof s.alarmZone==='number'?'Zone '+s.alarmZone:s.alarmZone;
-  $('.pcline strong').textContent=s.alarmId?(alarm?'Alarm':'Fire')+' · '+zone:
+  const zone=/^\d+$/.test(s.alarmZone)?'Zone '+s.alarmZone:s.alarmZone;
+  const text=panel.zoneNames?.[s.alarmZone];
+  $('.pcline strong').textContent=s.alarmId?(alarm?'Alarm':'Fire')+' · '+zone+(text?' · '+text:''):
    s.faults.length?s.faults.length+(s.faults.length===1?' fault':' faults'):s.tests.length?'System normal':'Supply present';
   $('.pcline small').textContent=s.alarmId?(s.silenced?'Silenced':'Active'):'Practice board';
  };
@@ -145,7 +213,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   const found=sessions.get(panel.id);
   if(found)return found;
   const {host,root,css}=face(deck);
-  const entry={host,panel};
+  const entry={host,panel,zoom:direct?null:unitZoom(host,root)};
   sessions.set(panel.id,entry);
   dock(entry);
   host.addEventListener('click',e=>{
@@ -163,8 +231,9 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
    touch.style.left=x+'px';touch.style.top=y+'px';deck.append(touch);
    setTimeout(()=>touch.remove(),390);
   });
-  const emit=action=>{
+  const emit=(action,payload)=>{
    if(disposed)return;
+   if(action==='program')return program?.(panel,payload);
    if(action==='level'){
     if(last)position(last.geo,last.hand,last.flat);
     return status();
@@ -201,6 +270,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   const entry=prepare(panel);
   current=entry;
   const {host}=entry;
+  entry.zoom?.reset();
   host.className='';delete host.dataset.mounted;
   host.removeAttribute('style');host.inert=false;host.hidden=!entry.api;
   $('.pcfaces').append(host);
@@ -213,7 +283,9 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
  dialog.addEventListener('close',()=>{if(!dialog.open&&!disposed)returnToBoard()});
  $('[data-console-back]').onclick=()=>dialog.close();
  dialog.addEventListener('click',e=>e.stopPropagation());
- return {ready,open,sync,position,disabled:(panel,zone,id)=>sessions.get(panel)?.api?.disabled?.(zone,id),
+ return {ready,open,sync,position,zoomBy:factor=>sessions.get(last?.hand)?.zoom?.zoomBy(factor)??false,
+  walk:(panel,zone)=>sessions.get(panel)?.api?.walk?.(zone),
+  disabled:(panel,zone,id)=>sessions.get(panel)?.api?.disabled?.(zone,id),
   sounders:panel=>sessions.get(panel)?.api?.sounders?.(),
   dispose(){
    disposed=true;

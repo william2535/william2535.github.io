@@ -1,3 +1,4 @@
+@import url('./lab-program.css');
 @import url('./lab-test-menu.css');
 @import url('./lab-surface.css');
 body:has(.wirelab){overflow:hidden}
@@ -669,7 +670,7 @@ body:has(.wirelab){overflow:hidden}
 .pfboard .pcline{font-size:14px;--light:#7de8b0;min-height:38px;padding:4px}
 .pfboard .pfconsole[data-state=fault] .pcline{--light:#ffc551}
 .pfboard .pfconsole[data-state=alarm] .pcline{--light:#ff7878}
-.pfboard .pcline strong{color:var(--light)}
+.pfboard .pcline strong{color:var(--light);overflow-wrap:anywhere}
 .pfboard .pcline i{width:8px;height:8px;border-radius:50%;background:var(--light);box-shadow:0 0 8px var(--light)}
 .pfboard .pcline small{font-size:12px;color:#b8c6d3;margin-left:auto}
 .pfboard .pcguide{margin-bottom:12px;border:1px solid #343e49;background:#121920;border-radius:12px;overflow:hidden}
@@ -777,14 +778,25 @@ body:has(.wirelab){overflow:hidden}
 .pfboard .lstage .pcdeck{pointer-events:none;position:absolute;inset:0 0 46px;overflow:hidden}
 .pfboard .pcdeck .pcskin{position:absolute;width:720px;display:block;transform-origin:0 0;right:auto;bottom:auto;pointer-events:none}
 .pfboard .pcdeck .pcunit{
- position:absolute;display:block;inset:56px 4px 6px;max-width:680px;margin:auto;
+ position:absolute;display:block;inset:94px 4px 6px;max-width:680px;margin:auto;
  border-radius:15px;pointer-events:auto;overflow:auto;overscroll-behavior:contain;
- background:#070c10ed;padding:6px 8px;touch-action:pan-y
+ background:#070c10f7;padding:6px 8px;touch-action:pan-x pan-y;overflow-anchor:none;
+ scrollbar-width:thin;cursor:auto
 }
+.pfboard .pcdeck:has(.pcunit:not([hidden])){z-index:1}
+.pfboard .lstage:has(.pcunit:not([hidden])) .pfmessage{z-index:2}
 .pfboard .pcdeck [hidden]{display:none!important}
 .pfboard .pflevel{color:var(--gold);font:700 12px system-ui;white-space:nowrap;border-radius:8px;background:#111820ef;padding:5px 7px;box-shadow:0 1px 4px #0005}
 .pfboard .pfactions:has(.pflevel:not([hidden])){z-index:4}
 .pfboard .pfactions:has(.pflevel:not([hidden])) .pflevel{position:absolute;top:49px;left:45px;max-width:116px;overflow:hidden;text-overflow:ellipsis}
+/* Keep the mounted controls clear of the keys, using a single row where it fits. */
+.pfboard .lstage:has(.pcunit){container:hand / inline-size}
+@container hand (min-width:455px){
+ .pfboard .pcdeck .pcunit{top:51px}
+ .pfboard .lstage .pfactions [data-free=hand]{position:absolute;left:80px;top:0}
+ .pfboard .pfactions:has(.pflevel:not([hidden])) .pflevel{left:126px;top:5px}
+ .pfboard .lstage .pfstart .pfpanel{position:absolute;right:calc(100% + 6px);top:0}
+}
 .pfboard .pfdesk .pftray:has([data-free=pick-heat]){gap:4px}
 .pfboard .pfdesk .pftray:has([data-free=pick-heat]) button{font-size:11px;padding:4px 0;letter-spacing:-.3px}
 .pfboard .pfdesk .pftray [data-free=pick-heat]{position:relative}

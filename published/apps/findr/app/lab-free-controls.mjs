@@ -1,3 +1,4 @@
+import {zoneNumber} from './lab-program.mjs';
 import {findItem,names} from './lab-free-board.mjs';
 import {checkPower} from './lab-free-power.mjs';
 import {checkNetwork} from './lab-free-network.mjs';
@@ -10,17 +11,23 @@ export function inspect(board,kit,alarm,pins){
  const tests=report.zones.flatMap(z=>(z.testable??(z.ok?z.devices:[])).filter(id=>{
   const o=findItem(board,id);
   return o&&!bare(o)&&!['panel','box','keypad'].includes(o.type);
- }).map(id=>({id,zone:z.zone,panel:z.id})));
+ }).map(id=>({id,zone:kit.loop?zoneNumber(findItem(board,id)):z.zone,panel:z.id})));
  return {...report,tests,booting:true,index:0,test:0,alarmId:null};
 }
 const escape=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const option=(value,text,active)=>'<option value="'+value+'"'+(active?' selected':'')+'>'+escape(text)+'</option>';
-const part=o=>partName(o)+' '+o.id;
+const part=o=>partName(o)+' '+o.id+(o.label?' · '+o.label:'');
+function description(board,test){
+ const name=findItem(board,test.panel)?.zoneNames?.[test.zone];
+ return zoneName(test.zone)+(name?' · '+name:'');
+}
 const zoneName=z=>z?/^[0-9]+$/.test(z)?'Zone '+z:String(z):'Board';
 export function powerPanel(p,board,alarm,button){
  const {faults,tests,booting,index,alarmId}=p,issue=faults[index],tripped=tests.find(t=>t.id===alarmId);
- const status=booting?'Starting up…':tripped?(alarm?'Intruder alarm':'Fire')+' · '+zoneName(tripped.zone):
-  issue?zoneName(issue.zone)+' fault':tests.length?'System normal':'Supply present';
+ const section=issue&&p.zones.find(z=>z.zone===issue.zone&&(z.id===issue.id||z.devices.includes(issue.id)));
+ const faultText=section?description(board,{panel:section.id,zone:section.zone}):zoneName(issue?.zone);
+ const status=booting?'Starting up…':tripped?(alarm?'Intruder alarm':'Fire')+' · '+description(board,tripped):
+  issue?faultText+' fault':tests.length?'System normal':'Supply present';
  const mode=booting?'starting':tripped?'alarm':issue?'fault':'normal';
  const tag=booting?'Lamp test':tripped?(p.silenced?'Silenced':'Alarm latched'):issue?(index+1)+' of '+faults.length:tests.length+' available';
  let html='<header><i></i><b>'+escape(status)+'</b><span>'+tag+'</span></header>';
@@ -37,10 +44,14 @@ export function powerPanel(p,board,alarm,button){
    html+='</section>';
   }else if(!tests.length)html+='<p>Panel on · No devices to test</p>';
   if(tests.length){
-   html+='<section><select aria-label="Device to test">'+tests.map(({id,zone},i)=>option(i,zoneName(zone)+' · '+part(findItem(board,id)),i===p.test)).join('')+'</select>'+button('test','Test device','','pfgo')+'</section>';
+   html+='<section><select aria-label="Device to test">'+tests.map((t,i)=>{
+    const obj=findItem(board,t.id);
+    return option(i,description(board,t)+(p.zones.some(z=>z.zone==='Loop 1')?' · D'+obj.address:'')+' · '+part(obj),i===p.test);
+   }).join('')+'</select>'+button('test','Test device','','pfgo')+'</section>';
   }
  }
- html+='<section class="pcopen">'+button('controls',alarm?'Full keypad':'Full controls','','pfgo')+'</section>';
+ html+='<section class="pcopen">'+(tripped?button('operate',alarm?'Use keypad':'Use panel'):button('program','Zones &amp; programming'))+
+  button('controls',alarm?'Full keypad':'Full controls')+'</section>';
  return {mode,html};
 }
 export const eolTargets=b=>b.objects.filter(o=>['smoke','mcp'].includes(o.type));

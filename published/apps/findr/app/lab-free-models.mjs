@@ -17,7 +17,29 @@ import {curve} from './lab-routing.mjs';
 // Once a panel is cached, gl.mesh skips its builder. Keep the complete pin
 // layout with the model so remounting the same kit keeps the same pin IDs.
 const alarmPins=new WeakMap();
-export const panelContacts=kit=>alarmPins.get(kit)||[];
+function registerPins(pins){
+ return (bank,title)=>{
+  if(title==='BATT'||bank.some(p=>/^(?:AC|~)$/.test(p.label)))return;
+  for(const {x,y,z,label,entry} of bank){
+   // Several inputs may share one return. Keep one pick target per screw.
+   if(pins.some(p=>p.point[0]===x&&p.point[1]===y))continue;
+   const name=title?.match(/^ZONE \d+$/)?title+' · '+label:label;
+   pins.push({id:'p'+pins.length,label:name,point:[x,y,z],entry,bank:title});
+  }
+ };
+}
+
+// The programming sheet can ask for the available inputs before the first
+// frame. Read the same terminal banks in the same order without a GL context.
+export function panelContacts(kit){
+ if(alarmPins.has(kit))return alarmPins.get(kit);
+ const pins=[];
+ if(Array.isArray(kit.pins)&&kit.panel){
+  kit.panel({box(){},cyl(){},ring(){},screw(){},text(){},tube(){}},registerPins(pins));
+  if(pins.length)alarmPins.set(kit,pins);
+ }
+ return pins;
+}
 
 // Same yellow encapsulation and lettering as the worked CFP exercise.
 function capacitor(m){
@@ -54,10 +76,12 @@ function lamps(mesh,emit,mount,sigma,power,fire,faults){
 
 // The guided keypad has two fixed input names. Preserve the original
 // type, spacing and window for any input chosen on a practice board.
-function keypadFace(m,type,kit,state,zone){
+function keypadFace(m,type,kit,state,zone,label){
  const title=zone!=null?(kit.id==='scantronic-ion'?'Z'+zone:'ZONE '+String(zone).padStart(2,'0')):'';
  cover({...m,text:(value,...args)=>{
+  if(state==='normal'&&value.endsWith('Walk test'))value='Tap keypad';
   if(state==='zone1'&&/^(?:ZONE |Z)\d+$/.test(value))value=title;
+  if(state==='zone1'&&value==='Movement'&&label)value=label;
   if(state==='tamper'&&value==='TAMPER TEST')value='SYSTEM FAULT';
   if(state==='tamper'&&value==='Check covers')value='Check wiring';
   m.text(value,...args);
@@ -108,15 +132,7 @@ export function freeModels(gl,kit,alarm){
  };
  const dimensions=type=>({...sizes[type]});
  const pins=alarm?(alarmPins.get(kit)??[]):fireScrews(kit,cabinet);
- const register=(bank,title)=>{
-  if(title==='BATT'||bank.some(p=>/^(?:AC|~)$/.test(p.label)))return;
-  for(const {x,y,z,label,entry} of bank){
-   // Several inputs may share one return. Keep one pick target per screw.
-   if(pins.some(p=>p.point[0]===x&&p.point[1]===y))continue;
-   const name=title?.match(/^ZONE \d+$/)?title+' · '+label:label;
-   pins.push({id:'p'+pins.length,label:name,point:[x,y,z],entry});
-  }
- };
+ const register=registerPins(pins);
  mesh('panel',m=>cabinet.panel(m,alarm&&!pins.length?register:undefined));
  if(alarm){
   if(pins.length)alarmPins.set(kit,pins);
@@ -146,19 +162,23 @@ export function freeModels(gl,kit,alarm){
    fire=zones.find(zone=>zone.devices.includes(power.alarmId));
    faults=power?.faults?.filter(f=>singlePanel||f.id===item.id||zones.some(zone=>zone.devices.includes(f.id)))||[];
    const state=kit.loop&&!power?.booting?(fire?'fire':faults.length?'fault':'normal'):'normal';
-   front='panel-'+state;
-   mesh(front,m=>cabinet.lid(m,state));
+   const zone=state==='fire'?power.tests?.find(t=>t.id===power.alarmId)?.zone:null;
+   front='panel-'+state+(zone?'-z'+zone:'');
+   mesh(front,m=>cabinet.lid(m,state,zone));
   }else if(alarm){
    const pad=type==='keypad',labels=deviceLabels(kit,pad?2:0);
    const positions=pad?keypadPins(kit.id):devicePins[type];
-   const zone=power?.zones?.find(z=>z.devices.includes(power.alarmId))?.zone;
+   const panel=power?.keypads?.[item.id];
+   const trip=pad&&power?.zones?.find(z=>z.devices.includes(power.alarmId)&&(panel===z.id||!power.keypads));
+   const zone=trip?.zone,label=trip?.name||'';
    let state=lit?'zone1':'off';
-   if(pad&&power&&!power.booting&&!power.faults.some(f=>f.id===item.id)){
-    state=zone!=null?'zone1':power.faults.length?'tamper':'normal';
+   if(pad&&power&&!power.booting&&(!power.keypads||panel!=null)&&!power.faults.some(f=>f.id===item.id)){
+    const issue=power.faults.some(f=>singlePanel||f.panel===panel||f.id===panel||power.zones.some(z=>z.id===panel&&z.devices.includes(f.id)));
+    state=zone!=null?'zone1':issue?'tamper':'normal';
    }
-   front=type+'-'+state+(pad&&zone!=null?'-'+zone:'');
+   front=type+'-'+state+(pad&&zone!=null?'-'+zone+'-'+label:'');
    mesh(body,m=>device(m,type,kit.id,labels));
-   mesh(front,m=>pad?keypadFace(m,type,kit,state,zone):cover(m,type,state,kit.id));
+   mesh(front,m=>pad?keypadFace(m,type,kit,state,zone,label):cover(m,type,state,kit.id));
    points=positions.map(([x,y,z],i)=>({
     id:'d'+i,label:labels[i],point:[x,y,z],entry:[x,y-7.1,z-3]
    }));

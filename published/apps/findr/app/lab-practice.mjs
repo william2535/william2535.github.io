@@ -1,3 +1,5 @@
+import {programBoard,addressable,nextAddress} from './lab-program.mjs';
+import {openProgram,availableZones} from './lab-program-ui.mjs';
 import {terminalLens} from './lab-lens.mjs';
 import {testMenu} from './lab-test-menu.mjs';
 import {panelConsole,preparePanel} from './lab-console.mjs';
@@ -15,6 +17,7 @@ import {boxNames,names,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant
 
 import {bare,partName,baseIcon,inspect,powerPanel,eolTargets,eolMenu} from './lab-free-controls.mjs';
 const icons={
+ program:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  hand:'M8 12V5a1.5 1.5 0 0 1 3 0v6V3a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-5-1-7-4l-3-5a1.7 1.7 0 0 1 2.6-2L8 14Z',
  power:'M12 2v9m-5-6a9 9 0 1 0 10 0',
  check:'M4 13l5 5L20 6',
@@ -163,7 +166,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   ${key('grid','Grid')}${btn('lock','','Lock angle to slide with one finger','pfkey')}
   ${key('hand','Use panel on board')}<span class="pflevel" hidden></span>
  </div>
- <div class="lcamera pfstart">${btn('power',icon('power')+'<span>Power on</span>','','pfswitch')}${btn('show-panel',icon('zoom')+'Panel','Zoom to powered panel','pfpanel')}${btn('eol','EOL','End of line','pfterm')}</div>
+ <div class="lcamera pfstart">${btn('power',icon('power')+'<span>Power on</span>','','pfswitch')}${btn('show-panel',icon('zoom')+'Panel','Zoom to powered panel','pfpanel')}${btn('eol','EOL','End of line','pfterm')}${btn('zones',icon('program')+'Zones','Zones and programming','pfzones')}</div>
  <div class="pfmessage" role="status" hidden></div>
  <div class="pfrail"><div class="lcamera pfleft">${key('undo','Undo')}${key('redo','Redo')}</div>
  <button type="button" class="pfgrip" aria-controls="pf-tools" aria-expanded="true"><i></i><span>Tools</span></button>
@@ -178,7 +181,8 @@ export function practiceBoard(owner,kit,alarm,leave){
  <p>In Cable, drag between glands or tap bends along the way. Tap any cable in Clips to add or remove a fixing. In Wire, select a cable, strip the ends, then drag each core to a terminal. Tap an end of the cable in the toolbar to see its terminals. Tap a ticked core to disconnect just that end.</p>
  <p>Double-tap to focus and lock the view. Tap the padlock or zoom out to release focus. With the padlock open, drag to spin and tilt. Close it to hold the angle and slide the board with one finger. With power on, tap a detector to test it. Tap the hand to work on the live panel. Drag on empty space, or anywhere in View. Pinch to zoom and slide with two fingers. Tap Fit whole board to return to the front. On desktop, use the wheel and Shift + drag.</p>
  <p>On a phone, drag or tap the small bar between Undo and Zoom to hide or restore the tools.</p>
- <p>${alarm?'':'Choose Base for an empty detector base. Use Fit head or Remove head to change it without disturbing the wiring. '}${conventional?'Tap EOL to fit or remove a component at a detector or call point. ':''}In Wire, tap the magnifying glass above a panel to see the terminals and cable cores together. Select a core and tap a screw, or drag it there. Power on starts a simulation with a virtual supply and checks the circuits you built. Unused zones are assumed healthy. Tap Panel controls or the powered cabinet to use its keys. Practice access lists the training codes and access method. Use Test device to trigger an alarm and the panel to silence and reset it. Power off to edit.</p>
+ <p>${alarm?'':'Choose Base for an empty detector base. Use Fit head or Remove head to change it without disturbing the wiring. '}${conventional?'Tap EOL to fit or remove a component at a detector or call point. ':''}In Wire, tap the magnifying glass above a panel to see the terminals and cable cores together. Select a core and tap a screw, or drag it there. Power on starts a simulation with a virtual supply and checks the circuits you built. Unused zones are assumed healthy. Tap the powered cabinet or the hand to use its keys. Full controls opens the larger view. Practice access lists the training codes and access method. Use Test device to trigger an alarm and the panel to silence and reset it. Power off to edit.</p>
+ <p>Tap Zones to name ${alarm?'the inputs you wire. Zone text follows the panel terminals, even when you replace a detector.':kit.loop?'your zones. Under Loop 1, set addresses, device text and zones. Auto-learn checks the loop and shows changes before you save. Learn again when devices change.':'each wired circuit. Use a separate terminal pair and end of line for each radial.'} You can also open Zones &amp; programming after power-up.</p>
  <p>Training simulation only. It cannot verify a real installation.</p>
  ${btn('quick','Quick wire')}${btn('empty','Clear board')}</dialog>
  <dialog class="pfeoldialog" aria-label="End of line"></dialog>
@@ -219,14 +223,16 @@ export function practiceBoard(owner,kit,alarm,leave){
   }
  }catch{}
  const selected=()=>findItem(s.board,s.selected),run=()=>findRun(s.board,s.selected);
- function save(){
-  try{localStorage.setItem(storage,JSON.stringify(s.board))}
+ function save(board=s.board){
+  try{localStorage.setItem(storage,JSON.stringify(board))}
   catch{tell('Storage full · changes kept for this session')}
  }
- function commit(next){
+ function commit(next,programming=false){
   if(!next)return false;
-  history.push(s.board);if(history.length>80)history.shift();
-  redo.length=0;s.board=next;save();return true;
+  history.push(programming?editState.board:s.board);if(history.length>80)history.shift();
+  redo.length=0;
+  if(programming)editState.board=next;else s.board=next;
+  save(next);return true;
  }
  function resetDraft(){s.preview=s.route=chosen=first=s.drag=null}
  function record(o,patch){
@@ -239,7 +245,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  // A bigger sheet must not make the same bank of screws harder to read.
  function maxZoom(){
   const {width,height}=dims(s.board);
-  return Math.max(boardZoom*Math.max(1,s.board.size),11*width/(canvas.clientWidth||1),11*height/(canvas.clientHeight||1));
+  return Math.max(2*boardZoom*Math.max(1,s.board.size),22*width/(canvas.clientWidth||1),22*height/(canvas.clientHeight||1));
  }
  function draw(){
   if(disposed)return;
@@ -339,6 +345,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   el('power').hidden=!on&&!b.objects.some(o=>o.type==='panel');
   el('power').querySelector('span').textContent=on?'Power off':'Power on';
   shade('power',on);
+  el('zones').hidden=on||el('power').hidden||!!p||!!s.route;
   el('eol').hidden=on||!conventional||!['wire','fit'].includes(tool)||!!p||!eolTargets(b).length;
   shade('eol',!!o?.eol);
   $('.pftop select').disabled=el('bigger').disabled=on;
@@ -478,6 +485,10 @@ export function practiceBoard(owner,kit,alarm,leave){
   const o={id:b.serial+1,type,turn,box,...scene.dimensions(type),open:false,
    address:b.objects.reduce((n,p)=>Math.max(n,p.address||0),0)+1};
   s.preview=old?{...old,type,...scene.dimensions(type)}:vacant(b,o,q);
+  if(kit.loop&&addressable(s.preview)){
+   s.preview.address=old?.zone&&old.address||nextAddress(b.objects);
+   s.preview.zone=old?.zone||1;
+  }
   if(type==='smoke'){
    s.preview.head=!baseOnly;
    if(heat)s.preview.sensor='heat';else delete s.preview.sensor;
@@ -592,7 +603,10 @@ export function practiceBoard(owner,kit,alarm,leave){
   if(s.power){
    if(s.power.booting)return;
    if(item?.type==='panel')return usePanel(item);
-   if(item?.type==='keypad')return usePanel(currentPanel());
+   if(item?.type==='keypad'){
+    const panel=findItem(s.board,s.power.keypads?.[item.id]);
+    return panel?usePanel(panel):tell('Check the keypad connection');
+   }
    if(hand){hand=null;shade('hand',false)}
    if(item){
     s.selected=item.id;
@@ -738,6 +752,53 @@ export function practiceBoard(owner,kit,alarm,leave){
  });
  // Power is a temporary inspection of the saved build. The view and the
  // currently selected cable are restored when returning to the tools.
+ // A live board is a temporary copy (e.g. a lifted detector during a
+ // test). Commit programming against its saved counterpart only.
+ function applyProgram(panel,patch,next,native=false){
+  const p=s.power;
+  if(p){
+   if(p.alarmId!=null)throw Error('Reset the alarm before programming.');
+   const saved=programBoard(editState.board,panel.id,patch,
+    kit.loop?p.zones.find(z=>z.id===panel.id):null,availableZones(kit,panel,alarm,geo.allPins));
+   commit(saved,true);
+   // Preserve references held by the fascia and its in-progress menus.
+   for(const o of s.board.objects){
+    const changed=findItem(next,o.id);
+    if(changed!==o)Object.assign(o,changed);
+   }
+   const previous=p.tests[p.test]?.id;
+   const report=inspect(s.board,kit,alarm,geo.allPins);
+   Object.assign(p,report,{test:Math.max(0,report.tests.findIndex(t=>t.id===previous)),booting:!native});
+   if(native)consoles.sync();
+   else{
+    consoles.dispose();
+    s.selected=panel.id;
+    if(hand)hand=panel.id;
+    consoles=panelConsole(wrap,{board:s.board,kit,id,alarm,power:p,title,command:panelCommand,notice:tell,program:nativeProgram});
+    const session=consoles;
+    session.ready.then(()=>{
+     if(session===consoles&&!disposed){p.booting=false;refresh()}
+    });
+   }
+  }else commit(next);
+  refresh();
+  if(!native)tell(patch.learn?'Loop learnt · '+patch.devices.length+' saved':'Programming saved');
+ }
+ function nativeProgram(panel,patch){
+  if(!s.power||s.power.booting)return;
+  try{
+   const circuit=kit.loop?s.power.zones.find(z=>z.id===panel.id):null;
+   const next=programBoard(s.board,panel.id,patch,circuit,availableZones(kit,panel,alarm,geo.allPins));
+   applyProgram(panel,patch,next,true);
+  }catch(error){tell(error.message)}
+ }
+ function programming(){
+  if(s.power?.booting||s.power?.alarmId!=null||s.preview||s.route)return;
+  const report=s.power||inspect(s.board,kit,alarm,geo.allPins);
+  const active=selected()?.type==='panel'?s.selected:report.zones.find(z=>z.devices.includes(s.selected))?.id
+   ??(s.power?currentPanel()?.id:null);
+  openProgram(wrap,{board:s.board,kit,alarm,title,pins:geo.allPins,report,active,powered:!!s.power,apply:applyProgram});
+ }
  function powerOn(){
   if(s.preview)return tell('Place or cancel the preview first');
   if(s.route)return tell('Finish or cancel the cable first');
@@ -751,7 +812,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   s.board={...s.board,objects:s.board.objects.map(o=>({...o}))};
   s.power=inspect(s.board,kit,alarm,geo.allPins);
   s.power.operated=null;
-  consoles=panelConsole(wrap,{board:s.board,kit,id,alarm,power:s.power,title,command:panelCommand,notice:tell});
+  consoles=panelConsole(wrap,{board:s.board,kit,id,alarm,power:s.power,title,command:panelCommand,notice:tell,program:nativeProgram});
   s.tool='test';s.selected=panel.id;s.view=centre();
   el('empty').disabled=true;
   fx.play('clip');refresh();
@@ -782,7 +843,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  function showTests(id){
   const p=s.power,o=findItem(s.board,id);
   if(!o||!p||p.booting||s.animation)return;
-  hand=null;s.selected=o.id;
+  s.selected=o.id;
   const index=p.tests.findIndex(t=>t.id===id);
   if(index>=0)p.test=index;
   const t=p.tests[index];
@@ -823,6 +884,10 @@ export function practiceBoard(owner,kit,alarm,leave){
   const device=p.tests[index];
   if(!device)return;
   if(consoles.disabled(device.panel,device.zone,device.id))return tell('Device or zone disabled on the practice panel');
+  const hit=alarm&&consoles.walk(device.panel,device.zone);
+  if(hit){
+   p.test=index;s.selected=device.id;refresh();fx.play('clip');tell(hit);return;
+  }
   if(findItem(s.board,device.id)?.type==='mcp')p.operated=device.id;
   p.test=index;p.alarmId=p.tests[index].id;p.silenced=false;
   s.selected=p.alarmId;
@@ -863,8 +928,15 @@ export function practiceBoard(owner,kit,alarm,leave){
   const issue=p.faults[p.index];
   if(k==='controls')return consoles.open(currentPanel());
   if(k==='hand'&&hand){hand=null;s.view=centre();refresh();return}
-  if(k==='show-panel'||k==='hand')return usePanel(currentPanel());
+  if(k==='show-panel'||k==='hand'||k==='operate')return usePanel(currentPanel());
   if(k==='restore-call')return showTests(p.operated);
+  if(k==='test'){
+   // A remote test from the tray should return to the same keypad or
+   // fascia after the test animation. Do not dismiss a running walk test.
+   const target=p.tests[p.test];
+   if(hand&&target&&target.panel!==hand)usePanel(findItem(s.board,target.panel));
+   return alarm?testDevice(p.test):showTests(target?.id);
+  }
   hand=null;
   if(k==='repair')return powerOff(issue);
   if(k==='next-fault'){p.index=(p.index+1)%p.faults.length;s.selected=p.faults[p.index].id;s.view=centre()}
@@ -872,7 +944,6 @@ export function practiceBoard(owner,kit,alarm,leave){
    s.selected=p.alarmId??issue?.id;
    s.view=centre();refresh();return zoomSelection();
   }
-  if(k==='test')return alarm?testDevice(p.test):showTests(p.tests[p.test]?.id);
   refresh();
  }
 
@@ -901,10 +972,11 @@ export function practiceBoard(owner,kit,alarm,leave){
   }
   if(k==='cancel-box')return menu.close();
   tasks.stop();
-  if(k==='minus'||k==='plus'){gestures.zoomBy(k==='plus'?1.28:1/1.28);return draw()}
+  if(k==='minus'||k==='plus'){const factor=k==='plus'?1.28:1/1.28;if(!consoles?.zoomBy(factor))gestures.zoomBy(factor);return draw()}
   if(k==='reset'){hand=null;s.view=centre();bankIndex=0;return refresh()}
   if(s.animation)return;
   const o=selected(),r=selectedRun(),b=s.board;
+  if(k==='zones'||k==='program')return programming();
   if(k==='power')return s.power?powerOff():powerOn();
   if(s.power&&k!=='zoom')return liveAction(k);
   if(k==='zoom'||k==='zoom-item'){tell('');return zoomSelection()}

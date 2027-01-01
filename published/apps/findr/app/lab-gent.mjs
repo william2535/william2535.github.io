@@ -217,19 +217,19 @@ function lamp(m,x,y,z,state,label,r=1.21){
   m.cyl(x,y,z+.16,r*.84,.36,on?glow:'#35434a',r*.73,12);
   m.cyl(x-.21,y-.24,z+.52,r*.31,.08,on?'#fffbc5':'#69737a',r*.25,8);
 }
-function lcd(m,x,y,z,state,name,colour,w,h){
+function lcd(m,x,y,z,state,name,colour,w,h,zone){
   m.box(x,y,z,w+2,h+2,.24,ink);
   m.box(x,y,z+.24,w,h,.2,colour);
   m.box(x,y-h/2+.44,z+.44,w,.88,.08,'#5f864e');
   const fg=state==='fire'?'#682222':'#213823';
   m.text(name+'  /  TRAINER',x,y-h*.2,z+.52,3.48,ink,0,w-3);
-  m.text('LOOP 1   '+state.toUpperCase(),x,y+h*.18,z+.52,4.58,fg,0,w-3);
+  m.text((zone?'ZONE '+zone:'LOOP 1')+'   '+state.toUpperCase(),x,y+h*.18,z+.52,4.58,fg,0,w-3);
 }
-function senFace(m,z,state){
+function senFace(m,z,state,zone){
   plate(m,0,-9,z,119.2,92,.86,ink);
   plate(m,0,-9,z+.86,116.46,90.26,.41,'#747e84');
   const h=z+1.27;
-  lcd(m,0,-35,h,state,'SenTRI ONE','#a4ca51',76,22);
+  lcd(m,0,-35,h,state,'SenTRI ONE','#a4ca51',76,22,zone);
   for(const x of [-30,-11.6,0,11.6,30]){
     plate(m,x,-12.7,h,Math.abs(x)===30?11.74:7.11,4.29,.89,ink,.8);
     m.text(x===0?'↻':Math.abs(x)===30?'│':x<0?'−':'+',x,-17.61,h+.22,3.81,silk);
@@ -254,15 +254,15 @@ function senFace(m,z,state){
     lamp(m,x,39.41,h+.22,state,label,1.52);
   });
 }
-function vigFace(m,z,plus,state){
+function vigFace(m,z,plus,state,zone){
   const y=-67;
   plate(m,0,y,z,121.1,51,.34,plus?red:ink);
   m.box(0,y,z+.34,119.4,49.3,.43,plus?'#383942':'#53616e');
   const h=z+.77;
-  lcd(m,0,y+3.31,h,state,plus?'Vigilon Plus':'Vigilon',plus?'#93bf53':'#b6dcce',66,19.2);
+  lcd(m,0,y+3.31,h,state,plus?'Vigilon Plus':'Vigilon',plus?'#93bf53':'#b6dcce',66,19.2,zone);
   for(let i=0;i<32;i++){
     const x=(i%16-7.5)*6.24,v=y-20.31+Math.floor(i/16)*5.31;
-    m.cyl(x-1.71,v,h,.71,.16,'#412837',.66,8);
+    m.cyl(x-1.71,v,h,.71,.16,zone===i+1?'#ff2530':'#412837',.66,8);
     m.text(i+1,x+.66,v,h+.21,2.1,plus?'#bebbc2':'#f0ccd3');
   }
   const left=['Fault','Power fault','System fault','Delay','Test','Disablement'];
@@ -285,7 +285,7 @@ function bevel(m,y,z,w,h,d,c){
     m.quad(v(k,-1,0),v(k,1,0),v(k,1,1),v(k,-1,1),c);
   }
 }
-function cover(m,sen,plus,state){
+function cover(m,sen,plus,state,zone){
   const colour=sen?silver:plus?onyx:pale;
   plate(m,0,0,40,188.5,233,4.43,plus?'#212228':steel,4.2);
   plate(m,0,0,44.43,187.21,232,2.24,colour,4.11);
@@ -298,7 +298,7 @@ function cover(m,sen,plus,state){
   m.box(0,(bottom+113.5)/2,z,w,113.5-bottom,3.82,colour);
   bevel(m,y,z,w,h,3.82,colour);
   if(sen){
-    senFace(m,z,state);
+    senFace(m,z,state,zone);
     for(const s of [-1,1])screwBoss(m,s*46,107,50.49,4.31);
     m.box(0,103,50.49,55,10.71,.22,ink);
     m.box(0,107.63,50.71,55,1.58,.1,red);
@@ -306,7 +306,7 @@ function cover(m,sen,plus,state){
     m.text('one',9,101.65,50.81,4.19,white);
     for(let j=0;j<4;j++)m.cyl(16+j*2.29,101.53,50.8,.83,.1,j?silk:red,.81,8);
   }else{
-    vigFace(m,z,plus,state);
+    vigFace(m,z,plus,state,zone);
     const keyY=plus?-7:-4;
     if(plus){
       for(const side of [-1,1])m.box(0,keyY+side*13,50.49,183,.53,.14,'#19191c');
@@ -335,7 +335,7 @@ function layout(sen,plus=false){
     pins:{plus:plusPin,minus,backPlus,backMinus},
     blockView:{x:-cx,y:82,scale:sen?2.19:2.87,z:sen?-42:-56,clip:[cx-margin,-95.77,cx+margin,-67.72]},
     panel:m=>sen?senInterior(m):vigInterior(m,plus),
-    lid:(m,condition='normal')=>cover(m,sen,plus,condition)
+    lid:(m,condition='normal',zone)=>cover(m,sen,plus,condition,zone)
   };
 }
 export const vigilon={

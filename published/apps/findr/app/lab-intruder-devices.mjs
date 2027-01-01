@@ -308,9 +308,9 @@ const keypads={
     ...grid(-1,-10.5,14,0,['× ✓ ≡'])]
  },
  'orisec-cp':{
-  model:'MK-700',pins:['+12V','0V','C','D'],w:140,r:4.8,body:'#c9ced2',window:[-2,-31,82,21,'#203bc7',white],button:[17.5,11.3,1.3,'#b4c8ca','#1a343c'],
-  enter:'Enter',keys:[...grid(-51,-1,21,14.15,['1 2 3 Arm','4 5 6 Part','7 8 9 Area','Enter 0 Clear Omit']),
-     ['♪?',34,41.45],['Back',54,41.45]]
+  model:'MK-700',pins:['+12V','0V','C','D'],w:140,r:3.7,body:'#cbd2d6',window:[-2,-33,103,23,'#172ac6','#edf0ff'],button:[16.5,11.44,1.15,'#acc3c7','#203939'],
+  enter:'Enter',keys:[...grid(-55,-2,19,14.4,['1 2 3','4 5 6','7 8 9','Enter 0 Clear']),
+   ...grid(6,-2,0,14.4,['Arm','Part','Area','Omit']),['♪ ?',32,41.2],['Back',54,41.2]]
  },
  'menvier-mseries':{
   model:'MKP3',w:116,r:6,body:ivory,window:[6,-34,66,18,'#c2d78e','#14361e'],button:[14.75,9.83,1.12,'#eff1e7',ink],
@@ -340,7 +340,8 @@ export function actionPin(id){
  const [,x,y]=keypads[id].keys.find(([s])=>s===actionLabel(id));
  return [x,y,28];
 }
-function keyCap(m,x,y,w,h,r,c,fg,s,secondary=''){
+const letters=['','','abc','def','ghi','jkl','mno','pqrs','tuv','wxyz'];
+function keyCap(m,x,y,w,h,r,c,fg,s,secondary='',alpha=false){
  const rim=c===charcoal?dark:'#75828c';
  mould(m,x,y,[[24,w+1,h+1,r+.48],[25.04,w+1,h+1,r+.48,rim],
   [25.52,w,h,r,c],[27.38,w-.4,h-.4,r-.2,c],[27.99,w-1.58,h-1.5,Math.max(.3,r-.81),c]],r>4?5:2);
@@ -350,22 +351,29 @@ function keyCap(m,x,y,w,h,r,c,fg,s,secondary=''){
   m.tri([x-size*q,y-size,28.05],[x+size*q,y,28.05],[x-size*q,y+size,28.05],fg);
   return;
  }
+ if(alpha&&letters[s]){
+  m.text(s,x-w*.24,y+.2,28,size,fg);
+  m.text(letters[s],x+w*.15,y+.73,28,2.7,fg,0,w*.43);
+  return;
+ }
  if(secondary)m.text(secondary,x,y-2.36,28,2.96,lip,0,w-2);
  m.text(s,x,y+(secondary?2.38:.18),28,secondary?3.8:size,fg,0,w-2.4);
 }
 function arrows(m,x,y,q,green){
- const tone=green?'#b4d554':'#94afb2';
+ const tone=green?'#b4d554':'#b5cdd0';
  if(green){
   pad(m,x,y,23.36,21.2,20.5,1.89,5.9,'#809749');
   pad(m,x,y,25.26,7,7,.77,1.1,'#d8ed86');
- }else m.box(x,y,23.35,24,24,1.04,slate,PI/4);
+ }
  for(const [i,s] of ['▶','▼','◀','▲'].entries()){
   const a=i*PI/2,X=x+q*cos(a),Y=y+q*sin(a);
   if(green)keyCap(m,X,Y,6.5,6.2,1.22,tone,slate,s);
   else{
-   m.box(X,Y,24.4,11.45,11.45,2.27,tone,PI/4);
-   const tip=(u,v)=>[X+cos(a)*u-sin(a)*v,Y+sin(a)*u+cos(a)*v,26.74];
-   m.tri(tip(-1.94,-2.35),tip(2.34,0),tip(-1.94,2.35),ink);
+   // MK-700 uses four individual diamond caps with upright chevrons.
+   m.box(X,Y,23.37,11.35,11.35,1.8,'#7a9297',PI/4);
+   m.box(X,Y,25.17,10.43,10.43,2.4,tone,PI/4);
+   const tip=(u,v)=>[X+cos(a)*u-sin(a)*v,Y+sin(a)*u+cos(a)*v,27.61];
+   m.tube([tip(-1.5,-2.72),tip(1.4,0),tip(-1.5,2.72)],.68,ink,6);
   }
  }
 }
@@ -419,10 +427,14 @@ function keypad(m,id,status){
    arrows(m,-23,-10.9,7.21,true);badge('EATON',0,47.23,20,slate);
    break;
   case 'orisec-cp':
-   pad(m,0,-31,23.35,122,32,1.36,3.5,dark);
-   badge('N))',51,-31,12,'#37afd9');
-   led(-53,-31,null);pad(m,0,-10.64,23.36,11,2.65,.95,.8,on?'#3ed7fd':slate);
-   arrows(m,43,14.25,11.7,false);
+   for(let i=-52;i<=51;i+=2.4)m.box(0,i,23.355,132,.32,.024,'#bfc7cc');
+   pad(m,0,-33,23.4,129,34,.59,2.9,'#828e97');
+   pad(m,0,-33,23.99,127,32,.87,2.32,'#10141a');
+   m.text('N))',56,-33,24.9,4.2,'#36a4ed',0,10);
+   m.cyl(-59,-33,24.9,1.34,.18,'#252b33');
+   pad(m,0,-12,23.4,12.7,2.95,.91,.7,'#8299a7');
+   pad(m,0,-12,24.31,11.4,2.13,.42,.52,on?'#79dbff':slate);
+   arrows(m,43,12.4,13,false);
    break;
   case 'menvier-mseries':
    pad(m,11,-34,23.35,82,25,1.36,7.7,'#39443b');
@@ -479,7 +491,12 @@ function keypad(m,id,status){
    if(s==='OK'){c='#36996b';fg=white}
    if(s==='Full'){c='#bf5e64';fg=white}
   }
-  keyCap(m,x,y,width,height,radius,c,fg,s,secondary);
+  if(id==='orisec-cp'){
+   if(x===6)width=22.5;
+   if(x>20)width=19.4;
+   const text={Enter:'Enter ✓',Clear:'Clear ×',Back:'Back ←'}[s]||s;
+   keyCap(m,x,y,width,height,radius,c,fg,text,'',true);
+  }else keyCap(m,x,y,width,height,radius,c,fg,s,secondary);
  }
 }
 export function cover(m,type,status='off',id){

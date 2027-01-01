@@ -1,5 +1,6 @@
 // Sandbox checks use the same terminal roles as the guided exercises.
 // Only the field connections modelled by each kit are in scope.
+import {supervisedLoop,addressLimit,cleanText} from './lab-program.mjs';
 import {panelContacts} from './lab-free-models.mjs';
 import {addr} from './lab-intruder-circuit.mjs';
 import {names} from './lab-free-board.mjs';
@@ -30,13 +31,18 @@ function loops(board,kit,panels,fault){
  for(const r of board.runs){
   const ends=[objects.get(end(r,0)),objects.get(end(r,1))];
   const target=ends.find(o=>o&&o.type!=='panel')||ends[0];
+  const cableFault=(o,code,text)=>{
+   // An additional unfinished or shorted spur also affects its origin.
+   for(const endpoint of ends)if(endpoint)bad.add(endpoint.id);
+   fail(o,code,text);
+  };
   const pair=ends.map((_,s)=>[pin(r,s,0),pin(r,s,1)]);
   if(!target||!ends.every(o=>o&&['panel','smoke','mcp'].includes(o.type))||pair.flat().some(k=>!k)){
-   if(target)fail(target,'open','Cable '+r.id+' incomplete');
+   if(target)cableFault(target,'open','Cable '+r.id+' incomplete');
    continue;
   }
   if(pair.some(([a,b])=>a===b)){
-   fail(target,'short','Loop pair shorted');
+   cableFault(target,'short','Loop pair shorted');
    continue;
   }
   const from=ends.findIndex((o,s)=>{
@@ -44,10 +50,10 @@ function loops(board,kit,panels,fault){
    return [0,1].some(k=>[0,1].every(i=>
     left[i].includes(pair[s][i^k])&&right[i].includes(pair[1-s][i^k])));
   });
-  if(from<0){fail(target,'pair','Polarity or direction fault');continue}
+  if(from<0){cableFault(target,'pair','Polarity or direction fault');continue}
   const a=ends[from],b=ends[1-from];
   if(next.has(a.id)||prev.has(b.id)){
-   fail(next.has(a.id)?a:b,'branch','Extra loop connection');
+   cableFault(next.has(a.id)?a:b,'branch','Extra loop connection');
    continue;
   }
   next.set(a.id,b);prev.set(b.id,a);
@@ -59,9 +65,11 @@ function loops(board,kit,panels,fault){
    seen.add(p.id);devices.push(p.id);
    if(p.type==='smoke'&&p.head===false)fault(p.id,zone,'head','Base '+p.id+' · Head missing');
    else fitted.push(p.id);
-   if(!kit.gent&&p.address){
-    if(addresses.has(p.address))fail(p,'address','Duplicate address '+p.address);
-    addresses.add(p.address);
+   if(p.address!=null){
+    const address=Number(p.address);
+    if(!Number.isInteger(address)||address<1||address>addressLimit)fail(p,'address','Invalid address');
+    else if(addresses.has(address))fail(p,'address','Duplicate address '+address);
+    addresses.add(address);
    }
    if(bad.has(p.id))ok=false;
    p=next.get(p.id);
@@ -69,7 +77,7 @@ function loops(board,kit,panels,fault){
   if(p!==panel||!devices.length){
    fail(panel,'return',p&&p!==panel?'Return to another panel':'Loop return open');ok=false;
   }
-  return {id:panel.id,zone,devices,ok:ok&&fitted.length===devices.length,testable:ok?fitted:[]};
+  return supervisedLoop(panel,devices.map(id=>objects.get(id)),ok,fitted,fault);
  });
  for(const o of board.objects){
   if(['smoke','mcp'].includes(o.type)&&!seen.has(o.id)&&!bad.has(o.id))fail(o,'missing','Off loop');
@@ -108,7 +116,21 @@ function inputBank(kit,panel,pins){
    add(start,id(i),id(i+1));add(start+1,id(i+2),id(i+1));
   }
  }
- return {inputs,keypad,power:[0,1].map(i=>[a[i],b[i]].filter(Boolean))};
+ // The later RIO and auxiliary banks have their own supply terminals.
+ const power=[0,1].map(i=>[a[i],b[i]].filter(Boolean));
+ for(const {id,bank,label} of contacts){
+  if((kit.id==='galaxy-dimension'&&/^RIO /.test(bank))||(kit.id==='orisec-cp'&&bank==='AUX')){
+   if(label==='+12V')power[0].push(id);
+   if(label==='0V')power[1].push(id);
+  }
+ }
+ return {inputs,keypad,power};
+}
+
+// Physical identifiers stay string-valued, including Z0, 33 and 1011.
+// Unfitted inputs may be named in advance without creating test devices.
+export function inputZones(kit,panel,pins=[]){
+ return [...inputBank(kit,panel,pins).inputs.keys()].sort((a,b)=>Number(a)-Number(b));
 }
 
 // Follow a closed conductor through shared screws. Unused paired spares
@@ -141,13 +163,18 @@ function alarmNets(board,fault){
  }
  return nets;
 }
-function alarms(board,kit,panels,pins,fault){
+function alarms(board,kit,panels,pins,fault,keypads){
  const nets=alarmNets(board,fault),zones=[];
- const banks=panels.map(o=>({id:o.id,...inputBank(kit,o,pins)}));
+ const banks=panels.map(o=>({id:o.id,names:o.zoneNames,...inputBank(kit,o,pins)}));
  for(const o of board.objects){
   const pad=o.type==='keypad';
   if(!pad&&o.type!=='pir'&&o.type!=='dt')continue;
-  if(pad&&!kit.pins[2].length)continue; // RF keypad has no wired exercise.
+  if(pad&&!kit.pins[2].length){
+   // No enrolment target is modelled for an RF keypad on a multi-panel board.
+   if(panels.length===1)keypads[o.id]=panels[0].id;
+   else fault(o.id,'Keypad','bus',label(o)+' · No panel selected for RF keypad');
+   continue;
+  }
   const lines=Array.from({length:pad?kit.pins[2].length:4},(_,i)=>nets.get(o.id+':d'+i)||[]);
   const fail=(code,msg,zone=pad?'Keypad':'Input')=>fault(o.id,zone,code,label(o)+' · '+msg);
   if(lines.some(l=>l.length>1)){fail('short','Panel terminals linked');continue}
@@ -157,11 +184,13 @@ function alarms(board,kit,panels,pins,fault){
   const ids=lines.map(([p])=>p.split(':')[1]);
   if(pad){
    if(!ids.every((id,i)=>id===panel.keypad[i]))fail('bus','Keypad connection fault');
+   else keypads[o.id]=panel.id;
    continue;
   }
   const entry=[...panel.inputs].find(([,pair])=>pair[0]===ids[2]&&pair[1]===ids[3]);
   if(!entry){fail('pair','Input pair fault');continue}
   const [zone]=entry;
+  const name=cleanText(panel.names?.[zone]);
   const existing=zones.find(z=>z.id===panel.id&&z.zone===zone);
   if(existing){
    existing.devices.push(o.id);existing.ok=false;existing.testable=[];
@@ -169,7 +198,7 @@ function alarms(board,kit,panels,pins,fault){
   }
   const ok=panel.power.every((options,i)=>options.includes(ids[i]));
   if(!ok)fail('supply','Detector supply fault',zone);
-  zones.push({id:panel.id,zone,devices:[o.id],ok,testable:ok?[o.id]:[]});
+  zones.push({id:panel.id,zone,name,devices:[o.id],ok,testable:ok?[o.id]:[]});
  }
  for(const panel of panels)if(!zones.some(z=>z.id===panel.id))
   fault(panel.id,'Inputs','empty',label(panel)+' · No wired inputs');
@@ -177,11 +206,12 @@ function alarms(board,kit,panels,pins,fault){
 }
 export function checkNetwork(board,kit,{alarm=false,pins=[]}={}){
  const panels=board.objects.filter(o=>o.type==='panel'),faults=[];
- const fault=(id,zone,code,message)=>faults.push({id,zone,code,message});
+ const fault=(id,zone,code,message,details)=>faults.push({id,zone,code,message,...details});
  if(!panels.length){
   fault(null,'Panel','panel','No panel fitted');
   return {ok:false,faults,zones:[]};
  }
- const zones=alarm?alarms(board,kit,panels,pins,fault):loops(board,kit,panels,fault);
- return {ok:!faults.length,faults,zones};
+ const keypads={};
+ const zones=alarm?alarms(board,kit,panels,pins,fault,keypads):loops(board,kit,panels,fault);
+ return {ok:!faults.length,faults,zones,...(alarm?{keypads}:{})};
 }

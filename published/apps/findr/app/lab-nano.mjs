@@ -119,7 +119,7 @@ function key(m,x,y,z,w){
   m.box(x,y+.23,z+.79,w-.5,3.66,.32,'#35393b');
   m.box(x,y-.26,z+1.11,.66,1.76,.2,silk);
 }
-function face(m,z,state){
+function face(m,z,state,zone){
   plate(m,0,-7.51,z,115.4,100.2,.83,ink,1.46);
   plate(m,0,-7.51,z+.83,112.3,98.82,.47,black,1.24);
   const h=z+1.3;
@@ -129,7 +129,7 @@ function face(m,z,state){
   m.box(-29,-40.5,h+.49,16.53,11.37,.16,'#93a4a1');
   m.text('nano',-29,-39.33,h+.68,5.88,white,0,14.27,false);
   m.text('TRAINER',11,-44.2,h+.61,3.45,ink,0,42);
-  m.text('LOOP 1   '+state.toUpperCase(),11,-37.5,h+.61,4.95,state==='fire'?'#6d1619':ink,0,48);
+  m.text((zone?'ZONE '+zone:'LOOP 1')+'   '+state.toUpperCase(),11,-37.5,h+.61,4.95,state==='fire'?'#6d1619':ink,0,48);
   for(let i=-2;i<=2;i++){
     const x=i===0?0:Math.abs(i)===2?15.69*i:11.9*i;
     key(m,x,-17,h,Math.abs(i)===2?11.08:6.08);
@@ -143,7 +143,7 @@ function face(m,z,state){
   const labels=['Disablement','Test','Delay','Verify','System fault','Power fault','Sounder fault','Sounder disable'];
   for(let i=0;i<24;i++){
     const x=-36.9+23.74*(i%4),y=2.86+Math.floor(i/4)*4.72+(i>=8?.96:0);
-    const on=i===8&&state==='fire';
+    const on=i===7+(zone||1)&&state==='fire';
     m.cyl(x,y,h,1.26,.11,ink,1.26,12);
     m.cyl(x,y,h+.11,1.08,.35,on?'#ff1429':'#55534f',.91,12);
     m.cyl(x-.22,y-.18,h+.46,.36,.11,on?'#fff4ba':'#817e79',.28,8);
@@ -159,7 +159,7 @@ function face(m,z,state){
     m.box(x,y-.36,h+.92,16.35,on?1.27:.45,.16,on?'#ffffc4':'#a18b7c');
   });
 }
-function lid(m,condition='normal'){
+function lid(m,condition='normal',zone){
   plate(m,0,0,40,192,232,4.39,black,4.05);
   plate(m,0,0,44.39,191,231.1,2.05,graphite,3.81);
   for(const i of [-1,1]){
@@ -174,7 +174,7 @@ function lid(m,condition='normal'){
   plate(m,0,106.51,46.99,114.3,17.16,2.12,black,1.22);
   m.text('G E N T',0,104.45,49.23,5.99,silk,0,37,false);
   m.text('by Honeywell',0,110.43,49.23,3.36,silk,0,25,false);
-  face(m,47.04,condition);
+  face(m,47.04,condition,zone);
 }
 const [plus,minus,backPlus,backMinus]=[0,1,3,4].map(i=>[+(cx+offsets[i]).toFixed(2),Y,Z]);
 export const nano={

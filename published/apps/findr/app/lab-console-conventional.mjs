@@ -118,12 +118,13 @@ export function preload(){
   }).catch(error=>{profile=null;throw error});
  return profile;
 }
-export async function createConsole({root,id,kit,board,signal,emit,css}){
+export async function createConsole({root,id,kit,board,signal,emit,css,panel:cabinet}){
  const sigma=id?id==='kentec-sigma-cp':!!kit.activeEol;
  const [data]=await Promise.all([
   preload(),css('conventional-fire.css'),css('lab-console-conventional.css')
  ]);
  const model=buildConventionalModel(data,sigma?'kentec-sigma-cp':'c-tec-cfp-standard');
+ const zoneText=z=>[z.label,cabinet?.zoneNames?.[z.number]].filter(Boolean).join(' · ');
  const panel=conventionalSession(model,board,emit);
  const draw=sigma?sigmaCPFace:cfpStandardFace;
  const guide=sigma?
@@ -140,8 +141,8 @@ export async function createConsole({root,id,kit,board,signal,emit,css}){
    engineering.label+(engineering.selection?' · '+engineering.selection.option:'')):
    v.selection?'Selected · '+v.selection.option:
    v.mode?modes[v.mode]+' · '+v.display:
-   v.status.fire?'Alarm · '+v.zones.filter(z=>z.fire).map(z=>z.label).join(', '):
-   v.status.fault?'Fault · '+v.zones.filter(z=>z.fault).map(z=>z.label).join(', '):
+   v.status.fire?'Alarm · '+v.zones.filter(z=>z.fire).map(zoneText).join(', '):
+   v.status.fault?'Fault · '+v.zones.filter(z=>z.fault).map(zoneText).join(', '):
    v.status.disablement?'Disablement active':v.status.test?'Zone test active':'Supply present';
   const text=!v.lastAction.key&&['input','initial'].includes(v.lastAction.kind)?
    (panel.heldZone()?'Release the device to finish this test.':

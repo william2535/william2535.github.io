@@ -277,14 +277,14 @@ function controls(m,small,z){
   label(m,'ESC',x-(small?14:27),y,z+.12,2.67,amber);
   label(m,'OK',x+(small?14:27),y,z+.12,2.67);
 }
-function interfacePlate(m,small,z,condition){
+function interfacePlate(m,small,z,condition,zone){
   const x=small?53:35,y=small?-9:-54,w=small?149:133;
   rounded(m,x+7,y,z,w+19,small?18.7:16,.19,1.59,small?dark:slate);
   m.box(x,y,z+.19,w+2,14.93,.23,ink);
   m.box(x,y,z+.42,w,13.69,.24,'#a0cf52');
   const state=condition==='fire'?'FIRE':condition==='fault'?'FAULT':'NORMAL';
   label(m,'XFP   •   TRAINER',x-36,y,z+.76,4.84,'#2c4913',46);
-  label(m,'LOOP 1   •   '+state,x+27,y,z+.76,6.92,'#1d3e0e',61);
+  label(m,(zone?'ZONE '+zone:'LOOP 1')+'   •   '+state,x+27,y,z+.76,6.92,'#1d3e0e',61);
   const ledX=small?34:-29,ledY=small?15:-32,dx=small?14.87:8.63,dy=small?20:17,n=small?8:16;
   const cx=ledX+(n-1)*dx/2,cw=(n-1)*dx+16;
   rounded(m,cx,ledY+dy*.4,z,cw,dy+20,.25,1.3,small?dark:slate);
@@ -300,7 +300,7 @@ function interfacePlate(m,small,z,condition){
     for(let i=0;i<n;i++){
       const u=ledX+i*dx,num=i+row*n+1;
       label(m,String(num),u,v-4.51,z+.36,small?3.56:3.12);
-      led(m,u,v,z+.35,condition==='fire'&&num===1?red:null,small?1.95:1.74);
+      led(m,u,v,z+.35,condition==='fire'&&num===(zone||1)?red:null,small?1.95:1.74);
     }
   }
   const y1=small?65:3,y2=small?75:20;
@@ -312,7 +312,7 @@ function interfacePlate(m,small,z,condition){
     label(m,status[i],u,v+(i<5?-5.92:5.97),z+.32,2.66,light,small?14.56:16.5);
   }
 }
-function lid(m,small,condition){
+function lid(m,small,condition,zone){
   const w=small?380:376,h=235,r=small?6.3:2.35;
   rounded(m,0,0,42,w,h,2.23,r,steel);
   rounded(m,0,0,44.23,w-.53,h-.53,2.61,r,rim);
@@ -350,7 +350,7 @@ function lid(m,small,condition){
     badge(m,-106,73,49.42);
   }
   controls(m,small,49.29);
-  interfacePlate(m,small,49.29,condition);
+  interfacePlate(m,small,49.29,condition,zone);
 }
 function make(small,source){
   const cx=small?141:-21,y=small?-63:-58;
@@ -363,7 +363,7 @@ function make(small,source){
     pins:{plus,minus,backPlus,backMinus},
     blockView:{x:-cx,y:3.5-y,scale:2.84,z:-56,clip:[cx-14.93,y-20.26,cx+14.93,y+11.26]},
     panel:m=>panel(m,pins,small),
-    lid:(m,condition='normal')=>lid(m,small,condition)
+    lid:(m,condition='normal',zone)=>lid(m,small,condition,zone)
   };
 }
 export const xfp16=make(true,'c-tec-44b03d254ee3-p9-xfp-16-zone-analogue-loop-connections');

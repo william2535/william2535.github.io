@@ -177,7 +177,7 @@ function keypad(m,x,Y,h,five){
     m.text(s,u,v,h+.49,s==='Esc'?1.96:3.51,fg,0,5.17);
   });
 }
-function display(m,x,Y,h,five,condition){
+function display(m,x,Y,h,five,condition,zone){
   const fg=five?ink:'#354e15',bg=five?'#e2e7e7':'#bddf43';
   m.box(x,Y,h,70,22.4,.31,shadow);
   m.box(x,Y,h+.31,68.4,20.84,.22,bg);
@@ -186,7 +186,7 @@ function display(m,x,Y,h,five,condition){
   m.text('TRAINER',x+20.81,Y-3.58,h+.62,3.39,fg,0,22);
   line(m,x-32.8,Y+.46,x+32.8,Y+.46,h+.59,.38,fg);
   const status=condition==='fire'?'FIRE':condition==='fault'?'FAULT':'NORMAL';
-  m.text('LOOP 1   •   '+status,x,Y+5.58,h+.65,4.29,fg,0,60);
+  m.text((zone?'ZONE '+zone:'LOOP 1')+'   •   '+status,x,Y+5.58,h+.65,4.29,fg,0,60);
 }
 function systemLamps(m,x,Y,h,five,condition){
   ['Fire','Fault','Disable','Test','Power'].forEach((s,i)=>{
@@ -203,10 +203,10 @@ function operation(m,x,Y,h,s,five){
   m.text(s[0],x,Y,h+.48,2.6,c);
   m.text(s,x+(five?-9.65:10.58),Y,h+.28,1.9,c,0,five?11.84:13.64);
 }
-function fascia4(m,h,condition){
+function fascia4(m,h,condition,zone){
   m.box(0,-33.42,h,181.8,65.82,.22,plate);
   m.box(17,-33.42,h+.22,81.54,58.31,.14,'#dce0e8');
-  display(m,17,-48.9,h+.37,false,condition);
+  display(m,17,-48.9,h+.37,false,condition,zone);
   systemLamps(m,-14,-33,h+.4,false,condition);
   ['Sounder silenced','Sounder fault','Sounder disabled','System fault','Delayed'].forEach((s,i)=>{
     const v=-33+i*5.32;
@@ -220,10 +220,10 @@ function fascia4(m,h,condition){
   m.text('FIRE ALARM CONTROL PANEL',-59.28,-14.72,h+.36,2.42,ink,0,44);
   m.text('MxPro 4',-59.28,-9.58,h+.36,3.89,graphite,0,29);
 }
-function fascia5(m,h,condition){
+function fascia5(m,h,condition,zone){
   round(m,-2.2,-43.85,h,173.34,89.4,.28,7.31,dark);
   round(m,-2.55,-56.95,h+.28,78.35,52.91,.16,2.22,graphite);
-  display(m,-2.55,-70.05,h+.47,true,condition);
+  display(m,-2.55,-70.05,h+.47,true,condition,zone);
   systemLamps(m,-37,-54.91,h+.47,true,condition);
   keypad(m,51.54,-70.33,h+.31,true);
   for(const x of [-75.4,-55.65])for(const v of [-70,-52,-34,-16]){
@@ -277,7 +277,7 @@ function openPanel(m,cx,five){
     for(const i of [-1,1])m.screw(i*93,-33,37.34,2.4,.44);
   }
 }
-function door(m,five,condition){
+function door(m,five,condition,zone){
   round(m,0,0,42,222,234.8,2.23,3.6,angle);
   round(m,0,0,44.23,221.7,234.46,2.61,3.57,lip);
   round(m,0,0,46.84,221,233.32,1.03,3.66,five?shell:plate);
@@ -287,10 +287,10 @@ function door(m,five,condition){
   }
   if(five){
     round(m,-2.2,-43.85,47.87,174.69,90.84,.4,7.69,angle);
-    fascia5(m,48.27,condition);
+    fascia5(m,48.27,condition,zone);
   }else{
     round(m,0,-33.3,47.87,184,67.84,.44,1.69,angle);
-    fascia4(m,48.31,condition);
+    fascia4(m,48.31,condition,zone);
   }
   const x=97.5,Y=five?9:23;
   m.lathe(x,Y,[[0,47.9],[5.36,47.9],[5.36,48.75],[4.86,49.55],[0,49.55]],steel,24);
@@ -307,7 +307,7 @@ function make(five,cx,source){
     pins:{plus,minus,backPlus,backMinus},
     blockView:{x:-cx,y:83,scale:2.84,z:-56,clip:[cx-14.93,-99.76,cx+14.93,-68.24]},
     panel:m=>openPanel(m,cx,five),
-    lid:(m,condition='normal')=>door(m,five,condition)
+    lid:(m,condition='normal',zone)=>door(m,five,condition,zone)
   };
 }
 export const mxpro4=make(false,43,'advanced-9e6af4fbfd7d-p24-mxpro-4-detector-loop-wiring');

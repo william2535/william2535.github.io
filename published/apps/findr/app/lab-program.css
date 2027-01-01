@@ -1,0 +1,57 @@
+.pfboard .pftest section.pcopen{gap:4px;border-top:1px solid #303943;padding-top:5px}
+.pfboard .pftest section.pcopen .lsub{min-height:34px;border:0;background:none;flex:none;font-size:12px;color:#aab6c1;padding:4px 2px}
+.pfboard .pftest section.pcopen .lsub:first-child:not(:only-child){color:#e3eaf0;font-weight:700}
+.pfboard .pftest section.pcopen .lsub:active{color:#ffdc36}
+.pfboard .pftest section.pcopen .lsub svg{width:16px;height:16px}
+.pfboard .pftest header b,.pfboard .pftest section span{min-width:0;overflow-wrap:anywhere}
+.pfboard .pftest header span{flex:none}
+.pfboard dialog.pfprogram{color:#f5f7fb;background:#0e141b;border:1px solid #374350;border-radius:21px;padding:0;margin:auto;width:min(96vw,470px);max-width:96vw;max-height:min(92dvh,820px);color-scheme:dark;box-shadow:0 22px 100px #000c;overflow:hidden}
+.pfboard .pfprogram[open]{display:flex;flex-direction:column}
+.pfboard .pfprogram::backdrop{background:#04080ddd;backdrop-filter:blur(4px)}
+.pfboard .pfprogram :is(header,nav,.pgzone,.pgresult,.pgadd,.pgpair,h3){display:flex;align-items:center;gap:9px;min-width:0}
+.pfboard .pfprogram header{padding:16px 15px 12px;border-bottom:1px solid #28323c}
+.pfboard .pfprogram header>div{flex:1;min-width:0}
+.pfboard .pfprogram header strong{font-size:20px;letter-spacing:-.55px}
+.pfboard .pfprogram small{display:block;color:#afbdcc;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.pfboard .pfprogram header small{color:#ffdc36;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfboard .pfprogram button{border-radius:12px;padding:0 12px;background:#202a35;border:1px solid #384653;min-height:42px;font-size:14px;font-weight:680}
+.pfboard .pfprogram button:active{background:#384552}
+.pfboard .pfprogram :is(header button,.pgremove){width:36px;min-height:36px;padding:0;font-size:21px;color:#c6d2da;flex:none}
+.pfboard .pfprogram nav{margin:12px 14px 2px;padding:4px;border-radius:14px;border:1px solid #283442;background:#070b10}
+.pfboard .pfprogram nav button{flex:1;color:#b6c4d1;border:0;min-height:36px;background:none}
+.pfboard .pfprogram nav .on{background:#293440;color:white;border-radius:10px}
+.pfboard .pfprogram .pgbody{padding:12px 14px 15px;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:12px}
+.pfboard .pfprogram p{font-size:13px;line-height:1.45;margin:0 0 12px;color:#b7c3d1}
+.pfboard .pfprogram :is(input,select){font:550 16px/1.25 system-ui;color:#f4f8ff;background:#090f14;border:1px solid #344352;padding:8px;min-height:42px;border-radius:10px;min-width:0;max-width:100%;width:100%;user-select:text;-webkit-user-select:text}
+.pfboard .pfprogram :focus-visible{outline:2px solid #ffe165;outline-offset:1px}
+.pfboard .pfprogram header select{width:auto;max-width:35%;font-size:13px}
+.pfboard .pfprogram :is(.pgzone,section,.pgscan){margin-bottom:9px;border:1px solid #2c3842;border-radius:15px;padding:12px;background:#161e27}
+.pfboard .pfprogram :is(.pgzone,.pgresult)>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.pfboard .pfprogram .pgzone b,.pfboard .pfprogram .pgresult b{color:#ffdc36;min-width:32px;font-size:14px}
+.pfboard .pfprogram .pgzone small{margin:5px 3px 0}
+.pfboard .pfprogram .pgadd button{flex:none;color:#ffe479}
+.pfboard .pfprogram .pgscan{background:#292516;border-color:#65532b;color:#ffe49a}
+.pfboard .pfprogram .pgscan[data-good=true]{background:#12251f;border-color:#2c5346;color:#89eec0}
+.pfboard .pfprogram .pgscan button{width:100%;background:#c3f4d9;border:none;color:#112c20}
+.pfboard .pfprogram .pgscan p{margin:4px 0 9px}
+.pfboard .pfprogram .pgscan small{margin-top:7px;color:#ffca87}
+.pfboard .pfprogram .pgresult{border-bottom:1px solid #29333d;padding:10px 4px}
+.pfboard .pfprogram h3{margin:0 0 8px;justify-content:space-between;font-size:15px}
+.pfboard .pfprogram h3 span{font-size:12px;color:#c6d2de;font-weight:550}
+.pfboard .pfprogram .pgpair{margin-top:10px}
+.pfboard .pfprogram label{flex:1;min-width:0;color:#b9c7d6;font-size:12px;display:grid;gap:5px}
+.pfboard .pfprogram label:first-child{max-width:90px}
+.pfboard .pfprogram footer{display:grid;grid-template-columns:auto 1fr;gap:9px;padding:10px 14px 14px;border-top:1px solid #374350}
+.pfboard .pfprogram footer div{grid-column:1 / -1;color:#adbdca;line-height:1.4;font-size:12px}
+.pfboard .pfprogram footer .pgerror{color:#ffb496}
+.pfboard .pfprogram footer button.pgsave{color:#141100;background:#ffdc36;border-color:transparent}
+@media(max-height:500px){
+ .pfboard .pfprogram header,.pfboard .pfprogram footer{padding-block:6px}
+ .pfboard .pfprogram nav{margin-top:3px}
+ .pfboard .pfprogram footer div:not(.pgerror){display:none}
+}
+
+.pfboard .pftest section.pcopen .lsub:last-child{margin-left:auto}
+.pfboard .pfprogram button{-webkit-tap-highlight-color:transparent}
+.pfboard .pfprogram .pgscan button:active{background:#9cebc0}
+.pfboard .pfprogram footer button.pgsave:active{background:#f2c91c}
