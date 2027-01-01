@@ -8,14 +8,17 @@ export function renderPair(canvas,model,view,photo,state){
     canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);
   }
   const g=canvas.getContext('2d'),map=state.mode==='map',practice=state.mode==='practice';
+  const hardware=map?null:model.hardware?.draw(view,state,W,H);
+  if(!map&&model.hardware&&!hardware)model=model.illustration;
+  canvas.dataset.renderer=map?'drawing':hardware?hardware.backend:'illustration';
   const [x0,y0,w,h]=model.rect;
   const [cx,cy,width]=map?[x0+w/2,y0+h/2,w]:view.frame;
-  const s=Math.min(W/width,H/(map?h:width*(model.sourcePoints ? .72 : model.cable ? .67 : .55)));
+  const s=hardware?.scale??Math.min(W/width,H/(map?h:width*(model.sourcePoints ? .72 : model.cable ? .67 : .55)));
   const a=map?0:view.yaw,b=map?0:view.pitch;
   const xx=s*Math.cos(a),yx=s*Math.sin(a)*Math.sin(b),yy=s*Math.cos(b);
   const xz=s*Math.sin(a),yz=-s*Math.cos(a)*Math.sin(b);
   const X=W/2-xx*cx,Y=H/2-yx*cx-yy*cy+(map?0:9*s);
-  const project=(x,y,z=0)=>[xx*x+xz*z+X,yx*x+yy*y+yz*z+Y];
+  const project=hardware?.project??((x,y,z=0)=>[xx*x+xz*z+X,yx*x+yy*y+yz*z+Y]);
   g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
   g.lineJoin='round';g.lineCap='round';g.textAlign='center';g.textBaseline='middle';
   function layer(z,fn) {
@@ -42,13 +45,14 @@ export function renderPair(canvas,model,view,photo,state){
   if(map){
     g.fillStyle='#fff';g.fillRect(0,0,W,H);
     if(photo.naturalWidth) layer(0,c=>c.drawImage(photo,x0,y0,w,h,x0,y0,w,h));
-  }else model.paint({layer,solid,screw},photo);
+  }else if(hardware)g.drawImage(hardware.surface,0,0,W,H);
+  else model.paint({layer,solid,screw},photo);
   const points=map&&model.sourcePoints?model.sourcePoints:model.points;
   const pins=points.map((bank,side)=>bank.map((p,j)=>{
     const [x,y]=project(p.x,p.y,p.z);
     return {...p,x,y,side,j};
   }));
-  const paths=[];
+  const paths=hardware?.paths??[];
   const strip=(p,colour,size)=>{g.strokeStyle=colour;g.lineWidth=size;g.stroke(p)};
   function line(points){
     const p=new Path2D();p.moveTo(...points[0]);
@@ -57,7 +61,7 @@ export function renderPair(canvas,model,view,photo,state){
   }
   const order=model.wires.map((_,i)=>i).sort((a,b)=>Number(a===state.focus)-Number(b===state.focus));
   for(const i of order){
-    if(model.single||(map&&model.sourcePoints))break;
+    if(hardware||model.single||(map&&model.sourcePoints))break;
     if(practice&&!state.done.includes(i)) continue;
     const {colour,via}=model.wires[i],ends=(practice&&state.connections[i])||model.wires[i].ends,hot=!practice&&state.focus===i;
     if(map&&state.focus===-1)continue;

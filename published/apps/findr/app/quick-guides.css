@@ -79,3 +79,28 @@ body button[data-fqr-next=true]{
  body .fqr-dock[data-state]:not([data-state=reference]) button.fqr-launch{font-size:0;gap:0;min-width:44px;padding:8px}
  .fqr-dock[data-state] .fqr-coach{max-height:30vh;overflow:auto}
 }
+
+/* The same Wiring Lab action appears on main cards and in panel navigation. */
+body a.emulator-wiring {
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:44px;box-sizing:border-box;max-width:100%;padding:8px 13px;
+ background:#102520;color:#9cecd6;border:1px solid #315e55;border-radius:10px;
+ text-decoration:none;white-space:normal;text-align:center;touch-action:manipulation;
+ font:650 14px/1.25 system-ui,sans-serif;
+}
+body a.emulator-wiring:hover {background:#18372f;border-color:#62c9ae}
+body a.emulator-wiring:focus-visible {outline:2px solid #ffe03e;outline-offset:2px}
+.emulator-landing .practice-profile-body>a.emulator-wiring {margin-top:7px;width:100%;max-width:320px}
+.emulator-landing .practice-profile-body>a.emulator-wiring svg {flex:none}
+body .onsite-bar.fqr-bar.has-wiring {
+ grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));
+}
+body .fqr-bar.has-wiring .emulator-wiring {border-radius:13px;padding-inline:5px}
+@media(max-width:480px) {
+ body .onsite-bar.fqr-bar.has-wiring {gap:5px}
+ body .fqr-bar.has-wiring :is(button[data-quick-guides],button[data-onsite],a.emulator-wiring) {
+  padding:7px 3px;font-size:13px;white-space:normal;min-width:0
+ }
+ body .fqr-bar.has-wiring button[data-quick-guides] svg {display:none}
+ .emulator-landing .practice-profile-body>a.emulator-wiring {padding-inline:4px;font-size:13px}
+}

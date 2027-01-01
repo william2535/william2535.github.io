@@ -1,5 +1,5 @@
-import {makeScene,leads} from './lab-scene.mjs?renderer=2';
-import {trainingZone,pointsFor,terminal,pointName,pairId} from './lab-zone.mjs';
+import {makeScene,leads} from './lab-scene.mjs';
+import {trainingZone,linkEnds,terminal,pointName,pairId,trainerKit} from './lab-zone.mjs';
 const icons={
  mark:'M4 3v6m6-6v6M2 9h10v2a4 4 0 0 1-4 4v1a4 4 0 0 0 8 0V9a3 3 0 1 1 6 0v3',
  fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',next:'M4 12h16m-7-7 7 7-7 7',
@@ -15,23 +15,50 @@ const tool=(id,k,label)=>btn(id,icon(k),'lsq',false,`aria-label="${label}" title
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const colour=leads.map(lead=>lead.index);
 const camera=mode=>({yaw:mode==='setup'?-.13:0,pitch:['setup','heads','test'].includes(mode)?.48:.26,zoom:1,dx:0,dy:0});
-const subtitle=n=>n?'Base '+n:'CFP · Zone 1';
 const next=(label,disabled=false)=>btn('next',label+icon('next'),'lgo',disabled);
 const info=(title,detail,ok=null)=>({title,detail,ok});
 const num=n=>String(n).padStart(2,'0');
-const technical=`<dialog class="lref">
+const gentTechnical=kit=>`<dialog class="lref"><header><b>${kit.model} · Loop 1</b>${tool('close','close','Close reference')}</header>
+<p>${kit.sen?'SenTRI ONE · 4188-979 pp. 19–20. PP1 and PP2 carry the two ends of the loop. The DRN terminals are outside this exercise.':kit.id==='gent-nano'?'Gent NANO-24 · 4188-948 issue 11, pp. 18–19. The exercise covers PP1 and PP2 and omits DRN.':kit.sourceUrl?'Vigilon Plus 4/6 · 4188-1100 issue 4, pp. 27–28. Use the Loop 1 side of P3 on the terminal card.':'Vigilon 4/6 · 4188-856 issue 7, p. 28. Use the Loop 1 side of P3 on the terminal card.'}</p>
+${kit.sourceUrl?`<a href="${kit.sourceUrl}" rel="noopener" target="_blank">Open terminal card drawing ↗</a>`:`<img src="./wiring/${kit.source}.webp" alt="Loop 1 panel drawing">`}
+<h3>${kit.sen?'SEN-715 and SEN-700':'S4-715 and S4-700'}</h3>
+<p>Follow L1 to IN4, continue from OUT5 to the next IN4 and return the last OUT5 to L2. Both C3 screws share the 0V connection. EM2 is outside the loop pair.</p>
+${kit.sen?'<p>The base is rotated relative to the panel drawing. Follow its moulded markings.</p>':'<img src="./wiring/gent-0ba4cfc5de7c-p2-squad-base-loop-io.webp" alt="S-Quad base reference">'}
+<p>Two conductors only. The trainer omits screen continuity, power, loop configuration and commissioning. Terminal sizes, displays and indications are illustrative.</p></dialog>`;
+const loopTechnical=kit=>kit.gent?gentTechnical(kit):`<dialog class="lref"><header><b>Loop 1 · ${kit.model}</b>${tool('close','close','Close reference')}</header>
+<p>${kit.xfp?'C-TEC XFP /X Apollo version only. Follow Figure 5 on page 9. This exercise starts at A and returns to B on Loop 1.':`Two-conductor loop exercise with ${kit.id==='mxpro4'?'MXP-002':'MXP-568'} Apollo protocol card. ${kit.id==='mxpro4'?'The terminal detail follows page 24 of 680-014. The mounting view on page 18 is rotated.':'The terminal detail follows page 28 of 680-165.'}`}</p>
+<img src="./wiring/${kit.source}.webp" alt="Panel detector loop drawing" />
+<h3>XP95 optical · XPERT 8</h3>
+<p>This exercise follows Figure 1 using the two L1 terminals for the negative path. XP95 heads have no built-in isolator. Apollo recommends Figure 2 for systems without isolators and for retrofits. The L2 screws share the positive terminal. Return both conductors to the panel.</p>
+<img src="./wiring/apollo-1288f40f26a2-p2-xpert8-base-loop.webp" alt="XPERT 8 mounting base wiring" />
+<a href="https://apollo-fire.co.uk/wp-content/uploads/2025/10/pp2513_xpert-8-intelligent-mounting-base_issue-5.pdf" target="_blank" rel="noopener">Apollo reference ↗</a>
+<p>Practice only. Addresses are assigned in advance. The exercise omits isolators, screen wiring, loop design and commissioning. The display and fault indications are simulated.</p></dialog>`;
+const technical=sigma=>`<dialog class="lref">
  <header><b>Drawing reference</b>${tool('close','close','Close reference')}</header>
  <p>Isolated practice for one conventional detector zone. Only the zone pair and end-of-line component are modelled. The practice leads are brown (+) and blue (−). Check polarity from terminal markings.</p>
+ ${sigma?`<h3>Kentec Sigma CP · K11080M2</h3>
+ <p>The K series has separate sounder circuits. This exercise uses Zone 1 with Series 65 optical detectors and diode bases. It excludes the two-wire T series.</p>
+ <p>Man-1078 Issue 25 · Tables 4 and 5, sections 6 and 8. The K-series drawing on page 11 shows the standard resistor. In this head-removal exercise, the Kentec LCMU replaces that resistor.</p>
+ <img src="./wiring/kentec-0d82d93522c3-p10-sigma-cp-circuit-board-terminal-layout.webp" alt="Sigma CP field terminal order and cabinet layout"/>
+ <a href="https://kentec.co.uk/wp-content/uploads/2018/08/Man-1078_SigmaCP_25.pdf#page=7" target="_blank" rel="noopener">Kentec compatibility tables ↗</a>
+ <h3>Line continuity monitoring unit</h3>
+ <p>The LCMU monitors the end of the zone so a missing head can register as a fault. The base diode lets the circuit continue to devices beyond that head. DS20 specifies a maximum of 20 detectors per zone with the LCMU. The Sigma CP uses no extra panel capacitor.</p>
+ <a href="https://kentec.co.uk/wp-content/uploads/2018/07/DS20-LCMU-datasheet.pdf#page=2" target="_blank" rel="noopener">Kentec LCMU circuit drawing ↗</a>`:`
  <h3>C-TEC CFP Standard</h3><p>DFU7004010 · Figures 4 and 11 · Detector circuit and control board</p>
  <img src="./wiring/c-tec-4b1267f3fefc-p7-cfp-standard-detector-zone-wiring.webp" alt="CFP detector circuit drawing"/>
- <a href="https://c-tec.com/download?wpdmdl=13537" target="_blank" rel="noopener">CFP manual ↗</a>
+ <a href="https://c-tec.com/download?wpdmdl=13537" target="_blank" rel="noopener">CFP manual ↗</a>`}
  <h3>Apollo Series 65</h3>
  <p>45681-201 diode base · 39117-266 Issue 2 · Monitored detector circuit</p>
- <p>Positive passes through L1 IN and L1 OUT. The two L2 screws share the negative connection. The final capacitor spans L1 OUT and L2.</p>
+ <p>Positive passes through L1 IN and L1 OUT. The two L2 screws share the negative connection. ${sigma?'The final base takes the pink LCMU lead (+) on L1 OUT and black lead (−) on L2.':'The final capacitor spans L1 OUT and L2.'}</p>
  <a href="https://www.doriscctv.co.uk/downloads/Series%2065%20Diode%20Mounting%20Base%20Installation%20Guide.PDF" target="_blank" rel="noopener">Apollo wiring sheet ↗</a>
  <p>This training example does not establish system approval. Check device compatibility and current manufacturer instructions. Screens, power supplies, sounders and commissioning are outside its scope.</p></dialog>`;
-export function mountWiringLab(root){
- const state={zone:trainingZone(3),mode:'setup',leg:0,focus:-1,showAll:false,view:camera('setup'),animation:null,
+export function mountWiringLab(root,id='c-tec-cfp-standard'){
+ const kit=trainerKit(id),sigma=kit.activeEol;
+ const loop=kit.loop,detector=kit.sen?'SenTRI SEN-715':kit.gent?'Gent S4-715':loop?'Apollo XP95':'Apollo Series 65';
+ const baseType=kit.sen?'SEN-700 bases':kit.gent?'S4-700 bases':loop?'XPERT 8 bases':'45681-201 diode bases';
+ const subtitle=n=>n?'Base '+n:kit.short+(loop?' · Loop 1':' · Zone 1');
+ const newZone=n=>trainingZone(n,kit);
+ const state={zone:newZone(3),mode:'setup',leg:0,focus:-1,showAll:false,view:camera('setup'),animation:null,
   inspection:'all',blink:true,feedback:null,action:'smoke',guided:true,tip:false};
  root.innerHTML=`<section class="wirelab" aria-label="Wiring Lab">
   <header class="lhead"><a href="#home" aria-label="Back to FINDR">${icon('mark')}FINDR</a><b>Wiring Lab</b>
@@ -49,12 +76,12 @@ export function mountWiringLab(root){
     <div class="lside"></div>
    </div>
    <div class="lfoot"></div>
-  </div>${technical}
+  </div>${loop?loopTechnical(kit):technical(sigma)}
  </section>`;
  const $=q=>root.querySelector(q),canvas=$('canvas'),stage=$('.lstage'),targets=$('.ltargets'),dialog=$('dialog');
  let renderer;
- try{renderer=makeScene(canvas)}catch(err){
-  console.error(err);root.innerHTML='<h2>Wiring Lab</h2><p>Unable to initialise the 3D board. Try reloading or use the original drawings.</p><a href="#downloads/wiring">View wiring pictures</a>';return ()=>{};
+ try{renderer=makeScene(canvas,kit)}catch(err){
+  console.error(err);root.innerHTML='<h2>Wiring Lab</h2><p>The 3D board could not start. Try reloading or use the drawings.</p><a href="#downloads/wiring">View wiring pictures</a>';return ()=>{};
  }
  let geo,gesture,raf,disposed=false,blinkTimer;
  function mode(key,leg=state.leg){
@@ -65,7 +92,9 @@ export function mountWiringLab(root){
   const z=state.zone;
   if(state.mode==='wire'&&z.links[state.leg][line])return z.links[state.leg][line];
   if(state.mode==='eol'&&z.eol)return z.eol;
-  const ref=state.mode==='eol'?[[z.count,'out'],[z.count,'com']]:pointsFor(state.leg,line);
+  const ref=state.mode==='eol'?[[z.count,'out'],[z.count,'com']]:linkEnds(kit,z.count,state.leg,line);
+  if(kit.gent)return ref.map(([i,k])=>i&&['com','com2'].includes(k)&&z.used([i,k])?[i,k==='com'?'com2':'com']:[i,k]);
+  if(loop)return ref.map(([i,k])=>i&&['in','out'].includes(k)&&z.used([i,k])?[i,k==='in'?'out':'in']:[i,k]);
   return ref.map(([i,k])=>i&&z.used([i,k])&&['com','in','out'].includes(k)&&!z.used([i,k+'2'])?[i,k+'2']:[i,k]);
  }
  function paint(){
@@ -75,18 +104,18 @@ export function mountWiringLab(root){
   const ref=(focus>=0||tip)&&['wire','eol'].includes(m)?expected(focus>=0?focus:z.links[leg]?.[0]?1:0):[];
   const linked=new Map();
   z.links.forEach(pair=>pair.forEach((pts,i)=>pts?.forEach(p=>linked.set(pairId(p),colour[i]))));
-  z.eol?.forEach(p=>linked.set(pairId(p),'#ffcd48'));
+  z.eol?.forEach((p,i)=>linked.set(pairId(p),sigma?(i?'#b4bfcd':'#ed98b8'):'#ffcd48'));
   const active=document.activeElement?.dataset.port;
   targets.innerHTML=geo.targets.map(({id,p,x,y,r})=>{
    const selected=z.first&&id===pairId(z.first);
-   const hinted=ref.some(q=>pairId(q)===id);
+   const hinted=ref.some((q,i)=>pairId(q)===id&&(!sigma||m!=='eol'||i===Number(!!z.first)));
    const tint=selected?'#ffe447':linked.get(id)||(hinted?(m==='eol'?'#ffdc50':colour[focus>=0?focus:z.links[leg]?.[0]?1:0]):'');
    const d=r*2;
-   return `<button type="button" class="lpin ${selected||hinted?'lhot':''}" data-port="${id}" aria-label="${pointName(p)}${p[1].endsWith('2')?' · second screw':''}" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;--lc:${tint||'transparent'}"></button>`;
+   return `<button type="button" class="lpin ${selected||hinted?'lhot':''}" data-port="${id}" aria-label="${pointName(p,kit)}${p[1].endsWith('2')&&!(loop&&!kit.gent&&p[1]==='com2')?' · second screw':''}" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;--lc:${tint||'transparent'}"></button>`;
   }).join('')+geo.tags.map(({i,x,y,tx,ty,r})=>{
    const head=i&&z.heads.has(i)&&z.removed!==i;
    const eligible=i&&((m==='heads'&&!head)||(m==='test'&&(!z.removed||i===z.removed)&&!z.fire));
-   const tag=i?(m==='test'||m==='setup'?'SD '+num(i):'Base '+i):'CFP · Z1';
+   const tag=i?(m==='test'||m==='setup'?'SD '+num(i):'Base '+i):kit.short+(loop?' · L1':' · Z1');
    const checked=i&&((m==='test'&&z.tested.has(i))||(m==='heads'&&head));
    const style=i&&z.fire===i?'lfire':i&&z.removed===i?'lfault':checked?'lok':'';
    const text=eligible&&m==='heads'?'＋ '+tag:tag;
@@ -97,66 +126,77 @@ export function mountWiringLab(root){
  }
  function feedback(){
   const {zone:z,mode:m,leg,focus,guided,showAll,tip}=state;
-  if(showAll)return info('Your circuit so far',z.linked+' of '+z.count*2+' leads connected. Return to the close-up to carry on.');
+  if(showAll)return info('Your circuit so far',z.linked+' of '+z.links.length*2+' leads connected. Return to the close-up to carry on.');
   if(state.feedback)return state.feedback;
+  if(loop&&m==='setup')return info('Addressable loop','Wire the bases and both return leads. Fit the heads and test each point.');
+  if(kit.gent&&m==='study')return focus===1?info('Loop 0V','Trace both C3 screws on each base.'):
+   focus===0?info('Loop line','Start at L1, follow IN4 and OUT5, then return to L2.'):
+   info('Follow Loop 1','The final base connects back to the second pair on the panel.');
+  if(loop&&m==='study')return focus===1?info('Loop negative','Follow L1 IN to L1 OUT on each base.'):
+   focus===0?info('Loop positive','Both screws on L2 share the positive path.'):
+   info('Follow Loop 1','The last detector connects back to the input pair on the panel.');
   if(m==='setup')return info('One conventional zone','Connect each base, fit the end of line and test the finished circuit.');
   if(m==='study')return focus===1?info('Negative return','The blue lead connects to the shared L2 terminal on each base.'):
    focus===0?info('Positive feed','Follow the brown lead from L1 IN to L1 OUT on each base.'):
-   info('Follow the zone','Tap a colour to trace its path. The capacitor sits on the last base.');
+   info('Follow the zone','Tap a colour to trace its path. The '+(sigma?'LCMU':'capacitor')+' sits on the last base.');
   if(m==='wire'){
    if(z.done(leg))return info('Pair complete','Both leads match this section of the drawing.',true);
    if(guided||tip||focus>=0){
     const line=focus>=0?focus:z.links[leg][0]?1:0;
     const [a,b]=expected(line);
-    return info(terminal(a[1])+'  →  '+terminal(b[1]),line?'Use a free L2 screw for the negative lead.':'Tap both screws or drag between them.');
+    return info(terminal(a[1],kit)+'  →  '+terminal(b[1],kit),loop?'Tap the terminals or drag between them.':line?'Use a free L2 screw for the negative lead.':'Tap both screws or drag between them.');
    }
    return info('Connect the two leads','Tap a screw on each side or drag between them.');
   }
+  if(m==='eol'&&sigma)return info('Fit the LCMU',tip||guided?'Select L1 OUT for pink (+), then a free L2 screw for black (−).':'Choose the pink (+) terminal first, then the black (−) terminal.');
   if(m==='eol')return info('Fit the EOL capacitor',tip||guided?'Select L1 OUT and the free L2 screw.':'Choose two terminals on the last base.');
   if(m==='heads')return info('Fit the optical heads','Tap each empty base to seat and turn the head.');
+  if(loop&&z.fire)return info('Fire · Loop 1','Optical detector '+num(z.fire)+' is in alarm.');
+  if(loop&&z.removed)return info('Missing head · Loop 1','Refit optical detector '+num(z.removed)+'.');
   if(z.fire)return info('Fire · Zone 1','The panel shows the zone. The lit head identifies the detector.');
   if(z.removed)return info('Fault · Zone 1','A head is missing. Tap the empty base to refit it.');
 
-  if(state.action==='remove')return info('Check head removal','Tap a head to simulate removal and watch the CFP.');
+  if(state.action==='remove')return info('Check head removal','Tap a head to simulate removal and watch the '+kit.short+'.');
   if(z.cleared)return info('Practice complete','All detectors tested and head removal checked.',true);
   if(z.tested.size===z.count)return info('Smoke tests complete','Remove a head to check the fault indication.',true);
-  return info('Normal · Zone 1','Select a detector to simulate smoke and check the panel.',true);
+  return info(loop?'Normal · Loop 1':'Normal · Zone 1','Select a detector to simulate smoke and check the panel.',true);
  }
  function update(){
   const {zone:z,mode:m,leg,focus,showAll,guided,inspection}=state;
   const setup=m==='setup',study=m==='study',wire=m==='wire',cap=m==='eol',heads=m==='heads',test=m==='test';
-  const n=z.count,step=['setup','study','wire','eol','heads','test'].indexOf(m);
-  const stageName=wire?subtitle(leg)+'  →  '+subtitle(leg+1):cap?'Base '+n+' · End of line':heads?'Seat the heads':test?'Test the zone':study?'Circuit overview':'Build your circuit';
-  const steps=['Kit','Drawing','Wire','EOL','Heads','Test'];
-  $('.lsteps').innerHTML=`<div><span class="llabel">${setup?'CONVENTIONAL FIRE':wire?'SECTION '+num(leg+1)+' / '+num(n):'APOLLO SERIES 65'}</span><h1>${stageName}</h1></div>
+  const n=z.count,step=loop&&wire&&leg===n?3:['setup','study','wire','eol','heads','test'].indexOf(m);
+  const stageName=wire?subtitle(leg)+'  →  '+subtitle(loop&&leg===n?0:leg+1):cap?'Base '+n+' · End of line':heads?'Seat the heads':test?loop?'Test the loop':'Test the zone':study?'Circuit overview':'Build your circuit';
+  const steps=['Kit','Drawing','Wire',loop?'Return':'EOL','Heads','Test'];
+  $('.lsteps').innerHTML=`<div><span class="llabel">${setup?loop?'ADDRESSABLE FIRE':'CONVENTIONAL FIRE':wire?'SECTION '+num(leg+1)+' / '+num(z.links.length):detector.toUpperCase()}</span><h1>${stageName}</h1></div>
    <div class="lpath">${steps.map((label,j)=>`<span class="${j===step?'lcurrent':j<step?'ldone':''}"><i>${j<step?icon('tick'):j+1}</i>${label}</span>`).join('')}</div>`;
   const f=feedback(),colourKeys=study||wire;
   const caption=setup?'TRAINER KIT':test?'PANEL RESPONSE':cap?'COMPONENT':heads?'DETECTORS':'WIRE INDEX';
-  const go=setup?next('View circuit'):study?next('Start wiring'):wire?next(leg===n-1?'End of line':'Next base',!z.done(leg)):cap?next('Fit heads',!z.eol):heads?next('Test zone',z.heads.size!==n):
+  const go=setup?next('View circuit'):study?next('Start wiring'):wire?next(loop&&leg===n?'Fit heads':leg===n-1?loop?'Return to panel':'End of line':'Next base',!z.done(leg)):cap?next('Fit heads',!z.eol):heads?next(loop?'Test loop':'Test zone',z.heads.size!==n):
    z.fire?btn('reset','Reset simulation','lgo'):z.removed?btn('refit','Refit head','lgo'):btn('remove',state.action==='remove'?'Smoke test':'Remove a head','lgo');
   let controls='';
   if(setup){
-   controls=`<div class="lkit">${icon('panel')}<div><b>C-TEC CFP Standard</b><small>8-zone panel · Zone 1</small></div></div>
-    <div class="lkit">${icon('smoke')}<div><b>Apollo Series 65</b><small>Optical · 45681-201 diode bases</small></div></div>
+   controls=`<div class="lkit">${icon('panel')}<div><b>${kit.title}</b><small>${kit.model} · ${loop?'Loop 1':'Zone 1'}</small></div></div>
+    <div class="lkit">${icon('smoke')}<div><b>${detector}</b><small>Optical · ${baseType}</small></div></div>
     <div class="lcount"><b>Smoke detectors</b>${btn('less','−','lsq',n===1,'aria-label="Remove detector"')}<strong>${n}</strong>${btn('more','+','lsq',n===4,'aria-label="Add detector"')}</div>`;
   }else if(colourKeys){
    controls=[0,1].map(i=>{
-    const desc=study?(i?'Panel −  →  L2':'Panel +  →  L1 IN'):(guided||focus===i||z.links[leg][i])?pointsFor(leg,i).map(p=>terminal(p[1])).join('  →  '):'Tap for a hint';
-    return btn('line'+i,`<i style="--line:${colour[i]}">${i?'−':'+'}</i><span><b>${i?'Negative return':'Positive feed'}</b><small>${leads[i].name} · ${desc}</small></span>${wire&&z.links[leg][i]?icon('tick'):''}`,'lkey '+(focus===i?'lon':''),false,`aria-pressed="${focus===i}"`);
+    const desc=study&&loop?linkEnds(kit,z.count,0,i).map(p=>terminal(p[1],kit)).join(' → '):study?(i?'Panel −  →  L2':'Panel +  →  L1 IN'):(guided||focus===i||z.links[leg][i])?linkEnds(kit,z.count,leg,i).map(p=>terminal(p[1],kit)).join('  →  '):'Tap for a hint';
+    return btn('line'+i,`<i style="--line:${colour[i]}">${kit.gent?(i?'0':'L'):i?'−':'+'}</i><span><b>${kit.gent?(i?'Loop 0V':'Loop line'):loop?(i?'Loop negative':'Loop positive'):i?'Negative return':'Positive feed'}</b><small>${leads[i].name} · ${desc}</small></span>${wire&&z.links[leg][i]?icon('tick'):''}`,'lkey '+(focus===i?'lon':''),false,`aria-pressed="${focus===i}"`);
    }).join('');
   }else if(cap){
-   controls=`<div class="lkit"><i class="lcap">EOL</i><div><b>Zone capacitor</b><small>Supplied with the CFP</small></div></div>`;
+   controls=sigma?`<div class="lkit"><i class="lcap llcmu">LCMU</i><div><b>Active end of line</b><small>Pink (+) · Black (−)</small></div></div>`:
+    `<div class="lkit"><i class="lcap">EOL</i><div><b>Zone capacitor</b><small>Supplied with the CFP</small></div></div>`;
   }else if(heads){
-   controls=`<div class="lkit">${icon('smoke')}<div><b>Apollo Series 65</b><small>Optical smoke detector</small></div></div><div class="lpieces">${Array.from({length:n},(_,i)=>btn('seat'+(i+1),z.heads.has(i+1)?'✓ '+(i+1):'+ '+(i+1),z.heads.has(i+1)?'lplaced':'',z.heads.has(i+1))).join('')}</div>`;
-  }else controls=`<div class="lpanel ${z.fire?'lfire':z.removed?'lfault':'lok'}"><i></i>${z.fire?'FIRE':z.removed?'GENERAL FAULT':'SUPPLY PRESENT'}</div>${btn('inspect',inspection==='panel'?'Show detectors':'Inspect panel','lsub')}`;
-  const status=wire?z.linked+' / '+(n*2):test?z.tested.size+' / '+n+' tested':heads?z.heads.size+' / '+n:cap?(z.eol?'1 / 1':'0 / 1'):'';
+   controls=`<div class="lkit">${icon('smoke')}<div><b>${detector}</b><small>Optical smoke detector</small></div></div><div class="lpieces">${Array.from({length:n},(_,i)=>btn('seat'+(i+1),z.heads.has(i+1)?'✓ '+(i+1):'+ '+(i+1),z.heads.has(i+1)?'lplaced':'',z.heads.has(i+1))).join('')}</div>`;
+  }else controls=`<div class="lpanel ${z.fire?'lfire':z.removed?'lfault':'lok'}"><i></i>${z.fire?'FIRE':z.removed?'GENERAL FAULT':sigma?'POWER ON':'SUPPLY PRESENT'}</div>${btn('inspect',inspection==='panel'?'Show detectors':'Inspect panel','lsub')}`;
+  const status=wire?z.linked+' / '+(z.links.length*2):test?z.tested.size+' / '+n+' tested':heads?z.heads.size+' / '+n:cap?(z.eol?'1 / 1':'0 / 1'):'';
   $('.lside').innerHTML=`<div class="ltitle"><span class="llabel">${caption}</span><b>${status}</b></div><div class="lcontrols">${controls}</div>
    <div class="lmessage ${f.ok===false?'lbad':z.fire?'lfire':z.removed?'lfault':f.ok?'lok':''}" role="status"><b>${f.title}</b><span>${f.detail}</span></div>
    ${showAll?btn('overview','Back to terminals','lgo'):go}`;
   const reset=btn('restart','New circuit','lsub');
   $('.lfoot').innerHTML=`${setup||study?btn('guided',guided?'✓ Guided':'Try alone','lsub',false,'aria-pressed="'+guided+'"'):wire||cap||heads?btn('undo',icon('undo')+' Undo','lsub',!z.canUndo):reset}
-   ${wire||cap?btn('hint','Hint','lsub',showAll||(wire?z.done(leg):!!z.eol))+btn('overview',showAll?'Close-up':'Whole zone','lsub'):study?btn('kit','Edit kit','lsub'):''}
-   <span class="lspacer"></span><span class="linstruction">${setup?'Drag to rotate · Pinch to zoom':study?'Brown + · Blue − · Detector pair only':test?'Simulated indications':'Training only · '+z.misses+' '+(z.misses===1?'retry':'retries')}</span>
+   ${wire||cap?btn('hint','Hint','lsub',showAll||(wire?z.done(leg):!!z.eol))+btn('overview',showAll?'Close-up':loop?'Whole loop':'Whole zone','lsub'):study?btn('kit','Edit kit','lsub'):''}
+   <span class="lspacer"></span><span class="linstruction">${setup?'Drag to rotate · Pinch to zoom':study?kit.gent?'Brown line · Blue 0V · Detector pair only':'Brown + · Blue − · Detector pair only':test?'Simulated indications':'Training only · '+z.misses+' '+(z.misses===1?'retry':'retries')}</span>
    ${wire||cap||heads?reset:''}`;
   $('.wirelab').dataset.step=m;
   paint();
@@ -208,7 +248,7 @@ export function mountWiringLab(root){
   const {mode:m,leg:j,zone:z}=state;
   if(m==='setup')mode('study',0);
   else if(m==='study')mode('wire',0);
-  else if(m==='wire'&&z.done(j))mode(j===z.count-1?'eol':'wire',j+1);
+  else if(m==='wire'&&z.done(j))mode(loop?(j===z.count?'heads':'wire'):j===z.count-1?'eol':'wire',j+1);
   else if(m==='eol'&&z.eol)mode('heads');
   else if(m==='heads'&&z.heads.size===z.count)mode('test');
  }
@@ -223,7 +263,7 @@ export function mountWiringLab(root){
   if(k==='docs'){dialog.showModal();return}
   if(k==='close'){dialog.close();return}
   if(k==='next')proceed();
-  if(k==='more'||k==='less')state.zone=trainingZone(z.count+(k==='more'?1:-1));
+  if(k==='more'||k==='less')state.zone=newZone(z.count+(k==='more'?1:-1));
   if(k==='guided')state.guided=!state.guided;
   if(k==='kit'||k==='restart'){
    if(k==='restart'&&!state.confirm){
@@ -234,7 +274,7 @@ export function mountWiringLab(root){
   }
   if(k==='cancel'||k==='confirm'){
    $('.lconfirm').close();if(k==='cancel')return;
-   state.zone=trainingZone(z.count);mode('setup',0);
+   state.zone=newZone(z.count);mode('setup',0);
   }
   if(k==='fit')state.view=camera(m);
   if(k==='plus'||k==='minus')zoomBy(k==='plus'?1.28:1/1.28);
@@ -291,7 +331,7 @@ export function mountWiringLab(root){
   gesture.moved=true;
   if(from){
    const k=from.p[1];
-   const conductor=/^(plus|twoPlus|in2?|out2?)$/.test(k)?0:/^(minus|twoMinus|com2?)$/.test(k)?1:-1;
+   const conductor=/^(plus|backPlus|twoPlus|in2?|out2?)$/.test(k)?0:/^(minus|backMinus|twoMinus|com2?)$/.test(k)?1:-1;
    line.style.stroke=state.mode==='wire'&&conductor>=0?colour[conductor]:'';
    const end=nearest(x,y);
    line.setAttribute('d',`M${from.x} ${from.y} Q${(from.x+x)/2} ${(from.y+y)/2+25} ${end?.x??x} ${end?.y??y}`);return;

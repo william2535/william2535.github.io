@@ -358,7 +358,8 @@ export function withPanelSamples(app,controller,spec){
     if(!duration||(finished&&!gentWalk&&!gentDisplay)){clearTimeout(timer);timer=null;}
     else if(!timer&&spec.expire)timer=setTimeout(()=>{timer=null;if(live())take(spec.expire(model,state,duration));},duration);
    }
-   restart(variants[id]?.[0]);
+   const chosen=rest[0]?.variant;
+   restart(variants[id]?.includes(chosen)?chosen:variants[id]?.[0]);
   }catch{unavailable();}
  }
  return {...controller,render,leave};

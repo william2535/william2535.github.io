@@ -2834,7 +2834,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   const renderKey=k=>
     `<button type="button" data-key="${esc(k.id)}" aria-label="${esc(keyLabels[k.label] || k.label)}">${esc(k.label)}</button>`;
   const buttons = (demo,deviceGroup=false) => t.controls.filter(k=>Boolean(k.demo)===demo&&!k.hiddenShortcut&&(!demo||!isMenuJump(t.id,k.id))&&groupDeviceKey(k)===deviceGroup).map(renderKey).join('');
-  content.innerHTML = `<div class="nav"><a class="button" href="${isPublishedPanel(t.id)?'../#emulator':'#builds'}">← ${isPublishedPanel(t.id)?'All emulators':'All test builds'}</a>${!t.packId?'<a class="button" href="'+esc(t.source.url)+'" target="_blank" rel="noopener noreferrer">Open user manual</a>':'<a class="button" href="'+packPath(t.packId)+'">Open manual pack</a>'}</div>
+  content.innerHTML = `<div class="nav"><a class="button" href="${isPublishedPanel(t.id)?'../#emulator':'#builds'}">← ${isPublishedPanel(t.id)?'All emulators':'All test builds'}</a>${!t.packId?'<a class="button" href="'+esc(t.source.url)+'" target="_blank" rel="noopener noreferrer">Open user manual</a>':'<a class="button" href="'+packPath(t.packId)+'">Open manual pack</a>'}${isPublishedPanel(t.id)?`<a class="button emulator-wiring" href="../#wiring-lab/${encodeURIComponent(t.id)}">Wiring Lab</a>`:''}</div>
     <p class="eyebrow">OFFLINE TRAINING · ${esc(t.category.toUpperCase())}</p><h1>${esc(t.title)}</h1>
     ${readback?`<section class="scope taktis-case" aria-labelledby="readback-title">
       <p class="eyebrow">SHORT PRACTICE · FICTIONAL SITE</p><h2 id="readback-title">Which 023?</h2>

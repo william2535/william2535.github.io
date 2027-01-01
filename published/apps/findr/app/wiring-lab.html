@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Wiring Lab · FINDR</title>
-  <meta name="description" content="Practise a conventional detector zone in 3D with a C-TEC CFP panel and Apollo Series 65 optical detectors.">
+  <meta name="description" content="Choose a panel and practise wiring detector bases, fitting heads and testing a simulated circuit.">
   <meta name="theme-color" content="#080b0f">
   <link rel="stylesheet" href="./lab-ui.css">
+  <link rel="stylesheet" href="./lab-directory.css">
   <style>
     body { margin:0; background:#080b0f; color:#ffffff; font:16px system-ui,sans-serif }
     .wirelab { box-sizing:border-box }
@@ -17,11 +18,11 @@
 <body>
   <main><p>Opening Wiring Lab… <a href="./#wiring-lab">Open in FINDR</a></p></main>
   <script type="module">
-    import {mountWiringLab} from './lab-ui.mjs?renderer=2';
+    import {enterFamily} from './lab-directory.mjs';
     const root=document.querySelector('main');
-    const dispose=mountWiringLab(root);
+    const dispose=enterFamily(root);
     function navigate(){
-      if(location.hash==='#home'||location.hash==='#downloads/wiring'){
+      if(location.hash){
         dispose();
         location.replace('./'+location.hash);
       }

@@ -1,20 +1,22 @@
 import {pairSpec} from './wiring-pairs.mjs';
 import {renderPair} from './wiring-pair-scene.mjs';
+import {preparePair} from './wiring-device-view.mjs';
 
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
 const btn=(k,t)=>`<button type="button" data-pair="${k}">${t}</button>`;
 const blank=()=>({mode:'3d',focus:-1,start:null,hint:false,done:[],misses:0,hints:0,drag:null,feedback:null,connections:{}});
 export function createPairLab(entry,examples,legacy){
-  const model=pairSpec(entry,examples);
-  if(!model)return legacy;
+  const drawing=pairSpec(entry,examples);
+  if(!drawing)return legacy;
+  let model=drawing;
   const state=blank(), photo=new Image();
   photo.src='./'+entry.image;
   let view={frame:model.view,pitch:.38,yaw:-.12},zoom=-1,dispose=()=>{},other=false;
   const pin=(wire,side)=>model.points[side][wire.ends[side]];
   const routeLabel=w=>model.single?pin(w,0).name:`${pin(w,0).name} → ${pin(w,1).name}`;
   const complete=()=>model.single?['All points found','Every marked position matches this drawing.','#52e1b2']:
-    ['Both devices connected','All the links match this example.','#52e1b2'];
+    [model.schematic?'Circuit traced':'Both devices connected','All the links match this example.','#52e1b2'];
   function mount(root,openPage){
     dispose();
     if(other) {
@@ -27,16 +29,17 @@ export function createPairLab(entry,examples,legacy){
       back.onclick=()=>{other=false;mount(root,openPage)};
       root.prepend(back);dispose=()=>legacy.detach();return;
     }
+    model=preparePair(entry.id,drawing,entry.category);
     root.classList.remove('wb-do');
     root.innerHTML=`<div class="wp">
-      <header><small>${escape(entry.brand)} &nbsp; / &nbsp; WIRING LAB</small><h2>${escape(model.title)}</h2></header>
+      <header><small>${escape(entry.brand)} &nbsp; / &nbsp; WIRING LAB${model.schematic?" · SCHEMATIC":""}</small><h2>${escape(model.title)}</h2></header>
       <div class="wb-tabs" role="group" aria-label="View">
-        ${btn('map','Drawing')}${btn('3d','3D devices')}${btn('practice','Practise')}
+        ${btn('map','Drawing')}${btn('3d',model.schematic?'3D circuit':model.sourcePoints&&!model.hardware?'Pictured devices':'3D devices')}${btn('practice','Practise')}
       </div>
       <div class="wp-layout">
       <div class="wp-main">
         <div class="wb-instrument">
-          <div class="wp-ident">${model.single?`<b>${escape(model.names[0])}</b>${btn('fit','Fit drawing')}`:
+          <div class="wp-ident">${model.single?`<b>${escape(model.names[0])}</b>${model.detail?btn('left','Terminals'):''}${btn('fit',model.hardware?'Fit device':'Fit drawing')}`:
             btn('left',escape(model.names[0]))+btn('fit','Fit both')+btn('right',escape(model.names[1]))}</div>
           <div class="wb-stage wp-art"><canvas role="img" aria-label="${escape(model.title)}"></canvas>
             ${model.points.map((bank,b)=>bank.map((point,i)=>`<button type="button" class="wp-screw" data-port="${b}-${i}" aria-label="${escape(model.names[b])} · ${escape(point.name)}"></button>`).join('')).join('')}
@@ -79,7 +82,7 @@ export function createPairLab(entry,examples,legacy){
     photo.onerror=()=>{
       if(model.sourcePoints)info.textContent='Drawing unavailable. Reconnect to load this manual page.';
     };
-    dispose=()=>{observer.disconnect();cancelAnimationFrame(raf);photo.onload=photo.onerror=null};
+    dispose=()=>{observer.disconnect();cancelAnimationFrame(raf);photo.onload=photo.onerror=null;model.hardware?.dispose()};
     function move(next,reset=false){
       zoom=next;
       const from=view.frame,to=next<0?model.view:model.close[next],start=performance.now();
@@ -123,14 +126,14 @@ export function createPairLab(entry,examples,legacy){
         (state.mode==='map'?'Original drawing':zoom<0?'Drag to rotate':'Drag to pan'):state.mode==='map'?'Original figure · tap a colour':zoom<0?'Drag to rotate · tap a device name':'Detail view · drag to pan';
       const route=model.wires[state.focus];
       const question=model.wires[state.done.length];
-      const identify=done?complete():[`Find · ${question.name}`,'Tap its position on the drawing. Zoom in for small markings.'];
+      const identify=done?complete():[`Find · ${question.name}`,'Tap its position. Zoom in for small markings.'];
       const [title,detail,accent]=task?(state.feedback||(
         model.single?identify:state.start?[`${model.names[state.start.side]} · ${state.start.name}`,`Select the matching point on ${model.names[1-state.start.side]}.`]:
         model.cable?['Choose a reader core','Tap its colour below, then find the correct screw on Reader 1.']:
         model.sourcePoints?['Link the two sides','Tap a marked point on each side or drag between them. Zoom in using the device names.']:
         ['Connect the two bases','Tap a terminal on each base or drag a wire between them.'])):route?
           [`${route.name} · ${routeLabel(route)}`,route.why,route.colour]:
-          state.feedback||(model.single?['Explore the drawing','Tap a colour or a marked position to see what it does.']:
+          state.feedback||(model.single?[model.hardware&&state.mode!=='map'?model.schematic?'Explore the circuit':'Explore the device':'Explore the drawing','Tap a colour or a marked position to see what it does.']:
           ['Trace a wire', 'Choose a colour below or tap a terminal to see its route and purpose.']);
       info.style.setProperty('--wire',accent||'#ffdc39');
       info.innerHTML=`<strong>${escape(title)}</strong>${escape(detail)}`;
@@ -232,7 +235,10 @@ export function createPairLab(entry,examples,legacy){
       const key=el.dataset.pair;
       if(['map','3d','practice'].includes(key)){
         const change=practice()!==(key==='practice');
-        if(key==='practice'&&change&&zoom!==-1)move(-1,true);
+        if(key==='practice'&&change){
+          if(model.detail)move(0,true);
+          else if(zoom!==-1)move(-1,true);
+        }
         if(change){state.focus=-1;state.feedback=null;state.start=null;state.hint=false}
         if(key==='map'){cancelAnimationFrame(raf);view.frame=model.view;zoom=-1}
         state.mode=key;
@@ -246,7 +252,7 @@ export function createPairLab(entry,examples,legacy){
       }else if(key==='page'){openPage();return}
       else if(key==='more'){other=true;mount(root,openPage);root.closest('dialog')?.scrollTo(0,0);return}
       else if(key==='clear'){trace(-1);return}
-      else if(key==='again'){Object.assign(state,blank(),{mode:'practice'});move(-1,true)}
+      else if(key==='again'){Object.assign(state,blank(),{mode:'practice'});move(model.detail?0:-1,true)}
       else if(key==='undo'){
         delete state.connections[state.done.pop()];
         state.start=state.feedback=null;state.hint=false;state.focus=-1;
@@ -256,7 +262,8 @@ export function createPairLab(entry,examples,legacy){
           const w=model.wires[i];
           state.hints++;state.hint=true;state.focus=i;
           state.feedback=model.single?['Hint · '+pin(w,0).name,w.why,w.colour]:['Hint',`${model.names[0]} · ${pin(w,0).name} → ${model.names[1]} · ${pin(w,1).name}`,w.colour];
-          if(model.sourcePoints&&zoom>=0)move(-1,true);
+          if(model.detail)move(0,true);
+          else if(model.sourcePoints&&zoom>=0)move(-1,true);
           if(model.cable){state.start=geometry.pins[0][i];move(1)}
         }
       }

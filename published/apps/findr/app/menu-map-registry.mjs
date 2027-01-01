@@ -1,4 +1,4 @@
-import {isPublishedPanel} from './published-panel-emulators.mjs';
+import {isPublishedPanel,PUBLISHED_PANELS} from './published-panel-emulators.mjs';
 
 // Explicit engine bindings. A shared brand or similar model name is not a route.
 export const MENU_MAP_FAMILIES = Object.freeze([
@@ -129,6 +129,16 @@ const TEST_LAB_MAPS = Object.freeze([
 export const MENU_MAP_PUBLISHED=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='published-panel'));
 export const MENU_MAP_EXPERIMENTAL=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='test-lab'));
 export const MENU_MAP_CATALOGUE=Object.freeze([...MENU_MAP_FAMILIES,...MENU_MAP_PUBLISHED,...MENU_MAP_EXPERIMENTAL]);
+// Promoted panels keep their original trainer IDs, including mxpro4
+// and mxpro5. Custom profiles and experimental builds are excluded.
+export function wiringLabHref(key,variant=''){
+ const family=MENU_MAP_FAMILIES.find(item=>item.id===key||item.route===key);
+ const id=family?.id||PUBLISHED_PANELS.find(item=>item.mapId===key||item.id===key||item.route===key)?.id;
+ if(!id)return '';
+ const suffix=variant&&((id==='xfp'&&['16','32'].includes(variant))||
+   (id==='minerva'&&['mx','mx2'].includes(variant)))?'/'+variant:'';
+ return '#wiring-lab/'+id+suffix;
+}
 const byId=new Map(MENU_MAP_CATALOGUE.map(family=>[family.id,family]));
 export const menuMapFamily = value => byId.get(typeof value==='string'?value:value?.profileId)||null;
 export const menuMapType = map => menuMapFamily(map)?.mapKind==='controls'?'Controls & configuration':menuMapFamily(map)?.kind==='keypad'?'Keypad menus':menuMapFamily(map)?.kind==='test-lab'?(menuMapFamily(map)?.category==='security'?'Experimental keypad menus':menuMapFamily(map)?.category==='access'?'Experimental access-control references':menuMapFamily(map)?.category==='cctv'?'Experimental CCTV menus':'Experimental panel menus'):'Panel menus';

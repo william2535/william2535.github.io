@@ -108,3 +108,5 @@ body:has(.wirelab){overflow:hidden}
  .wirelab .lcamera button{width:32px;min-height:32px}
  .wirelab[data-step=setup] .lmessage{display:none}
 }
+
+.wirelab .llcmu{background:#3655c1;color:#fff;border-bottom-color:#182d76}

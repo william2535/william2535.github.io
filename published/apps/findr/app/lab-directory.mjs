@@ -1,0 +1,104 @@
+import {schematicView} from './wiring-device-view.mjs';
+import devices from './wiring-devices.mjs';
+import {dedicatedModels} from './wiring-model-ids.mjs';
+const modelIds=new Set([...dedicatedModels,...Object.keys(devices)]);
+import {families} from './lab-families.mjs';
+import {mountWiringLab} from './lab-ui.mjs';
+const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const byId=id=>families.find(f=>f.id===id);
+const home='#wiring-lab/panels';
+const route=f=>'#wiring-lab/'+f.id;
+const caption=f=>f.kit?'3D circuit':f.accessories?'Device practice':Object.values(f.pages).flat().some(k=>modelIds.has(k))?'3D terminals':Object.keys(f.pages).length?'Drawing practice':'Panel checks';
+const link=(url,title,cls='')=>`<a class="ldir-link ${cls}" href="${esc(url)}">${esc(title)}<span aria-hidden="true">→</span></a>`;
+const shell=(title,sub,body,back='#emulator')=>`<section class="ldir"><div class="ldir-head"><a href="${back}">← ${back===home?'All panels':'Emulators'}</a><span>FINDR &nbsp; / &nbsp; WIRING LAB</span></div><div class="ldir-inner"><h1>${esc(title)}</h1><p>${esc(sub)}</p>${body}</div></section>`;
+const group=(title,rows)=>`<h2>${title}</h2><div class="ldir-grid">${rows.join('')}</div>`;
+const drawCard=e=>`<button class="ldir-item" type="button" data-action="wiring-lab" data-id="${esc(e.id)}"><small>${esc(e.brand)} · p${e.pdfPage} · ${modelIds.has(e.id)?schematicView(e.id)?'3D schematic':'3D detail':'Illustrated'}</small><b>${esc(e.title)}</b><i>→</i></button>`;
+function drawings(root,entries){
+ const rows=entries.filter(e=>e.reviewStatus==='reviewed'&&modelIds.has(e.id));
+ root.innerHTML=shell('3D wiring maps','Choose a device or terminal group, trace a lead and try the connections yourself.',`
+  <div class="ldir-search"><label class="ldir-filter">Search ${rows.length} maps<input type="search" placeholder="Brand, device or circuit"></label>
+  ${link('#downloads/wiring','All wiring drawings')}</div><div class="ldir-results"></div>`,home);
+ const input=root.querySelector('.ldir-filter input');
+ function show(){
+  const query=input.value.trim().toLowerCase();
+  const filtered=rows.filter(e=>[e.brand,e.title,...(e.models||[])].join(' ').toLowerCase().includes(query));
+  root.querySelector('.ldir-results').innerHTML=filtered.length?group(filtered.length+(filtered.length===1?' map':' maps'),filtered.map(drawCard)):'<p>No matching maps.</p>';
+ }
+ input.oninput=show;show();return ()=>{input.oninput=null};
+}
+function picker(root){
+ root.innerHTML=shell('Choose a panel','Open a circuit, try a wiring drawing or practise a check on the panel controls.',`
+ <div class="ldir-search"><label class="ldir-filter">Search models<input type="search" placeholder="Panel or brand" /></label>${link("#wiring-lab/maps","Browse 3D maps")}</div>
+ <div class="ldir-results"></div>`);
+ const input=root.querySelector('.ldir-filter input');
+ function show(){
+  const q=input.value.trim().toLowerCase();
+  const list=families.filter(f=>[f.id,f.name,caption(f),f.kit||'',f.kit==='series65'?'Apollo Series 65':f.kit==='xp95'?'Apollo':f.kit==='s4'?'S-Quad S4-715':''].join(' ').toLowerCase().includes(q));
+  root.querySelector('.ldir-results').innerHTML=['circuit','fire','security'].map(type=>{
+   const rank=f=>f.kit?0:Object.keys(f.pages).length?1:f.accessories?2:3;
+   const subset=list.filter(f=>type==='circuit'?f.kit:!f.kit&&f.type===type).sort((a,b)=>rank(a)-rank(b));
+   if(!subset.length)return '';
+   return group(type==='circuit'?'3D circuits':type==='fire'?'More fire panels':'Intruder keypads',subset.map(f=>
+    `<a class="ldir-item${f.kit?' ldir-kit':''}" data-kit="${f.id}" href="${route(f)}">${f.kit?'<img src="./lab-'+f.id+'.webp" alt="">':''}<small>${f.kit==='series65'?'Series 65 · Zone':f.kit==='xp95'?'XP95 · Loop':f.kit==='s4'?'S-Quad · Loop':f.kit==='sen'?'SEN-715 · Loop':caption(f)}</small><b>${esc(f.name)}</b><i>→</i></a>`));
+  }).join('')||'<p>No matching panels.</p>';
+ }
+ input.oninput=show;show();return ()=>{input.oninput=null};
+}
+export function circuitsFor(family,variant,entries){
+ const index=new Map(entries.map(entry=>[entry.id,entry]));
+ const ids=Object.entries(family.pages).filter(([id])=>family.id!=='xfp'||!variant||id==='c-tec-xfp-'+variant+'-zone').flatMap(([,pages])=>pages);
+ return ids.map(id=>index.get(id)).filter(entry=>entry?.reviewStatus==='reviewed');
+}
+function panelPage(root,f,variant,entries){
+ const useVariant=variant&&Object.hasOwn(f.variants||{},variant);
+ const suffix=useVariant?' · '+f.variants[variant]:'';
+ const selection=f.variants&&!useVariant;
+ const rows=circuitsFor(f,useVariant?variant:'',entries);
+ const extras=(f.accessories||[]).map(id=>entries.find(e=>e.id===id&&e.reviewStatus==='reviewed')).filter(Boolean);
+ const body=selection?group('Choose the cabinet',Object.entries(f.variants).map(([k,label])=>link(route(f)+'/'+k,label))):
+  [
+   rows.length?group('Practise the wiring',rows.map(drawCard)):'',
+   extras.length?group(f.heading,extras.map(drawCard)):'',
+   f.scope?`<p>${esc(f.scope)}</p>`:'',
+   group('Panel controls',[link(useVariant?f.route+'/variant/'+variant:f.route,'Open emulator','ldir-go'),link(f.check.route+(useVariant?'/'+variant:''),f.check.label)]),
+   useVariant?link(route(f),'Change variant'):'',
+   '<p>Panel controls use a separate simulated site. Completing a drawing will not change the emulator.</p>'
+  ].join('');
+ root.innerHTML=shell(f.name+suffix,selection?'Choose the model shown on your panel.':extras.length?'These activities cover device terminals. Any other panels in the drawings are separate examples. The full panel layout is awaiting verification.':rows.length?'Choose a drawing to trace the wires or practise the marked connections.':'The terminal layout for this model is awaiting verification. You can practise the panel checks below.',body,home);
+ return ()=>{};
+}
+export function enterFamily(root,id,variant,entries){
+ if(id==='maps')return drawings(root,entries);
+ if(id==='panels'||(id&&!byId(id)))return picker(root);
+ const f=byId(id||'c-tec-cfp-standard');
+ const xfp=f.id==='xfp';
+ const ref=variant?.endsWith('-drawings');
+ const choice=ref?variant.slice(0,-9):variant;
+ if(!f.kit||ref||variant==='drawings'||(xfp&&!Object.hasOwn(f.variants,choice)))return panelPage(root,f,choice,entries);
+ const leave=mountWiringLab(root,xfp?'xfp'+choice:f.id);
+ const wrap=root.querySelector('.wirelab');
+ if(!wrap)return leave;
+ const panelLink=document.createElement('a');
+ panelLink.href=home;panelLink.className='lsub lchange';panelLink.textContent='Change panel';
+ const diagrams=document.createElement('a');
+ diagrams.href=route(f)+(xfp?'/'+choice+'-drawings':'/drawings');diagrams.className='lsub';diagrams.textContent='Drawings';
+ const action=document.createElement('a');
+ action.href=xfp?f.route+'/variant/'+choice:f.route;action.className='lsub lpanelgo';action.textContent='Panel controls';
+ const foot=wrap.querySelector('.lfoot');
+ function refresh(){
+  if(wrap.dataset.step==='setup'){
+   if(Object.keys(f.pages).length)foot.prepend(diagrams);
+   foot.prepend(panelLink);
+  }
+  if(wrap.dataset.step==='test')foot.prepend(action);
+ }
+ const update=new MutationObserver(refresh);
+ update.observe(wrap,{attributes:true,attributeFilter:['data-step']});refresh();
+ const exit=e=>{
+  if(id&&e.target.closest('[data-lab="leave"]')){
+   e.preventDefault();e.stopPropagation();location.hash='#emulator';
+  }
+ };
+ wrap.addEventListener('click',exit,true);
+ return ()=>{update.disconnect();wrap.removeEventListener('click',exit,true);leave()};
+}

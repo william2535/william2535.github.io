@@ -143,7 +143,7 @@ export function view3D(canvas){
  const full=[-4000,-4000,4000,4000];
  function emit(part){gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.length)}
  function draw(items,cam){
-  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+  const w=cam.displayWidth??canvas.clientWidth,h=cam.displayHeight??canvas.clientHeight;if(!w||!h)return;
   const d=Math.min(devicePixelRatio||1,2.5),W=Math.round(w*d),H=Math.round(h*d);
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
   const {yaw=0,pitch=.4,x=0,y=0,width,height}=cam;

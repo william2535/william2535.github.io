@@ -537,7 +537,7 @@ export function renderVigilonPlus(content,requestedReport=''){
  if(requestedReport){const r=openReport(trainer,s,requestedReport);if(r)s=r;}else s=press(s,'practice-role:al1');
  const key=(id,text,label=text,extra='')=>'<button type="button" data-plus-key="'+esc(id)+'" aria-label="'+esc(label)+'" '+extra+'>'+esc(text)+'</button>';
  content.innerHTML='<div class="vigplus-shell">'+
-  '<div class="nav"><a class="button" href="../#emulator">← All emulators</a><a class="button" href="../#gent">Classic Vigilon</a><a class="button" href="../#menus/gent-vigilon-plus">Plus menu map</a></div>'+
+  '<div class="nav"><a class="button" href="../#emulator">← All emulators</a><a class="button" href="../#gent">Classic Vigilon</a><a class="button" href="../#menus/gent-vigilon-plus">Plus menu map</a><a class="button emulator-wiring" href="../#wiring-lab/gent-vigilon-plus">Wiring Lab</a></div>'+
   '<p class="eyebrow">FINDR / OFFLINE TRAINING</p><h1>Gent Vigilon Plus</h1><p class="intro">Modern black VIGPLUS-24 / VIGPLUS-72 cabinet. Independent fictional panel, based on Honeywell 4188-1098 issue 3. No real equipment or passwords.</p>'+
   '<div class="vp-pickers"><label>Cabinet <select data-plus-model><option value="24">VIGPLUS-24 · up to 4 loops</option><option value="72">VIGPLUS-72 · up to 6 loops</option></select></label>'+
   '<details class="native-practice-codes"><summary>FINDR practice codes</summary><p>Open the simulated door, enter a fictional code on its keyboard, and press Enter. Close and reopen to switch access.</p><dl>'+choices.map(r=>'<div><dt>'+esc(r.label)+'</dt><dd><kbd>'+r.code+'</kbd></dd></div>').join('')+'</dl><small>Training-only codes, not manufacturer PINs.</small></details></div>'+

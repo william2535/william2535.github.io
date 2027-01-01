@@ -1,5 +1,5 @@
 import {quickGuideButton,searchQuickGuides} from './quick-guides.mjs';
-import {menuMapFamily,menuEntryRoutes,menuSimulationLabel} from './menu-map-registry.mjs';
+import {menuMapFamily,menuEntryRoutes,menuSimulationLabel,wiringLabHref} from './menu-map-registry.mjs';
 import {menuSourceLink} from './menu-map-engine.mjs';
 import {serviceTrainerForPanel} from './fire-service-manuals.mjs';
 
@@ -17,9 +17,10 @@ export function panelHintContext(panel={},profile=null){
  const bindingNotice=panel.id==='orisec-cp-50-cp-100-cp-200'?'CP-200 is outside this legacy trainer. Installer scope: CP-25/50/100; user lessons: CP-25/50.':profile?.id==='texecom-premier-elite'?'This opens the Premier Elite 48 training fixture. Check the source limits for other pictured Elite models.':service?.scope||'';
  return {bindingNotice,engineId:hintFamilyId(candidate),panelId:panel.id||'',panelName:[panel.brand,panel.model].filter(Boolean).join(' '),manualCount:list(panel.record_ids).length,trainerScope:profile?.scope||'',edition:profile?.edition||''};
 }
-export function helpBar(id,{quick=false,panelId='',panelName='',manualCount=null,trainerScope='',edition='',bindingNotice=''}={}){
+export function helpBar(id,{quick=false,variant='',panelId='',panelName='',manualCount=null,trainerScope='',edition='',bindingNotice=''}={}){
  const family=menuMapFamily(hintFamilyId(id));
- return `<div class="onsite-bar${quick?' fqr-bar':''}" data-onsite-panel="${esc(family?.id||'')}" data-onsite-panel-id="${esc(panelId)}" data-onsite-panel-name="${esc(panelName||family?.title||'Selected panel')}" data-onsite-scope="${esc(trainerScope)}" data-onsite-edition="${esc(edition)}" data-onsite-binding-notice="${esc(bindingNotice)}" ${manualCount===null?'':`data-onsite-manual-count="${Number(manualCount)||0}"`}>${quick?quickGuideButton+'<button type="button" data-onsite="catalogue">Menu index</button>':`<button type="button" data-onsite="hints">💡 HINTS</button><button type="button" data-onsite="find">🔎 FIND A ${family?.mapKind==='controls'?'CONTROL':'MENU'}</button>`}</div>`;
+ const lab=quick&&wiringLabHref(family?.id,variant);
+ return `<div class="onsite-bar${quick?' fqr-bar':''}${lab?' has-wiring':''}" data-onsite-panel="${esc(family?.id||'')}" data-onsite-panel-id="${esc(panelId)}" data-onsite-panel-name="${esc(panelName||family?.title||'Selected panel')}" data-onsite-scope="${esc(trainerScope)}" data-onsite-edition="${esc(edition)}" data-onsite-binding-notice="${esc(bindingNotice)}" ${manualCount===null?'':`data-onsite-manual-count="${Number(manualCount)||0}"`}>${quick?quickGuideButton+'<button type="button" data-onsite="catalogue">Menu index</button>':`<button type="button" data-onsite="hints">💡 HINTS</button><button type="button" data-onsite="find">🔎 FIND A ${family?.mapKind==='controls'?'CONTROL':'MENU'}</button>`}${lab?`<a class="emulator-wiring" href="${lab}">Wiring Lab</a>`:''}</div>`;
 }
 const terms=[
  [/walk test|test detectors?|weekly test/,/walk test|weekly test|zone test/i],

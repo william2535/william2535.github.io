@@ -7,7 +7,7 @@ import {createTonePreview} from './emulator-preview.mjs?findr_release=0.47.103';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {caretakerStorageKey,caretakerSnapshot,setCaretakerStatus,paintCaretakerSnapshot,hkcCaretakerModel} from './hkc-practice-site.mjs';
 import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs';
-import {MENU_MAP_CATALOGUE} from './menu-map-registry.mjs?findr_release=0.47.101';
+import {MENU_MAP_CATALOGUE,wiringLabHref} from './menu-map-registry.mjs?findr_release=0.47.101';
 import {helpBar} from './onsite.mjs';
 import {RELEASE_BASE_URL} from './deployment-config.mjs';
 import {APP_VERSION} from './version.mjs?findr_release=0.47.105';
@@ -635,12 +635,18 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const cue=document.createElement('span');cue.className='emulator-hint-key-cue';cue.setAttribute('aria-hidden','true');cue.textContent='PRESS';key.append(cue);
   }
 
+  function wiringAction(key,title) {
+    const route=wiringLabHref(key);
+    if(!route)return '';
+    return `<a class="emulator-wiring" href="${route}" aria-label="Wiring Lab for ${esc(title)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.5 5H15a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h7.5"/></svg>Wiring Lab</a>`;
+  }
+
   function profileCard(profile, index) {
     const look = lookFor(profile);
     const screen = {heading:shortTitle(profile), lines:[profile.brand === 'Honeywell' ? 'GALAXY DIMENSION' : profile.brand === 'Texecom' ? 'Premier Elite' : profile.brand === 'Orisec' ? 'Orisec' : profile.id==='menvier-mseries' ? 'MENVIER' : profile.id==='pyronix-enforcer' ? 'PYRONIX ENFORCER' : profile.id==='ade-accenta-optima' ? 'ACCENTA / OPTIMA' : profile.id==='risco-lightsys2' ? 'RISCO LightSYS2' : profile.id==='hkc-quantum70' ? 'HKC QUANTUM 70' : 'EATON', 'Explore the menus']};
     return `<article class="practice-profile practice-tone-${index % 4} emulator-profile-card">
       <a class="practice-profile-visual" href="${href(profile.id)}" aria-label="Open ${esc(shortTitle(profile))} keypad emulator"><span class="practice-visual-caption">${esc(look.short)}</span><div class="practice-mini-holder">${emulatorFace(profile,screen,{},true)}</div></a>
-      ${cardTools(href(profile.id), shortTitle(profile))}<div class="practice-profile-body"><span class="practice-overline">${esc(profile.brand)}</span><h2>${esc(shortTitle(profile))}</h2><p>${esc(look.recognition)}</p><a class="primary" href="${href(profile.id)}" aria-label="Open ${esc(shortTitle(profile))} emulator"><span class="emulator-open-full">Open emulator</span><span class="emulator-open-short" aria-hidden="true">Open</span>${icon('arrow')}</a></div>
+      ${cardTools(href(profile.id), shortTitle(profile))}<div class="practice-profile-body"><span class="practice-overline">${esc(profile.brand)}</span><h2>${esc(shortTitle(profile))}</h2><p>${esc(look.recognition)}</p><a class="primary" href="${href(profile.id)}" aria-label="Open ${esc(shortTitle(profile))} emulator"><span class="emulator-open-full">Open emulator</span><span class="emulator-open-short" aria-hidden="true">Open</span>${icon('arrow')}</a>${wiringAction(profile.id,shortTitle(profile))}</div>
     </article>`;
   }
 
@@ -665,7 +671,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     return `<article class="practice-profile practice-tone-${index} emulator-profile-card emulator-fire-card">
       ${panel.variants?'':cardTools(panel.route,panel.title,!panel.id)}
       <a class="practice-profile-visual" href="${panel.route}" aria-label="Open ${esc(panel.title)} emulator"><span class="practice-visual-caption">FIRE PANEL</span><img class="practice-profile-photo" src="./panels/${panel.image}" alt="${esc(panel.title)} fire alarm control panel" loading="lazy" decoding="async"></a>
-      <div class="practice-profile-body"><span class="practice-overline">${esc(panel.brand)}</span><h2>${esc(panel.title)}</h2><span class="emulator-card-scope">${esc(panel.scope)}</span><p>${esc(panel.description)}</p>${panel.variants?`<div class="emulator-variant-links emulator-list-only">${panel.variants.map(variant=>`<div class="emulator-variant-choice"><a class="primary" href="${variant.route}" aria-label="Open ${esc(panel.title)} ${esc(variant.title)} emulator">${esc(variant.label)}</a>${cardTools(variant.route,panel.title+' · '+variant.label)}</div>`).join('')}</div>`:`<a class="primary" href="${panel.route}" aria-label="Open ${esc(panel.title)} emulator"><span class="emulator-open-full">Open emulator</span><span class="emulator-open-short" aria-hidden="true">Open</span>${icon('arrow')}</a>`}${panel.variants?`<a class="primary emulator-grid-only" href="${esc(panel.route)}" aria-label="Open ${esc(panel.title)} emulator">Open ${icon('arrow')}</a>`:''}${nativeAccessActions(panel)}${gridAccessActions(panel)}</div>
+      <div class="practice-profile-body"><span class="practice-overline">${esc(panel.brand)}</span><h2>${esc(panel.title)}</h2><span class="emulator-card-scope">${esc(panel.scope)}</span><p>${esc(panel.description)}</p>${panel.variants?`<div class="emulator-variant-links emulator-list-only">${panel.variants.map(variant=>`<div class="emulator-variant-choice"><a class="primary" href="${variant.route}" aria-label="Open ${esc(panel.title)} ${esc(variant.title)} emulator">${esc(variant.label)}</a>${cardTools(variant.route,panel.title+' · '+variant.label)}</div>`).join('')}</div>`:`<a class="primary" href="${panel.route}" aria-label="Open ${esc(panel.title)} emulator"><span class="emulator-open-full">Open emulator</span><span class="emulator-open-short" aria-hidden="true">Open</span>${icon('arrow')}</a>`}${panel.variants?`<a class="primary emulator-grid-only" href="${esc(panel.route)}" aria-label="Open ${esc(panel.title)} emulator">Open ${icon('arrow')}</a>`:''}${wiringAction(panel.route,panel.title)}${nativeAccessActions(panel)}${gridAccessActions(panel)}</div>
     </article>`;
   }
 
