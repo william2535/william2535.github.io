@@ -1,6 +1,6 @@
 import {buildingReplay} from './building-replay.mjs';
 import {register,nativeDirectory} from "./practice-labels.mjs";
-import {bindFireGuides,fireMenuControls,fireMenuKey} from './fire-quick-guides.mjs?findr_release=0.47.104';
+import {bindFireGuides} from './fire-quick-guides.mjs?findr_release=0.47.105';
 import {withPanelSamples} from './main-fire-sample.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {readNanoBench,nextNanoAddress,nanoBenchSource} from './nano-bench-inventory.mjs';
@@ -47,7 +47,7 @@ export function setNanoDemoSensor(model,state,fitted) {
 const keyLabels={LEFT_SOFT:'Left selection button',MINUS:'Minus',NEXT:'Next / Verify',PLUS:'Plus',RIGHT_SOFT:'Right selection button',CANCEL_BUZZER:'Cancel Buzzer',RESET:'Reset',SOUND_ALARMS:'Sound Alarms',SILENCE_ALARMS:'Silence Alarms'};
 
 /** Nano's own nine-button face, based on operating instructions 4188-947 p6. */
-export function nanoPanelFace(view,{hintKey=null,touch=false,menuOffset=null,browse=false}={}) {
+export function nanoPanelFace(view,{hintKey=null}={}) {
   const physical=new Map((view.physicalKeys||view.keys||[]).map(key=>[key.id,key]));
   const key=(id,label='',cls='')=>{
     const spec=physical.get(id), hinted=id===hintKey;
@@ -63,15 +63,9 @@ export function nanoPanelFace(view,{hintKey=null,touch=false,menuOffset=null,bro
   if(screen.heading&&lines[0]!==screen.heading)lines.unshift(screen.heading);
   const soft=screen.softKeys||view.softKeys||[];
   const softLabel=id=>soft.find(item=>item.key===id||item.key===(id==='LEFT_SOFT'?'LEFT':'RIGHT'))?.label||'';
-  const softButton=id=>touch&&softLabel(id)&&physical.get(id)?.enabled!==false?fireMenuKey(id,softLabel(id)):'<span>'+esc(softLabel(id))+'</span>';
-  const displayLines=menuOffset===null?lines.slice(0,7).map(esc).join('\n'):
-    '<div class="nano-menu-rows">'+esc(screen.heading)+screen.lines.map((line,i)=>{
-      if(line.startsWith('›'))return fireMenuKey('LEFT_SOFT',line);
-      return browse?'<button type="button" data-nano-action="highlight" data-row="'+(menuOffset+i)+'">'+esc(line)+'</button>':'<span>'+esc(line)+'</span>';
-    }).join('')+'</div>';
   const control=(id,label)=>`<div class="nano-control-caption"><span>${label}</span>${key(id)}</div>`;
   return `<div class="nano-case"><div class="nano-brand"><strong>GENT</strong><span>nano</span></div><div class="nano-face" role="group" aria-label="GENT Nano style simulated fire control panel">
-    <div class="nano-lcd-frame"><div class="nano-lcd" role="status" aria-live="polite" aria-atomic="true" aria-label="Nano panel display"><div class="nano-lcd-lines">${displayLines}</div><div class="nano-lcd-soft">${softButton('LEFT_SOFT')}${softButton('RIGHT_SOFT')}</div></div></div>
+    <div class="nano-lcd-frame"><div class="nano-lcd" role="status" aria-live="polite" aria-atomic="true" aria-label="Nano panel display"><div class="nano-lcd-lines">${lines.slice(0,7).map(esc).join('\n')}</div><div class="nano-lcd-soft"><span>${esc(softLabel('LEFT_SOFT'))}</span><span>${esc(softLabel('RIGHT_SOFT'))}</span></div></div></div>
     <div class="nano-navigation"><div class="nano-soft-caption">${key('LEFT_SOFT','','nano-soft-key')}</div><div class="nano-control-caption"><span>−</span>${key('MINUS')}</div><div class="nano-control-caption"><span aria-hidden="true">⟳</span>${key('NEXT')}</div><div class="nano-control-caption"><span>+</span>${key('PLUS')}</div><div class="nano-soft-caption">${key('RIGHT_SOFT','','nano-soft-key')}</div></div>
     <div class="nano-emergency">${control('CANCEL_BUZZER','Cancel<br>Buzzer')}${control('RESET','Reset')}<span aria-hidden="true"></span>${control('SOUND_ALARMS','Sound<br>Alarms')}${control('SILENCE_ALARMS','Silence<br>Alarms')}</div>
     <div class="nano-indicators">${[['disablement','Disablement'],['test','Test'],['delay','Delay'],['verify','Verify'],['system-fault','System Fault'],['power-fault','Power Fault'],['sounder-fault','Sounder Fault'],['sounder-disablement','Sounder Disablement']].map(([id,label])=>lamp(id,label)).join('')}</div>
@@ -220,27 +214,9 @@ export function createNanoController({app,db,toast}) {
     return `<section class="gent-card" aria-labelledby="nano-practice-site"><h3 id="nano-practice-site">Practice site</h3><p role="status"><strong>${name}</strong> · fictional site</p><p>Each site has its own devices, zones and event history. Guided lessons use the Training Centre.</p><div class="gent-inline">${button('site-centre','Open Training Centre','secondary gent-compact',workshop?'':'disabled')}${button('site-workshop','Open Workshop','secondary gent-compact',workshop?'disabled':'')}</div></section>`;
   }
 
-  const browsing=()=>!run&&!routeRun&&section==='panel';
-  const rowOffset=()=>state.menuOpen&&model.nodes[state.nodeId]?.kind==='menu'&&!state.displayTestRemainingMs?Math.max(0,state.menuIndex-4):null;
-  function activeMenu(v) {
-    if(v.screen.displayTest)return '';
-    const left=v.softKeys.find(k=>k.key==='LEFT_SOFT');
-    const right=v.softKeys.find(k=>k.key==='RIGHT_SOFT');
-    const menu=model.nodes[v.nodeId]?.kind==='menu';
-    const selected=menu&&v.screen.lines.find(line=>line.startsWith('›'));
-    const next=menu||v.screen.field;
-    return fireMenuControls(selected?v.screen.heading+' · '+selected.slice(1).trim():v.screen.field?v.screen.heading:'',[
-      left&&['LEFT_SOFT',left.label,'Left'],
-      v.screen.field&&['MINUS','−'],
-      next&&['NEXT','Next'],
-      v.screen.field&&['PLUS','+'],
-      right&&['RIGHT_SOFT',right.label,'Right']
-    ]);
-  }
-
   function panel() {
     const v=view(),hint=currentHint(),current=step(),active=lesson();
-    return `${helpBar('nano',{quick:siteId==='centre'})}${buildingReplay('gent-nano',state)}<div class="gent-workspace nano-workspace"><div class="gent-console-column">${summary(v)}<div class="nano-panel-card"><div class="gent-panel-toolbar"><span class="gent-badge">${v.status.accessLevel>=2?'CUSTOMER MODE · ACCESS 2':'NORMAL ACCESS · LEVEL 1'}</span>${button('zoom',zoom==='fit'?'Larger keys':'Fit whole panel','secondary gent-compact nano-panel-zoom')}<small>Practice PIN ${esc(data.fixture?.trainingPin||'2468')} · set each digit with − / +${run&&!run.done?'<br>Practice time paused while you learn. Use the labelled time steps.':''}</small></div>${current||routeRun?`<div class="nano-next-cue" id="nano-next-cue"><div><span>${active?`${run.index+1} / ${active.steps.length}`:'MENU ROUTE'}</span><strong>${esc(current?.title||titleOf(nodeFor(routeRun.targetId)))}</strong></div><p>${hints&&hint.key?`Press <strong>${esc(keyLabels[hint.key]||hint.key)}</strong>`:current?.action?'Use the training action in the lesson coach.':hints?esc(hint.message):'Hints are off. Try the next step yourself.'}</p></div>`:'<p class="nano-panel-intro">Next moves the highlight. Select opens the highlighted item. Use − and + to change a value.</p>'}${activeMenu(v)}<div class="nano-panel-scroll"><div class="nano-panel-stage">${nanoPanelFace(v,{hintKey:hints?hint.key:null,touch:true,menuOffset:rowOffset(),browse:browsing()})}</div></div><div class="nano-panel-status"><span>Buzzer: <strong>${v.status.buzzer?'sounding':'quiet'}</strong></span><span>Alarm sounders: <strong>${v.status.sounders?'sounding':'quiet'}</strong></span></div>${v.message?`<p class="gent-callout" role="status">${esc(v.message)}</p>`:''}<p class="gent-note nano-breadcrumb">${esc(list(v.breadcrumb).map(x=>typeof x==='string'?x:titleOf(x)).join(' › '))}</p>${v.note?`<p class="gent-note"><strong>Practice scope:</strong> ${esc(v.note)}</p>`:''}${refs(v.references||v.sourceRefs||nodeFor(v.nodeId)?.sourceRefs)}</div>${sitePicker()}${saveNotice()}${register(nativeDirectory('gent-nano',model,state))}${demoDevices()}</div><div class="gent-side-column">${coach(v)}${trainingControls(v)}<section class="gent-card"><h3>Why this Nano?</h3><p>V3.xx operator controls, with the issue 9 manual as the baseline. The model, access assumptions and older engineering references are labelled throughout.</p><a class="back" href="#nano/sources">Sources & scope →</a></section></div></div>`;
+    return `${helpBar('nano',{quick:siteId==='centre'})}${buildingReplay('gent-nano',state)}<div class="gent-workspace nano-workspace"><div class="gent-console-column">${summary(v)}<div class="nano-panel-card"><div class="gent-panel-toolbar"><span class="gent-badge">${v.status.accessLevel>=2?'CUSTOMER MODE · ACCESS 2':'NORMAL ACCESS · LEVEL 1'}</span>${button('zoom',zoom==='fit'?'Larger keys':'Fit whole panel','secondary gent-compact nano-panel-zoom')}<small>Practice PIN ${esc(data.fixture?.trainingPin||'2468')} · set each digit with − / +${run&&!run.done?'<br>Practice time paused while you learn. Use the labelled time steps.':''}</small></div>${current||routeRun?`<div class="nano-next-cue" id="nano-next-cue"><div><span>${active?`${run.index+1} / ${active.steps.length}`:'MENU ROUTE'}</span><strong>${esc(current?.title||titleOf(nodeFor(routeRun.targetId)))}</strong></div><p>${hints&&hint.key?`Press <strong>${esc(keyLabels[hint.key]||hint.key)}</strong>`:current?.action?'Use the training action in the lesson coach.':hints?esc(hint.message):'Hints are off. Try the next step yourself.'}</p></div>`:'<p class="nano-panel-intro">Use the five buttons below the screen to navigate. The display tells you what the two outer buttons will do.</p>'}<div class="nano-panel-scroll"><div class="nano-panel-stage">${nanoPanelFace(v,{hintKey:hints?hint.key:null})}</div></div><div class="nano-panel-status"><span>Buzzer: <strong>${v.status.buzzer?'sounding':'quiet'}</strong></span><span>Alarm sounders: <strong>${v.status.sounders?'sounding':'quiet'}</strong></span></div>${v.message?`<p class="gent-callout" role="status">${esc(v.message)}</p>`:''}<p class="gent-note nano-breadcrumb">${esc(list(v.breadcrumb).map(x=>typeof x==='string'?x:titleOf(x)).join(' › '))}</p>${v.note?`<p class="gent-note"><strong>Practice scope:</strong> ${esc(v.note)}</p>`:''}${refs(v.references||v.sourceRefs||nodeFor(v.nodeId)?.sourceRefs)}</div>${sitePicker()}${saveNotice()}${register(nativeDirectory('gent-nano',model,state))}${demoDevices()}</div><div class="gent-side-column">${coach(v)}${trainingControls(v)}<section class="gent-card"><h3>Why this Nano?</h3><p>V3.xx operator controls, with the issue 9 manual as the baseline. The model, access assumptions and older engineering references are labelled throughout.</p><a class="back" href="#nano/sources">Sources & scope →</a></section></div></div>`;
   }
 
   function learn() {
@@ -405,18 +381,6 @@ export function createNanoController({app,db,toast}) {
       save();draw();
       app.querySelector('[data-nano-action="demo-add"]:not(:disabled)')?.focus({preventScroll:true});
       return;
-    }
-    if(action==='highlight'&&browsing()){
-      // Move only the highlight, using the same wrap and fitted-printer filter
-      // as Next. Opening an item always needs a separate Select.
-      settleTimer();
-      const row=Number(target.dataset.row),offset=rowOffset();
-      if(offset!==null&&Number.isInteger(row)&&row>=offset&&row<offset+view().screen.lines.length){
-        const limit=model.nodes[state.nodeId].items.length;
-        for(let i=0;i<limit&&state.menuIndex!==row;i++)state=pressNanoKey(model,state,'NEXT');
-        save();
-      }
-      draw();return;
     }
     if(action==='key'){mutate(s=>pressNanoKey(model,s,target.dataset.key));return;}
     if(action==='zoom'){settleTimer();zoom=zoom==='fit'?'large':'fit';draw();return;}

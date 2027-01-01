@@ -247,7 +247,7 @@ function view(s){
  if(extra)rows.push(extra);
  const heading=sc==='home'?(alarm(s)?'FIRE · '+s.fires.length:s.drill?'Evacuate · practice':s.low?'FAULT · battery':labels.home):grid?.[0]||labels[sc];
  return {screen:sc,title:heading+(sc==='walk'&&s.numberColumn?' · Zone #':''),lines:rows,indicators:lamps,
-  choices:grid?{labels:all,columns:cols,cursor}:null,rowCount:Math.min(all.length-offset,sc==='clock'?2:4),
+  choices:grid?{labels:all,columns:cols,cursor}:null,
   selectedRow:!grid&&all.length&&(zoneLists.includes(sc)||all.length>4||['clock','points','off-points','on-points','off-outputs','on-outputs','off-groups','on-groups','history','fire-log'].includes(sc))?cursor-offset:-1,
   buzzerActive:sc==='buzzer'||(!s.muted&&(s.low||alarm(s))),soundersActive:loud(s)};
 }

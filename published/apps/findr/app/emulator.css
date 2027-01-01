@@ -13,7 +13,6 @@
 /* The cue belongs to the actual key. The learner makes every key press. */
 .emulator-result-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:10px}
 .emulator-result-actions button{min-height:40px;border-radius:6px;font-size:10px;padding:9px 11px}
-.emulator-result-actions .emulator-result-open{background:#243b42;border:1px solid #4d6668;color:#e1eddf}
 .emulator-result-hints{background:#cef69d;border:1px solid #dafbb4;color:#162914;font-weight:750;letter-spacing:.55px}
 .emulator-result-hints:hover{background:#e0ffba;box-shadow:0 0 0 2px #cff4a64d}
 .emulator-keypad-stage.has-hints{position:relative;border-color:#9bbf76}
@@ -331,35 +330,3 @@
 .elite-day-row{border-top:1px solid #314756;padding-top:.5rem;line-height:1.42;overflow-wrap:anywhere}
 .elite-day-row b{color:#a3f1cc;font-size:12px;flex:none}
 .elite-day-row small{display:block}
-
-/* Sibling to the fascia so each keypad retains its original controls. */
-.emulator-keypad-stage .keypad-menu {
-  box-sizing:border-box; width:min(100%,490px); margin:12px auto 0; padding:10px;
-  display:grid; gap:8px; border:1px solid #374c59; border-radius:15px;
-  background:#101a22; color:#f5f9fb; text-align:left; font:500 14px/1.3 system-ui;
-}
-.keypad-menu-title {display:flex; align-items:center; justify-content:space-between; gap:10px; padding-inline:3px}
-.keypad-menu-title strong {overflow-wrap:anywhere; font-size:14px}
-.keypad-menu-title span {color:#b5cad6; flex:none; font-size:12px; font-variant-numeric:tabular-nums}
-.keypad-menu-controls {display:flex; gap:5px}
-.keypad-menu button:is(.keypad-menu-key,.keypad-menu-row) {
-  box-sizing:border-box; display:flex; align-items:center; gap:7px; margin:0;
-  min-height:44px; padding:7px 9px; border:1px solid transparent; border-radius:8px;
-  cursor:pointer; color:inherit; font:inherit; white-space:normal; overflow-wrap:anywhere;
-}
-.keypad-menu button.keypad-menu-key {
-  flex:1 1 0; justify-content:center; flex-direction:column; gap:1px;
-  padding:4px 1px; background:#233643; border-color:#375160; font-size:11px;
-}
-.keypad-menu .keypad-menu-key b {font-size:13px; line-height:1.2}
-.keypad-menu button[data-browse-key="enter"] {color:#10191f; background:#ffdc60; border-color:#ffdc60}
-.keypad-menu button:disabled {opacity:.45;cursor:default}
-.keypad-menu-rows {position:relative; max-height:137px; overflow-y:auto; scrollbar-color:#607c8e #101a22}
-.keypad-menu button.keypad-menu-row {width:100%; text-align:left; justify-content:flex-start; background:#101a22}
-.keypad-menu-row b {flex:none;max-width:30%;font:600 13px/1.3 ui-monospace,monospace; color:#b6cfdf}
-.keypad-menu-row span {flex:1}
-.keypad-menu-row small {flex:none; font-size:12px; font-weight:700}
-.keypad-menu button.keypad-menu-row[aria-current=true] {color:#fff2b8; background:#352f1b; border-color:#937d39}
-.keypad-menu-row[aria-current=true] b,.keypad-menu-row[aria-current=true] small {color:#ffdc60}
-.keypad-menu button:focus-visible {outline:2px solid #c0e8ff; outline-offset:-3px}
-.keypad-menu button:active:not(:disabled) {filter:brightness(1.25)}

@@ -152,9 +152,3 @@
 .prx-6400-keys:has(.prx-edit-keys){grid-template-columns:1fr 1.3fr 1.3fr}
 .prx-6400-keys .prx-edit-keys button{padding:0;min-width:0;min-height:38px;font-size:.8rem;border-radius:.5rem}
 .prx-edit-keys [data-prx-key="space"]{grid-column:span 2}
-
-.prx-lcd .prx-menu button,.prx-lcd .prx-lcd-nav button{display:block;min-width:0;min-height:35px;width:100%;border:0;border-bottom:1px solid #ffffff47;background:transparent;box-shadow:none;border-radius:1px;padding:5px 4px;font:inherit;line-height:1.2;color:inherit;text-align:left;touch-action:manipulation}
-.prx-lcd .prx-menu button.prx-selected,.prx-lcd button:active{color:#1019a5;background:#e5ebff}
-.prx-lcd .prx-lcd-nav{display:flex;gap:6px}
-.prx-lcd .prx-lcd-nav button{text-align:center;border:1px solid #adb9ff}
-.prx-lcd small{font:inherit;color:#ecf3a4}

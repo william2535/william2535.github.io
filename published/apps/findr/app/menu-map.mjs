@@ -1,4 +1,4 @@
-import {APP_VERSION} from './version.mjs?findr_release=0.47.104';
+import {APP_VERSION} from './version.mjs?findr_release=0.47.105';
 import {verifiedPath,mainStatus,rememberSampleOrigin,labGuidePaths} from './main-menu-paths.mjs?findr_release=0.47.102';
 import {renderMapTrainingLinks} from './training-menu-map.mjs';
 import {prepareMenuMap,searchMenuMaps,menuBreadcrumbs,menuChildren,menuNodeKind,menuCodeLabel,menuReferenceText,menuSourceLink} from './menu-map-engine.mjs?findr_release=0.47.102';

@@ -111,12 +111,4 @@
 .site102-heads button:disabled{opacity:.67}
 @container (max-width:350px){.site102{padding:.6rem}.site102-heads img{width:30px;height:30px}.site102-rooms,.site102-heads{grid-template-columns:repeat(2,minmax(0,1fr))}.site102-heads button{font-size:.73rem;gap:5px}}
 @container (min-width:455px){.syncro-operation{grid-template-columns:repeat(6,minmax(0,1fr))}.site102-rooms{grid-template-columns:repeat(3,minmax(0,1fr))}}
-
-/* The LCD keeps each cabinet's own colour and font. */
-.cabinet .lcd .field-line,.cabinet .lcd .field-nav{display:flex;align-items:stretch;gap:3px;margin:1px 0}
-.cabinet .lcd .field-nav{padding-top:4px;border-top:1px solid currentColor;margin-top:5px}
-.cabinet .lcd .field-line>span{padding:1px;overflow-wrap:anywhere;min-width:0}
-.cabinet .lcd button[data-display-keys]{font:inherit;color:inherit;min-height:35px;min-width:0;flex:1 1 auto;padding:3px;background:#2834140e;border:1px solid #192e2044;border-radius:3px;box-shadow:none;line-height:1.13;overflow-wrap:anywhere;white-space:normal;text-align:left;touch-action:manipulation}
-.cabinet .lcd .field-nav button[data-display-keys]{text-align:center;min-height:36px;font-size:.94em}
-.cabinet .lcd .field-line>[aria-current=true],.cabinet .lcd button[data-display-keys]:active{background:#233a28;color:#e2f8b3}
-.cabinet .lcd button[data-display-keys]:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+[data-model=advanced-go] .cabinet .lcd span[aria-current=true]{background:#203420;color:#e3efc3}

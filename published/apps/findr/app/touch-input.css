@@ -7,7 +7,7 @@
 /* Touch-first app chrome: a press, scroll or drag must never turn into
    accidental text selection. Desktop text selection is unchanged. The
    editable and intentionally copyable surfaces below still act like text. */
-@media (pointer: coarse) {
+@media (any-pointer: coarse), (pointer: coarse) {
   :where(html, body, body *) {
     -webkit-user-select: none;
     user-select: none;
@@ -30,4 +30,30 @@
     user-select: none;
     -webkit-touch-callout: none;
   }
+}
+
+/* A press belongs to the pictured instrument, including on hybrid devices
+   whose primary pointer is a mouse. Never intercept scrolling or zoom. */
+:is(.board, .feel-panel, .vigplus-shell, .prx-trainer, .emulator-workspace,
+    .emulator-keypad-stage, .practice-keypad, .gent-workspace, .gent-face,
+    .nano-panel-stage, .nano-case, .xfp-face-workspace, .minerva-trainer,
+    .twinflex-trainer, .twinflex-face-workspace, .conventional-console,
+    .conventional-face, .cfp-face-workspace, .fqr-dock, .native-practice-codes,
+    button, [role="button"], summary),
+:is(.board, .feel-panel, .vigplus-shell, .prx-trainer, .emulator-workspace,
+    .emulator-keypad-stage, .practice-keypad, .gent-workspace, .gent-face,
+    .nano-panel-stage, .nano-case, .xfp-face-workspace, .minerva-trainer,
+    .twinflex-trainer, .twinflex-face-workspace, .conventional-console,
+    .conventional-face, .cfp-face-workspace, .fqr-dock, .native-practice-codes,
+    button, [role="button"], summary) * {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-user-drag: none;
+}
+:is(input, textarea, [contenteditable]:not([contenteditable="false"]),
+    [contenteditable]:not([contenteditable="false"]) *) {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
 }

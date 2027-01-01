@@ -1,5 +1,6 @@
-import {paintPanelMenu} from './panel-menu.mjs?findr_release=0.47.104';
-import {renderDisplay} from './field-menu.mjs?findr_release=0.47.104';
+import '../touch-input.mjs?findr_release=0.47.105';
+import {bindCabinetKeys,isMenuJump} from './panel-menu.mjs?findr_release=0.47.105';
+import {renderDisplay} from './field-menu.mjs?findr_release=0.47.105';
 import {mountPhonePanel} from '../panel-feedback.mjs?findr_release=0.47.102';
 import {castDeviceBench} from './c-tec-cast-zfp-standalone.mjs?findr_release=0.47.104';
 import {register} from "../practice-labels.mjs";
@@ -11,9 +12,9 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.103';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.104';
-import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.104';
-import {trainers} from './registry.mjs?findr_release=0.47.104';
+import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.105';
+import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.105';
+import {trainers} from './registry.mjs?findr_release=0.47.105';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -360,7 +361,7 @@ function duonetScreen(screen){
 }
 function duonetMap(){
   return `<details class="mx-map" open><summary>Duonet V3 menu map</summary><ul class="mx-tree">
-    <li>Load the fictional status reports and open the <b>Supervisor demo → 3. View Logs</b>. Browse Warnings, Faults, Disablements and Tests. Load a fault example to populate Current Faults.</li>
+    <li>Load the fictional status reports and open the <b>Supervisor → 3. View Logs</b>. Browse Warnings, Faults, Disablements and Tests. Load a fault example to populate Current Faults.</li>
     <li><b>3. View Logs → 5. Event Logs</b> shows the log filters. Browse All Events, the four event-type groups or the seven device-type groups.</li>
     <li>Arrows move the highlight. Number keys highlight the numbered choice; Enter opens it. Esc returns.</li>
     <li>Use Supervisor → 6 or Engineer → 5 for Test Modes. Select Silent or Local Audible for individual sample zones, or System for the whole sample. Trigger a detector and inspect the visual response. Finish from the test or Current Tests.</li>
@@ -2831,7 +2832,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   const groupDeviceKey=k=>["gent-sentri-one","notifier-pearl","fike-duonet"].includes(t.id)&&(['demo-add-spare','demo-remove-spare'].includes(k.id)||(t.id==='fike-duonet'&&k.id.startsWith('demo-duo-')));
   const renderKey=k=>
     `<button type="button" data-key="${esc(k.id)}" aria-label="${esc(keyLabels[k.label] || k.label)}">${esc(k.label)}</button>`;
-  const buttons = (demo,deviceGroup=false) => t.controls.filter(k=>Boolean(k.demo)===demo&&!k.hiddenShortcut&&groupDeviceKey(k)===deviceGroup).map(renderKey).join('');
+  const buttons = (demo,deviceGroup=false) => t.controls.filter(k=>Boolean(k.demo)===demo&&!k.hiddenShortcut&&(!demo||!isMenuJump(t.id,k.id))&&groupDeviceKey(k)===deviceGroup).map(renderKey).join('');
   content.innerHTML = `<div class="nav"><a class="button" href="${isPublishedPanel(t.id)?'../#emulator':'#builds'}">← ${isPublishedPanel(t.id)?'All emulators':'All test builds'}</a>${!t.packId?'<a class="button" href="'+esc(t.source.url)+'" target="_blank" rel="noopener noreferrer">Open user manual</a>':'<a class="button" href="'+packPath(t.packId)+'">Open manual pack</a>'}</div>
     <p class="eyebrow">OFFLINE TRAINING · ${esc(t.category.toUpperCase())}</p><h1>${esc(t.title)}</h1>
     ${readback?`<section class="scope taktis-case" aria-labelledby="readback-title">
@@ -2870,9 +2871,6 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       `}${fieldPanel?'<div class="field-bench" data-bench-readout hidden></div><div data-live-bench></div>':''}
       ${buttons(true)?`<p class="eyebrow">FINDR SCENARIO CONTROLS</p><div class="demo">${buttons(true)}</div>`:''}`}
       ${mx || id3 || dx || zp || st || mx4 || duo || cpa || haes || cast || xfp || pearl || pr65 || axis || twin || id2 || p63 || d20 || p61 || xt2 || m690 || s98 || r8p || vr8 || emin || sl10 || t5 || o40 || ag4 || air || exg || cf3 || ca104 || se105 || ax106 || hk107 || ho108 || sp109 || gf110 || em111 || fc112 || dh113 || zt114 || ap115 || ai116 || bo117 ? '<p class="mx-cursor-label" data-cursor-label aria-hidden="true"></p>' : ''}
-      ${haes ? `<div class="haes-touch" role="group" aria-label="Larger Apollo navigation buttons">
-        ${t.controls.filter(k=>!k.demo).map(k=>`<button type="button" data-haes-key="${esc(k.id)}">${esc(k.label)}</button>`).join('')}
-      </div>` : ''}
       ${["gent-sentri-one","notifier-pearl","fike-duonet"].includes(t.id)?`<p class="eyebrow">Demo devices</p><div class="demo" role="group" aria-label="Demo devices">${buttons(true,true)}</div>`:''}
       ${mx || mx4 || id3 || dx || zp || st || duo || cpa || cfp || haes || cast || xfp || pearl || pr65 || axis || twin || id2 || p63 || d20 || p61 || xt2 || m690 || s98 || r8p || vr8 || emin || sl10 || t5 || o40 || ag4 || air || pplus || pnano || exg || cf3 || ca104 || se105 || ho108 || sp109 || gf110 || em111 || fc112 || fl120 || vi129 ? `${mx?'':'<p class="eyebrow">FINDR SCENARIO CONTROLS</p>'}<div class="demo${mx?' mx5-quick-actions':''}">${buttons(true)}${mx&&!virtualSite?mx5FinderButton:''}</div>` : ''}
       <p class="note" data-screen-note></p>
@@ -2960,7 +2958,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       </ul></details>` : ''}
       ${d20 ? `<details class="mx-map" open><summary>Dimension DX1e-20S menu map and evidence</summary><ul class="mx-tree"><li><b>Level 2 → 2: Test → 3: Zones.</b> Set up the fictional zone with arrows and ✓. To clear, select Stop All Zone Tests and confirm with ✓.</li>
         <li><b>Level 3 → 3: Loop → 2: Learn.</b> Confirm the demo fixture with ✓. Added/Removed reports the fictional spare change. <a href="https://fireandelectrical.co.uk/wp-content/uploads/2018/07/DX-1-2-Loop-Product-Manual.pdf#page=64">Dimension product manual p.64</a>.</li>
-        <li><b>Read-only menu exercise → 5 View.</b> Page one: Devices, Log, Faults, Disablements and Service Info. Page two: Alarm Count, Voltages and Version. The shortcut never changes your practice role.</li>
+        <li><b>Level 2 → 5 View.</b> Page one: Devices, Log, Faults, Disablements and Service Info. Page two: Alarm Count, Voltages and Version.</li>
         <li><b>Zone fault sample:</b> right arrow opens the point, then its text. X returns to the summary. No access or operational controls.</li>
         <li><a href="https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/datasheets/morley-ias-uk/hba-fire-DX1e-Component-Spares.pdf?download=false" target="_blank" rel="noopener noreferrer">Honeywell compact fascia photo</a>. The manual's larger panel has extra zone banks; this build has twenty.</li>
       </ul></details>` : ''}
@@ -3041,7 +3039,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         <li><b>Authorised User → User → Test → Settings → Zones:</b> select one of the fictional zones and choose Testing. Under On/Off select Without Sounders to start; choose OFF to end. UI-EAP-01 Issue 1.2 pp.42–43.</li>
         <li><b>Engineer → Config Panel → Learn:</b> recognition only, because the documented function is a whole-panel learn. Individual add/remove is not implemented.</li>
         <li><a href="https://www.youtube.com/watch?v=uRo3Rklrun0" target="_blank" rel="noopener noreferrer">Haes Esprit addressable training video</a> is supplementary to the exact Apollo Issue 1.2 manual.</li>
-        <li><b>Open report demo → Report → History</b> shows fictional records. Up and Down move the highlight. Enter shows the selected timestamp.</li>
+        <li><b>Level 2 → Enter → Report → History</b> shows fictional records. Up and Down move the highlight. Enter shows the selected timestamp.</li>
         <li><b>Report → Events:</b> read all five current category reports and their sample totals. Return or Enter takes you to Main Menu.</li>
         <li><b>Report → Status:</b> read Loop, Device, PSU Card and Battery. Select a fictional device and Enter to compare condition fields. Return takes you to Status. Exact protocol type/subtype numbers and PSU screen captions remain unverified.</li>
         <li><b>Report → Versions</b> and <b>Report → Counter</b> show sample readings only. Configuration and optional routing remain recognition-only.</li>
@@ -3109,6 +3107,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   const panelPress=key=>{guide?.pressed(key);return t.press(state,key);};
   const refreshMx5Search=mx?mountMx5MenuFinder(content,()=>state.role):()=>{};
   let eatTimer=0,eatTimerKey='';
+  bindCabinetKeys(content,t.id);
   const feedback=mountPhonePanel(content,t.id);
   let benchClock=0;
   const paint = (clockTick=false)=>{
@@ -3329,9 +3328,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       content.querySelector('[data-taktis-to-answer]').hidden=!both;
       content.querySelector('[data-taktis-hint]').textContent=both?'Compare what was logged with what is displayed now. Avoid guessing why they differ.':caseHint(screen);
     }
-    const displayFocus=fieldPanel&&lcd.contains(document.activeElement)?document.activeElement.dataset.displayKeys:null;
     lcd.innerHTML = fieldPanel ? renderDisplay(t,state,screen,esc) : insp169 ? insp169Screen(screen) : tak168 ? tak168Screen(screen) : eat167 ? eat167Screen(screen) : ven166 ? ven166Screen(screen) : pac165 ? pac165Screen(screen) : nex164 ? nex164Screen(screen) : cas163 ? cas163Screen(screen) : sal162 ? sal162Screen(screen) : acc161 ? acc161Screen(screen) : fen160 ? fen160Screen(screen) : tds159 ? tds159Screen(screen) : nap158 ? nap158Screen(screen) : rad157 ? rad157Screen(screen) : aba156 ? aba156Screen(screen) : far155 ? far155Screen(screen) : cd154 ? cd154Screen(screen) : pa153 ? pa153Screen(screen) : lyn152 ? lyn152Screen(screen) : vs151 ? vs151Screen(screen) : esp150 ? esp150Screen(screen) : ac149 ? ac149Screen(screen) : ultra148 ? ultra148Screen(screen) : dmp147 ? dmp147Screen(screen) : apex146 ? apex146Screen(screen) : iq145 ? iq145Screen(screen) : ats144 ? ats144Screen(screen) : gw143 ? gw143Screen(screen) : ade142 ? ade142Screen(screen) : mir141 ? mir141Screen(screen) : sk140 ? sk140Screen(screen) : es139 ? ess139Screen(screen) : hk138 ? hkc138Screen(screen) : xt137 ? xts137Screen(screen) : po136 ? pot136Screen(screen) : vp135 ? vis135Screen(screen) : be134 ? bell134Screen(screen) : aj133 ? ajax133Screen(screen) : sv132 ? svr132Screen(screen) : ax130 ? axis130Screen(screen) : vi129 ? videx129Screen(screen) : ty128 ? tyco128Screen(screen) : hw127 ? hrde127Screen(state,screen) : ni126 ? nittan126Screen(state,screen) : si124 ? siemens124Screen(state,screen) : fm123 ? fermax123Screen(state,screen) : kf122 ? kfp122Screen(state,screen) : es121 ? est121Screen(screen) : fl120 ? firelite120Screen(state,screen) : cy119 ? cygnus119Screen(state,screen) : ds118 ? sprite118Screen(screen) : bo117 ? bosch117Screen(state,screen) : ai116 ? aip116Screen(state,screen) : ap115 ? ampac115Screen(state,screen) : zt114 ? zeta114Screen(state,screen) : dh113 ? dahua113Screen(state,screen) : fc112 ? fc112Screen(screen) : em111 ? ems111Screen(screen) : gf110 ? gfe110Screen(screen) : sp109 ? spc109Screen(screen,state) : ho108 ? hoch108Screen(screen) : hk107 ? hik107Screen(state,screen) : ax106 ? axis106Screen(state,screen) : se105 ? simplex105Screen(screen) : ca104 ? careAssistScreen(screen) : cf3 ? cf3000Screen(state,screen,{standalone:true}) : exg ? exgoScreen(screen) : (pplus||pnano) ? net2EventsScreen(state,screen) : co125 ? comelit125Screen(state,screen) : (ag4 || air) ? agility4Screen(screen) : o40 ? orisec40kScreen(screen) : sl10 ? sterlingScreen(screen) : emin ? euroMiniScreen(screen) : (r8p || vr8 || t5) ? veritasR8PlusScreen(screen) : s98 ? scantronic9930Screen(screen) : m690 ? ts690Screen(state,screen) : xt2 ? xt2ManagerScreen(state,screen) : p61 ? protec6100Screen(screen) : d20 ? dimension20Screen(screen) : p63 ? protec6300Screen(screen) : id2 ? id2000Screen(screen) : twin ? twinflexScreen(screen) : axis ? axisEnScreen(screen) : pr65 ? protec6500Screen(screen) : pearl ? pearlScreen({...screen,activeFault:state.fault,menuAvailable:state.role==='al2'}) : xfp ? castXfpScreen(screen) : cast ? castZfpScreen(screen) : id3 ? id3000Screen(screen) : zp ? zp3Screen(screen) : st ? sentriScreen(screen) : mx4 ? mx4Display(screen) : duo ? duonetScreen(screen) : haes ? haesScreen(screen) : `<strong>${esc(screen.title)}</strong>${dx?morleyRows(screen):cpa?screen.lines.map((line,i)=>`<p${i===0&&screen.current?' aria-current="true"':''}>${esc(line)}</p>`).join(''):matrix}`;
-    if(displayFocus&&clockTick===true)Array.from(lcd.querySelectorAll('[data-display-keys]')).find(b=>b.dataset.displayKeys===displayFocus)?.focus({preventScroll:true});
     if(dx) lcd.classList.toggle('dx-backlight-off',screen.lcdBacklight===false);
     if(ac149&&acFocus){
       const candidate=[...lcd.querySelectorAll('[data-key]')].find(el=>el.dataset.key===(screen.returnKey||acFocus)&&el.getAttribute('aria-disabled')!=='true');
@@ -4025,7 +4022,11 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     guideNote.textContent = [(mx||mx4)&&screen.referenceOnly?'Manual reference only.':null,screen.note,flashNote].filter(Boolean).join(' ');
     if(t.beginNativeAccess){
       const lines=nativeAccessLines(state,t.nativeAccessSpec);
+      const caption=content.querySelector('[data-cursor-label]');
+      caption.toggleAttribute('data-access-prompt',!!lines);
       if(lines){
+        caption.textContent=(t.nativeAccessSpec.digits?'Use the panel number keys. ':'Use + or − and Cycle. ')+
+          t.nativeAccessChoices.filter(r=>state.findrNativeAccess.mode!=='engineer'||r.id==='al3').map(r=>r.label+' '+r.code).join(' · ');
         lcd.innerHTML='<div class="native-practice-screen">'+lines.map((line,i)=>i===0?'<strong>'+esc(line)+'</strong>':'<p>'+esc(line)+'</p>').join('')+'</div>';
         guideNote.textContent='This code entry is a FINDR training feature, not a real manufacturer login. Cancel returns to the panel.';
         for(const b of content.querySelectorAll('.board button[data-key]')){
@@ -4035,7 +4036,6 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       }
     }
     if(clockTick!==true)guide?.paint();
-    paintPanelMenu(content,lcd,t,state,screen);
   };
   if(insp169){
     lcd.addEventListener('change',event=>{
@@ -4155,16 +4155,6 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   }
   content.querySelector('.board').addEventListener('click',event=>{
     const key = event.target.closest('button');
-    if(fieldPanel&&key?.dataset.displayKeys){
-      const retained=key===document.activeElement;
-      for(const id of key.dataset.displayKeys.split(' ')){
-        const control=content.querySelector('.cabinet button[data-key="'+CSS.escape(id)+'"]');
-        if(!control||control.disabled||control.getAttribute('aria-disabled')==='true')break;
-        control.click();
-      }
-      if(retained)(lcd.querySelector('[aria-current=true][data-display-keys]')||lcd.querySelector('[data-display-keys]'))?.focus({preventScroll:true});
-      return;
-    }
     if (key?.dataset.key && key.getAttribute('aria-disabled')!=='true') {
       if(atomicPractice&&atomicState!=='ready'&&benchMutation(key.dataset.key))return;
       guide?.pressed(key.dataset.key);
@@ -4352,7 +4342,6 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         },2000);
       }
     }
-    else if (haes && key?.dataset.haesKey) { state=panelPress(key.dataset.haesKey);paint(); }
     else if (key?.hasAttribute('data-reset')) {
       guide?.stop();
       if(readback){
@@ -4368,7 +4357,9 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         content.querySelector('[data-handover-copied]').textContent='';
       }
       if(thenNow)content.querySelector('[data-taktis-feedback]').textContent='';
-      state=t.reset?.(state)??t.initialState();paint();
+      state=t.reset?.(state)??t.initialState();
+      if(freshNative&&t.beginNativeAccess)state=t.beginNativeAccess(state);
+      paint();
     }
   });
   if(pplus||pnano){

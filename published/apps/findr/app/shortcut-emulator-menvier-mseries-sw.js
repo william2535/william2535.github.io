@@ -1,4 +1,4 @@
-importScripts('./shortcut-emulator-menvier-mseries-precache.js?findr_release=0.47.104');
+importScripts('./shortcut-emulator-menvier-mseries-precache.js?findr_release=0.47.105');
 
 const PREFIX = 'findr-shortcut-emulator-menvier-mseries-';
 const CACHE = PREFIX + self.__BUILD;

@@ -473,7 +473,7 @@ export function plusShortcut(s,id){
 }
 export function plusTip(s){
  if(s.role==='al1')return s.disabled.length?'Previous and Next browse current disablements. Open the door for customer controls.':'Open the fictional front door for menu access. Previous/Next scroll the fire sample without removing the first fire.';
- if(s.screen==='label-edit')return 'Use the keypad (or typing on a focused key) to overwrite at the cursor. Clear is a FINDR helper. Enter accepts locally; Save retains it.';
+ if(s.screen==='label-edit')return 'Use the arrow keys to position the cursor and Del to erase. Enter accepts locally. Save retains the label.';
  if(s.screen==='clock')return 'Next moves between fields; Retard and Advance change only the selected field. Enter accepts the draft, Save is separate.';
  if(s.screen==='test-zone')return 'Params describes the input. Only fictional zones 1–3 are fitted; test state and output isolation are different.';
  if(s.screen==='eng-loop'||s.screen.startsWith('loop-'))return 'Loop state is separate from sector selection. Started is not Complete. Use only the fictional bench.';
@@ -482,7 +482,7 @@ export function plusTip(s){
  if(Object.hasOwn(fields,s.screen))return 'Use the number keys to enter a fitted fictional identifier. Del removes the last digit. Read the displayed soft-key prompt before confirming.';
  if(s.screen.endsWith('report')||s.screen==='report')return 'This is a fictional readout. Previous/Next, when displayed, browse records; Quit exits without changing a selection.';
  if(s.screen.endsWith('auth'))return 'Physical Enter confirms your chosen fictional role. The simulator never requests a real access code.';
- return 'Menu On/Off opens or exits the menu; F1–F4 select the labels directly above them. <etc> changes menu page. Shortcuts open a menu without executing its operation.';
+ return 'Press Menu On/Off to open or exit the menu. Use the F1–F4 keys below the display to select a label. <etc> changes page.';
 }
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Pure shared cabinet. Both the standalone emulator and academy use
@@ -542,10 +542,10 @@ export function renderVigilonPlus(content,requestedReport=''){
   '<div class="vp-pickers"><label>Cabinet <select data-plus-model><option value="24">VIGPLUS-24 · up to 4 loops</option><option value="72">VIGPLUS-72 · up to 6 loops</option></select></label>'+
   '<details class="native-practice-codes"><summary>FINDR practice codes</summary><p>Open the simulated door, enter a fictional code on its keyboard, and press Enter. Close and reopen to switch access.</p><dl>'+choices.map(r=>'<div><dt>'+esc(r.label)+'</dt><dd><kbd>'+r.code+'</kbd></dd></div>').join('')+'</dl><small>Training-only codes, not manufacturer PINs.</small></details></div>'+
   guideDock+renderPlusFascia(s,{key})+'<div data-plus-directory></div>'+
-  '<div class="vp-assist"><details data-plus-assist><summary>Menu shortcuts &amp; panel tips</summary><p class="vp-assist-path" data-plus-path></p><p data-plus-tip></p><div class="vp-shortcuts">'+shortcuts.map(q=>'<button type="button" data-plus-shortcut="'+esc(q[0])+'" title="'+esc(q[4])+'">'+esc(q[1])+'</button>').join('')+'</div><p>Shortcuts navigate the current practice panel only. No automatic role change, reset or confirmation.</p><p><a href="'+esc(manual+'#page=20')+'" target="_blank" rel="noopener noreferrer">Manufacturer menu controls · p20</a></p></details><div data-plus-edit-tools hidden>'+key('label-clear','Clear fictional label')+'</div></div><p class="vp-note" role="status" data-plus-note></p><section class="scope vp-scenarios"><h2>FINDR practice site</h2><p>Two fitted fictional loops · zones 1–3. Choose an event sample or test an already selected fictional zone.</p>'+
+  '<div class="vp-assist"><details data-plus-assist><summary>Panel controls and tips</summary><p class="vp-assist-path" data-plus-path></p><p data-plus-tip></p><p><a href="'+esc(manual+'#page=20')+'" target="_blank" rel="noopener noreferrer">Manufacturer menu controls · p20</a></p></details></div><p class="vp-note" role="status" data-plus-note></p><section class="scope vp-scenarios"><h2>FINDR practice site</h2><p>Two fitted fictional loops · zones 1–3. Choose an event sample or test an already selected fictional zone.</p>'+
   '<div class="actions">'+key('demo-scenario:healthy','Healthy')+key('demo-scenario:fire','Multiple fires')+key('demo-scenario:fault','Lost device')+key('demo-scenario:mixed','Fault + disablement')+key('demo-scenario:service','Engineer & commissioning')+'</div><div data-plus-replay></div><p data-plus-test></p><div class="actions" data-plus-strikes>'+[1,2,3].map(z=>key('demo-strike:'+z,'Trigger demo zone '+z)).join('')+key('demo-reset','Reset demo')+'</div></section>'+
   '<section class="scope" data-plus-service hidden><h2>Engineer & commissioning bench</h2><p>Fictional only. A test plan must cover all affected protections, outputs, monitoring, interfaces and restoration. This exercise cannot demonstrate safe live isolation.</p><p data-plus-ledger></p><div class="actions">'+key('demo-authorise-service','Acknowledge fictional scope')+key('demo-isolation-input','Trigger fictional input')+key('demo-clear-input','Clear fictional input')+[1,2].map(n=>key('demo-loop-started:'+n,'Loop '+n+' Started')+key('demo-loop-complete:'+n,'Loop '+n+' Complete')).join('')+key('demo-verify-normal','Verify fictional restoration')+'</div><a class="button" href="../#training/field-gent-vigilon-plus-service">Engineer & commissioning course →</a></section>'+
-  '<section class="scope"><h2>Practise documented menus</h2><p>Choose Customer practice on the Healthy site for sensing and zone controls, Info, clock and display test. Choose Engineering practice for zone test or the separate service bench. Unverified engineering branches remain references.</p><p><a class="button" href="../#training/field-gent-vigilon-plus-service">Start engineer & commissioning walkthrough →</a></p><ul>'+trainer.workflows.map(w=>'<li><strong>'+esc(w.label)+'</strong><p>'+esc(w.description)+'</p><button type="button" data-plus-example="'+esc(w.mapNode)+'">Load separate example →</button> · <a href="'+esc(w.sourceUrl||manual+'#page='+w.pdfPage)+'" target="_blank" rel="noopener noreferrer">Source p. '+w.pdfPage+'</a></li>').join('')+'</ul><p>Independent training representation; no manufacturer endorsement or physical-panel validation.</p></section></div>';
+  '<section class="scope"><h2>Practise documented menus</h2><p>Choose Customer practice on the Healthy site for sensing and zone controls, Info, clock and display test. Choose Engineering practice for zone test or the separate service bench. Unverified engineering branches remain references.</p><p><a class="button" href="../#training/field-gent-vigilon-plus-service">Start engineer & commissioning walkthrough →</a></p><ul>'+trainer.workflows.map(w=>'<li><strong>'+esc(w.label)+'</strong><p>'+esc(w.description)+'</p><a href="'+esc(w.sourceUrl||manual+'#page='+w.pdfPage)+'" target="_blank" rel="noopener noreferrer">Source p. '+w.pdfPage+'</a></li>').join('')+'</ul><p>Independent training representation; no manufacturer endorsement or physical-panel validation.</p></section></div>';
  const root=content.querySelector('.vigplus-shell');
  const guide=mountPanelGuides(root,trainer,()=>({...s,entry:access}));
  const safeSave=()=>{
@@ -570,27 +570,7 @@ export function renderVigilonPlus(content,requestedReport=''){
   root.querySelector('[data-plus-model]').disabled=Boolean(pending(s));
   for(const el of root.querySelectorAll('[data-plus-title]'))el.textContent=v.displayTest?'':v.title;
   for(const el of root.querySelectorAll('[data-plus-lines]'))el.innerHTML=v.displayTest?'':v.lines.map(x=>'<p>'+esc(x)+'</p>').join('');
-  for(const el of root.querySelectorAll('[data-plus-soft]')){
-   el.replaceChildren();
-   if(panel.role==='al1'||access?.locked||v.displayTest)continue;
-   for(let i=0;i<4;i++){
-    const label=document.createElement('span'),key='f'+(i+1);
-    label.textContent=v.softKeys[i]||'';
-    if(label.textContent&&canKey(key,v)){
-     label.setAttribute('role','button');label.tabIndex=0;
-     label.setAttribute('aria-label',key.toUpperCase()+' '+label.textContent);
-     label.onclick=()=>{
-      const button=el.closest('.vp-cabinet:not([hidden])')?.querySelector('[data-plus-key="'+key+'"]');
-      if(!button||button.disabled)return;
-      const focused=document.activeElement===label;
-      button.click();
-      if(focused)(el.querySelector('[role=button]')||button).focus({preventScroll:true});
-     };
-     label.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();label.click();}};
-    }
-    el.append(label);
-   }
-  }
+  for(const el of root.querySelectorAll('[data-plus-soft]'))el.innerHTML=panel.role==='al1'||access?.locked||v.displayTest?'':Array.from({length:4},(_,i)=>'<span>'+esc(v.softKeys[i]||'')+'</span>').join('');
   for(const el of root.querySelectorAll('[data-plus-lamp]')){const lamp=v.indicators.find(x=>x.label===el.dataset.plusLamp);el.dataset.active=String(lamp.active);el.dataset.color=lamp.color;el.setAttribute('aria-label',lamp.label+': '+(lamp.active?'on':'off'));}
   for(const el of root.querySelectorAll('[data-plus-zone]'))el.dataset.active=String(v.fireZones.includes(Number(el.dataset.plusZone)));
   for(const el of root.querySelectorAll('[data-plus-key]')){el.disabled=!canKey(el.dataset.plusKey,v);if(el.dataset.plusKey.startsWith('demo-scenario:'))el.setAttribute('aria-pressed',String(el.dataset.plusKey.slice(14)===s.scenario));}
@@ -598,8 +578,6 @@ export function renderVigilonPlus(content,requestedReport=''){
   root.querySelector('[data-plus-replay]').innerHTML=buildingReplay('gent-vigilon-plus',s);
   root.querySelector('[data-plus-path]').textContent=access?'Enter a FINDR practice code':'Current: '+v.title+' · '+roleList.find(r=>r.id===s.role).label;
   root.querySelector('[data-plus-tip]').textContent=access?'Use the fictional codes above the panel. Menu cancels entry.':plusTip(s);
-  root.querySelector('[data-plus-edit-tools]').hidden=s.screen!=='label-edit';
-  root.querySelectorAll('[data-plus-shortcut]').forEach(b=>{const q=shortcuts.find(x=>x[0]===b.dataset.plusShortcut);b.disabled=s.role==='al1'||q[3]==='al3'&&s.role!=='al3'||q[3]==='control'&&!controlReady(s)||['label-edit','clock','display-test'].includes(s.screen);});
   root.querySelectorAll('.vp-cabinet [data-plus-key^="f"]').forEach(b=>{const label=v.softKeys[Number(b.dataset.plusKey.slice(1))-1];b.setAttribute('aria-label',b.dataset.plusKey.toUpperCase()+(label?' '+label:''));b.dataset.current=label||'';});
   root.querySelector('[data-plus-test]').textContent=(s.disabled.length?'Disabled in practice: '+s.disabled.map(e=>e.device?'L'+e.card+' A'+e.device.address:'Zone '+e.zone).join(', ')+' · ':'')+'Zones in test: '+(s.onTest.join(', ')||'none')+' · tested: '+(s.tested.join(', ')||'none');
   root.querySelectorAll('[data-plus-strikes] [data-plus-key^="demo-strike:"]').forEach(el=>{el.hidden=!s.onTest.length;});
@@ -607,8 +585,7 @@ export function renderVigilonPlus(content,requestedReport=''){
   root.querySelector('[data-plus-ledger]').textContent='Master: '+(s.masterOff?'isolated':'normal')+' · Sectors: '+(s.sectorOff.join(', ')||'none')+' · Loop 1: '+s.loops[1]+' · Loop 2: '+s.loops[2]+' · Input: '+s.response+' · '+(s.verified?'Verified restored':'Not verified');
   if(access?.locked){
    root.querySelector('[data-plus-model]').disabled=true;
-   root.querySelectorAll('[data-plus-shortcut],[data-plus-example]').forEach(b=>b.disabled=true);
-  }else root.querySelectorAll('[data-plus-example]').forEach(b=>b.disabled=false);
+  }
   const dir=root.querySelector('[data-plus-directory]'),stamp=JSON.stringify([s.variant,s.labels]);
   if(stamp!==dir.dataset.stamp){dir.dataset.stamp=stamp;dir.innerHTML=register(plusDirectory(s));}
   safeSave();guide.paint();
@@ -633,7 +610,7 @@ export function renderVigilonPlus(content,requestedReport=''){
   if(k==='demo-door')focusCabinet();
   if(needsTimer&&s.screen==='display-test'){clearTimeout(timer);timer=setTimeout(()=>{if(root.isConnected&&s.screen==='display-test'){s=press(s,'display-finish');paint();}},4000);}
  }
- root.addEventListener('click',e=>{const example=e.target.closest('[data-plus-example]');if(example&&!example.disabled){guide.stop();if(pending(s)||['label-edit','clock','display-test'].includes(s.screen)||JSON.stringify(s.labels)!==JSON.stringify(s.savedLabels)||JSON.stringify(s.clock)!==JSON.stringify(s.savedClock)){s=note(s,'Finish or save current fictional practice before loading another example.');paint();return;}const next=openReport(trainer,{...home(s)},example.dataset.plusExample);if(next){s=next;paint();if(s.screen==='display-test'){clearTimeout(timer);timer=setTimeout(()=>{if(root.isConnected&&s.screen==='display-test'){s=press(s,'display-finish');paint();}},4000);}}return;}const shortcut=e.target.closest('[data-plus-shortcut]');if(shortcut&&!shortcut.disabled){guide.stop();s=plusShortcut(s,shortcut.dataset.plusShortcut);paint();return;}const el=e.target.closest('[data-plus-key]');if(el&&!el.disabled)act(el.dataset.plusKey);});
+ root.addEventListener('click',e=>{const el=e.target.closest('[data-plus-key]');if(el&&!el.disabled)act(el.dataset.plusKey);});
 
  root.querySelector('[data-plus-model]').addEventListener('change',e=>act('demo-model-'+e.target.value));
  root.addEventListener('keydown',e=>{

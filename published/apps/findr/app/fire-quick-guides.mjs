@@ -57,39 +57,7 @@ export function openFireGuides(app,opener,{title,lessons=[],start,menus=[],guide
 // panel supplies its data, and only after the learner opens the picker.
 export function bindFireGuides(app,selector,options){
  app.addEventListener('click',event=>{
-  const touch=event.target.closest?.('button[data-panel-menu]');
-  const panel=touch?.closest?.(selector);
-  if(panel&&touch.dataset.panelMenu){
-   const id=touch.dataset.panelMenu;
-   if(!/^[A-Z0-9_]+$/.test(id))return;
-   const key=panel.querySelector(`button[data-key="${id}"],button[data-xfp-key="${id}"],button[data-twinflex-key="${id}"],button[data-minerva-key="${id}"]`);
-   if(!key||key.disabled)return;
-   const keyboardFocus=touch.matches(':focus-visible');
-   key.click();
-   if(keyboardFocus){
-    const nextPanel=app.querySelector(selector);
-    const next=nextPanel?.querySelector(`button[data-panel-menu="${id}"]`)||nextPanel?.querySelector('.fire-menu-controls button');
-    next?.focus({preventScroll:true});
-   }
-   return;
-  }
   const opener=event.target.closest?.('[data-quick-guides]');
   if(opener?.closest(selector))openFireGuides(app,opener,options());
  });
-}
-
-const displayText=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-// A touch label represents one physical key on the current face. It never
-// carries a node ID, a sequence of key presses or a saved menu destination.
-export function fireMenuKey(id,label,caption=''){
- return '<button type="button" data-panel-menu="'+displayText(id)+'">'+
-   (caption?'<small>'+displayText(caption)+'</small>':'')+displayText(label)+'</button>';
-}
-export function fireMenuControls(title,keys){
- const available=keys.filter(Boolean);
- if(!available.length)return '';
- return '<div class="fire-menu-controls" role="group" aria-label="Panel menu controls">'+
-   (title?'<strong aria-live="polite">'+displayText(title)+'</strong>':'')+
-   '<div>'+available.map(k=>fireMenuKey(...k)).join('')+'</div></div>';
 }

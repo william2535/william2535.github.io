@@ -170,8 +170,7 @@ function bench(s){
 function view(s){
  const p=byId(s.selected),i=s.index,rows=menuRows(s);
  const faults=countFaults(s),counts='TOT'+pad(all.length)+' A000 F'+pad(faults);
- const result=(title,lines=[],note='')=>({title,lines,screen:s.screen,...bench(s),
-  browse:rows?.length>1||isSignal(s)||s.screen==='background',select:!!rows?.length||isSignal(s),note:s.feedback||note||'Turn to browse. Push to select. Back returns one level.',
+ const result=(title,lines=[],note='')=>({title,lines,screen:s.screen,...bench(s),note:s.feedback||note||'Turn to browse. Push to select. Back returns one level.',
   indicators:[{label:'Power',active:true,color:'green'},{label:'Fault',active:!!faults,color:'amber'}]});
  const picker=(title,detail='')=>result(title,[detail,(i+1)+' / '+rows.length].filter(Boolean));
  const reading=(p,details)=>result(address(p)+' · '+p.type,[p.text,details]);

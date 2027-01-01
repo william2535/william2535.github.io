@@ -979,12 +979,8 @@ function dcnKeyboard(s){
 }
 function face6400(s,v){
  const graph=v.graph?'<div class="prx-analogue-graph" aria-label="Synthetic analogue values">'+v.graph.map(d=>'<div class="prx-analogue-device" title="'+esc('Fictional values '+d.values.join(' / '))+'"><div class="prx-analogue-bars">'+d.values.map(n=>'<span style="height:'+Math.min(100,n*100/170)+'%" aria-label="'+esc('Sample '+n)+'"></span>').join('')+'</div><b>'+d.address+'</b><small>'+esc(d.type)+' '+d.values[0]+'</small></div>').join('')+'</div>':'';
- const options=v.options?'<div class="prx-menu">'+v.options.map((x,i)=>'<button type="button" data-prx-row="'+i+'" '+(i===v.selected?'class="prx-selected" aria-current="true"':'')+'>'+esc(x)+'</button>').join('')+'</div>':
-   s.screen==='code'?'<small>FINDR practice · '+esc(params(s).code)+'</small>':'';
- const nav=['lamp-preview','text-writing','exchange-writing','walk-fire','walk-alarm'].includes(s.screen)?'':
-   '<div class="prx-lcd-nav">'+(s.screen==='status'?'<button type="button" data-prx-nav="enter">Enter · Menu</button>':'<button type="button" data-prx-nav="esc">‹ Esc</button>')+
-   (s.screen==='code'?'<button type="button" data-prx-nav="enter">Enter</button>':'')+'</div>';
- return '<div class="prx-case prx-6400"><div class="prx-6400-top"><div class="prx-6400-lamps">'+v.indicators.map(i=>lamp(i)).join('')+'</div><div class="prx-lcd" aria-label="Fictional 6400 display" role="status" aria-live="polite">'+v.lines.map(l=>'<div>'+esc(l)+'</div>').join('')+options+graph+nav+'</div></div><div class="prx-6400-keys"><div class="prx-6400-actions">'+controls(s,params(s),[['sound','Sound Alarms'],['silence','Silence'],['accept','Accept'],['reset','Reset']])+'</div>'+dcnKeyboard(s)+'<div class="prx-6400-nav">'+controls(s,params(s),[['up','↑'],['left','←'],['enter','Enter'],['right','→'],['down','↓'],['esc','Esc']])+'</div><div class="prx-num">'+['7','8','9','4','5','6','1','2','3','0'].map(k=>pin(k,k)).join('')+'</div></div><div class="prx-case-footer"><strong>Protec · Algo-Tec 6400</strong><span aria-hidden="true">◉</span></div></div>';
+ const options=v.options?'<div class="prx-menu">'+v.options.map((x,i)=>'<div '+(i===v.selected?'class="prx-selected" aria-current="true"':'')+'>'+esc(x)+'</div>').join('')+'</div>':'';
+ return '<div class="prx-case prx-6400"><div class="prx-6400-top"><div class="prx-6400-lamps">'+v.indicators.map(i=>lamp(i)).join('')+'</div><div class="prx-lcd" aria-label="Fictional 6400 display" role="status" aria-live="polite">'+v.lines.map(l=>'<div>'+esc(l)+'</div>').join('')+options+graph+'</div></div><div class="prx-6400-keys"><div class="prx-6400-actions">'+controls(s,params(s),[['sound','Sound Alarms'],['silence','Silence'],['accept','Accept'],['reset','Reset']])+'</div>'+dcnKeyboard(s)+'<div class="prx-6400-nav">'+controls(s,params(s),[['up','↑'],['left','←'],['enter','Enter'],['right','→'],['down','↓'],['esc','Esc']])+'</div><div class="prx-num">'+['7','8','9','4','5','6','1','2','3','0'].map(k=>pin(k,k)).join('')+'</div></div><div class="prx-case-footer"><strong>Protec · Algo-Tec 6400</strong><span aria-hidden="true">◉</span></div></div>';
 }
 export function renderProtec(content,t){
  let state=initialState(t.id),timer;
@@ -1148,19 +1144,7 @@ export function renderProtec(content,t){
    paint(k);schedule();
  }
  const trainer=content.querySelector('.prx-trainer');
- trainer.addEventListener('click',e=>{
-   const button=e.target.closest('button');
-   if(!button||button.disabled)return;
-   const {prxKey,prxRow,prxNav}=button.dataset;
-   if(prxKey||prxNav){operate(prxKey||prxNav);return;}
-   if(prxRow===undefined)return;
-   const before=view(state),row=Number(prxRow),current=state.screen;
-   if(!before.options?.[row])return;
-   const diff=row-before.selected;
-   for(let i=0;i<Math.abs(diff);i++)operate(diff<0?'up':'down');
-   const after=view(state);
-   if(state.screen===current&&after.selected===row&&after.options?.[row]===before.options[row])operate('enter');
- });
+ trainer.addEventListener('click',e=>{const k=e.target.closest('[data-prx-key]')?.dataset.prxKey;if(k)operate(k);});
  trainer.addEventListener('keydown',e=>{
    if(state.screen==='text-compose'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
     const value=/^[a-z]$/i.test(e.key)?'letter-'+e.key.toUpperCase():({Backspace:'delete',' ':'space'})[e.key];
