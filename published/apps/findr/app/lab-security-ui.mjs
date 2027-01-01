@@ -1,3 +1,5 @@
+import {boardSound} from './lab-sound.mjs';
+import {alarmPreview,confirmPlacement,placementSound} from './lab-preview.mjs';
 import {alarmInstaller} from './lab-alarm-install.mjs';
 import {routeControls,boardLayer,workModes} from './lab-install.mjs';
 import {boardControls,isWood} from './lab-surface.mjs';
@@ -74,6 +76,7 @@ export function mountIntruder(root,kit,family){
  const releaseBoard=boardControls(wrap);
  const installer=alarmInstaller(kit,()=>z,()=>geo,update,restore,installMotion);
  const {state:rig,controller}=installer;
+ const fx=rig.fx=boardSound(wrap);
  const cores=coreControls(stage,rig,()=>z,()=>geo,draw,update,result=>{
   if(rig.active)rig.feedback=result;else feedback=result;
  });
@@ -84,10 +87,12 @@ export function mountIntruder(root,kit,family){
  const installed=i=>i<0?rig.panel:i===2?rig.keypad:!!z.devices[i];
  const placing=()=>z.stage==='setup'&&!rig.active;
  function installMotion(kind,i){
+  const sound=placementSound(fx,kind);
   const start=performance.now(),duration=reduced.matches?0:kind==='base'?560:kind==='drive'?2240:kind==='strip'?2250:290;
   function tick(){
    if(disposed)return;
    const t=duration?clamp((performance.now()-start)/duration,0,1):1;
+   sound(t);
    rig.animation=t<1?{kind,i,t}:null;
    if(t<1){draw();frame=requestAnimationFrame(tick)}
    else{controller.finished(kind,i);update()}
@@ -95,6 +100,7 @@ export function mountIntruder(root,kit,family){
   tick();
  }
  function material(){
+  fx.cancel();rig.proposed=null;
   cancelAnimationFrame(frame);animation=rig.animation=null;
   installer.material(isWood(wrap));
   view=camera(rig.active?rig.mode:z.stage);
@@ -160,11 +166,12 @@ export function mountIntruder(root,kit,family){
    const id=panel?'cabinet':(setup?'slot':'test')+i;
    const style=pos(x,y,w||67*size,h||104*size);
    const tagStyle='left:'+tag.x+'px;top:'+tag.y+'px';
+   const ghost=setup&&i===rig.preview?.i;
    const choice=setup&&i===(rig.wood?chosen:selected);
-   const tone=z.open===i?'lfault':done?'lok':choice?'ichoice':'';
+   const tone=ghost?'lghosttag':z.open===i?'lfault':done?'lok':choice?'ichoice':'';
    const title=(setup?'Select ':walk?'Walk past ':z.open===i?'Refit ':'Open ')+desc;
-   const overlay=clickable?button(id,empty?svg('plus'):'','itarget'+(choice?' iselected':'')+(empty?' iempty':''),false,'aria-label="'+title+'" style="'+style+'"'):'';
-   const name=rig.wood&&i>=0&&i<2?'Z'+addr(kit,i)+(z.devices[i]?' · '+names[z.devices[i]]:''):desc;
+   const overlay=clickable?button(id,empty&&!ghost?svg('plus'):'','itarget'+(choice?' iselected':'')+(ghost?' lghostslot':empty?' iempty':''),false,'aria-label="'+title+'" style="'+style+'"'):'';
+   const name=ghost?(panel?kit.short||'Panel':names[rig.preview.type])+(panel||w>=36?' · Preview':''):rig.wood&&i>=0&&i<2?'Z'+addr(kit,i)+(z.devices[i]?' · '+names[z.devices[i]]:''):desc;
    return overlay+'<span class="ltag '+tone+'" style="'+tagStyle+'">'+(done?'✓ ':'')+name+(!panel&&radio(i)?' · RF':'')+'</span>';
   }).join('');
   const anchors=geo.anchors.map(({action,x,y,r})=>button(action,'','ianchor',false,
@@ -188,6 +195,9 @@ export function mountIntruder(root,kit,family){
  function update(){
   const {leg,stage:s,links}=z;
   const work=rig.active,setup=placing(),wiring=s==='wire'&&!work,wireless=radio(leg);
+  if(!setup)rig.proposed=null;
+  const pending=rig.preview=inspection?null:alarmPreview(rig,z,chosen,selected,rig.proposed);
+  wrap.dataset.preview=pending?.type||'';
   const spec=work?routeControls(rig,button):null;
   $('[data-sec=pair]').hidden=!(rig.wood&&rig.job?.ready&&(rig.mode==='terminate'||rig.mode==='strip'||wiring&&!wireless&&!overview));
   const phase=setup?'setup':work||wiring?'wire':'test';
@@ -204,7 +214,7 @@ export function mountIntruder(root,kit,family){
   tray.setAttribute('aria-label',rig.wood?'Place equipment':'Choose detector');
   tray.innerHTML=setup?detectors.map(t=>button('add-'+t.id,'<img src="./lab-'+t.id+'.webp" alt=""><span><b>'+t.label+'</b><small>'+t.detail+'</small></span>'+svg('plus'),'ipick',false,pressed(z.devices[selected]===t.id))).join(''):'';
   if(setup&&rig.wood){
-   const tile=(id,file,name,on)=>button('add-'+id,'<img src="./lab-'+file+'.webp" alt=""><b>'+name+'</b>','ipick',false,pressed(on));
+   const tile=(id,file,name,on)=>button('add-'+id,'<img src="./lab-'+file+'.webp" alt=""><b>'+name+'</b>','ipick',false,pressed(pending?pending.type===id:on));
    tray.innerHTML=tile('panel',kit.id,'Panel',chosen<0)+detectors.map(d=>tile(d.id,d.id,d.label,chosen>=0&&chosen<2&&z.devices[chosen]===d.id)).join('')+
     tile('keypad','pad-'+kit.id,'Keypad',chosen===2);
   }
@@ -225,9 +235,9 @@ export function mountIntruder(root,kit,family){
     const name=chosen<0?'Panel':chosen===2?'Keypad':zone(selected);
     body=row(kit.name,count+' / 4')+'<div class="islots">'+[0,1].map(i=>
       button('slot'+i,zone(i)+' · '+(names[z.devices[i]]||'Empty'),'lsub',false,pressed(i===chosen))).join('')+'</div>'+
-     msg(count===4?'Ready for first fix':'Place equipment · '+name,
-      count===4?(radio(1)?'Wire the first detector. Pair the second detector and keypad by radio.':'Draw one cable from the panel to each device.'):
-      'Tap a tray item to fit it. Select a detector position to swap it.')+next('First fix',count!==4);
+     msg(pending?'Preview · '+name:count===4?'Ready for first fix':'Place equipment · '+name,
+      pending?'Choose a device, then tap Place to fit it.':count===4?(radio(1)?'Wire the first detector. Pair the second detector and keypad by radio.':'Draw one cable from the panel to each device.'):
+      'Tap a tray item to preview it. Select a detector position to swap it.')+confirmPlacement(button,pending,next('First fix',count!==4||!!pending));
    }
    foot='<b class="llabel">'+kit.name+'</b><div class="ipoints" role="group" aria-label="Detector position">Point'+
     button('point-prev',svg('minus'),'lsq',selected===0,'aria-label="Previous detector position"')+
@@ -296,11 +306,13 @@ export function mountIntruder(root,kit,family){
   z.clear();hint=-1;feedback=null;overview=false;inspection='';
  }
  function animate(kind,i){
-  if(reduced.matches)return;
-  const start=performance.now(),duration=kind==='mount'?310:390;
+  const sound=placementSound(fx,kind);
+  if(reduced.matches){sound(1);return}
+  const start=performance.now(),duration=kind==='mount'?400:390;
   const step=time=>{
    if(disposed)return;
    const t=clamp((time-start)/duration,0,1);
+   sound(t);
    animation=t<1?{kind,i,t:1-(1-t)**3}:null;
    draw();if(animation)frame=requestAnimationFrame(step);
   };
@@ -321,8 +333,9 @@ export function mountIntruder(root,kit,family){
   feedback=cores.pick(z.leg,{side,i});hint=-1;update();
  }
  function handle(action){
+  if(action==='place-item'&&rig.preview)action='add-'+rig.preview.type;
   stage.querySelector('.ipulse')?.remove();
-  if(rig.animation&&!['plus','minus','fit'].includes(action))return;
+  if((rig.animation||rig.wood&&animation?.kind==='mount')&&!['plus','minus','fit'].includes(action))return;
   if((action==='pair'||action==='focus-task'&&['terminate','wire'].includes(rig.mode||z.stage))&&rig.wood&&rig.job?.ready){
    if(rig.mode==='strip'){controller.command('next');update()}
    if(rig.mode==='terminate'){controller.command('next');update()}
@@ -336,6 +349,7 @@ export function mountIntruder(root,kit,family){
   if(rig.active){
    if(action==='back-strip'){controller.stage('strip');update();return}
    if(action.startsWith('base-')||action.startsWith('box-')||action.startsWith('section-')||['next','draw','strip','undo','guides','cancel-route','unroute','routes','back-clips','edit-layout'].includes(action)){
+    if(action==='box-left'||action==='box-right')fx.play('turn');
     controller.command(action);update();return;
    }
   }
@@ -351,7 +365,7 @@ export function mountIntruder(root,kit,family){
   // confirmation as Restart, since it also removes the connections.
   if(action==='clear')action=rig.job?.routed||z.links.some(leg=>leg.length)?'reset':'confirm';
   if(animation){cancelAnimationFrame(frame);animation=null}
-  if(action==='confirm'){z=circuit(kit);selected=0;installer.reset();chosen=rig.wood?-1:0;seatCover(0);seatCover(1);seatCover(2);$('.irebuild').close();restore()}
+  if(action==='confirm'){rig.proposed=null;z=circuit(kit);selected=0;installer.reset();chosen=rig.wood?-1:0;seatCover(0);seatCover(1);seatCover(2);$('.irebuild').close();restore()}
   if(action==='reset')return $('.irebuild').showModal();
   if(action==='cancel')return $('.irebuild').close();
   if(action==='next'&&installer.next())restore();
@@ -373,25 +387,36 @@ export function mountIntruder(root,kit,family){
   }
   if(action==='overview'){inspection='';overview=!overview;view=camera(overview?'setup':z.stage);z.clear();hint=-1;feedback=null}
   if(action==='cabinet'||action.startsWith('slot')){
+   rig.proposed=null;
    chosen=action==='cabinet'?-1:Number(action.at(-1));
    if(chosen===0||chosen===1)selected=chosen;
    if(inspection)restore();
   }
   if(action.startsWith('add-')){
    const type=action.slice(4);
+   if(rig.wood){
+    if(inspection)restore();
+    const candidate=alarmPreview(rig,z,chosen,selected,type);
+    if(!candidate||candidate.type!==rig.preview?.type||candidate.i!==rig.preview.i){
+     chosen=candidate?.i??(type==='panel'?-1:type==='keypad'?2:selected);
+     rig.proposed=candidate?.type;
+     update();return;
+    }
+    rig.proposed=null;rig.preview=null;
+   }
    if(rig.wood&&(type==='panel'||type==='keypad')){
     const i=type==='panel'?-1:2;
     const fresh=!installed(i);
     rig[type]=true;chosen=i;
     if(fresh&&i<0)lid.set(false);
     if(fresh)animate('mount',i);
-    if(!z.devices[selected]&&fresh)chosen=selected;
+    if(fresh)chosen=!z.devices[selected]?selected:!rig.panel?-1:!rig.keypad?2:i;
    }else{
     const i=selected;
     if(z.devices[i]!==type)seatCover(i);
     if(z.fit(i,type)){
      if(!z.devices[1-i])selected=1-i;
-     chosen=rig.wood&&!rig.keypad&&z.devices.every(Boolean)?2:selected;
+     chosen=rig.wood&&z.devices.every(Boolean)?!rig.panel?-1:!rig.keypad?2:selected:selected;
      animate('mount',i);
     }
    }
@@ -485,5 +510,5 @@ export function mountIntruder(root,kit,family){
  const resize=new ResizeObserver(draw);
  wrap.addEventListener('boardchange',material);
  root.addEventListener('click',click);resize.observe(stage);update();
- return ()=>{disposed=true;tasks.dispose();gestures.dispose();wrap.removeEventListener('boardchange',material);releaseBoard();resize.disconnect();cancelAnimationFrame(frame);lid.dispose();for(const cover of covers)cover.dispose();root.removeEventListener('click',click);scene.dispose()};
+ return ()=>{disposed=true;fx.dispose();tasks.dispose();gestures.dispose();wrap.removeEventListener('boardchange',material);releaseBoard();resize.disconnect();cancelAnimationFrame(frame);lid.dispose();for(const cover of covers)cover.dispose();root.removeEventListener('click',click);scene.dispose()};
 }

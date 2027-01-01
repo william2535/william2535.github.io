@@ -1,0 +1,144 @@
+// Short, offline mechanical effects. Each sound is rendered to mono PCM
+// once per lab, then replayed with a small variation in contact speed.
+const key='findr-lab-sound:v1';
+function preference(){
+ try{
+  const saved=localStorage.getItem(key);
+  if(saved!==null)return saved==='on';
+  if(localStorage.getItem('findr-training-feedback:v1')==='off')return false;
+  if(JSON.parse(localStorage.getItem('findr-panel-feedback-v1'))?.sound===false)return false;
+ }catch{}
+ return true;
+}
+
+function effect(ctx,name){
+ const rate=ctx.sampleRate;
+ const buffer=ctx.createBuffer(1,Math.ceil(rate*.25),rate);
+ const out=buffer.getChannelData(0);
+ // A quick strike excites several damped, inharmonic modes. A short
+ // band of filtered noise supplies the initial contact and surface rub.
+ function strike(at,level,hz,decay,grit=.45){
+  const offset=Math.round(at*rate),end=Math.min(out.length-offset,Math.ceil(6*decay*rate));
+  const w=2*Math.PI*hz/rate;
+  let low=0,high=0;
+  for(let i=0;i<end;i++){
+   const t=i/rate,phase=w*i;
+   const noise=2*Math.random()-1;
+   low+=(noise-low)*.56;high+=(low-high)*.17;
+   const body=.52*Math.sin(phase)+.31*Math.sin(phase*1.682)+.17*Math.sin(phase*2.736);
+   const attack=Math.min(1,t/.0007);
+   out[offset+i]+=attack*level*(body*Math.exp(-t/decay)+grit*(low-high)*Math.exp(-t/(.003+decay*.25)));
+  }
+ }
+ function knock(level){
+  strike(0,.29*level,163,.031,.7);
+  strike(.004,.17*level,354,.017);
+  strike(.024,.078*level,225,.022);
+ }
+ function snap(at,level){
+  strike(at,.20*level,1557,.007,1.4);
+  strike(at+.004,.14*level,743,.012);
+ }
+ function turn(lock){
+  // Loaded shaft, with uneven friction as the threads bite. The short
+  // return stroke clicks through the pawl before the fingers close again.
+  for(let j=0;j<14;j++){
+   const u=j/13,pressure=Math.sin(Math.PI*u);
+   strike(.166*u+.004*Math.random(),.034+.058*pressure,470+pressure*210+Math.random()*148,.005,2.2);
+  }
+  if(lock){
+   snap(.165,.72);strike(.17,.14,232,.016);
+  }else{
+   for(const [i,t] of [.151,.169,.184,.198].entries())snap(t,.44-.052*i);
+  }
+ }
+ switch(name){
+  case 'place':knock(.93);snap(.013,.46);break;
+  case 'mount':knock(1);strike(.003,.13,1268,.036);strike(.017,.07,2401,.023);break;
+  case 'base':knock(.67);snap(.008,.96);snap(.055,.47);break;
+  case 'clip':snap(0,.83);strike(.018,.14,358,.009);snap(.029,.59);break;
+  case 'head':strike(0,.14,605,.024,1.6);snap(.028,.61);snap(.078,1);break;
+  case 'turn':turn(false);break;
+  case 'tighten':turn(true);break;
+  case 'bit':strike(0,.102,2221,.018);strike(.005,.083,1146,.017);break;
+ }
+ return buffer;
+}
+
+// The hand starts each turn at .23 and .56 of that screw's time in
+// lab-driver.mjs. Drive timing here covers the two screws together.
+const cues=[[.084,'mount']];
+for(const start of [0,.5]){
+ cues.push([start+.097,'bit'],[start+.23/2,'turn'],[start+.56/2,'tighten']);
+}
+
+export function boardSound(wrap){
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ const voices=new Set(),samples=new Map();
+ let ctx,last=-1,enabled=preference(),disposed=false;
+ const wooden=()=>wrap.dataset.board==='wood';
+ function unlock(event){
+  if(!event.isTrusted||!Audio||!enabled||disposed||(!wooden()&&event.target!==toggle))return;
+  try{
+   ctx??=new Audio({latencyHint:'interactive'});
+   if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume()?.catch(()=>{});
+  }catch{} // Restrictive browser audio policies must not interrupt fitting.
+ }
+ function play(name){
+  if(disposed||!ctx||!enabled||!wooden())return;
+  try{
+   if(!samples.has(name))samples.set(name,effect(ctx,name));
+   const source=ctx.createBufferSource();
+   source.buffer=samples.get(name);
+   source.playbackRate.value=.97+.06*Math.random();
+   source.onended=()=>{voices.delete(source);source.disconnect()};
+   source.connect(ctx.destination);source.start();voices.add(source);
+  }catch{}
+ }
+ function frame(kind,t){
+  if(kind!=='drive'||!Number.isFinite(t))return;
+  if(t<last)last=-1;
+  for(const [at,name] of cues){
+   // A reduced-motion jump to completion gets the mounting impact
+   // alone. Never play a backlog of turns after a suspended frame.
+   if(last<at&&at<=t&&(name==='mount'||t-at<.09))play(name);
+  }
+  last=t;
+ }
+ function cancel(){
+  last=-1;
+  for(const source of voices){
+   try{source.stop();source.disconnect()}catch{}
+  }
+  voices.clear();
+ }
+
+ const toggle=document.createElement('button');
+ toggle.type='button';toggle.className='lsub';
+ toggle.setAttribute('aria-label','Wooden board sounds');
+ function label(){
+  toggle.setAttribute('aria-pressed',String(enabled));
+  toggle.textContent='Board sounds · '+(enabled?'On':'Off');
+  toggle.style.color=enabled?'var(--gold)':'';
+ }
+ toggle.onclick=event=>{
+  event.stopPropagation();
+  enabled=!enabled;
+  try{localStorage.setItem(key,enabled?'on':'off')}catch{}
+  label();
+  if(enabled){unlock(event);play('clip')}else cancel();
+ };
+ label();
+ if(Audio)wrap.querySelector('dialog.lref header')?.after(toggle);
+ const events=['pointerdown','touchend','keydown','click'];
+ for(const type of events)wrap.addEventListener(type,unlock,true);
+ function dispose(){
+  disposed=true;
+  cancel();
+  for(const type of events)wrap.removeEventListener(type,unlock,true);
+  toggle.remove();
+  samples.clear();
+  ctx?.close()?.catch(()=>{});
+ }
+ return {play,frame,cancel,dispose};
+}

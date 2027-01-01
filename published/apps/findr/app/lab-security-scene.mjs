@@ -52,7 +52,9 @@ export function makeSecurityScene(canvas,kit){
   if(lower)below.set(pin,lower.extent);
  }
  function render({z,rig,view,overview,inspection,animation,lidOpen=z.stage==='wire'?1:0,detectorOpen=[]}){
-  const {stage,leg,devices,links}=z;
+  const {stage,leg,links}=z;
+  const preview=rig?.wood&&stage==='setup'&&!rig.active&&!inspection?rig.preview:null;
+  const devices=preview&&preview.i>=0?z.devices.map((d,i)=>i===preview.i?preview.type:d):z.devices;
   const wood=rig?.wood,work=rig?.active;
   const add=(key,x,y,z=0,scale=1,more={})=>put(key,x,y,scale,{z,...more});
   const colors=i=>leads.slice(0,kit.pins[i].length);
@@ -116,8 +118,9 @@ export function makeSecurityScene(canvas,kit){
   }
   const items=[],ports=[],allPorts=[],loose=[],spares=[],targets=[],anchors=[];
   loose.drag=rig?.coreDrag;
+  let ghost=false;
   function put(key,x=0,y=0,scale=1,props={}){
-   const part={key,x,y,z:0,scale,...props};items.push(part);return part;
+   const part={key,x,y,z:0,scale,ghost,...props};items.push(part);return part;
   }
   function boardPorts(panel,device,run,index,selected){
    const pins=kit.pins[index],dp=pinsFor(devices[index]);
@@ -147,7 +150,7 @@ export function makeSecurityScene(canvas,kit){
    const drop=animation?.kind==='mount'&&animation.i===-1?1-animation.t:0;
    const body=put('board',x,y-drop*24,scale,{z:drop*78});
    const place=(key,x,y,z,scale,props)=>put(key,x,y,scale,{z,...props});
-   placeLid(place,'lid',body,kit.width,kit.height,lidOpen);
+   placeLid(place,'lid',body,kit.width,kit.height,ghost?0:lidOpen);
    return body;
   }
   function lead(a,b,i,full=false){
@@ -163,7 +166,7 @@ export function makeSecurityScene(canvas,kit){
    if(!t)return obj;
    const status=i===2?z.lcd:z.lcd==='off'?'off':z.stage==='walk'&&z.last===i?'zone1':'normal';
    const props={z:rise+dz*65,angle:dz*.26};
-   if(mounting){
+   if(mounting||wood&&a?.kind==='mount'){
     // A small lateral approach keeps the seating motion visible head-on.
     y-=dz*25;
     Object.assign(obj,{y},props);
@@ -175,7 +178,7 @@ export function makeSecurityScene(canvas,kit){
    if(!opened||a?.kind==='cover'){
     const face=t+':'+status;
     gl.mesh(face,m=>cover(m,t,status,id));
-    if(setup&&!work&&detectorOpen[i]){
+    if(setup&&!work&&!ghost&&detectorOpen[i]){
      // Use the cabinet's lift and tilt, carrying the detached face
      // outwards so the selected device is uncovered first.
      const side=portrait&&!i?1:-1;
@@ -208,7 +211,9 @@ export function makeSecurityScene(canvas,kit){
    const pos=boxes[0],placing=setup&&!work;
    const galv=!placing&&rig.job?.boxes;
    if(galv)focus=boxScene(gl,add,rig);
-   const pb=placing&&!rig.panel?{...pos,z:0}:cabinet(pos.x,pos.y,pos.scale);
+   ghost=preview?.i===-1;
+   const pb=placing&&!rig.panel&&!ghost?{...pos,z:0}:cabinet(pos.x,pos.y,pos.scale);
+   ghost=false;
    targets.push({i:-1,obj:pb,box:pos});
    const objs=boxes.slice(1).map((box,i)=>{
     const {x,y,scale}=box;
@@ -216,7 +221,9 @@ export function makeSecurityScene(canvas,kit){
     const wired=galv&&!!kit.pins[i].length;
     const casting=wired&&work&&!galv.list.find(p=>p.id===i+1)?.mounted&&
      !(install?.kind==='base'&&install.i===i+1);
-    const o=(placing&&i===2&&!rig.keypad||casting)?{...box,z:0}:fit(i,x,y,scale,open,wired?22:0);
+    ghost=preview?.i===i||!!(casting&&rig.mode==='bases');
+    const o=(placing&&i===2&&!rig.keypad||casting)&&!ghost?{...box,z:0}:fit(i,x,y,scale,open,wired?22:0);
+    ghost=false;
     targets.push({i,obj:o,box,casting});
     if(i===leg&&rf&&!work&&!z.wired(i))anchors.push({action:'enrol',point:world(o,[0,0,28]),r:40});
     if(i===2&&stage==='ready'&&!overview)anchors.push({action:'next',point:world(o,actionPin(id)),r:13});

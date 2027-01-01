@@ -85,22 +85,31 @@ export function beginBoxes(job){
  job.boxes??=boxPlan(job.board);
  return !!job.boxes.list.length;
 }
-function diagram(type){
- const sockets=portsFor(type,0).map(({dir:d,offset:k})=>
+function diagram(type,turn){
+ const sockets=portsFor(type,turn).map(({dir:d,offset:k})=>
   '<g transform="rotate('+d*90+' 22 22)"><rect x="'+(18+k*.35)+'" y="1" width="8" height="11" rx="2" fill="#919fa9"/><path d="M'+(18+k*.35)+' 5h8" stroke="#28343d" stroke-width="2"/></g>').join('');
  return '<svg viewBox="0 0 44 44" aria-hidden="true">'+sockets+'<circle cx="22" cy="22" r="12.5" fill="#72818f" stroke="#e1e6e8" stroke-width="2.4"/><path d="M16 19h2m8 6h2" stroke="#202930" stroke-linecap="round" stroke-width="3"/></svg>';
 }
 const deviceName=(s,p)=>s.alarm?s.device(p.ends[0].i):p.id===s.zone.mcp?'Call point':'Smoke';
+function alignmentHint(p){
+ const turns=[1,-1,2].find(q=>matching({...p,turn:p.turn+q}).ok);
+ if(turns)return turns===2?'Turn twice to face the amber arrows.':
+  'Turn '+(turns===1?'right':'left')+' 90° to face the amber arrows.';
+ const pair=p.ends.map(e=>e.dir);
+ return Math.abs(pair[0]-pair[1])===2?'Choose Through for opposite entries.':
+  'Choose Corner for adjacent entries.';
+}
 export function boxControls(s,btn){
  const {index,list}=s.job.boxes,p=list[index],active=!!s.animation;
  const {ok,required,used}=matching(p);
  const point=deviceName(s,p);
- const choices=Object.entries(types).map(([type,label])=>btn('box-'+type,diagram(type)+label,'lbtype',active,'aria-pressed="'+(type===p.type)+'"')).join('');
+ const choices=Object.entries(types).map(([type,label])=>btn('box-'+type,diagram(type,p.turn)+label,'lbtype',active,'aria-pressed="'+(type===p.type)+'"')).join('');
  const rotate=(a,d,text)=>btn('box-'+a,d+' 90°','lsub',active,'aria-label="Rotate '+text+' 90 degrees"');
  const nav='<div class="lbtray">'+choices+'</div>';
  const desc=required[0]===required[1]?'Both entries at the top':(required.length>1?'Entries at the ':'Entry at the ')+required.map(d=>words[d]).join(' and ');
  const spare=used.filter(v=>!v).length;
- const f=s.feedback||{title:active?'Driving both screws':ok?'Glands aligned':desc,detail:active?'Securing the box to the board.':ok?desc+(spare?' · '+spare+' spare plugged':''):p.ends.length>used.length?'Choose a box with two entries.':'Turn the stuffing glands towards the yellow arrows.',ok:ok||null};
+ const f=s.feedback||{title:active?'Driving both screws':ok?(required.length===1?'Gland aligned':'Glands aligned'):desc,
+  detail:active?'Securing the box to the board.':ok?desc+(spare?' · '+spare+' spare plugged':''):alignmentHint(p),ok:ok||null};
  const go=btn('box-fit',active?'Fixing…':'Fix box to board','lgo',!ok||active);
  const foot=btn('box-back',index?'‹ Previous':'‹ Layout','lsub',active)+rotate('left','↶','left')+rotate('right','↷','right');
  return {title:'Fit galvanised boxes',caption:point+' '+String(p.id).padStart(2,'0'),nav,go,foot,f,status:(index+1)+' / '+list.length};
@@ -139,19 +148,25 @@ export function baseLabel(s,p){
  const part=s.alarm||p.id===s.zone.mcp?'backplate':'base';
  return deviceName(s,p)+' '+String(p.id).padStart(2,'0')+' '+part;
 }
+export function previewBase(s){
+ if(s.mode!=='bases'||s.animation)return null;
+ const list=s.job?.boxes?.list||[];
+ const next=list.find(p=>!p.mounted&&p.id===s.baseFocus)||list.find(p=>!p.mounted);
+ return next?.id??null;
+}
 export function baseControls(s,btn){
  const {list,mountOrder}=s.job.boxes;
- const active=s.animation,first=list.find(p=>!p.mounted);
+ const active=s.animation,id=previewBase(s),first=list.find(p=>p.id===id);
  const current=active?list.find(p=>p.id===active.i):first;
  const nav='<div class="lcsections">'+list.map(p=>{
   const label=(p.mounted?'Fitted ':'Fit ')+baseLabel(s,p);
   return btn('base-'+p.id,'<i>'+(p.mounted?'✓':p.id)+'</i><span>'+deviceName(s,p)+'</span>',
-   'lsub',!!active||p.mounted,'aria-label="'+label+'" title="'+label+'"');
+   'lsub',!!active||p.mounted,'aria-label="'+label+'" title="'+label+'" aria-pressed="'+(p===first)+'"');
  }).join('')+'</div>';
  const title=s.alarm?'Fit the backplates':'Fit the bases';
  const status=mountOrder.length+' / '+list.length+' fitted';
- const f={title:active?'Fitting '+baseLabel(s,current):'Tap a numbered box',
-  detail:active?'Securing it to the box.':'Choose any point or fit the next one in order.'};
+ const f={title:active?'Fitting '+baseLabel(s,current):'Tap a numbered preview',
+  detail:active?'Securing it to the box.':'Fit the devices in any order, or tap Fit next.'};
  const go=btn('base-next',active?'Fitting…':'Fit next →','lgo',!!active||!first);
  const foot=btn('base-back','‹ Change boxes','lsub',!!active||!!mountOrder.length,
   mountOrder.length?'title="Undo fitted bases before changing boxes"':'')+
@@ -174,7 +189,8 @@ export function baseCommand(s,key,stage,animate){
   stage('boxes');
   return;
  }
- const p=list.find(p=>!p.mounted&&(key==='base-next'||key==='base-'+p.id));
+ const next=key==='base-next'?previewBase(s):null;
+ const p=list.find(p=>!p.mounted&&(p.id===next||key==='base-'+p.id));
  if(p?.fixed)animate('base',p.id);
 }
 export function baseFinished(s,id,stage){
@@ -189,6 +205,8 @@ export function boxScene(gl,put,state){
  const choosing=state.mode==='boxes',focus=boxes.list[boxes.index];
  const a=state.animation,drive=a?.kind==='drive';
  const t=drive?a.t*2:0,phase=Math.min(1,t>=1?t-1:t);
+ const u=drive?Math.max(0,1-10*a.t):0;
+ const lift=u*u*(3-2*u),dx=14*lift,dy=-23*lift,dz=52*lift;
  const screw=t>=1?1:0;
  for(const e of boxes.panel.ends){
   const leg=boxes.original[e.i],[x,y]=e.side?leg.to:leg.from;
@@ -199,26 +217,53 @@ export function boxScene(gl,put,state){
   if(!selected&&!p.fixed)continue;
   const {used,ok}=matching(p);
   const turns=p.fixed?[1,1]:selected&&drive?[screw?1:driverProgress(phase),screw?driverProgress(phase):0]:[0,0];
-  addGalv(gl,put,{...p,used:ok?used:undefined,drive:turns});
+  const place=selected&&!p.fixed?
+   (key,x,y,z,k,props)=>put(key,x+dx,y+dy,z+dz,k,{...props,ghost:!drive}):put;
+  addGalv(gl,place,{...p,used:ok?used:undefined,drive:turns});
  }
  if(!choosing)return null;
  const {x,y,type,turn}=focus;
  const turns=[screw?1:driverProgress(phase),screw?driverProgress(phase):0];
  const tip=screwPoints(type,turn,turns)[screw];
- return {x,y,tip:[x+tip[0],y+tip[1],tip[2]],phase};
+ return {x:x+dx,y:y+dy,z:18+dz,tip:[x+dx+tip[0],y+dy+tip[1],dz+tip[2]],phase};
 }
 export function boxOverlay(state,geo){
  const {project,scale,focus}=geo;
  if(!focus)return '';
  if(state.animation?.kind==='drive'){
   const [x,y]=project(focus.tip);
-  return driverFrame(x,y,focus.phase,Math.max(.6,Math.min(1.6,scale*.52)),{centre:project([focus.x,focus.y,18]),scale,time:state.animation.t});
+  return driverFrame(x,y,focus.phase,Math.max(.6,Math.min(1.6,scale*.52)),{centre:project([focus.x,focus.y,focus.z]),scale,time:state.animation.t});
  }
  const b=state.job.boxes,p=b.list[b.index];
- const {required,ok}=matching(p);
- return required.map((d,i)=>{
-  const [u,v]=offset([p.x,p.y],d,71,required[0]===required[1]?i?16:-16:0);
-  const [x,y]=project([u,v,10]);
-  return '<i class="lbpointer'+(ok?' lbready':'')+'" style="left:'+x+'px;top:'+y+'px;transform:translate(-50%,-50%) rotate('+90*d+'deg)" aria-hidden="true">↓</i>';
- }).join('');
+ const {ports,used,required,fitted,ok}=matching(p);
+ const mouth=(d,k)=>project([...offset([p.x,p.y],d,61,k),10]);
+ const overlay=[];
+ // Cap unused hubs only after all required glands are aligned.
+ if(!ok)ports.forEach(({dir:d,offset:k},i)=>{
+  if(used[i])return;
+  const [u,v]=mouth(d,k),[x,y]=vector[d];
+  const spread=Math.sign(k)*Math.max(0,6-Math.abs(k)*scale);
+  const a=u+12*x+(d%2?0:spread),b=v+12*y+(d%2?spread:0);
+  overlay.push('<g transform="translate('+a+' '+b+')">'+
+   '<circle r="5.5" fill="#331f18" stroke="#ff926b" stroke-width="1.5"/><path d="M-2 0h4" stroke="#ffac8e"/></g>');
+ });
+ required.forEach((d,i)=>{
+  const port=fitted[i],colour=port?'#63f1e9':'#ffcf39';
+  const k=port?.offset??(required[0]===required[1]?i?16:-16:0);
+  const [x,y]=mouth(d,k),[u,v]=vector[d];
+  // Use the actual gland positions but keep badges a readable size.
+  // Separate parallel drops on a U box, and avoid the next casting.
+  const gap=Math.max(0,11-Math.abs(k)*scale)*Math.sign(k);
+  const drop=d%2?Math.min(19,Math.max(0,(.62-scale)*125)):0;
+  const dx=x+u*18+(d%2?0:gap),dy=y+v*18+(d%2?gap:0)+drop;
+  const length=d%2&&!drop?Math.max(10,Math.min(39,58*scale-22)):29;
+  const path='M'+x+' '+y+' L'+dx+' '+dy+' l'+u*length+' '+v*length;
+  const arrow='<path transform="rotate('+((d-1)*90)+')" d="M5 0H-5m4-4-4 4 4 4"/>';
+  overlay.push('<g stroke="'+colour+'" stroke-width="2.2">'+
+   '<path d="'+path+'" stroke="#101c26" stroke-width="4.5" opacity=".85"/>'+
+   '<path d="'+path+'" stroke-dasharray="3 5"/>'+
+   '<g transform="translate('+dx+' '+dy+')"><circle r="10" stroke="#142025" fill="#142025"/>'+
+   '<circle r="9" stroke-width="1.6"/>'+(port?'<path d="M-4 0l3 3 5-6"/>':arrow)+'</g></g>');
+ });
+ return '<svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">'+overlay.join('')+'</svg>';
 }

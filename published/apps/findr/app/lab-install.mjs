@@ -104,7 +104,7 @@ export function buildController(s,geometry,mode,update,animate){
  const first=()=>s.job.next();
  function toggleClip(i,p){
   if(!s.mounts.toggle(i,p,s.guides))s.feedback=info('Leave room for the clip','Choose a clear straight section away from other clips.',false);
-  else s.feedback=null;
+  else{s.feedback=null;s.fx?.play('clip')}
   s.selectedRun=i;
  }
  function socket(i,reverse){

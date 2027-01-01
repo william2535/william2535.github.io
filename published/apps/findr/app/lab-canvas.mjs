@@ -48,14 +48,19 @@ export function canvas3D(canvas){
   const centerX=W*.5+dx*d,centerY=H*.5+dy*d;
   const project=([X,Y,Z=0])=>[w*.5+dx+scale*((X-x)*cs+Z*sn),h*.5+dy+scale*((Y-y)*cp+sp*((X-x)*sn-Z*cs))];
   const B=img.data;
-  B.fill(0);depth.fill(-1e6);if(wood)shadow.fill(0);
+  const previews=items.filter(p=>p.ghost);
+  B.fill(0);depth.fill(-1e6);if(wood||previews.length)shadow.fill(0);
   const letters=[];
   const box=wood?mountingBoard(mesh,view):null;
   const texture=wood?woodTexture():null;
   const unit=wood?texture.size/boardSpan:0;
   const back=cs*cp<=0;
-  for(const instance of wood?[...items,box.screws,box.plate]:items){
-   const {key,x:ox=0,y:oy=0,z:oz=0,scale:k=1,angle=0,tilt=0,clip,finish=0}=instance;
+  const solid=previews.length?items.filter(p=>!p.ghost):items;
+  const list=wood?[...solid,box.screws,box.plate]:solid;
+  if(previews.length)list.push(...previews);
+  let first=H,lastRow=-1;
+  for(const instance of list){
+   const {key,x:ox=0,y:oy=0,z:oz=0,scale:k=1,angle=0,tilt=0,clip,finish=0,ghost}=instance;
    const ply=finish===-2;
    if(ply&&!back)cast(depth,shadow,W,H,s,cs,sn,cp,sp,centerX,centerY);
    const {data:v,labels}=parts.get(key);
@@ -89,6 +94,8 @@ export function canvas3D(canvas){
     if(x1>x2||y1>y2)continue;
     const du=cy/det,dv=-by/det;
     const br=v[i+6]*255,bg=v[i+7]*255,bb=v[i+8]*255;
+    const luma=ghost?.25*br+.63*bg+.12*bb:0;
+    if(ghost){first=Math.min(first,y1);lastRow=Math.max(lastRow,y2)}
     const side=ply&&Math.abs(v[i+5])<.99;
     const sheen=side?.81+.32*Math.max(0,v[i+5]*.865-v[i+3]*.31-v[i+4]*.405):1;
     for(let j=y1;j<=y2;j++){
@@ -118,6 +125,9 @@ export function canvas3D(canvas){
        continue;
       }
       const light=t*corners[3]+u*corners[10]+vv*corners[17];
+      // The wood shadow pass is finished (its mask only contains 0 or 1).
+      // Reuse the other 254 levels for the nearest preview surface.
+      if(ghost){shadow[l]=2+Math.min(253,luma*light);continue}
       B[l*4]=br*light;B[l*4+1]=bg*light;B[l*4+2]=bb*light;B[l*4+3]=255;
      }
     }
@@ -126,12 +136,22 @@ export function canvas3D(canvas){
     if(l.x<left||l.x>right||l.y<top||l.y>bottom||l.h*k*s<2)continue;
     const u=l.x*ct-l.z*st,h=oz+k*(l.x*st+l.z*ct);
     const a=X+k*(u*co-l.y*si),b=Y+k*(u*si+l.y*co),z=cs*h-sn*a;
-    letters.push([l,centerX+s*(a*cs+h*sn),centerY+s*(b*cp-z*sp),b*sp+z*cp,k*s,angle,tilt]);
+    letters.push([l,centerX+s*(a*cs+h*sn),centerY+s*(b*cp-z*sp),b*sp+z*cp,k*s,angle,tilt,ghost]);
    }
+  }
+  for(let i=first*W,end=(lastRow+1)*W;i<end;i++){
+   if(shadow[i]<2)continue;
+   const p=i*4,light=(shadow[i]-2)/253,alpha=.76-.1*light;
+   // ImageData is unpremultiplied. Leave blank OLED pixels translucent.
+   const weight=B[p+3]?alpha:1;
+   B[p]=B[p]*(1-weight)+(2+21*light)*weight;
+   B[p+1]=B[p+1]*(1-weight)+(31+209*light)*weight;
+   B[p+2]=B[p+2]*(1-weight)+(64+191*light)*weight;
+   if(!B[p+3])B[p+3]=255*alpha;
   }
   ctx.putImageData(img,0,0);
   ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const [l,X,Y,z,r,angle,tilt] of letters){
+  for(const [l,X,Y,z,r,angle,tilt,ghost] of letters){
    if(X<0||X>=W||Y<0||Y>=H||depth[Math.round(Y)*W+Math.round(X)]>z+1.5)continue;
    if(tilt){
     const ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
@@ -144,10 +164,11 @@ export function canvas3D(canvas){
    }
    ctx.font=(l.bold?'700':'500')+' 48px Arial, sans-serif';
    ctx.fillStyle=l.col;
+   ctx.globalAlpha=ghost?.76:1;
    ctx.scale(l.h/48,l.h/48);
    ctx.fillText(l.str,0,0,Number.isFinite(l.width)?l.width*48/l.h:1e4);
   }
-  ctx.resetTransform();
+  ctx.resetTransform();ctx.globalAlpha=1;
   return {scale,project};
  }
  return {mesh,draw,dispose(){parts.clear();img=depth=shadow=null}};

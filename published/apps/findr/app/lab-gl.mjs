@@ -40,6 +40,7 @@ in vec3 c,n,p,shadow;
 in vec2 local;
 uniform vec4 clipBox;
 uniform bool shadowPass;
+uniform int preview;
 uniform float material;
 uniform sampler2D labels;
 uniform sampler2D board;
@@ -58,11 +59,11 @@ float occlusion(vec3 sc,float bias){
 void main(){
  if(any(lessThan(local,clipBox.xy))||any(greaterThan(local,clipBox.zw)))discard;
  if(clipBox.x>-3999.&&p.z < -1.)discard;
- if(shadowPass){outColour=vec4(1.);return;}
+ if(shadowPass||preview==1){outColour=vec4(1.);return;}
  if(c.z<0.){
   vec4 a=texture(labels,c.xy);
   if(a.a<.055)discard;
-  outColour=a;return;
+  outColour=vec4(a.rgb,preview==2?a.a*.76:a.a);return;
  }
  vec3 N=normalize(n);
  vec3 V=vec3(-cam.y*cam.z,cam.w,cam.x*cam.z);
@@ -86,7 +87,11 @@ void main(){
  vec3 value=c*lum+vec3(.95,.99,1.)*(spec*s*(.058+.12*specFactor)+rim*.115);
  value+=vec3(.01,.022,.037)*fill;
  if(material>0.)value=mix(value,c*1.23,material);
- outColour=vec4(value,1.);
+ if(preview==2){
+  float light=clamp(dot(value,vec3(.25,.63,.12))+.16*rim,0.,1.);
+  vec3 glass=mix(vec3(.008,.12,.25),vec3(.09,.94,1.),light);
+  outColour=vec4(glass,.76-.1*light);
+ }else outColour=vec4(value,1.);
 }`;
 
 export function view3D(canvas){
@@ -101,7 +106,7 @@ export function view3D(canvas){
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);
- const uni=Object.fromEntries('cam clipBox model viewport slide light rot labels depthMap shadowPass material texel board'.split(' ').map(k=>[k,gl.getUniformLocation(program,k)]));
+ const uni=Object.fromEntries('cam clipBox model viewport slide light rot labels depthMap shadowPass material texel board preview'.split(' ').map(k=>[k,gl.getUniformLocation(program,k)]));
  const shadow=gl.createTexture(),fbo=gl.createFramebuffer(),size=1536;
  const bind=t=>gl.bindTexture(gl.TEXTURE_2D,t);
  function texture(t,mode=gl.LINEAR){
@@ -172,35 +177,50 @@ export function view3D(canvas){
   gl.uniform2f(uni.slide,2*dx/w,2*dy/h);
   gl.uniform4f(uni.cam,cs,sn,cp,sp);gl.uniform4f(uni.viewport,x,y,2*scale/w,2*scale/h);
   gl.uniform4f(uni.light,x,y,1/span,1/span);
-  let sceneItems=items;
+  const previews=items.filter(p=>p.ghost);
+  const solid=previews.length?items.filter(p=>!p.ghost):items;
+  let sceneItems=solid;
   if(wood){
    const box=mountingBoard(mesh,cam);
-   sceneItems=[box.plate,box.screws,...items];
+   sceneItems=[box.plate,box.screws,...solid];
   }
-  function scene(shadowPass){
+  function scene(list,shadowPass=false,preview=0){
    gl.uniform1i(uni.shadowPass,shadowPass?1:0);
-   for(const item of shadowPass?items:sceneItems){
+   gl.uniform1i(uni.preview,preview);
+   for(const item of list){
     const {key,x=0,y=0,z=0,scale=1,angle=0,tilt=0,clip=full,finish=0}=item;
     const part=parts.get(key);
     if(!part)throw Error('Unknown part '+key);
     gl.uniform4f(uni.model,x,y,z,scale);gl.uniform4f(uni.rot,Math.cos(angle),Math.sin(angle),Math.cos(tilt),Math.sin(tilt));
     gl.uniform4fv(uni.clipBox,clip);gl.uniform1f(uni.material,finish);
     emit(part);
-    if(!shadowPass&&cs*cp>.07&&part.print){
-     gl.enable(gl.BLEND);bind(part.texture);emit(part.print);gl.disable(gl.BLEND);
+    if(!shadowPass&&preview!==1&&cs*cp>.07&&part.print){
+     if(preview)gl.depthFunc(gl.LEQUAL);else gl.enable(gl.BLEND);
+     bind(part.texture);emit(part.print);
+     if(preview)gl.depthFunc(gl.EQUAL);else gl.disable(gl.BLEND);
     }
    }
   }
-  const lightKey=JSON.stringify([items,x,y,span]);
+  const lightKey=JSON.stringify([solid,x,y,span]);
   if(lightKey!==lastLight){
    gl.activeTexture(gl.TEXTURE1);bind(null);gl.activeTexture(gl.TEXTURE0);bind(dummy);
    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,size,size);
-   gl.clear(gl.DEPTH_BUFFER_BIT);scene(true);
+   gl.clear(gl.DEPTH_BUFFER_BIT);scene(solid,true);
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);lastLight=lightKey;
   }
   gl.activeTexture(gl.TEXTURE1);bind(shadow);gl.activeTexture(gl.TEXTURE0);bind(dummy);
   gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  scene(false);
+  scene(sceneItems);
+  if(previews.length){
+   // Resolve a single front surface for the entire preview assembly.
+   // The wood and any fitted items behind it keep their original colour.
+   gl.colorMask(false,false,false,false);
+   scene(previews,false,1);
+   gl.colorMask(true,true,true,true);
+   gl.depthFunc(gl.EQUAL);gl.depthMask(false);gl.enable(gl.BLEND);
+   scene(previews,false,2);
+   gl.disable(gl.BLEND);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);
+  }
   gl.bindVertexArray(null);
   function project([X,Y,Z=0]){
    X-=x;Y-=y;

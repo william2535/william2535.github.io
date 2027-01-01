@@ -78,7 +78,8 @@ export function boardTasks(stage,camera,draw){
    if(!off&&rw<w*1.4&&rh<h*1.4)html+='<i aria-hidden="true" class="ltaskring '+kind+'" style="'+pos(x,y)+';width:'+rw+'px;height:'+rh+'px"></i>';
    if(kind==='ghost')return;
    spots.set(i,rect);
-   const top=y-rh/2-24,bottom=y+rh/2+24;
+   const room=mode==='boxes'?49:24;
+   const top=y-rh/2-room,bottom=y+rh/2+room;
    let bx=bound(x,48,w-48),by=bound(off?y:top>18?top:bottom,20,h-20);
    if(off){
     const dx=x-w/2,dy=y-h/2;

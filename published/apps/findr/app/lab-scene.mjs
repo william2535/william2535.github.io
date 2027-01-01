@@ -85,7 +85,12 @@ export function makeScene(canvas,kit=cfpKit){
  }
  function render(state){
   const {zone,mode,leg,focus,view,animation,showAll,blink}=state;
-  const {count,mcp}=zone;
+  const {count}=zone;
+  const proposal=state.wood&&mode==='place'?state.preview:null;
+  const devices=proposal?.devices||state.devices;
+  const mcp=proposal?devices.indexOf('mcp')+1:zone.mcp;
+  const ghostAt=i=>!!proposal&&(i?devices[i-1]!==state.devices[i-1]:!proposal.i);
+  const drop=i=>animation?.kind==='mount'&&animation.i===i?1-smooth(animation.t,0,.78):0;
   const preview=mode==='setup',placing=mode==='place',study=mode==='study'||mode==='detail',fitting=mode==='heads',test=mode==='test';
   const open=state.lidOpen??(preview||test?0:1);
   const closed=open<.5;
@@ -101,28 +106,34 @@ export function makeScene(canvas,kit=cfpKit){
   const cap=mode==='eol'&&!full;
   const items=[],loc=new Map(),targets=[],tags=[],loose=[],allPorts=[];
   loose.drag=state.coreDrag;
-  const put=(key,x,y,z=0,scale=1,more={})=>{const item={key,x,y,z,scale,...more};items.push(item);return item};
+  let ghost=false;
+  const put=(key,x,y,z=0,scale=1,more={})=>{const item={key,x,y,z,scale,ghost,...more};items.push(item);return item};
   const galv=full&&fixed?.boxes;
   const bare=galv&&mode==='boxes';
   const raised=galv&&!bare?22:0;
   const detailFocus=galv?boxScene(gl,put,state):null;
   const addBase=(i,x,y)=>{
    const fitting=mode==='bases'&&animation?.kind==='base'&&animation.i===i;
-   if(bare||mode==='bases'&&!galv?.list.find(p=>p.id===i)?.mounted&&!fitting){loc.set(i,{x,y,z:0,scale:1});return}
-   if(placing&&!state.devices[i-1]){loc.set(i,{x,y});return}
+   if(bare){loc.set(i,{x,y,z:0,scale:1});return}
+   if(placing&&!devices[i-1]){loc.set(i,{x,y});return}
+   ghost=ghostAt(i)||mode==='bases'&&!galv.list.find(p=>p.id===i)?.mounted&&!fitting;
    if(i!==mcp&&loop&&!kit.gent)gl.mesh('address'+i,m=>base(m,i));
-   const lift=fitting?1-smooth(animation.t,0,.84):0;
+   const lift=fitting?1-smooth(animation.t,0,.84):drop(i);
    const key=i===mcp?'mcp-base':loop&&!kit.gent?'address'+i:'base';
-   loc.set(i,put(key,x+lift*14,y-lift*32,raised+lift*65,1,{angle:-.21*lift}));
+   loc.set(i,put(key,x+lift*14,y-lift*32,raised+lift*65,1,{angle:fitting?-.21*lift:0}));
+   ghost=false;
   };
   let terminalBox,width,height,cx=0,cy=-4;
   const vertical=canvas.clientHeight>canvas.clientWidth*.96;
   if(full){
    const {x:px,y:py,w,h}=board.devices[0];
-   if(placing&&!state.panel)loc.set(0,{x:px,y:py});
+   if(placing&&!state.panel&&!ghostAt(0))loc.set(0,{x:px,y:py});
    else{
-    loc.set(0,put('panel',px,py,0,.5));
-    placeLid(put,zone.fire?'fire':zone.removed&&blink?'fault':'normal',loc.get(0),w*2,h*2,open);
+    ghost=ghostAt(0);
+    const lift=drop(0);
+    loc.set(0,put('panel',px+lift*14,py-lift*31,lift*62,.5));
+    placeLid(put,zone.fire?'fire':zone.removed&&blink?'fault':'normal',loc.get(0),w*2,h*2,ghost?0:open);
+    ghost=false;
    }
    for(let i=1;i<=count;i++)addBase(i,board.devices[i].x,board.devices[i].y);
    const space=state.wood?1.1:1;
@@ -253,17 +264,18 @@ export function makeScene(canvas,kit=cfpKit){
   if(full&&(preview||test||fitting||placing)){
    for(let i=1;i<=count;i++){
     const {x,y}=loc.get(i),anim=animation?.kind==='head'&&animation.i===i;
-    const off=preview||placing?state.covers.get(i)||0:0;
+    ghost=ghostAt(i)||!!(state.wood&&fitting&&!zone.heads.has(i)&&!anim);
+    const off=!ghost&&(preview||placing)?state.covers.get(i)||0:0;
     if(off>=1)continue;
-    if(preview||placing||zone.heads.has(i)&&zone.removed!==i||anim){
+    if(preview||placing||ghost||zone.heads.has(i)&&zone.removed!==i||anim){
      const t=anim?animation.t:1;
      const lift=clamp(1-t/.7,0,1),turn=clamp(1-(t-.64)/.36,0,1);
-     if(placing&&!state.devices[i-1])continue;
+     if(placing&&!devices[i-1])continue;
      if(i===mcp){
       const keyed=animation?.kind==='key';
       const pressed=animation?.kind==='press';
       const active=zone.operated&&(!keyed||animation.t<.60)&&(!pressed||animation.t>=.38);
-      const front=off?placeLid(put,'mcp-ready',loc.get(i),96,96,off):put(active?'mcp-active':'mcp-ready',x+lift*15,y-lift*18,raised+lift*65,1,{angle:-.08*lift});
+      const front=off?placeLid(put,'mcp-ready',loc.get(i),96,96,off):put(active?'mcp-active':'mcp-ready',x+lift*15,y-lift*18,raised+lift*65+drop(i)*65,1,{angle:-.08*lift});
       placeTrim(put,front,kit,keyed?animation.t:0);
       if(keyed)placeKey(put,loc.get(i),kit,animation.t);
       continue;
@@ -273,10 +285,11 @@ export function makeScene(canvas,kit=cfpKit){
       face.angle-=.53*Math.max(0,1-off*3);
       continue;
      }
-     put(zone.fire===i?'active':'head',x+lift*45,y-lift*18,raised+lift*66,1,{angle:-.53*turn});
+     put(zone.fire===i?'active':'head',x+lift*45,y-lift*18,raised+lift*66+drop(i)*65,1,{angle:-.53*turn});
     }
    }
   }
+  ghost=false;
   const close=state.wood?0:animation?.close||0;
   let yaw=view.yaw,pitch=view.pitch+close*(fitting?.18:0),tool;
   const smoking=animation?.kind==='smoke';
@@ -342,7 +355,7 @@ export function makeScene(canvas,kit=cfpKit){
     const box=board.devices[i];
     const [tx,ty]=project([o.x,o.y+(i?box.h/2+23:-box.h/2-21),0]);
     const title=i?'Base '+i:kit.short;
-    tags.push({i,x,y,tx,ty:smoking?ty+(22-ty)*close:ty,title,r:scale*(i?46:61),w:box.w*scale,h:box.h*scale});
+    tags.push({i,x,y,tx,ghost:ghostAt(i),ty:smoking?ty+(22-ty)*close:ty,title,r:scale*(i?46:61),w:box.w*scale,h:box.h*scale});
    }
   }
   const runs=full&&tagsVisible&&facing?paths.map(path=>path?.map(([x,y])=>project([x,y,4]))):[];
