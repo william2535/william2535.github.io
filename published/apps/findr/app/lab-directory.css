@@ -28,3 +28,10 @@
 .ldir .ldir-search .ldir-filter{flex:1 1 190px}
 .ldir .ldir-search a.ldir-link{color:#ffdc36;padding-block:11px}
 @media(min-width:1100px){.ldir .ldir-grid:has(.ldir-kit){grid-template-columns:repeat(3,1fr)}}
+
+.ldir .ldir-types{display:flex;gap:5px;max-width:520px;padding:4px;margin:16px 0;background:#121920;border:1px solid #303b45;border-radius:14px}
+.ldir .ldir-types a{all:unset;display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:42px;font:700 14px system-ui;color:#e0e7ee;border-radius:10px;cursor:pointer;touch-action:manipulation}
+.ldir .ldir-types span{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
+.ldir .ldir-types a[aria-current]{background:#ffdc36;color:#101318}
+.ldir .ldir-types a:focus-visible{outline:2px solid #fff;outline-offset:1px}
+@media(max-width:400px){.ldir .ldir-types a{font-size:13px;gap:4px}.ldir .ldir-types a:last-child{flex:1.25}}

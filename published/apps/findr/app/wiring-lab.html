@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Wiring Lab · FINDR</title>
-  <meta name="description" content="Choose a panel and practise wiring detector bases, fitting heads and testing a simulated circuit.">
+  <meta name="description" content="Choose a fire or intruder panel and practise wiring and testing detectors and keypads.">
   <meta name="theme-color" content="#080b0f">
   <link rel="stylesheet" href="./lab-ui.css">
-  <link rel="stylesheet" href="./lab-directory.css">
+  <link rel="stylesheet" href="./lab-directory.css?findr_release=wiring-picker">
   <style>
     body { margin:0; background:#080b0f; color:#ffffff; font:16px system-ui,sans-serif }
     .wirelab { box-sizing:border-box }
@@ -16,11 +16,11 @@
   </style>
 </head>
 <body>
-  <main><p>Opening Wiring Lab… <a href="./#wiring-lab">Open in FINDR</a></p></main>
+  <main><p>Opening Wiring Lab… <a href="./#wiring-lab/panels">Open in FINDR</a></p></main>
   <script type="module">
-    import {enterFamily} from './lab-directory.mjs';
+    import {enterFamily} from './lab-directory.mjs?findr_release=wiring-picker';
     const root=document.querySelector('main');
-    const dispose=enterFamily(root);
+    const dispose=enterFamily(root,'panels');
     function navigate(){
       if(location.hash){
         dispose();

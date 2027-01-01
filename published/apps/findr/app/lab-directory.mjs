@@ -28,14 +28,23 @@ function drawings(root,entries){
  }
  input.oninput=show;show();return ()=>{input.oninput=null};
 }
-function picker(root){
- root.innerHTML=shell('Choose a panel','Open a circuit, try a wiring drawing or practise a check on the panel controls.',`
+function picker(root,filter){
+ const kinds=[['','All',''],['fire','Fire','fire'],['intruder','Intruder','security']];
+ const active=kinds.find(([id])=>id===filter)||kinds[0];
+ const typeMatches=type=>f=>!type||f.type===type;
+ const tabs=kinds.map(k=>{
+  const [id,title,type]=k;
+  const count=families.filter(typeMatches(type)).length;
+  return '<a href="'+home+(id?'/'+id:'')+'"'+(k===active?' aria-current="page"':'')+'>'+title+' <span>'+count+'</span></a>';
+ }).join('');
+ root.innerHTML=shell('Choose a panel','Practise wiring, test a circuit or explore a panel’s controls.',`
+ <nav class="ldir-types" aria-label="Panel type">${tabs}</nav>
  <div class="ldir-search"><label class="ldir-filter">Search models<input type="search" placeholder="Panel or brand" /></label>${link("#wiring-lab/maps","Browse 3D maps")}</div>
  <div class="ldir-results"></div>`);
  const input=root.querySelector('.ldir-filter input');
  function show(){
   const q=input.value.trim().toLowerCase();
-  const list=families.filter(f=>[f.id,f.name,caption(f),securityKits[f.id]?'Intruder PIR DT keypad dual technology '+securityKits[f.id].name:'',f.kit||'',f.kit==='series65'?'Apollo Series 65':f.kit==='xp95'?'Apollo':f.kit==='s4'?'S-Quad S4-715':''].join(' ').toLowerCase().includes(q));
+  const list=families.filter(typeMatches(active[2])).filter(f=>[f.id,f.name,f.type,caption(f),securityKits[f.id]?'Intruder PIR DT keypad dual technology '+securityKits[f.id].name:'',f.kit||'',f.kit==='series65'?'Apollo Series 65':f.kit==='xp95'?'Apollo':f.kit==='s4'?'S-Quad S4-715':''].join(' ').toLowerCase().includes(q));
   root.querySelector('.ldir-results').innerHTML=['circuit','security','fire'].map(type=>{
    const rank=f=>f.kit?0:Object.keys(f.pages).length?1:f.accessories?2:3;
    const subset=list.filter(f=>type==='circuit'?f.kit:!f.kit&&f.type===type).sort((a,b)=>rank(a)-rank(b));
@@ -73,8 +82,8 @@ function panelPage(root,f,variant,entries){
 }
 export function enterFamily(root,id,variant,entries){
  if(id==='maps')return drawings(root,entries);
- if(id==='panels'||(id&&!byId(id)))return picker(root);
- const f=byId(id||'c-tec-cfp-standard');
+ const f=byId(id);
+ if(!f)return picker(root,id==='panels'?variant:undefined);
  if(securityKits[f.id]&&variant!=='drawings')return mountIntruder(root,securityKits[f.id],f);
  const xfp=f.id==='xfp';
  const ref=variant?.endsWith('-drawings');
