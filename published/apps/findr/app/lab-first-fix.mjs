@@ -1,5 +1,5 @@
-// Board coordinates use the same units as the trainer meshes. The cabinet
-// meshes are mounted at half scale, the call point and bases at full scale.
+// Keep the legacy first-fix mounting dimensions separate from Quick Wire.
+// The guided timber exercise uses these half-size gland positions.
 const margin=48, inset=12, lead=24,minRun=18;
 const same=([x,y],[u,v])=>x===u&&y===v;
 const distance=([x,y],[u,v])=>Math.abs(x-u)+Math.abs(y-v);
@@ -16,17 +16,19 @@ export function layout(kit,count,vertical,mcp=0,diagram=false){
  const panelHeight=kit.activeEol?156:118;
  const size=kit.gent?118:100;
  const pitch=size+(diagram?48:80),rack=size+pitch*(count-1);
- // On black there is no timber edge, gland spacing or room needed for
- // clips. Frame the cabinet and device row as one compact drawing.
- const span=Math.max(rack,320);
- const ratio=diagram?Math.min(span*.83/panelWidth,span*.56/panelHeight):1;
+ // In Quick Wire the cabinet, its terminals and emulator share one scale.
+ // Keep it at least three detector widths across, even for a single head.
+ // Adding a device changes the framing, never the size of the cabinet.
+ const ratio=diagram?Math.max(1.85,3*size/panelWidth):1;
  const w=panelWidth*ratio,h=panelHeight*ratio;
  // Run the landscape loop return above the row, leaving the captions below
  // each device unobstructed. In portrait the two feeds share a clear lane
  // between the panel and the heads, each on its own side of the centreline.
  const extra=kit.loop&&!vertical?80:0;
- const pad=diagram?36:margin;
- const width=diagram?span+24:2*margin+(vertical?Math.max(w,rack):w+96+rack);
+ const pad=diagram&&!vertical?36:margin;
+ // Reserve space alongside the mounted controls for the magnifier.
+ const width=diagram&&vertical?Math.max(w+120,rack+24):
+  2*pad+(vertical?Math.max(w,rack):w+96+rack);
  const height=2*pad+h+(vertical?size+(diagram?68:144):extra);
  const cabinet={x:vertical?0:pad+(w-width)/2,y:vertical?pad+(h-height)/2:extra/2,w,h,scale:ratio*.5};
  const devices=[cabinet],legs=[];

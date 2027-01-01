@@ -135,9 +135,9 @@ export function mount(b,o,grid=false){
   const a=ports.get(r.a),z=ports.get(r.b);
   if(!a||!z)return null;
   const plan=obstacles(next),route=freeRoute(plan,a,grid);
-  // Keep a corner on the gland's axis when a fitting is moved. Panel
-  // entries can be half a grid step from the nearest timber mark.
-  const bends=r.path.slice(1,-1).map(p=>p.slice());
+  // A run may predate switching on the grid. Resnap its old bends on
+  // this move, leaving the two gland approaches on their exact axes.
+  const bends=r.path.slice(1,-1).map(p=>grid?p.map(v=>Math.round(v/gridStep)*gridStep||0):p.slice());
   if(grid&&bends.length){
    bends[0][a.dir%2]=a.dir%2?a.y:a.x;
    bends.at(-1)[z.dir%2]=z.dir%2?z.y:z.x;
@@ -178,7 +178,7 @@ export function liftDevice(b,id){
  const part=findItem(b,id);
  if(!part||part.type==='panel'||part.type==='box')return null;
  const box={...part,type:'box',w:70,h:70,open:false};
- delete box.eol;delete box.head;
+ delete box.eol;delete box.head;delete box.sensor;
  const runs=b.runs.map(r=>{
   if(!touches(r,id))return r;
   const side=r.a.startsWith(id+':')?'0:':'1:';

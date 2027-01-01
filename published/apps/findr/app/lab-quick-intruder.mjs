@@ -44,9 +44,8 @@ export function quickIntruder(wrap,kit,z,key,begin){
   :host(.pcinline) .practice-keypad{max-width:none!important;box-shadow:none}
   :host(.pcinline) .practice-keypad.practice-device-galaxy{width:288px;transform:scaleX(1.25)}
   :host(.pcinline) :is(.lab-keypad-guide,.lab-keypad-note,.lab-keypad-edit){display:none!important}
-  :host(.pcinline) .practice-keypad .practice-key[data-walk-start]{outline:4px solid #ffda25;outline-offset:1px;box-shadow:0 0 10px #634400}
-  :host(.pcinline) .practice-lcd:has(.qi-display) .practice-lcd-lines:not(.qi-display),
-  :host(:not(.pcinline)) .practice-lcd .qi-display{display:none}
+  .practice-keypad .practice-key[data-walk-start]{outline:3px solid #ffda25;outline-offset:1px;box-shadow:0 0 10px #634400}
+  .practice-lcd:has(.qi-display) .practice-lcd-lines:not(.qi-display){display:none}
  `;
  shadow.append(style);
  function decorate(){
@@ -68,11 +67,15 @@ export function quickIntruder(wrap,kit,z,key,begin){
   if(ready)shadow.querySelector('[data-key=enter]')?.setAttribute('data-walk-start','');
  }
  function shortcut(event){
-  if(!host.classList.contains('pcinline')||z.stage!=='ready')return;
+  if(z.stage!=='ready'||event.altKey||event.ctrlKey||event.metaKey)return;
   const target=event.composedPath()[0];
   if(event.type==='click'?!target.closest('[data-walk-start]'):
-     event.key!=='Enter'||event.repeat||target.matches('button, input')||!shadow.querySelector('[data-walk-start]'))return;
-  event.preventDefault();event.stopPropagation();begin();
+     event.key!=='Enter'||event.repeat||target.closest('button, input, summary, a')||!shadow.querySelector('[data-walk-start]'))return;
+  event.preventDefault();event.stopPropagation();
+  // The magnifier moves this very keypad into the dialog. Return to the
+  // detectors for the walk without replacing the live keypad session.
+  host.closest('dialog[open]')?.close();
+  begin();
  }
  host.addEventListener('click',shortcut,true);
  host.addEventListener('keydown',shortcut,true);

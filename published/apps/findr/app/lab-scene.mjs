@@ -38,8 +38,7 @@ export function makeScene(canvas,kit=cfpKit){
  const callPins=mcpPinsFor(kit);
  const terminals=loop?kit.pins:cfpPins;
  const bank=blockView||{scale:2.72,x:68,y:66,z:-54,clip:[-84.2,-83.3,-51.8,-48.9]};
- // Leave a gap between adjacent screw outlines. The fire cabinet is
- // mounted at half scale, so using the detector radius merged the rings.
+ // Size screw outlines by terminal pitch to keep adjacent rings separate.
  const pinX=Object.values(terminals).map(([x])=>x).sort((a,b)=>a-b);
  const radius=.41*Math.min(...pinX.slice(1).map((x,i)=>x-pinX[i]));
  function wirePoint(p,locations,full=false){
@@ -103,9 +102,16 @@ export function makeScene(canvas,kit=cfpKit){
   const example=preview||study;
   const fixed=state.wood&&state.job;
   const draw=mode==='fix';
-  const diagram=!state.wood&&(mode==='progress'||mode==='terminate'||test||fitting||state.quick&&mode==='study');
+  // Share one layout from kit selection through the live exercise. A short
+  // landscape viewport has more room beside the cabinet than below it.
+  const diagram=!state.wood&&full;
   const verticalLayout=state.wood?!state.landscape:diagram||canvas.clientHeight>canvas.clientWidth*.68;
-  const board=fixed?.board||layout(kit,count,verticalLayout,mcp,diagram);
+  let board=fixed?.board||layout(kit,count,verticalLayout,mcp,diagram);
+  if(diagram&&canvas.clientWidth>canvas.clientHeight){
+   const across=layout(kit,count,false,mcp,true);
+   const fit=b=>Math.min(canvas.clientWidth/b.width,canvas.clientHeight/b.height);
+   if(fit(across)>fit(board))board=across;
+  }
   const paths=example||!fixed?board.legs.map(l=>l.path):fixed?.paths||[];
   const section=['wire','detail'].includes(mode)&&state.wood?leg:state.selectedRun;
   const tagsVisible=state.inspection!=='panel';
@@ -145,7 +151,7 @@ export function makeScene(canvas,kit=cfpKit){
    for(let i=1;i<=count;i++)addBase(i,board.devices[i].x,board.devices[i].y);
    const space=state.wood?1.1:1;
    const sheet=state.wood?rectBoard(board,state):board;
-   width=sheet.width*space;height=sheet.height*space;cy=-5;
+   width=sheet.width*space;height=sheet.height*space;cy=diagram?0:-5;
    if(!state.wood&&state.inspection==='panel'){
     width=w*1.12;height=h*1.13;cx=px;cy=py;
    }else if(!state.wood&&fitting&&animation?.kind==='head'&&animation.close){
@@ -368,7 +374,19 @@ export function makeScene(canvas,kit=cfpKit){
     if(smoking&&animation.i!==i||['key','press'].includes(animation?.kind))continue;
     const [x,y]=project([o.x,o.y,i?raised+(i===mcp?26:20):12]);
     const box=board.devices[i];
-    const [tx,ty]=project([o.x,o.y+(i?box.h/2+23:-box.h/2-21),0]);
+    let [tx,ty]=project([o.x,o.y+(i?box.h/2+23:-box.h/2-21),0]);
+    // Labels have a fixed screen size. On short screens alternate them
+    // above/below the row and leave the padlock clear of the panel name.
+    if(diagram&&!animation&&view.zoom<=1&&!view.dx&&!view.dy&&Math.abs(yaw)<.1&&Math.abs(pitch)<.36){
+     const room=canvas.clientWidth>760?40:34;
+     const spacing=count>1?scale*(board.devices[2].x-board.devices[1].x):Infinity;
+     if(i){
+      const above=i%2===0&&spacing<2*room;
+      tx=clamp(tx,room,canvas.clientWidth-room);
+      ty=y+(above?-1:1)*(box.h*scale/2+Math.max(16,23*scale));
+     }else if(ty<46)tx=Math.max(tx,Math.min(105,canvas.clientWidth/2));
+     ty=clamp(ty,14,canvas.clientHeight-14);
+    }
     const title=i?'Base '+i:kit.short;
     tags.push({i,x,y,tx,ghost:ghostAt(i),ty:smoking?ty+(22-ty)*close:ty,title,r:scale*(i?46:61),w:box.w*scale,h:box.h*scale});
    }

@@ -6,7 +6,7 @@ import {checkPower} from './lab-free-power.mjs';
 import {checkNetwork} from './lab-free-network.mjs';
 
 export const bare=o=>o?.type==='smoke'&&o.head===false;
-export const partName=o=>o.type==='sounder'?'Sounder':bare(o)?'Base':o.sensor==='heat'?'Heat':names[o.type];
+export const partName=o=>o.type==='sounder'?'Sounder':bare(o)?'Base':o.type==='smoke'&&o.sensor==='heat'?'Heat':names[o.type];
 export const sounderIcon='<svg class="pfbase" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#cf2029" stroke="#fa6251"/><circle cx="24" cy="24" r="17" fill="#59151e"/><g fill="none" stroke="#ff5147" stroke-width="1.6"><path d="M7 24h34M24 7v34M12 12l24 24M12 36l24-24"/><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="7"/></g><circle cx="24" cy="24" r="4" fill="#dc2931"/></svg>';
 export const baseIcon='<svg class="pfbase" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#dddeda" stroke="#848c91"/><circle cx="24" cy="24" r="17" fill="#8b9295" stroke="#fcfdfc" stroke-width="3"/><circle cx="24" cy="24" r="9" fill="#656c6f" stroke="#c2c8ca"/><path d="M12 26h9m6-4h9" stroke="#eff0ef" stroke-width="4" stroke-linecap="round"/>'+[32,137,226,314].map(a=>'<g transform="rotate('+a+' 24 24)"><rect x="17" y="3" width="14" height="7" rx="2" fill="#aaaeb0" stroke="#616872"/><path d="M19 6.5h4m-2-2v4m4-2h4m-2-2v4" stroke="#262b2e" stroke-width="1.7"/></g>').join('')+'</svg>';
 export function inspect(board,kit,alarm,pins){

@@ -245,12 +245,16 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
  function toggleLock(lab){
   clear();
   const view=camera();
-  view.panOnly=!view.focusLock&&!view.panOnly;
-  if(lab){
-   if(view.panOnly)manualLocks.add(lab);
-   else manualLocks.delete(lab);
+  // Focus is temporary. Releasing it with the padlock must restore the
+  // same one-finger gesture as releasing it by zooming out.
+  if(view.focusLock)view.focusLock=null;
+  else{
+   view.panOnly=!view.panOnly;
+   if(lab){
+    if(view.panOnly)manualLocks.add(lab);
+    else manualLocks.delete(lab);
+   }
   }
-  view.focusLock=null;
   draw();
  }
  return {zoomBy,clear,toggleLock,dispose(){

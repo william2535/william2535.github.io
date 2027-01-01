@@ -218,9 +218,12 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   state.lidOpen=value;
   wrap.dataset.lid=value===Number(lid.open)?lid.open?'open':'closed':lid.open?'opening':'closing';
   coverLabel();
-  if(geo&&state.mode==='heads'&&!state.wood&&(value===0||value===1))update();
+  if(geo&&['heads','test'].includes(state.mode)&&!state.wood&&(value===0||value===1))update();
   else if(geo)paint();
  });
+ // The lid's target changes immediately, even on the first frame where
+ // the opening distance can still be zero. Wait for the final closing frame.
+ const needsLid=()=>!state.wood&&(lid.open||state.lidOpen>0);
  wrap.dataset.lid='closed';
  function mode(key,leg=state.leg){
   state.fullBoard=null;
@@ -294,7 +297,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    return `<button type="button" class="lpin ${selected||hinted?'lhot':''}" data-port="${id}" aria-label="${pointName(p,kit,z.mcp)}${p[0]!==z.mcp&&p[1].endsWith('2')&&!(loop&&!kit.gent&&p[1]==='com2')?' · second screw':''}" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;--lc:${tint||'transparent'}"></button>`;
   }).join('')+geo.tags.map(({i,x,y,tx,ty,r,w,h,ghost})=>{
    const call=i&&i===z.mcp,placing=m==='place',head=i&&z.heads.has(i)&&z.removed!==i;
-   const eligible=placing||m==='setup'||i&&((m==='heads'&&!head)||(m==='test'&&!state.animation&&(!z.removed||i===z.removed)&&!z.fire&&(!call||state.action==='smoke')));
+   const eligible=placing||m==='setup'||i&&((m==='heads'&&!head)||(m==='test'&&!needsLid()&&!state.animation&&(!z.removed||i===z.removed)&&!z.fire&&(!call||state.action==='smoke')));
    const empty=placing&&(i?!state.devices[i-1]:!state.panel),selected=(placing||m==='setup')&&i===state.selected;
    const tag=ghost?(i?(state.preview.devices[i-1]==='mcp'?'MCP ':'SD ')+num(i)+(w>=45?' · Preview':''):kit.short+' · Preview'):!i?kit.short+(loop?' · L1':' · Z1'):empty?'Point '+i:call?'MCP '+num(i):'SD '+num(i);
    const checked=i&&((m==='test'&&z.tested.has(i))||(m==='heads'&&head));
@@ -311,8 +314,9 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  function feedback(){
   const {zone:z,mode:m,leg,focus,hints:guided,showAll}=state;
   if(showAll)return info('Your circuit so far',z.linked+' of '+z.links.length*2+' leads connected. Return to the close-up to carry on.');
+  if(m==='test'&&needsLid())return info('Test paused','Refit the panel lid to continue.');
   if(m==='heads'&&!state.wood&&z.heads.size===z.count)
-   return state.lidOpen?info('Refit the panel lid','Close the cabinet before starting the test.'):
+   return needsLid()?info('Refit the panel lid','Close the cabinet before starting the test.'):
     info('Panel closed','Start the test and use the controls on the panel.',true);
   if(state.feedback){
    // Keep corrective prompts available through Hints. Still identify the
@@ -429,10 +433,12 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    <div class="lpath">${study?'':steps.map(([,label],j)=>`<span class="${j===step?'lcurrent':j<step?'ldone':''}"><i>${j<step?icon('tick'):j+1}</i>${label}</span>`).join('')}</div>`;
   const f=work?install.f:feedback(),colourKeys=study||wire;
   const caption=setup||placing?kit.title:work?(install.caption||'CABLE SECTIONS'):test?'PANEL RESPONSE':cap?'COMPONENT':heads?'DETECTORS':'WIRE INDEX';
-  const go=setup?next(state.wood?'Place devices':'Start wiring'):placing?confirmPlacement(btn,pending,next(state.wood?'First fix':'Start wiring',!state.panel||placed!==n||!!pending)):work?install.go:study?next('Back to circuit'):wire?next(z.links.every((_,i)=>z.done(i))?loop?'Fit devices':'End of line':'Next section',!z.done(leg)):cap?next('Fit heads',!z.eol):heads?next(!state.wood&&z.heads.size===n&&state.lidOpen?'Refit panel lid':loop?'Test loop':'Test zone',z.heads.size!==n||!state.wood&&state.lidOpen>0&&!lid.open):
+  const paused=test&&needsLid();
+  const go=setup?next(state.wood?'Place devices':'Start wiring'):placing?confirmPlacement(btn,pending,next(state.wood?'First fix':'Start wiring',!state.panel||placed!==n||!!pending)):work?install.go:study?next('Back to circuit'):wire?next(z.links.every((_,i)=>z.done(i))?loop?'Fit devices':'End of line':'Next section',!z.done(leg)):cap?next('Fit heads',!z.eol):heads?next(needsLid()&&z.heads.size===n?'Refit panel lid':loop?'Test loop':'Test zone',z.heads.size!==n||needsLid()&&!lid.open):
+   paused?btn('refit-lid',lid.open?'Refit panel lid':'Refitting…','lgo',!lid.open):
    applying?btn('cancel-test','Cancel test','lsub'):z.operated?btn('reset',state.animation?.kind==='key'?'Restoring call point…':'Reset panel','lgo',true):z.fire?btn('reset',z.fire===z.mcp?'Reset panel':'Reset simulation','lgo'):z.removed?btn('refit','Refit head','lgo'):btn('remove',state.action==='remove'?'Smoke test':'Remove a head','lgo');
   const tray=$('.lftray');
-  const choosingKey=test&&z.operated&&!state.animation;
+  const choosingKey=test&&!paused&&z.operated&&!state.animation;
   // Restore the pictured reset keys if the learner operated a call point
   // with the controls folded away in the full-screen view.
   if(choosingKey&&wrap.matches('.lbfull:not(.lbmenus)'))wrap.querySelector('[data-surface=controls]')?.click();
@@ -553,7 +559,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    if(state.feedback.ok)animate('head',i);
    return;
   }
-  if(m!=='test')return;
+  if(m!=='test'||needsLid())return;
   const action=z.removed?'refit':state.action;
   if(action==='smoke'){
    if(z.fire||!z.heads.has(i))return;
@@ -587,7 +593,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   }
   else if(m==='eol'&&z.eol)mode('heads');
   else if(m==='heads'&&z.heads.size===z.count){
-   if(!state.wood&&state.lidOpen){lid.set(false,true);return}
+   if(needsLid()){if(lid.open)lid.set(false,true);return}
    mode('test');
   }
  }
@@ -650,7 +656,9 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(m==='terminate'&&state.wood&&k==='next'&&z.links.every((_,i)=>z.done(i))){
    mode(loop?'heads':'eol',z.count);update();return;
   }
-  if(k==='lid'){toggleCover();if(m==='heads')update();return}
+  if(k==='lid'){toggleCover();if(m==='heads'||m==='test')update();return}
+  if(k==='refit-lid'){if(lid.open)lid.set(false,true);return update()}
+  if(m==='test'&&needsLid()&&(k.startsWith('key-')||['reset','remove','refit'].includes(k)))return;
   if(k.startsWith('key-')&&z.operated){
    if(e.detail&&pressedKey!==el)return;
    pressedKey=null;
