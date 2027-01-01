@@ -31,10 +31,10 @@ export function confirmPlacement(btn,preview,proceed){
 // a slow device. Reduced motion has a single contact at completion.
 export function placementSound(fx,kind){
  const at={mount:.74,base:.81,head:.88}[kind];
- if(kind==='drive')fx.cancel();
+ if(kind==='drive'||kind==='strip')fx.cancel();
  let pending=at!==undefined;
  return t=>{
-  if(kind==='drive')fx.frame('drive',t);
+  if(kind==='drive'||kind==='strip')fx.frame(kind,t);
   if(pending&&t>=at){
    pending=false;fx.play(kind==='mount'?'place':kind);
   }

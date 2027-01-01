@@ -43,7 +43,7 @@ export function inspectCabinet(root,model){
   draw();
  };
  const gestures=boardGestures(canvas,{
-  camera:()=>cam,enabled:()=>!!scale,draw,minZoom:()=>.48,maxZoom:3.6,
+  camera:()=>cam,enabled:()=>!!scale,draw,minZoom:()=>.48,maxZoom:14,
   wheel:()=>root.classList.contains('lbfull')
  });
  root.addEventListener('boardchange',draw);

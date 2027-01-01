@@ -43,7 +43,7 @@ export function routeControls(s,btn){
   f=info(mounts.done?'Every run has a clip':'Tap the cable to fit a clip',
    'Tap a fitted clip to remove it. '+(s.guides?'The + marks suggest even spacing for practice.':'Add at least one per run in this exercise.'),mounts.done||null);
   go=next('Prepare cable ends',!mounts.done);
-  foot=undo(!mounts.canUndo)+btn('guides',s.guides?'✓ Guides':'Guides','lsub',false,'aria-pressed="'+s.guides+'"')+btn('routes','Routes','lsub');
+  foot=undo(!mounts.canUndo)+btn('guides',s.guides?'✓ Hints':'Hints','lsub',false,'aria-pressed="'+s.guides+'"')+btn('routes','Routes','lsub');
  }else if(m==='strip'){
   title='Strip the ends';status=job.prepared+' / '+count+' runs';
   f=active?info('Stripping section '+(k+1),s.alarm?'Removing the white sheath and exposing the '+s.cores(k)+' coloured cores.':'Removing the sheath and preparing the brown and blue cores.'):
@@ -135,7 +135,7 @@ export function buildController(s,geometry,mode,update,animate){
  function startInstall(){
   s.job=firstFix(s.kit,s.zone,!s.landscape);
   sizeBoard(s.job,s);
-  s.mounts=null;s.guides=true;
+  s.mounts=null;s.guides=!!s.hints;
   stage(beginBoxes(s.job)?'boxes':'fix');
  }
  function stage(key){
@@ -163,7 +163,7 @@ export function buildController(s,geometry,mode,update,animate){
   if(key==='edit-layout'){mode('place',0);return}
   if(key==='routes'){stage('fix');return}
   if(key==='back-clips'){stage('clips');return}
-  if(key==='guides'){s.guides=!s.guides;return}
+  if(key==='guides'){s.hints=s.guides=!s.guides;return}
   if(key==='cancel-route'){job.cancel();s.cursor=null;return}
   if(key==='unroute'){job.remove(k);s.mounts?.invalidate(k);return}
   if(key==='undo'){
@@ -204,6 +204,7 @@ export function buildController(s,geometry,mode,update,animate){
  function point(x,y){const g=geometry();return g.facing?unproject(x,y,g.project,4):null}
  function hit(action,x,y){
   const g=geometry(),{mode:m,job}=s;
+  if(action==='show-hints'){s.guides=s.hints=!s.hints;update();return}
   if(action?.startsWith('focus-'))return g.zoomTask?.(+action.slice(6));
   if(m==='boxes'||!g.facing||s.inspection==='panel')return;
   const [type,index,side]=action?.split('-')||[],i=Number(index);
@@ -230,7 +231,7 @@ export function buildController(s,geometry,mode,update,animate){
  // Only commit a cable on a single-pointer release. Starting a pinch
  // removes a provisional socket but keeps any bends already chosen by tap.
  function dragCable(g,x,y,samples){
-  if(g.action?.startsWith('focus-')||s.mode!=='fix'||!geometry().facing||(!s.job.draft&&!g.action?.startsWith('socket')))return false;
+  if(g.action==='show-hints'||g.action?.startsWith('focus-')||s.mode!=='fix'||!geometry().facing||(!s.job.draft&&!g.action?.startsWith('socket')))return false;
   if(!s.job.draft){
    // Redraw the board only while the pointer is captured. Rebuilding the
    // controls here can resize the canvas and move the sockets mid-stroke.

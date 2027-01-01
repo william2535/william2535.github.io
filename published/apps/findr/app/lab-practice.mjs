@@ -1,0 +1,483 @@
+import {boardControls} from './lab-surface.mjs';
+import {boardGestures,boardZoom} from './lab-gestures.mjs';
+import {boardTasks} from './lab-task.mjs';
+import {boardSound} from './lab-sound.mjs';
+import {placementSound} from './lab-preview.mjs';
+import {unproject,nearRun,halfway} from './lab-plan.mjs';
+import {freeScene} from './lab-free-scene.mjs';
+import {freeRoute} from './lab-free-route.mjs';
+import {boxNames,names,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant,snapped,
+ mount,addRun,removeItem,toggleClip,connect,changeRun,obstacles} from './lab-free-board.mjs';
+
+const icons={
+ modes:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ fit:'M12 3v6m0 6v6M3 12h6m6 0h6 M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0',
+ cable:'M4 5h8q4 0 4 4t-4 4H9a3 3 0 0 0 0 6h11M3 3v4m18 10v4',
+ clip:'M4 17v-6a8 8 0 1 1 16 0v6M1 17h6m10 0h6M9 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ wire:'M4 20v-7q0-5 4-5V3M12 20V8M16 20v-6l4-4V4M9 8h6',
+ orbit:'M2 12Q7 4 12 4t10 8q-5 8-10 8T2 12M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ delete:'M3 6h18m-13 0V3h8v3M5 6l1 15h12l1-15M10 10v7m4-7v7',close:'M5 5l14 14M5 19 19 5',
+ zoom:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6m-14-11h6m-3-3v6',
+ reset:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',minus:'M4 12h16',plus:'M12 4v16M4 12h16',
+ undo:'M9 5 3 11l6 6M3 11h12a6 6 0 0 1 6 6v1',redo:'M15 5l6 6-6 6m6-6H9a6 6 0 0 0-6 6v1',
+ turn:'M17 3v6h6M21 9a9 9 0 1 0 0 7',cancel:'M5 5l14 14M5 19 19 5',
+ docs:'M12 6v15M2 4c4-2 7-1 10 2 3-3 6-4 10-2v15c-4-2-7-1-10 2 3-3 6-4 10-2v-15'
+};
+const icon=id=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'"/></svg>';
+const btn=(id,html,title='',cls='',disabled=false)=>'<button type="button" data-free="'+id+'" class="lsub '+cls+'"'+
+ (title?' title="'+title+'" aria-label="'+title+'"':'')+(disabled?' disabled':'')+'>'+html+'</button>';
+const key=(id,title)=>btn(id,icon(id),title,'pfkey');
+const pos=(u,v)=>'left:'+u+'px;top:'+v+'px';
+const pct=x=>Math.round(x*100)+'%';
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const centre=()=>({zoom:1,dx:0,dy:0,pitch:0,yaw:0});
+const pinSize=(scale,alarm)=>clamp(scale*(alarm?3.2:4.3),4,20);
+function closest(list,x,y,max){
+ let best;
+ for(const p of list){const d=Math.hypot(x-p.u,y-p.v);if(d<max){best=p;max=d}}
+ return best;
+}
+
+export function practiceBoard(owner,kit,alarm,leave){
+ const id=kit.id||(kit.activeEol?'kentec-sigma-cp':'c-tec-cfp-standard');
+ const storage='findr.wiring.sandbox.v1.'+id;
+ const title=alarm?kit.name:kit.title;
+ const elements=alarm?['panel','box','pir','dt','keypad']:['panel','box','smoke','mcp'];
+ const art={panel:kit.xfp?'xfp':id,smoke:kit.sen?'sen':kit.gent?'s4':kit.loop?'xp95':'series65',
+  mcp:kit.gent?'mcp-gent':kit.loop?'mcp-apollo':'mcp-zone',keypad:'pad-'+id,pir:'pir',dt:'dt'};
+ const wrap=document.createElement('section');
+ wrap.className='wirelab pfboard';
+ wrap.setAttribute('aria-label','Practice board');
+ wrap.innerHTML=`<header class="lhead"><a href="#home">FINDR</a><b>Practice board</b><span class="lspacer"></span>
+ ${key('docs','Board options')}${key('close','Lab modes')}</header>
+ <div class="pfbody"><div class="pfsheet">
+ <nav class="pftop"><a href="#wiring-lab/panels">${icon('modes')}<span></span></a>
+ <select aria-label="Board orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+ ${btn('smaller',icon('minus'),'Smaller board','pfkey')}<output aria-label="Board size"></output>
+ ${btn('bigger',icon('plus'),'Bigger board','pfkey')}</nav>
+ <div class="lstage"><canvas data-board="wood" aria-label="Free practice board"></canvas><div class="ltargets"></div>
+ <div class="pfmessage" role="status" hidden></div>
+ <div class="lcamera pfleft">${key('undo','Undo')}${key('redo','Redo')}</div>
+ <div class="lcamera">${key('zoom','Zoom to selection')}${key('minus','Zoom out')}${key('plus','Zoom in')}${key('reset','Fit whole board')}</div>
+ </div></div>
+ <aside class="pfdesk"><nav class="pftools">${Object.entries({fit:'Place',cable:'Cable',clip:'Clips',wire:'Wire',orbit:'View'}).map(([k,t])=>btn(k,icon(k)+t)).join('')}</nav>
+ <div class="pftray"></div><div class="pfline"></div>
+ <div class="pffoot"><span class="pfstats"></span>${btn('hints','Hints')}${btn('example','Worked example')}</div></aside></div>
+ <dialog class="lref"><header><b>Practice board</b>${btn('shut',icon('close'),'Close options','pfkey')}</header>
+ <p>Drag a preview into position, then tap Place. Fit a device to a bare box by selecting the box first. Drag a fitted part to move it.</p>
+ <p>In Cable, drag between glands or tap bends along the way. Tap any cable in Clips to add or remove a fixing. In Wire, select a cable, strip the ends, then drag each core to a terminal.</p>
+ <p>Pinch to zoom and slide with two fingers. In View, drag to spin. On desktop, use the wheel and Shift + drag.</p>
+ <p>Free practice has no marking. Use Worked example for a checked circuit and tests.</p>
+ ${btn('quick','Quick wire')}${btn('empty','Clear board')}</dialog>`;
+ owner.after(wrap);
+ const $=q=>wrap.querySelector(q),el=k=>$('[data-free="'+k+'"]');
+ $('.pftop a span').textContent=title;
+ const stage=$('.lstage'),canvas=$('canvas'),layer=$('.ltargets'),options=$('dialog');
+ const surface=boardControls(wrap);
+ canvas.dataset.board=wrap.dataset.board='wood';
+ $('[data-surface=wood]').hidden=true;
+ const scene=freeScene(canvas,kit,alarm),fx=boardSound(wrap);
+ const s={tool:'fit',hints:false,board:freshBoard(),view:centre(),selected:null,preview:null,
+  animation:null,route:null,drag:null};
+ const history=[],redo=[];
+ let geo,first,chosen,busyFrame,disposed=false,notice,box=alarm?'stop':'through',turn=alarm?0:1,cores=alarm?4:2;
+ const tasks=boardTasks(stage,()=>s.view,draw);
+ function tell(msg){
+  const toast=$('.pfmessage');
+  clearTimeout(notice);toast.textContent=msg;toast.hidden=!msg;
+  if(msg)notice=setTimeout(()=>toast.hidden=true,2100);
+ }
+ try{
+  const saved=JSON.parse(localStorage.getItem(storage));
+  if(saved?.objects&&saved.runs&&Number.isFinite(saved.size)&&saved.objects.every(o=>elements.includes(o.type)))s.board=saved;
+ }catch{}
+ const selected=()=>findItem(s.board,s.selected),run=()=>findRun(s.board,s.selected);
+ function save(){
+  try{localStorage.setItem(storage,JSON.stringify(s.board))}
+  catch{tell('Storage full · changes kept for this session')}
+ }
+ function commit(next){
+  if(!next)return false;
+  history.push(s.board);if(history.length>80)history.shift();
+  redo.length=0;s.board=next;save();return true;
+ }
+ function resetDraft(){s.preview=s.route=chosen=first=s.drag=null}
+ function record(o,patch){
+  commit({...s.board,objects:s.board.objects.map(p=>p===o?{...p,...patch}:p)});
+ }
+ const world=(x,y)=>unproject(x,y,geo.project);
+ const freePorts=()=>geo.ports.filter(p=>!used(s.board,p.key));
+ function draw(){
+  if(disposed)return;
+  geo=scene.render(s);
+  if(!geo)return;
+  const {objects,scale,pins,loose,runs,project}=geo;
+  if(s.animation||s.tool==='orbit'){layer.innerHTML=geo.effect;return}
+  let html='';
+  const badge=(cls,x,y,attr,extra='',text='')=>'<i class="pfmark '+cls+'" '+attr+' style="'+pos(x,y)+';'+extra+'">'+text+'</i>';
+  const size=(w,h=w)=>'width:'+w+'px;height:'+h+'px;';
+  for(const p of objects){
+   const active=p.id===s.selected&&!s.preview;
+   html+=badge('pfpart'+(active?' pfsel':''),p.u,p.v,'data-object="'+p.id+'"',size(p.w*scale,p.h*scale));
+   if(s.hints)html+=badge('pfname',p.u,p.v-p.h*scale/2-10,'','',names[p.type]+' '+p.id);
+  }
+  if(s.preview){
+   const p=s.preview;
+   html+=badge('pfpart pfghost'+(trouble(s.board,p)?' pfbad':''),...project([p.x,p.y,0]).slice(0,2),'data-ghost',size(p.w*scale+5,p.h*scale+5));
+  }
+  if(s.tool==='cable')for(const p of freePorts()){
+   const active=first?.key===p.key;
+   html+=badge('pfport'+(active?' pfhot':''),p.u,p.v,'data-port="'+p.key+'"',size(clamp(scale*13,8,16)));
+  }
+  runs.forEach((path,i)=>{
+   const r=s.board.runs[i];
+   if(r.id!==s.selected&&!s.hints)return;
+   const [x,y]=halfway(path);
+   html+=badge('pfrun',x,y,'data-run="'+r.id+'"','',String(i+1));
+  });
+  if(s.tool==='wire'){
+   const active=s.drag||chosen;
+   const target=s.drag&&closest(pins.filter(p=>p.owner===active.owner),s.drag.x,s.drag.y,22);
+   if(s.drag){
+    const [x,y]=geo.project(s.drag.origin);
+    const {x:u,y:v,color}=s.drag;
+    html+='<svg class="pfwire"><path d="M'+x+' '+y+' C'+x+' '+(y+46)+' '+u+' '+(v+18)+' '+u+' '+v+'" style="stroke:'+color+';stroke-width:'+clamp(scale*2.3,3,10)+'px"/></svg>';
+   }
+   for(const c of loose){
+    if(s.drag?.id===c.id)continue;
+    html+=badge('pftip'+(active?.id===c.id?' pfhot':''),c.u,c.v,'data-core="'+c.id+'"',size(clamp(scale*7,7,15))+'--core:'+c.color);
+   }
+   for(const p of pins){
+    const on=target===p,near=active?.owner===p.owner;
+    html+=badge('pfpin'+(near||scale>2.8?' pfshow':'')+(on?' pfhot':''),p.u,p.v,'data-pin="'+p.owner+':'+p.id+'"',size(pinSize(scale,alarm)));
+    if(on)html+=badge('pfname pfread',p.u,p.v-23,'','',p.label);
+
+   }
+  }
+  layer.innerHTML=html;
+ }
+ const removeButton=()=>btn('delete',icon('delete'),'Remove selection','pfkey');
+ const selectedRun=()=>run()||findRun(s.board,chosen?.run)||
+  s.board.runs.find(r=>[r.a,r.b].some(k=>k.startsWith(s.selected+':')))||
+  s.board.runs.find(r=>!r.stripped)||s.board.runs[0];
+ const isDevice=type=>!['box','panel'].includes(type);
+ const shade=(k,state)=>el(k).setAttribute('aria-pressed',String(!!state));
+ function update(){
+  const b=s.board,p=s.preview,o=selected(),r=run(),tool=s.tool;
+  for(const k of ['fit','cable','clip','wire','orbit'])shade(k,k===tool);
+  shade('hints',s.hints);
+  $('output').textContent=pct(b.size);
+  $('.pftop select').value=b.landscape?'landscape':'portrait';
+  el('smaller').disabled=b.size<=.75;
+  el('undo').disabled=!history.length&&!s.route&&!p;
+  el('redo').disabled=!redo.length||!!s.route||!!p;
+  $('.pfstats').textContent=b.objects.length+' fitted · '+b.runs.length+' runs';
+  let tray='',line='';
+  const label=(t,sub='')=>'<div class="pfinfo"><b>'+t+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>';
+  const cancel=key('cancel','Cancel');
+  if(tool==='fit'){
+   tray=elements.map(k=>btn('pick-'+k,(k==='box'?'<span class="pfbox"></span>':'<img alt="" src="./lab-'+art[k]+'.webp">')+names[k],'',p?.type===k?'pfactive':'')).join('');
+   if(p){
+    const warning=trouble(b,p);
+    const old=findItem(b,p.id);
+    if(p.type!=='panel'){
+     line='<select aria-label="Back box">'+Object.entries(boxNames).map(([k,t])=>'<option value="'+k+'"'+(k===p.box?' selected':'')+'>'+t+'</option>').join('')+'</select>'+
+      btn('turn',icon('turn')+(p.turn*90)+'°','Rotate box clockwise');
+    }else line=label('Panel',title);
+    line+=cancel+btn('place',warning||(old?.type===p.type?'Confirm':'Place'),'','pfgo',!!warning);
+   }else if(o){
+    line=label(o.type==='box'?boxNames[o.box]:names[o.type],o.type==='panel'?title:o.type==='box'?'Back box':boxNames[o.box]);
+    if(o.type!=='panel')line+=key('turn','Rotate box clockwise');
+    if(o.type!=='box')line+=btn('cover',o.open?'Refit cover':'Remove cover');
+    line+=removeButton();
+   }else line=label('Equipment',title);
+  }
+  if(tool==='cable'){
+   tray=label(alarm?'Alarm cable':'Fire cable',alarm?'White sheath':'Brown & blue')+
+    (alarm?[4,6].map(n=>btn('cores-'+n,n+' core','',cores===n?'pfactive':'')).join(''):'<span class="pfsample"></span>');
+   if(first)line=label('Drawing cable',s.route.points.length+' bends')+btn('back','Undo bend','','',!s.route.points.length)+cancel;
+   else line=r?label('Cable '+(b.runs.indexOf(r)+1),r.count+' cores')+removeButton():label('Free routing',freePorts().length+' free entries');
+  }
+  if(tool==='clip'){
+   tray=label('Saddle clips','Tap a run to add or remove')+icon('clip');
+   line=label(b.runs.reduce((n,r)=>n+r.clips.length,0)+' clips fitted',r?'Cable '+(1+b.runs.indexOf(r)):'');
+  }
+  if(tool==='wire'){
+   const target=selectedRun();
+   if(target){
+    const choices=b.runs.map((t,i)=>'<option value="'+t.id+'"'+(t===target?' selected':'')+'>Cable '+(i+1)+' · '+t.count+' cores</option>');
+    tray='<select aria-label="Cable">'+choices.join('')+'</select>'+
+     (target.stripped?btn('release','Unwire','','',!Object.keys(target.ends).length):btn('strip','Strip ends','','pfgo'));
+    const n=target.count*2-Object.keys(target.ends).length;
+    line=chosen?label('Core '+(chosen.line+1),'Cable '+(1+b.runs.indexOf(findRun(b,chosen.run))))+cancel:
+     label(o?names[o.type]:target.stripped?n+' loose ends':'Sheathed',o?'Terminals':target.stripped?'Drag a core to a screw':'Both ends');
+    const focus=chosen?findItem(b,chosen.owner):o;
+    if(focus?.type==='panel'){
+     const sets=banks(focus.id);
+     if(sets.length>1)line+='<select aria-label="Terminal group">'+sets.map((g,i)=>
+      '<option value="'+i+'"'+(i===bankIndex?' selected':'')+'>'+(i+1)+' · '+g[0].label+(g.length>1?' – '+g.at(-1).label:'')+'</option>').join('')+'</select>';
+    }
+    if(focus)line+=btn('zoom-item',icon('zoom'),'Zoom to terminals','pfkey');
+    if(focus&&geo){
+     const ends=geo.loose.filter(c=>c.owner===focus.id);
+     if(ends.length){
+      line+='<div class="pfends">'+ends.map(c=>btn('tip-'+c.id,
+       '<i style="background:'+c.color+'"></i>'+(1+b.runs.findIndex(x=>x.id===c.run)),
+       'Cable '+(1+b.runs.findIndex(x=>x.id===c.run))+' · Core '+(c.line+1),chosen?.id===c.id?'pfactive':'')).join('')+'</div>';
+     }
+    }
+   }else tray=label('No cables fitted');
+  }
+  if(tool==='orbit'){
+   tray=label('Inspect in 3D','Drag to spin · Pinch to zoom')+btn('front','Front view');
+   line=label('Practice board',b.landscape?'Landscape':'Portrait');
+  }
+  $('.pftray').innerHTML=tray;
+  $('.pfline').innerHTML=line;
+ }
+ const refresh=()=>{draw();update()};
+ function animate(kind,id,done,i){
+  tasks.stop();
+  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:
+    {drive:2240,mount:450,base:590,cover:380,strip:3350}[kind];
+  const at=performance.now(),sound=placementSound(fx,kind);
+  function step(now){
+   if(disposed)return;
+   const t=duration?clamp((now-at)/duration,0,1):1;
+   s.animation={kind,id,i,t};sound(t);
+   if(t<1){draw();busyFrame=requestAnimationFrame(step)}
+   else{s.animation=null;done?.();if(!s.animation)refresh()}
+  }
+  step(at);
+ }
+ function pick(type,point){
+  const b=s.board,chosenBox=selected();
+  const old=chosenBox?.type==='box'&&isDevice(type)?chosenBox:null;
+  const q=point||world(canvas.clientWidth/2,canvas.clientHeight/2);
+  const o={id:b.serial+1,type,turn,box,...scene.dimensions(type),open:false,
+   address:b.objects.reduce((n,p)=>Math.max(n,p.address||0),0)+1};
+  s.preview=old?{...old,type,...scene.dimensions(type)}:vacant(b,o,q);
+ }
+ function place(){
+  const p=s.preview,old=findItem(s.board,p.id);
+  if(!commit(mount(s.board,p)))return tell(trouble(s.board,p)||'No room to reroute the cable');
+  s.selected=p.id;resetDraft();update();
+  if(p.type==='panel')animate('mount',p.id);
+  else if(old?.type==='box'&&isDevice(p.type)&&old.turn===p.turn&&old.box===p.box&&old.x===p.x&&old.y===p.y)animate('base',p.id);
+  else animate('drive',p.id,()=>{if(isDevice(p.type))animate('base',p.id)});
+ }
+ function begin(e,x,y){
+  const item=geo.objects.find(p=>Math.abs(x-p.u)<=Math.max(16,p.w*geo.scale/2)&&Math.abs(y-p.v)<=Math.max(16,p.h*geo.scale/2));
+  if(s.tool==='fit'){
+   const p=s.preview||item;
+   if(!p)return {};
+   const [u,v]=world(x,y);
+   const hit=Math.abs(u-p.x)<=p.w/2+8&&Math.abs(v-p.y)<=p.h/2+8;
+   return {item,part:s.preview||findItem(s.board,p.id),draft:s.preview,offset:hit?[p.x-u,p.y-v]:[0,0]};
+  }
+  if(s.tool==='cable'){
+   const start=closest(freePorts(),x,y,21);
+   const fresh=!first&&!!start;
+   if(fresh){
+    first=start;s.route=freeRoute(obstacles(s.board),first);
+    s.selected=null;draw();
+   }
+   return {fresh,drawing:!!first};
+  }
+  if(s.tool==='wire')return {item,core:closest(geo.loose,x,y,18)};
+  return {item};
+ }
+ function movePart(g,x,y){
+  const [u,v]=world(x,y);
+  s.preview=snapped(s.board,g.part,[u+g.offset[0],v+g.offset[1]],Math.min(14,6/geo.scale));
+ }
+ function drag(g,x,y,samples){
+  if(s.tool==='orbit')return false;
+  if(g.part)movePart(g,x,y);
+  else if(g.drawing&&s.route){
+   for(const [u,v] of samples||[])s.route.follow(world(u,v));
+   s.route.follow(world(x,y));
+  }else if(g.core)s.drag={...g.core,x,y};
+  else return true;
+  draw();return true;
+ }
+ function cancel(g){
+  if(g.part)s.preview=g.draft;
+  if(g.fresh)resetDraft();else s.route?.cancelStroke();
+  s.drag=null;
+  if(!disposed)refresh();
+ }
+ function finish(g,x,y){
+  const [u,v]=world(x,y)||[0,0];
+  const r=s.board.runs[nearRun(geo.runs,x,y,Math.max(15,geo.scale*5))];
+  if(s.tool==='fit'){
+   if(g.part&&(g.draft||g.moved)){
+    const target=geo.objects.find(o=>o.type==='box'&&o.id!==g.part.id&&Math.hypot(o.x-u,o.y-v)<48);
+    if(!findItem(s.board,g.part.id)&&isDevice(g.part.type)&&target){
+     s.selected=target.id;pick(g.part.type);
+    }else movePart(g,x,y);
+   }else s.selected=g.item?.id;
+  }else if(s.tool==='cable'){
+   if(!first)s.selected=r?.id;
+   else if(!g.fresh||g.moved){
+    const end=closest(freePorts().filter(p=>p.owner!==first.owner),x,y,23);
+    if(end){
+     const path=s.route.finish(end);
+     if(commit(addRun(s.board,first,end,path,cores))){
+      s.selected=s.board.serial;resetDraft();
+     }else tell('No clear route · move the last bend');
+    }else if(!(g.moved?s.route.pause([u,v]):s.route.bend([u,v])))tell('Bend too close to a fitting');
+   }
+  }else if(s.tool==='clip'&&r){
+   s.selected=r.id;
+   if(!commit(toggleClip(s.board,r.id,{x:u,y:v})))tell('Pick a straight part of the cable');
+  }else if(s.tool==='wire'){
+   const core=g.moved?g.core:chosen;
+   const pin=closest(geo.pins.filter(p=>!core||p.owner===core.owner),x,y,core?20:Math.min(12,geo.scale*3.8));
+   if(pin&&!core)bankIndex=Math.max(0,banks(pin.owner).findIndex(g=>g.includes(pin)));
+   s.drag=null;
+   if(core&&pin){
+    if(commit(connect(s.board,core,pin))){
+     chosen=null;s.selected=pin.owner;tell(pin.label+' connected');
+    }
+   }else if(g.core){
+    chosen=g.core;s.selected=chosen.run;
+   }else if(pin){
+    chosen=null;s.selected=pin.owner;tell(pin.label);
+   }else{
+    chosen=null;s.selected=g.item?.id||r?.id;
+   }
+  }
+  refresh();
+ }
+ let bankIndex=0;
+ // Group nearby screws on the same physical strip. Keep each group
+ // small enough to read its markings on a portrait phone.
+ function banks(id){
+  const groups=[];
+  for(const pin of geo.pins.filter(p=>p.owner===id)){
+   const next=groups.find(g=>g.length<8&&g.some(p=>
+    (p.x===pin.x||p.y===pin.y)&&Math.hypot(p.x-pin.x,p.y-pin.y)<9));
+   if(next)next.push(pin);else groups.push([pin]);
+  }
+  return groups;
+ }
+ const gestures=boardGestures(stage,{camera:()=>s.view,draw,enabled:()=>!!geo&&!disposed&&!s.animation,
+  flat:()=>s.tool!=='orbit',minZoom:()=>.4,maxZoom:()=>boardZoom*Math.max(1,s.board.size),begin,drag,cancel,finish});
+ function zoomSelection(){
+  const item=s.preview||selected()||findItem(s.board,chosen?.owner)||s.board.objects[0];
+  if(s.tool==='orbit'){s.view.yaw=s.view.pitch=0;draw()}
+  let points,width=24,height=24;
+  if(run()&&!chosen)points=run().path;
+  else if(item){
+   const pins=geo.pins.filter(p=>p.owner===item.id);
+   if(pins.length&&item.type==='panel'){
+    const sets=banks(item.id);
+    const set=sets[bankIndex]||sets[0];
+    width=alarm?12:10;height=22;
+    points=set.map(p=>[p.x,p.y]);
+   }else{
+    points=[[item.x,item.y+8]];width=item.w+22;height=item.h+48;
+   }
+  }else return;
+  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+  const x1=Math.min(...xs),x2=Math.max(...xs),y1=Math.min(...ys),y2=Math.max(...ys);
+  const [x,y]=geo.project([(x1+x2)/2,(y1+y2)/2,0]);
+  tasks.zoomTo({x,y,width:(x2-x1+width)*geo.scale,height:(y2-y1+height)*geo.scale,fit:.9});
+ }
+ function resize(change){
+  let next={...s.board,...change};
+  if(!fits(next)&&change.landscape!==undefined){
+   const need=Math.max(dims(s.board).width,dims(s.board).height);
+   while(Math.min(dims(next).width,dims(next).height)<need&&!fits(next))next.size+=.25;
+  }
+  if(!fits(next))return tell('Keep the fittings and cable inside the board');
+  commit(next);s.view=centre();s.route=first=null;
+ }
+ wrap.addEventListener('change',e=>{
+  if(!s.animation){
+   const v=e.target.value;
+   if(e.target.closest('.pftop'))resize({landscape:v==='landscape'});
+   if(e.target.closest('.pfline')&&s.preview)s.preview.box=box=v;
+   if(e.target.getAttribute('aria-label')==='Terminal group'){bankIndex=+v;zoomSelection()}
+   if(e.target.closest('.pftray')){chosen=null;s.selected=Number(v)}
+  }
+  refresh();
+ });
+ const hints={
+  fit:'Move the preview, turn the box, then tap Place.',
+  cable:'Drag from a blue entry to another. Tap the board to add bends.',
+  clip:'Tap a straight section of cable to fit a clip.',
+  wire:'Select a cable, strip both ends and drag each tip to a screw.',
+  orbit:'Drag to spin. Use two fingers to move and zoom.'
+ };
+ wrap.addEventListener('click',e=>{
+  const k=e.target.closest('[data-free]')?.dataset.free;
+  if(!k)return;
+  if(k==='close')return leave('menu');
+  if(k==='docs')return options.showModal();
+  if(k==='shut')return options.close();
+  if(k==='example'||k==='quick')return leave(k);
+  tasks.stop();
+  if(k==='minus'||k==='plus'){gestures.zoomBy(k==='plus'?1.28:1/1.28);return draw()}
+  if(k==='reset'){s.view=centre();bankIndex=0;return refresh()}
+  if(s.animation)return;
+  const o=selected(),r=selectedRun(),b=s.board;
+  if(k==='zoom'||k==='zoom-item')return zoomSelection();
+  if(k==='front')s.view.yaw=s.view.pitch=0;
+  if(k==='empty'){
+   options.close();
+   commit({...freshBoard(),size:b.size,landscape:b.landscape});
+   s.selected=null;resetDraft();s.view=centre();s.tool='fit';
+  }
+  if(k==='hints'){s.hints=!s.hints;tell(s.hints?hints[s.tool]:'')}
+  if(Object.hasOwn(hints,k)){
+   resetDraft();s.tool=k;s.view.pitch=s.view.yaw=0;
+   if(k==='wire'&&!run())s.selected=r?.id;
+   if(k==='fit'&&!o)s.selected=null;
+   tell(s.hints?hints[k]:'');
+  }
+  if(k==='smaller'||k==='bigger')resize({size:b.size+(k==='bigger'?.25:-.25)});
+  if(k==='cancel')resetDraft();
+  if(k.startsWith('tip-')){
+   chosen=geo.loose.find(c=>c.id===k.slice(4));
+   if(chosen)s.selected=chosen.owner;
+  }
+  if(k==='undo'||k==='redo'){
+   if(s.route){if(!s.route.undo())resetDraft()}
+   else if(s.preview)resetDraft();
+   else{
+    const [pool,other]=k==='undo'?[history,redo]:[redo,history];
+    if(pool.length){other.push(b);s.board=pool.pop();s.selected=null;resetDraft();save()}
+   }
+  }
+  if(k.startsWith('pick-'))pick(k.slice(5));
+  if(k==='turn'){
+   s.preview={...(s.preview||o)};turn=s.preview.turn=(s.preview.turn+1)%4;
+  }
+  if(k==='place'&&s.preview)return place();
+  if(k==='cover'&&o){record(o,{open:!o.open});return animate('cover',o.id)}
+  if(k==='delete'){
+   if(o)commit(removeItem(b,o.id));
+   else if(run())commit({...b,runs:b.runs.filter(p=>p!==r)});
+   s.selected=null;resetDraft();
+  }
+  if(k.startsWith('cores-'))cores=Number(k.slice(6));
+  if(k==='back')s.route.undo();
+  if(k==='strip'&&r){
+   resetDraft();s.selected=r.id;
+   return animate('strip',r.id,()=>commit(changeRun(b,r.id,{stripped:true})),b.runs.indexOf(r));
+  }
+  if(k==='release'&&r){resetDraft();commit(changeRun(b,r.id,{ends:{}}))}
+  refresh();
+ });
+ const watcher=new ResizeObserver(draw);
+ watcher.observe(canvas);
+ draw();
+ if(geo&&!s.board.objects.length)pick('panel',[0,-dims(s.board).height*.23]);
+ refresh();
+ return ()=>{
+  disposed=true;clearTimeout(notice);cancelAnimationFrame(busyFrame);watcher.disconnect();
+  gestures.dispose();tasks.dispose();fx.dispose();scene.dispose();surface();wrap.remove();
+ };
+}

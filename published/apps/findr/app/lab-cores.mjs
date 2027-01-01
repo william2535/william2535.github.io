@@ -10,12 +10,12 @@ export const isSeated=(job,run,line,side)=>job?.ends?.get([run,line,side].join('
 export function looseCore(gl,put,loose,opt){
  const {run,line,side,origin,color,object:o,count,alarm}=opt;
  const [x,y,z]=origin;
- const panel=alarm?!side:opt.panel;
+ const panel=opt.panel??(alarm&&!side);
  const radius=alarm?1.05:1.49;
  const lane=line-(count-1)*.5;
  const bank=alarm?0:(side?-1:1);
- const u=alarm?(panel?x*.8:o.x)+lane*12:o.x+bank*23+lane*15;
- const v=alarm?(panel?y+31:o.y+65):o.y+(panel?76:64)+lane*5;
+ const u=opt.tipX??(alarm?(panel?x*.8:o.x)+lane*12:o.x+bank*23+lane*15);
+ const v=opt.tipY??(alarm?(panel?y+31:o.y+65):o.y+(panel?76:64)+lane*5);
  const h=Math.max(z+12,(o.z||0)+(alarm||panel?44:33))+line*1.4;
  const mouth=[x,y,h-9];
  const start=[x,y,z-1],tip=[u+lane*1.1,v+7,h-4];

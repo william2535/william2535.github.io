@@ -281,32 +281,24 @@ body:has(.wirelab){overflow:hidden}
 
 
 /* Board prompts are screen-space controls. Their rings never catch a lead. */
-.wirelab .ltask,.wirelab .ltaskring{
- position:absolute;transform:translate(-50%,-50%);touch-action:none
+.wirelab .ltaskdock{
+ position:absolute;top:6px;left:7px;display:flex;gap:4px;max-width:calc(100% - 14px);
+ touch-action:none;pointer-events:none
 }
 .wirelab .ltask{
- min-height:30px;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;
- white-space:nowrap;color:#1a1604;background:#ffdd36;border-radius:20px;
- border:1px solid #ffe993;box-shadow:0 0 0 1.5px #221900,0 3px 8px #0006;
- font:800 12px/1.1 system-ui
+ pointer-events:auto;touch-action:none;min-height:29px;gap:4px;padding:3px 7px;
+ white-space:nowrap;color:#d1deea;background:#0a121be0;border-radius:9px;
+ border:1px solid #71818c8a;font:680 11px/1.15 system-ui
 }
-.wirelab .ltask:focus-visible{outline:3px solid white;outline-offset:3px}
-.wirelab .ltask svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
-.wirelab .ltask b{font:800 17px/1 system-ui}
+.wirelab .ltask[aria-pressed=true]{color:var(--gold);border-color:#ffda38}
+.wirelab .ltask:focus-visible{outline:2px solid white}
+.wirelab .ltask svg{width:13px;height:13px;stroke-width:2}
 .wirelab .ltaskring{
- pointer-events:none;border:2px solid var(--gold);border-radius:14px;
- box-shadow:0 0 0 1px #362800a1,inset 0 0 0 1px #362800a1,0 0 13px #ffc70080;
- animation:ltask-glow 1.6s ease-in-out infinite
+ position:absolute;transform:translate(-50%,-50%);pointer-events:none;
+ border:1.5px dashed #ffda46e0;border-radius:9px;box-shadow:0 0 0 1px #1a0e0038
 }
-.wirelab .ltaskring.run{border-style:dashed}
 .wirelab .ltaskring.round,.wirelab .ltaskring.ghost{border-radius:50%}
-.wirelab .ltaskring.ghost{border:1.5px dashed #51351999;box-shadow:none;background:#5135190c;animation:none}
-@keyframes ltask-glow{50%{opacity:.56}}
-@media(prefers-reduced-motion:reduce){.wirelab .ltaskring{animation:none}}
-.wirelab .lstage canvas.lstripdetail{
- width:min(45%,245px);height:auto;aspect-ratio:201/108;pointer-events:none;
- background:#080b0ff5;border:1px solid #ffdc3699;border-radius:13px;box-shadow:0 6px 20px #0006
-}
+.wirelab .ltaskring.ghost{border:1px dashed #51351999;box-shadow:none}
 .wirelab .ltitle .ltasktitle{display:inline-flex;align-items:center;gap:6px;background:none;text-transform:uppercase;min-height:0;color:var(--gold);position:relative;padding:0;border:0}
 .wirelab .ltasktitle svg{width:15px;height:15px}
 .wirelab .ltasktitle:after{position:absolute;content:'';inset:-8px}
@@ -371,3 +363,76 @@ body:has(.wirelab){overflow:hidden}
 .wirelab .lplacement{display:flex;gap:6px}
 .wirelab .lplacement .lgo{flex:1}
 .wirelab .lplacement .lgo:disabled{display:none}
+
+/* Practice board */
+.pfboard .pfbody{flex:1;display:flex;gap:12px;padding:8px 1.6vw 12px;min-height:330px}
+.pfboard .pfsheet{display:flex;flex:1;min-width:0;flex-direction:column;gap:7px}
+.pfboard .lstage{flex:1;min-height:176px;background:#000}
+.pfboard .lstage canvas{height:calc(100% - 46px)}
+.pfboard .lstage .ltargets{bottom:46px;height:auto;pointer-events:none}
+.pfboard .lcamera{bottom:6px;right:8px}
+.pfboard .lcamera.pfleft{left:8px;right:auto}
+.pfboard :is(.pftray,.pfline,.pffoot,.pftools,.pftop){display:flex;align-items:center;gap:6px}
+.pfboard .pftop a{flex:1;min-width:0;justify-content:flex-start;color:var(--gold);min-height:36px}
+.pfboard .pftop a span,.pfboard .pfinfo>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfboard .pftop output{font-size:13px;text-align:center;min-width:39px;font-weight:700}
+.pfboard select{appearance:auto;background:#161e26;color:white;border:1px solid #3b4650;border-radius:10px;padding:0 6px;font:650 13px system-ui;min-height:38px;min-width:0}
+.pfboard .pfkey{flex:none;padding:0;width:38px;min-height:38px}
+.pfboard .pfdesk{display:flex;flex-direction:column;gap:12px;width:350px;align-self:flex-start;padding:12px;background:#10161d;border:1px solid #2e3943;border-radius:17px}
+.pfboard .pfdesk .lsub{font-size:13px;padding:6px 10px;min-height:39px;gap:5px}
+.pfboard .pfdesk .pfkey{padding:0;flex:none}
+.pfboard .pftools button,.pfboard .pftray button:has(img,.pfbox){flex:1;flex-direction:column;min-width:0;min-height:57px;padding:5px 0;font-size:12px;gap:4px}
+.pfboard :is(.pftools,.pffoot,.pftray) .lsub:is([aria-pressed=true],.pfactive){background:#302b17;color:var(--gold);border-color:#b9a039}
+.pfboard .pftray{min-height:68px;padding-block:7px;border-block:1px solid var(--edge)}
+.pfboard .pftray img{width:100%;height:36px;object-fit:contain}
+.pfboard .pftray .pfbox{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 60%,#444 7%,transparent 8%),radial-gradient(circle at 65% 40%,#444 7%,transparent 8%),radial-gradient(#94a1a9 42%,#516273 58%,#dfe7e9 60%,#7b8e9b 68%,transparent 69%);margin-block:2px;box-shadow:0 2px 3px #06090c}
+.pfboard .pfline{min-height:42px;justify-content:space-between}
+.pfboard .pfstats,.pfboard .pfinfo{flex:1;min-width:0}
+.pfboard .pfinfo b{font-size:14px}
+.pfboard .pfinfo span,.pfboard .pfstats{color:#bdc8d1;font-size:12px}
+.pfboard .pfsample{width:85px;height:10px;background:linear-gradient(#92131b,#ff454a,#b21319);border-radius:2px}
+.pfboard .pfdesk .pfgo{flex:1;background:var(--gold);border-color:var(--gold);color:#141303;min-width:63px;font-weight:820}
+.pfboard .pfdesk select{flex:1;max-width:52%;min-width:68px}
+.pfboard .pffoot .lsub{font-size:12px;background:#131b23;min-height:34px}
+.pfboard .lref p{padding:10px 0;color:#c5d0da}
+.pfboard .pfmessage,.pfboard .pfmark{pointer-events:none;position:absolute}
+.pfboard .pfmessage{background:#10171fee;color:#e6f5ff;border:1px solid #42505c;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;border-radius:10px;padding:7px 11px;text-align:center;font:630 12px/1.4 system-ui}
+.pfboard .pfmark{display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;font:750 11px system-ui}
+.pfboard .pfsel,.pfboard .pfghost{outline:1.5px solid #bfffff;outline-offset:2px;border-radius:16%}
+.pfboard .pfghost{outline-style:dashed}
+.pfboard .pfbad{outline-color:#ff483f}
+.pfboard .pfname,.pfboard .pfrun{padding:2px 5px;color:var(--gold);background:#0a0e13e6;border-radius:6px;white-space:nowrap}
+.pfboard .pfread,.pfboard .pfrun{color:#dafdff}
+.pfboard .pfport,.pfboard .pftip,.pfboard .pfshow{border:1px solid #fff;box-shadow:0 0 0 1px #172737}
+.pfboard .pfport{background:#22bcea}
+.pfboard .pftip{background:#edad6f;border:2px solid var(--core)}
+.pfboard .pfhot{outline:2px solid #69ffee;outline-offset:2px}
+.pfboard .lstage .pfwire{position:absolute;inset:0;width:100%;height:100%;stroke-linecap:round}
+.pfboard.lbfull:not(.lbmenus) :is(.pfdesk,.pftop){display:none}
+.pfboard.lbfull:not(.lbmenus) .pfbody{padding:0;min-height:0}
+@media(max-width:940px) and (orientation:portrait), (max-width:685px){
+ .pfboard .pfbody{flex-direction:column;gap:7px;padding:5px 8px 8px;min-height:460px}
+ .pfboard .pfdesk{width:100%;padding:7px;gap:6px}
+ .pfboard .pftop{gap:4px}
+ .pfboard .pftop select,.pfboard .pftop output{font-size:12px}
+ .pfboard .pftop a{font-size:13px;gap:4px}
+ .pfboard .pftop .pfkey{width:34px;min-height:36px}
+ .pfboard .pfdesk .lsub{padding-inline:6px}
+ .pfboard .pftray{padding-block:5px}
+ .pfboard .pfdesk .pftray button:has(img,.pfbox){padding-inline:0;font-size:11px}
+ .pfboard .pfline{gap:5px}
+ .pfboard .pffoot .lsub{font-size:11px}
+}
+@media(max-height:490px) and (min-width:686px){
+ .pfboard .pfbody{min-height:290px}
+ .pfboard .pfdesk{gap:6px;padding:6px;width:315px}
+}
+.pfboard .pftop select{width:auto;flex:none;max-width:30%}
+.pfboard .pflegend{background:#06171ff2;color:#ecfdff;box-shadow:0 1px 3px #0005;letter-spacing:0}
+.pfboard .pftray .pfgo{max-width:45%}
+.pfboard .pfline:has(.pfends){flex-wrap:wrap}
+.pfboard .pfends{flex:0 0 100%;display:flex;gap:5px;overflow-x:auto}
+.pfboard .pfends .lsub{flex:none;min-height:33px;padding:3px 9px}
+.pfboard .pfends i{display:block;width:12px;height:12px;border:1px solid #ffffff86;border-radius:50%}
+.pfboard .pfends .pfactive{border-color:#6ce4f7;color:#baf7ff}
+.pfboard .pfends .lsub.pfactive{background:#17323c}

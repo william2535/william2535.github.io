@@ -20,7 +20,7 @@ export function bank(x,y,labels,title='',side=0,pitch=5){
 
 export function makePanel(design){
   const {panel,lid,...profile}=design(bank);
-  return {...profile,panel:m=>panel(hardware(m)),lid:(m,status)=>lid(hardware(m),status)};
+  return {...profile,panel:(m,register)=>panel(hardware(m,register)),lid:(m,status)=>lid(hardware(m),status)};
 }
 export const panels={
   'texecom-premier-elite':makePanel(elite48),
@@ -31,7 +31,7 @@ export const panels={
 const shell='#e9edeb',fold='#c5d0d2',steel='#98a6aa',silver='#cfd5d6',black='#0a131a';
 const gold='#d3b064',white='#f4f7f4',green='#096346',silk='#edf5da',dark='#202a34';
 
-export function hardware(m){
+export function hardware(m,register){
   const {box,cyl,ring,text,tube,screw}=m;
   function rounded(x,y,z,w,h,d,r,col){
     const u=w/2-r,v=h/2-r;
@@ -93,6 +93,9 @@ export function hardware(m){
     }
   }
   function terminals({pins,title,side,pitch:p},colour='#25323a'){
+    // The practice board can use every rendered field terminal, including
+    // zones outside the two sample detector circuits.
+    register?.(pins,title);
     const a=pins[0],b=pins.at(-1),x=(a.x+b.x)/2,y=(a.y+b.y)/2;
     // Legend text is raised onto the clamp lip to stay readable at a tilt.
     const span=p*pins.length-.14;

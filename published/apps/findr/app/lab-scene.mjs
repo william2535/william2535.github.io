@@ -11,7 +11,7 @@ import * as series from './lab-series65.mjs';
 import {curve} from './lab-routing.mjs';
 import {layout} from './lab-first-fix.mjs';
 import {guides} from './lab-fixings.mjs';
-import {addSheath,mountedRun,stripping,smooth,fireEntryDepth} from './lab-sheath.mjs';
+import {addSheath,mountedRun,smooth,fireEntryDepth} from './lab-sheath.mjs';
 import {frontLead,pairPath} from './lab-dress.mjs';
 import {view3D} from './lab-gl.mjs';
 import {canvas3D} from './lab-canvas.mjs';
@@ -37,6 +37,11 @@ export function makeScene(canvas,kit=cfpKit){
  const {panel,lid,cfpPins,eol=capacitor,blockView,eolColours}=loop?kit:topEntry?sigma:cfp;
  const callPins=mcpPinsFor(kit);
  const terminals=loop?kit.pins:cfpPins;
+ const bank=blockView||{scale:2.72,x:68,y:66,z:-54,clip:[-84.2,-83.3,-51.8,-48.9]};
+ // Leave a gap between adjacent screw outlines. The fire cabinet is
+ // mounted at half scale, so using the detector radius merged the rings.
+ const pinX=Object.values(terminals).map(([x])=>x).sort((a,b)=>a-b);
+ const radius=.41*Math.min(...pinX.slice(1).map((x,i)=>x-pinX[i]));
  function wirePoint(p,locations,full=false){
   const [i,k]=p,[x,y,z]=(i?seriesPins:terminals)[k],obj=locations.get(i);
   if(!i)return [obj.x+x*obj.scale,obj.y+(y+(topEntry?-7.3:7.3))*obj.scale,obj.z+(z+.2)*obj.scale];
@@ -140,7 +145,7 @@ export function makeScene(canvas,kit=cfpKit){
    const sheet=state.wood?rectBoard(board,state):board;
    width=sheet.width*space;height=sheet.height*space;cy=-5;
    if(!state.wood&&state.inspection==='panel'){
-    width=loop&&!kit.xfp?179:248;height=topEntry?184:164;cx=px;cy=py-9;
+    width=w*1.12;height=h*1.13;cx=px;cy=py;
    }else if(!state.wood&&fitting&&animation?.kind==='head'&&animation.close){
     const o=loc.get(animation.i);const f=animation.close;
     cx=(o.x+8)*f;cy+=f*(o.y-22);width+=(226-width)*f;height+=(174-height)*f;
@@ -151,10 +156,9 @@ export function makeScene(canvas,kit=cfpKit){
    const x=vertical?0:-93,y=vertical?-93:0;
    width=vertical?151:332;height=vertical?332:153;
    if(leg===0||returning){
-    const frame=blockView||{scale:2.72,x:68,y:66,z:-54,clip:[-84.2,-83.3,-51.8,-48.9]};
-    const {scale,clip}=frame;
+    const {scale,clip}=bank;
     terminalBox=put('plinth',x,y);
-    loc.set(0,put('panel',x+frame.x*scale,y+frame.y*scale,frame.z,scale,{clip}));
+    loc.set(0,put('panel',x+bank.x*scale,y+bank.y*scale,bank.z,scale,{clip}));
    }else addBase(leg,x,y);
    addBase(returning?count:leg+1,-x,-y);
   }
@@ -206,12 +210,11 @@ export function makeScene(canvas,kit=cfpKit){
     const route=state.wood?mountedRun(path,depth):path;
     if(state.wood)addSheath(gl,put,route,{
      mounted:true,depth,glands:!!galv,
-     selected:full&&active&&tagsVisible,
-     dim:full&&section>=0&&!active,
+     selected:state.hints&&full&&active&&tagsVisible,
+     dim:state.hints&&full&&section>=0&&!active,
      clips:full&&state.wood?(example?guides(path):state.mounts?.clips[j]):[],
      strip:!full||!fixed||example||fixed?.stripped[j]?1:animation?.kind==='strip'&&animation.i===j?smooth(animation.t,.24,.72):0
     });
-    if(animation?.kind==='strip'&&animation.i===j)stripping(gl,put,route,animation.t,galv?10:4);
     if(full&&fixed&&!fixed.stripped[j])continue;
     for(const line of [0,1]){
      const pair=linkEnds(kit,count,j,line,mcp);
@@ -339,14 +342,22 @@ export function makeScene(canvas,kit=cfpKit){
      const [u,v]=project([o.x+x*o.scale,o.y+y*o.scale,o.z+z*o.scale]);
      const p=[i,key];
      cluster.push([u,v]);
-     const pin={id:pairId(p),p,x:u,y:v,r:full?clamp(scale*(i?4.25:3.9),1.2,22):clamp(scale*(i?4.25:6),8,28)};
+     const r=scale*(i?4.25:radius*o.scale);
+     const pin={id:pairId(p),p,x:u,y:v,r:full?clamp(r,1.2,29):clamp(r,8,28)};
      if(free&&!covered(i))allPorts.push(pin);
      if(mode!=='detail'&&(!full||working&&active))targets.push(pin);
     }
-    if((free||working)&&cluster.length){
+    if((free||working)&&!i){
+     // Use the kit's own close-up bounds (including the printed legends)
+     // solely as a camera target. Nothing is clipped off the wooden board.
+     const [l,t,r,b]=bank.clip;
+     const [x,y]=project([o.x+(l+r)*o.scale/2,o.y+(t+b)*o.scale/2,o.z+30*o.scale]);
+     const k=scale*o.scale;
+     terminalsView[0]={x,y,width:(r-l)*k,height:(b-t)*k,fit:.88};
+    }else if((free||working)&&cluster.length){
      const xs=cluster.map(p=>p[0]),ys=cluster.map(p=>p[1]);
      const l=Math.min(...xs),r=Math.max(...xs),a=Math.min(...ys),b=Math.max(...ys);
-     const pad=scale*(i?18:13);
+     const pad=scale*18;
      terminalsView[i]={x:(l+r)/2,y:(a+b)/2,width:r-l+pad,height:b-a+pad};
     }
    }else if(state.inspection!=='panel'&&(!fitting||!animation||animation.close<.18||animation.i===i)){
@@ -362,6 +373,7 @@ export function makeScene(canvas,kit=cfpKit){
   if(state.wood)board.devices.forEach(({x,y,w,h},i)=>{
    const [u,v]=project([x,y,i?raised+20:12]);
    frames[i]={x:u,y:v,width:w*scale,height:h*scale};
+   if(!i)frames[i].fit=.9;
   });
   return {targets,tags,loose,allPorts,scale,board,project,runs,facing,frames,terminals:terminalsView,focus:detailFocus,cup:tool&&!side&&projectCup(project,scale,tool,kit.gent)};
  }

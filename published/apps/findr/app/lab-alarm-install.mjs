@@ -11,7 +11,7 @@ export function alarmInstaller(kit,circuit,geometry,refresh,move,animate){
  const pins=i=>kit.pins[device(i)];
  const state={
   alarm:true,kit,panel:false,keypad:false,wood:false,mode:'',job:null,mounts:null,
-  guides:true,cursor:null,selectedRun:-1,feedback:null,animation:null,paused:null,
+  guides:false,cursor:null,selectedRun:-1,feedback:null,animation:null,paused:null,
   get active(){return this.wood&&workModes.includes(this.mode)},
   get zone(){
    const z=circuit(),links=this.job.board.legs.map(l=>z.links[l.device]);
@@ -86,7 +86,7 @@ export function alarmInstaller(kit,circuit,geometry,refresh,move,animate){
  }
  function reset(){
   Object.assign(state,{panel:false,keypad:false,mode:'',job:null,mounts:null,paused:null,
-   selectedRun:-1,feedback:null,animation:null,cursor:null,guides:true});
+   selectedRun:-1,feedback:null,animation:null,cursor:null,guides:false});
  }
  return {state,controller,material,start,next,reset};
 }

@@ -110,6 +110,7 @@ export function boxControls(s,btn){
  const spare=used.filter(v=>!v).length;
  const f=s.feedback||{title:active?'Driving both screws':ok?(required.length===1?'Gland aligned':'Glands aligned'):desc,
   detail:active?'Securing the box to the board.':ok?desc+(spare?' · '+spare+' spare plugged':''):alignmentHint(p),ok:ok||null};
+ if(!s.hints&&!active&&!ok&&!s.feedback){f.title='Check the cable entries';f.detail='Rotate the box or select Hints to see the cable directions.'}
  const go=btn('box-fit',active?'Fixing…':'Fix box to board','lgo',!ok||active);
  const foot=btn('box-back',index?'‹ Previous':'‹ Layout','lsub',active)+rotate('left','↶','left')+rotate('right','↷','right');
  return {title:'Fit galvanised boxes',caption:point+' '+String(p.id).padStart(2,'0'),nav,go,foot,f,status:(index+1)+' / '+list.length};
@@ -234,6 +235,7 @@ export function boxOverlay(state,geo){
   const [x,y]=project(focus.tip);
   return driverFrame(x,y,focus.phase,Math.max(.6,Math.min(1.6,scale*.52)),{centre:project([focus.x,focus.y,focus.z]),scale,time:state.animation.t});
  }
+ if(!state.hints)return '';
  const b=state.job.boxes,p=b.list[b.index];
  const {ports,used,required,fitted,ok}=matching(p);
  const mouth=(d,k)=>project([...offset([p.x,p.y],d,61,k),10]);

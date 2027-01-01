@@ -52,6 +52,28 @@ function effect(ctx,name){
    for(const [i,t] of [.151,.169,.184,.198].entries())snap(t,.44-.052*i);
   }
  }
+ // Two short attacks as the insulated jaws meet the jacket. A sliding
+ // noise with a decaying low-frequency rub ends in a light release.
+ function shear(level){
+  strike(0,.116*level,426,.013,1.95);
+  strike(.004,.088*level,2632,.006,1.46);
+  strike(.011,.104*level,887,.004,1.83);
+  strike(.021,.082*level,212,.016,.81);
+ }
+ function slide(){
+  let warm=0,low=0;
+  const n=Math.floor(.242*rate);
+  for(let i=0;i<n;i++){
+   const u=i/n,p=Math.sin(Math.PI*u);
+   const x=2*Math.random()-1;
+   warm+=(x-warm)*(.23+.24*p);
+   low+=(warm-low)*.11;
+   out[i]+=(warm-low)*.146*p*(.86+.14*Math.cos(116*u*u));
+  }
+  for(const at of [.004,.013,.034,.059,.094,.142,.197]){
+   strike(at,.043,295+935*at,.005,2);
+  }
+ }
  switch(name){
   case 'place':knock(.93);snap(.013,.46);break;
   case 'mount':knock(1);strike(.003,.13,1268,.036);strike(.017,.07,2401,.023);break;
@@ -61,6 +83,10 @@ function effect(ctx,name){
   case 'turn':turn(false);break;
   case 'tighten':turn(true);break;
   case 'bit':strike(0,.102,2221,.018);strike(.005,.083,1146,.017);break;
+  case 'nick':shear(.68);break;
+  case 'bite':shear(1);break;
+  case 'slide':slide();break;
+  case 'slip':strike(0,.142,229,.019,1.3);strike(.009,.081,873,.01);break;
  }
  return buffer;
 }
@@ -68,8 +94,13 @@ function effect(ctx,name){
 // The hand starts each turn at .23 and .56 of that screw's time in
 // lab-driver.mjs. Drive timing here covers the two screws together.
 const cues=[[.084,'mount']];
+const snips=[];
 for(const start of [0,.5]){
  cues.push([start+.097,'bit'],[start+.23/2,'turn'],[start+.56/2,'tighten']);
+ // Each half of lab-snips.mjs works on one end of the run.
+ for(const [t,sound] of [[.269,'nick'],[.46,'bite'],[.549,'slide'],[.714,'slip']]){
+  snips.push([start+t*.5,sound]);
+ }
 }
 
 export function boardSound(wrap){
@@ -96,12 +127,13 @@ export function boardSound(wrap){
   }catch{}
  }
  function frame(kind,t){
-  if(kind!=='drive'||!Number.isFinite(t))return;
+  if((kind!=='drive'&&kind!=='strip')||!Number.isFinite(t))return;
   if(t<last)last=-1;
-  for(const [at,name] of cues){
+  if(kind==='strip'&&last<0&&t===1)play('bite');
+  for(const [at,name] of kind==='strip'?snips:cues){
    // A reduced-motion jump to completion gets the mounting impact
    // alone. Never play a backlog of turns after a suspended frame.
-   if(last<at&&at<=t&&(name==='mount'||t-at<.09))play(name);
+   if(last<at&&at<=t&&(name==='mount'||t-at<(kind==='strip'?.055:.09)))play(name);
   }
   last=t;
  }

@@ -292,6 +292,7 @@ function detector(m,dual,status){
 // in practice.mjs and keypad-faces-more.mjs. The LCD shows bench state.
 const ivory='#ecece1',blue='#31528d',charcoal='#17202c';
 const grid=(x,y,dx,dy,rows)=>rows.flatMap((s,i)=>s.split(' ').map((name,j)=>[name,x+j*dx,y+i*dy])).filter(([s])=>s!=='_');
+export const keypadWidth=id=>keypads[id].w;
 const keypads={
  'galaxy-dimension':{
   model:'Mk7',pins:['+','−','A','B'],w:80,r:6,body:ivory,window:[0,-34,60,20,'#b9cbae','#163026'],button:[12.3,12.3,6.05,'#c0d9df',ink],

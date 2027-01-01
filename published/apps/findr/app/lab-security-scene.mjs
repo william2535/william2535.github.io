@@ -1,6 +1,6 @@
 import {holdScale,rectBoard} from './lab-gestures.mjs';
 import {boxScene} from './lab-boxes.mjs';
-import {mountedRun,smooth,stripping} from './lab-sheath.mjs';
+import {mountedRun,smooth} from './lab-sheath.mjs';
 import {alarmLayout} from './lab-alarm-layout.mjs';
 import {addAlarmCable,alarmOutlet} from './lab-alarm-cable.mjs';
 import {looseCore,isSeated} from './lab-cores.mjs';
@@ -243,8 +243,7 @@ export function makeSecurityScene(canvas,kit){
      const palette=colors(i);
      const depth=galv?39:8,route=mountedRun(path,depth);
      addAlarmCable(gl,add,route,{mounted:true,depth,glands:!!galv,colors:palette,clips:rig.mounts?.clips[j],
-      selected:work&&j===rig.selectedRun,dim:work&&j!==rig.selectedRun,strip:prepared?1:cutting?smooth(install.t,.24,.72):0});
-     if(cutting)stripping(gl,add,route,install.t,galv?10:4,'#f1f2ef');
+      selected:rig.hints&&work&&j===rig.selectedRun,dim:rig.hints&&work&&j!==rig.selectedRun,strip:prepared?1:cutting?smooth(install.t,.24,.72):0});
      if(!prepared)continue;
      const start=(k,reverse=false)=>{
       const p=alarmOutlet(route,k,palette,reverse);
@@ -401,13 +400,32 @@ export function makeSecurityScene(canvas,kit){
    for(const {i,obj,box,casting} of targets){
     const depth=casting?22:(i<0?46:i===2?26:34)*obj.scale;
     frames[i]=bounds(project,obj,casting?122:box.w,casting?122:box.h,depth);
+    if(i<0)frames[i].fit=.9;
    }
    for(const side of ['p','d']){
     const screws=ports.filter(p=>p.side===side);
     if(!screws.length)continue;
-    // Leave the printed legends and wire entries in the magnified area.
-    const margin=side==='p'?12*targets[0].obj.scale:15;
-    terminals[side==='p'?-1:leg]=frame(screws.map(p=>project(p.point)),margin*scale);
+    if(side==='d'){
+     terminals[leg]=frame(screws.map(p=>project(p.point)),15*scale);
+     continue;
+    }
+    // Include the printed legend and the entry face but leave more of the
+    // viewport for the screws. A long strip may have the AUX pair at one
+    // end and the detector input at the other. Keep the overall bounds
+    // for pair view and allow each bank to be magnified independently.
+    const k=targets[0].obj.scale*scale;
+    const pins=kit.pins[leg];
+    const bankFrame=(row,name)=>{
+     const rect=frame(row.map(p=>project(p.point)));
+     const vertical=row.some(({i})=>pins[i].entry[0]!==pins[i].x);
+     rect.width+=k*(vertical?24:10);
+     rect.height+=k*(vertical?10:24);
+     return {...rect,fit:.88,name};
+    };
+    const rect=terminals[-1]=bankFrame(screws,'Panel');
+    if(leg!==2&&Math.max(rect.width,rect.height)>60*k){
+     rect.banks=[bankFrame(screws.filter(p=>p.i<2),'Power'),bankFrame(screws.filter(p=>p.i>=2),'Zone')];
+    }
    }
   }
   const port=({point,radius,...p})=>({...p,...pos(point),r:radius&&radius*scale});
