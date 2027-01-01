@@ -193,7 +193,7 @@ export function addGalv(gl,put,{x=0,y=0,type='stop',turn=0,drive=[1,1],used}){
    dir%2?0:offset,dir%2?offset:0,centre,{angle:(dir-1)*quarter,tilt:-quarter});
  });
  screwPoints(type,turn,drive).forEach(([u,v,z],i)=>{
-  part('screw',screw,u,v,z,{angle:angle+.53+i*.97+2*tau*(drive[i]??1)});
+  part('screw',screw,u,v,z,{angle:angle+.53+i*.97+(40*PI/180)*(drive[i]??1)});
  });
 }
 

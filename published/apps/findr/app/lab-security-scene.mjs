@@ -1,7 +1,9 @@
+import {holdScale,rectBoard} from './lab-gestures.mjs';
 import {boxScene} from './lab-boxes.mjs';
-import {mountedRun} from './lab-sheath.mjs';
+import {mountedRun,smooth,stripping} from './lab-sheath.mjs';
 import {alarmLayout} from './lab-alarm-layout.mjs';
-import {addAlarmCable,alarmOutlet,alarmStripDetail} from './lab-alarm-cable.mjs';
+import {addAlarmCable,alarmOutlet} from './lab-alarm-cable.mjs';
+import {looseCore,isSeated} from './lab-cores.mjs';
 import {view3D} from './lab-gl.mjs';
 import {placeLid} from './lab-cover.mjs';
 import {device,cover,devicePins,keypadPins,actionPin} from './lab-intruder-devices.mjs';
@@ -25,33 +27,121 @@ function wire(m,a,b,i,full){
   m.tube(path.slice(1,-1),1.24,leads[i],12);
  }else m.tube(path,1.18,leads[i],9);
 }
+
+// Axis-aligned screen bounds of the projected geometry, in CSS pixels.
+function frame(points,pad=0){
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ const a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);
+ return {x:(a+b)/2,y:(c+d)/2,width:b-a+pad*2,height:d-c+pad*2};
+}
+function bounds(project,object,w,h,depth){
+ const points=[];
+ for(const dx of [-w/2,w/2])for(const dy of [-h/2,h/2])for(const dz of [0,depth]){
+  points.push(project([object.x+dx,object.y+dy,object.z+dz]));
+ }
+ return frame(points);
+}
 export function makeSecurityScene(canvas,kit){
  const gl=view3D(canvas),id=kit.id;
  gl.mesh('board',kit.panel);gl.mesh('lid',m=>kit.lid(m,'normal'));
  const pinsFor=type=>type==='keypad'?keypadPins(id):devicePins[type];
+ const allPins=kit.pins.flat(),below=new Map();
+ for(const pin of allPins){
+  if(pin.entry[0]!==pin.x)continue;
+  const lower=allPins.find(p=>p.y>pin.y&&p.entry[0]===p.x&&pin.x>=p.extent.start&&pin.x<=p.extent.end);
+  if(lower)below.set(pin,lower.extent);
+ }
  function render({z,rig,view,overview,inspection,animation,lidOpen=z.stage==='wire'?1:0,detectorOpen=[]}){
   const {stage,leg,devices,links}=z;
   const wood=rig?.wood,work=rig?.active;
   const add=(key,x,y,z=0,scale=1,more={})=>put(key,x,y,scale,{z,...more});
   const colors=i=>leads.slice(0,kit.pins[i].length);
-  // Lay individual cores over the enclosure rim, then fan out towards
-  // the real screw entries. The appliance end always enters from above.
-  function tail(from,pin,k,appliance=false,close=false){
-   const key='tail/'+JSON.stringify([from,pin,k,appliance,close]);
+  // Feed the slack through the moulded cable slot and round the screw
+  // bank. The lead hangs from this shoulder while its bare end is dragged.
+  function freeOutlet(origin,obj,pins,k){
+   const gap=k-(pins.length-1)/2,side=gap<0?-1:1;
+   const span=Math.max(...pins.map(p=>Math.abs(p[0])))+8+Math.abs(gap)*2.6;
+   const shoulder=world(obj,[side*span,-12,19+Math.abs(gap)*1.6]);
+   const key='slot/'+JSON.stringify([origin,shoulder,k]);
    gl.mesh(key,m=>{
-    const [x,y,z]=from,[u,v,h]=pin,d=appliance?1:-1;
-    const lift=(close?19:appliance?Math.max(18,h+4):29)+k*.65;
-    const rim=[x,y+d*(close?3:appliance?5:10),lift];
-    const path=bezier(from,[x,y+d*2,z+3],[x,y,lift],rim);
-    const span=bezier(rim,[x,y+(v-y)*.68,lift],[u,v-d*(close?4:10),h+6],pin);
-    m.tube(path.concat(span.slice(1,-2)),close?.96:1.1,leads[k],10);
-    m.tube(span.slice(-3),.75,'#d48d4f',9);
+    const [x,y,z]=origin,[rail,v,h]=shoulder;
+    const eye=obj.y-47*obj.scale;
+    const opening=[x,eye,obj.z+7];
+    const path=bezier(origin,[x,y,z+3],[x,eye,obj.z-3],opening);
+    path.push(...bezier(opening,[x,eye-4,h+1],[rail,eye-5,h+4],[rail,eye+11,h]).slice(1));
+    path.push([rail,v,h]);
+    m.tube(path,1.05,leads[k],9);
+   });
+   put(key,0,0,1,{finish:.16});
+   return shoulder;
+  }
+  // The steel box feeds the backplate from behind. Bring the cores out
+  // of the cable slot, then approach the clamp from its open side.
+  function tail(from,pin,k,appliance=false,side=0,bypass){
+   const key='tail/'+JSON.stringify([from,pin,k,appliance,side,bypass]);
+   gl.mesh(key,m=>{
+    const [x,y,z]=from,[u,v,h]=pin;
+    let path;
+    if(appliance){
+     const eye=[x,v-8,h-9],behind=h-17;
+     path=bezier(from,[x,y,z+3],[x,v-8,behind],eye);
+     path.push(...bezier(eye,[x,v-8,h+4],[u,v-6,h+1],pin).slice(1));
+    }else{
+     const lift=Math.max(h+8,32)+k*.52+(bypass?.rise||0);
+     // Keep each bundle in front of the cabinet fittings. The two
+     // approaches cover horizontal and side-entry terminal banks.
+     const start=[x,y-4,lift];
+     path=bezier(from,[x,y,z+4],[x,y,lift],start);
+     if(bypass){
+      // A stacked bank (i-on) leaves only a narrow channel between
+      // the two strips. Dress the upper wires round the ends of the lower one.
+      const {rail,gap}=bypass,sign=Math.sign(rail-u);
+      const corner=[rail,v+gap+13,lift],bend=[u+sign*5,v+gap,lift];
+      path.push(...bezier(start,[x,y-29,lift],[rail,y-29,lift],corner).slice(1));
+      const notch=[rail,v+gap,lift];
+      path.push(...bezier(corner,notch,notch,bend).slice(1));
+      path.push(...bezier(bend,[u,v+gap,h+4],[u,v+2,h],pin).slice(1));
+     }else{
+      const bend=side?[u+side*(12+k*2.5),v,lift]:[u,v+12+k*2.5,lift];
+      const notch=side?[bend[0],y-10,lift]:[x,bend[1],lift];
+      path.push(...bezier(start,notch,notch,bend).slice(1));
+      path.push(...bezier(bend,[...bend.slice(0,2),h+3],
+       [u+side*4,v+(side?0:4),h+.6],pin).slice(1));
+     }
+    }
+    m.tube(path.slice(0,-3),1.06,leads[k],9);
+    m.tube(path.slice(-4),.7,'#d48d4f',8);
    });
    put(key,0,0,1,{finish:.18});
   }
-  const items=[],ports=[],spares=[],targets=[],anchors=[];
+  const items=[],ports=[],allPorts=[],loose=[],spares=[],targets=[],anchors=[];
+  loose.drag=rig?.coreDrag;
   function put(key,x=0,y=0,scale=1,props={}){
    const part={key,x,y,z:0,scale,...props};items.push(part);return part;
+  }
+  function boardPorts(panel,device,run,index,selected){
+   const pins=kit.pins[index],dp=pinsFor(devices[index]);
+   const seen=new Set();
+   function register(side,i,point,radius){
+    allPorts.push({run,side,i,point,radius});
+    if(selected)ports.push({side,i,point,radius});
+   }
+   for(const [i,pin] of pins.entries()){
+    const {pitch,start,end}=pin.extent;
+    const vertical=pin.entry[0]!==pin.x;
+    if(pins.indexOf(pin)===i){
+     const point=world(panel,[pin.x,pin.y,pin.z]);
+     register('p',i,point,.42*pitch*panel.scale);
+    }
+    register('d',i,world(device,dp[i]),4.7*device.scale);
+    // Spare screws should still respond in the real, uncropped bank.
+    if(!selected||seen.has(pin.extent))continue;
+    seen.add(pin.extent);
+    for(let n=start;n<=end+.01;n+=pitch){
+     if(pins.some(q=>q.extent===pin.extent&&Math.abs((vertical?q.y:q.x)-n)<.01))continue;
+     spares.push(world(panel,vertical?[pin.x,n,pin.z]:[n,pin.y,pin.z]));
+    }
+   }
   }
   function cabinet(x=0,y=0,scale=1){
    const drop=animation?.kind==='mount'&&animation.i===-1?1-animation.t:0;
@@ -67,11 +157,17 @@ export function makeSecurityScene(canvas,kit){
   function fit(i,x,y,sc,opened=false,rise=0){
    const t=devices[i],radio=!kit.pins[i].length,key=t+(radio?'-rf':'-back');
    const a=animation?.i===i?animation:null;
-   const dz=a?.kind==='mount'?1-a.t:0;
+   const mounting=install?.kind==='base'&&install.i===i+1;
+   const dz=mounting?1-smooth(install.t):a?.kind==='mount'?1-a.t:0;
    const obj={x,y,z:rise,scale:sc};
    if(!t)return obj;
    const status=i===2?z.lcd:z.lcd==='off'?'off':z.stage==='walk'&&z.last===i?'zone1':'normal';
    const props={z:rise+dz*65,angle:dz*.26};
+   if(mounting){
+    // A small lateral approach keeps the seating motion visible head-on.
+    y-=dz*25;
+    Object.assign(obj,{y},props);
+   }
    if(!radio||i<2){
     gl.mesh(key,m=>device(m,t,id,radio?[]:deviceLabels(kit,i)));
     put(key,x,y,sc,props);
@@ -96,64 +192,86 @@ export function makeSecurityScene(canvas,kit){
   }
   let width,height,cy=0,slab,focus;
   const runs=[];
-  const portrait=canvas.clientHeight>canvas.clientWidth*.91;
+  const portrait=wood?!rig.landscape:canvas.clientHeight>canvas.clientWidth*.91;
   const setup=stage==='setup',wiring=stage==='wire',rf=wiring&&!kit.pins[leg].length;
-  const fitted=wood&&(work||setup||overview||rf||!wiring);
   const install=rig?.animation;
-  if(install?.kind==='strip'){
-   alarmStripDetail(gl,add,install.t,colors(rig.job.board.legs[install.i].device));
-   const detail=gl.draw(items,{width:200,height:108,x:0,y:0,pitch:.24,yaw:0,board:{width:392,height:420}});
-   return detail&&{...detail,ports:[],spares:[],targets:[],anchors:[],runs:[],portrait,facing:false};
-  }
-  if(inspection==='panel'){
+  const frames={},terminals={};
+  if(!wood&&inspection==='panel'){
    width=kit.width*1.14;height=kit.height*1.14;cy=-7;
    cabinet();
    slab={width:kit.width+144,height:kit.height+144};
-  }else if(fitted){
+  }else if(wood){
    const board=rig.job?.board||alarmLayout(kit,portrait);
    const {devices:boxes,legs}=board;
-   slab={width:board.width,height:board.height,x:0,y:0};
-   width=board.width*1.09;height=board.height*1.09;
+   slab=rectBoard(board,rig);
+   width=slab.width*1.09;height=slab.height*1.09;
    const pos=boxes[0],placing=setup&&!work;
    const galv=!placing&&rig.job?.boxes;
    if(galv)focus=boxScene(gl,add,rig);
-   const bare=galv&&work&&rig.mode!=='terminate';
    const pb=placing&&!rig.panel?{...pos,z:0}:cabinet(pos.x,pos.y,pos.scale);
-   if(placing)targets.push({i:-1,obj:pb,box:pos});
+   targets.push({i:-1,obj:pb,box:pos});
    const objs=boxes.slice(1).map((box,i)=>{
     const {x,y,scale}=box;
     const open=(work||wiring)&&kit.pins[i].length>0||z.open===i;
     const wired=galv&&!!kit.pins[i].length;
-    const o=(placing&&i===2&&!rig.keypad||bare&&wired)?{...box,z:0}:fit(i,x,y,scale,open,wired?22:0);
-    targets.push({i,obj:o,box});
+    const casting=wired&&work&&!galv.list.find(p=>p.id===i+1)?.mounted&&
+     !(install?.kind==='base'&&install.i===i+1);
+    const o=(placing&&i===2&&!rig.keypad||casting)?{...box,z:0}:fit(i,x,y,scale,open,wired?22:0);
+    targets.push({i,obj:o,box,casting});
     if(i===leg&&rf&&!work&&!z.wired(i))anchors.push({action:'enrol',point:world(o,[0,0,28]),r:40});
     if(i===2&&stage==='ready'&&!overview)anchors.push({action:'next',point:world(o,actionPin(id)),r:13});
     return o;
    });
    if(!placing){
+    const accessible=work?['strip','terminate','wire'].includes(rig.mode):wiring;
     for(const [j,l] of legs.entries()){
      // A circuit finished in black mode can still have a paused drawing.
      // Keep its routes intact and fill in missing runs only for the test view.
      const i=l.device,path=rig.job?.paths[j]??(work?null:l.path);
+     if(accessible)boardPorts(pb,objs[i],j,i,wiring&&!work&&!overview&&i===leg);
      runs.push(path);
      if(!path)continue;
      const prepared=!work||rig.job.stripped[j];
+     const cutting=install?.kind==='strip'&&install.i===j;
      const palette=colors(i);
      const depth=galv?39:8,route=mountedRun(path,depth);
      addAlarmCable(gl,add,route,{mounted:true,depth,glands:!!galv,colors:palette,clips:rig.mounts?.clips[j],
-      selected:work&&j===rig.selectedRun,dim:work&&j!==rig.selectedRun,strip:prepared?1:0});
+      selected:work&&j===rig.selectedRun,dim:work&&j!==rig.selectedRun,strip:prepared?1:cutting?smooth(install.t,.24,.72):0});
+     if(cutting)stripping(gl,add,route,install.t,galv?10:4,'#f1f2ef');
      if(!prepared)continue;
-     const outlet=(k,reverse=false)=>{
+     const start=(k,reverse=false)=>{
       const p=alarmOutlet(route,k,palette,reverse);
       if(galv)p[2]=10;
       return p;
      };
-     for(const k of links[i]){
+     const dp=pinsFor(devices[i]);
+     const outlet=(k,reverse)=>reverse?freeOutlet(start(k,true),objs[i],dp,k):start(k);
+     for(const [k,color] of palette.entries()){
       const pin=kit.pins[i][k];
-      if(lidOpen>.5)tail(outlet(k),world(pb,pin.entry),k);
-      if(work||wiring||z.open===i){
-       const xy=pinsFor(devices[i])[k];
-       tail(outlet(k,true),world(objs[i],[xy[0],-39.1,14.5]),k,true);
+      const seated=side=>links[i].includes(k)||!!rig.job&&isSeated(rig.job,j,k,side);
+      const panelSeated=seated(0),deviceSeated=seated(1);
+      // Each end can be left free on the board while its partner is
+      // terminated. Only the free ends receive draggable copper tips.
+      if(rig.job?.stripped[j]){
+       for(const side of [0,1]){
+        if(side?deviceSeated:panelSeated)continue;
+        looseCore(gl,add,loose,{run:j,line:k,side,origin:outlet(k,!!side),color,
+         object:side?objs[i]:pb,count:palette.length,projected:false,alarm:true});
+       }
+      }
+      if(panelSeated&&lidOpen>.5){
+       const entry=world(pb,pin.entry),side=Math.sign(pin.entry[0]-pin.x);
+       if(kit.pins[i].filter(p=>p===pin).length>1)entry[side?1:0]+=k===1?-1:1;
+       const lower=below.get(pin),right=entry[0]>pb.x;
+       const bypass=lower&&{
+        rail:pb.x+(right?lower.end:lower.start)*pb.scale+(right?1:-1)*(9+(2*i+k)*2.75),
+        gap:2.5+(k%2)*1.85,
+        rise:i===2?Math.floor(k/2)*2.5:i*2.5
+       };
+       tail(start(k),entry,k,false,side,bypass);
+      }
+      if(deviceSeated&&(work||wiring||z.open===i)){
+       tail(start(k,true),world(objs[i],[dp[k][0],-39.1,14.5]),k,true);
       }
      }
     }
@@ -174,8 +292,6 @@ export function makeSecurityScene(canvas,kit){
    const deviceObj=fit(leg,0,42,1,true);
    width=leg===2?151:122;height=194;cy=0;
    slab={width:235,height:270};
-   const cable=mountedRun([[0,-36],[0,-13]]),palette=colors(leg);
-   if(wood)addAlarmCable(gl,add,cable,{mounted:true,colors:palette,strip:1});
    for(const [j,group] of groups.entries()){
     const vertical=group[0].entry[0]!==group[0].x;
     let [l,r]=bounds(group.map(p=>p.x)),[u,d]=bounds(group.map(p=>p.y));
@@ -208,10 +324,7 @@ export function makeSecurityScene(canvas,kit){
       const c=world(board,pin.entry);
       if(at.filter(p=>p.x===pin.x&&p.y===pin.y).length>1)c[0]+=i===1?-1.3:1.3;
       const end=world(deviceObj,[dp[i][0],-39.1,14.5]);
-      if(wood){
-       tail(alarmOutlet(cable,i,palette),c,i,false,true);
-       tail(alarmOutlet(cable,i,palette,true),end,i,true,true);
-      }else lead(c,end,i);
+      lead(c,end,i);
      }
     }
    }
@@ -270,22 +383,31 @@ export function makeSecurityScene(canvas,kit){
    }
    view.cx=cx;
   }
-  let x=!wood&&(setup||overview||rf)&&inspection!=='panel'?view.cx||0:0;
-  if(install?.kind==='zoom'){
-   const f=install.t**2*(3-2*install.t);
-   width*=1-.56*f;height*=1-.56*f;
-   x+=f*(rig.zoomPoint.x-x);cy+=f*(rig.zoomPoint.y-cy);
-  }
-  if(focus)({width,height,x,y:cy}=focus);
+  const x=!wood&&(setup||overview||rf)&&inspection!=='panel'?view.cx||0:0;
+  if(wood)holdScale(view,canvas,width,height);
   const cam={board:slab,width:width/view.zoom,height:height/view.zoom,x,y:cy,dx:view.dx,dy:view.dy,yaw:view.yaw,pitch:view.pitch};
   const result=gl.draw(items,cam);if(!result)return;
   const {project,scale}=result;
   const pos=point=>{const [x,y]=project(point);return {x,y}};
   const facing=Math.cos(view.yaw)*Math.cos(view.pitch)>.16&&!install;
-  return {scale,portrait,facing,project,focus,runs:runs.map(path=>path?.map(([x,y])=>project([x,y,4]))),spares:spares.map(pos),
-   ports:ports.map(({point,...p})=>({...p,...pos(point)})),
+  if(wood){
+   for(const {i,obj,box,casting} of targets){
+    const depth=casting?22:(i<0?46:i===2?26:34)*obj.scale;
+    frames[i]=bounds(project,obj,casting?122:box.w,casting?122:box.h,depth);
+   }
+   for(const side of ['p','d']){
+    const screws=ports.filter(p=>p.side===side);
+    if(!screws.length)continue;
+    // Leave the printed legends and wire entries in the magnified area.
+    const margin=side==='p'?12*targets[0].obj.scale:15;
+    terminals[side==='p'?-1:leg]=frame(screws.map(p=>project(p.point)),margin*scale);
+   }
+  }
+  const port=({point,radius,...p})=>({...p,...pos(point),r:radius&&radius*scale});
+  return {scale,portrait,facing,project,focus,frames,terminals,runs:runs.map(path=>path?.map(([x,y])=>project([x,y,4]))),spares:spares.map(pos),
+   ports:ports.map(port),allPorts:allPorts.map(port),loose,
    targets:focus?[]:targets.map(({i,obj:o,box})=>({i,...pos(world(o,[0,0,17])),
-    tag:pos(box?[o.x,o.y+(i<0?-1:1)*(box.h/2+22),0]:world(o,[0,71,0])),
+    tag:pos(box?[o.x,o.y+(i<0?-1:1)*(box.h/2+22),o.z]:world(o,[0,71,0])),
     size:scale*o.scale,w:box?.w*scale,h:box?.h*scale})),
    anchors:anchors.map(({point,r,action})=>({action,...pos(point),r:scale*r}))};
  }

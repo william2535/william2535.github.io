@@ -9,6 +9,47 @@ export function reframe(view,start,rect,x,y,zoom){
  view.zoom=zoom;
 }
 
+// Retain the current scale at manual magnification when the next set
+// of controls changes the available height of the board.
+export const boardZoom=32;
+// Board dimensions are independent of viewport, rotation and lens.
+export function rectBoard(board,s){
+ if(board.sheet)return board.sheet;
+ const landscape=!!s.landscape;
+ const ratio=landscape?1.72:1/1.32;
+ const factor=s.sheetSize==='small'?1:s.sheetSize==='large'?1.38:1.12;
+ const height=Math.max(board.height,board.width/ratio);
+ const even=n=>Math.ceil(n*factor/2)*2;
+ return {width:even(height*ratio),height:even(height),x:0,y:0};
+}
+export function sizeBoard(job,s){
+ const sheet=rectBoard(job.board,s);
+ Object.assign(job.board,{sheet,width:sheet.width,height:sheet.height});
+}
+export function boardOptions(stage,s,reset){
+ const options=document.createElement('div');
+ options.className='lboardopts';
+ options.innerHTML='<select aria-label="Board orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>'+
+  '<select aria-label="Board size"><option value="small">Small</option><option value="standard" selected>Standard</option><option value="large">Large</option></select>';
+ options.onchange=()=>{
+  s.landscape=options.firstChild.value==='landscape';
+  s.sheetSize=options.lastChild.value;
+  reset();
+ };
+ stage.append(options);
+}
+export function holdScale(view,canvas,width,height){
+ const fit=Math.min(canvas.clientWidth/width,canvas.clientHeight/height);
+ if(!fit)return;
+ if(view.fit&&view.fit!==fit){
+  const ratio=fit/view.fit,previous=view.zoom;
+  if(previous>1.001)view.zoom=clamp(previous/ratio,1,boardZoom);
+  const move=ratio*view.zoom/previous;
+  view.dx*=move;view.dy*=move;
+ }
+ view.fit=fit;
+}
+
 export const gestureHint=()=>matchMedia('(pointer:coarse)').matches
  ?'One finger to rotate · Two to move · Pinch to zoom'
  :'Drag to rotate · Shift + drag to move · Scroll to zoom';
@@ -28,7 +69,7 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
  const points=new Map();
  let one,two,rect,frame=0;
  const position=e=>[e.clientX-rect.left,e.clientY-rect.top];
- const bound=z=>clamp(z,minZoom(),maxZoom);
+ const bound=z=>clamp(z,minZoom(),typeof maxZoom==='function'?maxZoom():maxZoom);
  function applyPair(){
   frame=0;
   if(!two||points.size!==2||!enabled()||camera()!==two.view)return;
@@ -47,7 +88,7 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
   if(active)cancel?.(active);
  }
  function down(e){
-  if(e.button!==0||e.target.closest('.lcamera,.icabinet')||!enabled())return;
+  if(e.button!==0||e.target.closest('.lcamera,.icabinet,.lboardopts')||!enabled())return;
   if(e.isPrimary&&points.size&&!points.has(e.pointerId))clear();
   if(points.size>=2||points.has(e.pointerId))return;
   if(!points.size)rect=canvas.getBoundingClientRect();

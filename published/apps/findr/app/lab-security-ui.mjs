@@ -1,7 +1,9 @@
 import {alarmInstaller} from './lab-alarm-install.mjs';
 import {routeControls,boardLayer,workModes} from './lab-install.mjs';
 import {boardControls,isWood} from './lab-surface.mjs';
-import {boardGestures,gestureHint} from './lab-gestures.mjs';
+import {coreControls,busyMark,lens} from './lab-core-ui.mjs';
+import {boardTasks,taskTitle} from './lab-task.mjs';
+import {boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs';
 import {circuit,addr,deviceLabels,detectors,names,colours} from './lab-intruder-circuit.mjs';
 import {makeSecurityScene} from './lab-security-scene.mjs';
 import {actionLabel} from './lab-intruder-devices.mjs';
@@ -46,7 +48,7 @@ export function mountIntruder(root,kit,family){
       <canvas aria-label="3D ${kit.name} exercise"></canvas><div class="ltargets"></div>
       <svg class="ldrag" aria-hidden="true"><path/></svg>
       <div class="icabinet">${button('lid','Remove cover')}${button('panel','Panel view')}</div>
-      <div class="lcamera">${tool('minus','Zoom out')}${tool('plus','Zoom in')}${tool('fit','Fit view')}</div>
+      <div class="lcamera">${button('pair',lens,'lsq lpair',false,'aria-label="Magnify cable terminals" hidden')}${tool('minus','Zoom out')}${tool('plus','Zoom in')}${tool('fit','Fit view')}</div>
      </div>
      <div class="itray" aria-label="Choose detector"></div>
     </div>
@@ -68,16 +70,21 @@ export function mountIntruder(root,kit,family){
  </section>`;
  const $=s=>root.querySelector(s),wrap=$('.ilab'),stage=$('.lstage'),targets=$('.ltargets');
  const scene=makeSecurityScene($('canvas'),kit);
+ const tasks=boardTasks(stage,()=>view,draw);
  const releaseBoard=boardControls(wrap);
  const installer=alarmInstaller(kit,()=>z,()=>geo,update,restore,installMotion);
  const {state:rig,controller}=installer;
+ const cores=coreControls(stage,rig,()=>z,()=>geo,draw,update,result=>{
+  if(rig.active)rig.feedback=result;else feedback=result;
+ });
+ boardOptions(stage,rig,()=>{rig.job=null;view=camera('setup');inspection='';update()});
  rig.wood=isWood(wrap);
  let chosen=rig.wood?-1:0;
  const flat=()=>!overview&&!inspection&&(rig.active||z.stage==='wire');
  const installed=i=>i<0?rig.panel:i===2?rig.keypad:!!z.devices[i];
  const placing=()=>z.stage==='setup'&&!rig.active;
  function installMotion(kind,i){
-  const start=performance.now(),duration=reduced.matches?0:kind==='drive'?2240:kind==='strip'?2250:290;
+  const start=performance.now(),duration=reduced.matches?0:kind==='base'?560:kind==='drive'?2240:kind==='strip'?2250:290;
   function tick(){
    if(disposed)return;
    const t=duration?clamp((performance.now()-start)/duration,0,1):1;
@@ -90,6 +97,7 @@ export function mountIntruder(root,kit,family){
  function material(){
   cancelAnimationFrame(frame);animation=rig.animation=null;
   installer.material(isWood(wrap));
+  view=camera(rig.active?rig.mode:z.stage);
   chosen=rig.wood&&!rig.panel?-1:selected;
   restore();update();
  }
@@ -136,12 +144,12 @@ export function mountIntruder(root,kit,family){
    geo.ports=[];geo.spares=[];geo.targets=[];geo.anchors=[];
   }
   const {scale}=geo,active=document.activeElement?.dataset.port;
-  const ports=geo.ports.map(({side,i,x,y})=>{
+  const ports=geo.ports.map(({side,i,x,y,r:radius})=>{
    const pins=kit.pins[z.leg];
    const same=k=>side==='p'?pins[k]===pins[i]:k===i;
    const id=side+i,sel=z.first?.side===side&&same(z.first.i),done=z.links[z.leg].some(same);
    const tag=side==='p'?'Panel '+kit.pins[z.leg][i].label:names[z.devices[z.leg]]+' '+deviceLabels(kit,z.leg)[i];
-   const r=clamp(scale*5,10,25),lit=sel||same(hint);
+   const r=radius??clamp(scale*5,10,25),lit=sel||same(hint);
    return '<button type="button" aria-label="'+tag+'" data-port="'+id+'" class="lpin '+(lit?'lhot':'')+'" style="'+pos(x,y,r*2,r*2)+'--lc:'+(sel?'#ffdc36':lit?colours[hint]:done?colours[i]:'#ffffffa3')+'"></button>';
   }).join('');
   const items=geo.targets.map(({i,x,y,tag,size,w,h})=>{
@@ -161,16 +169,30 @@ export function mountIntruder(root,kit,family){
   }).join('');
   const anchors=geo.anchors.map(({action,x,y,r})=>button(action,'','ianchor',false,
     'style="'+pos(x,y,Math.max(30,2*r),Math.max(30,2*r))+'" aria-label="'+(action==='next'?'Press '+key:'Pair '+deviceName(z.leg))+'"')).join('');
-  targets.innerHTML=ports+items+anchors+(rig.active?boardLayer(rig,geo):'');
+  // One physical panel common may appear on several cable schedules.
+  // Mark it as shared and leave the screw available to the current run.
+  const busy=new Map();
+  if(rig.wood&&rig.job&&!rig.active&&z.stage==='wire'&&!overview&&geo.facing){
+   for(const {run,side,i,x,y,r} of geo.allPorts){
+    const device=rig.job.board.legs[run].device;
+    if(device===z.leg||side!=='p')continue;
+    const pins=kit.pins[device],pin=pins[i];
+    if(!pins.some((q,k)=>q===pin&&(z.links[device].includes(k)||rig.job.ends?.has(run+'-'+k+'-0'))))continue;
+    const shared=geo.ports.some(p=>p.side==='p'&&p.x===x&&p.y===y);
+    busy.set(x+','+y,busyMark(x,y,r,run,shared));
+   }
+  }
+  targets.innerHTML=ports+items+anchors+(rig.active?boardLayer(rig,geo):'')+tasks.prompts(rig,geo,z,rig.active?rig.mode:z.stage,z.leg,overview||inspection||animation)+[...busy.values()].join('')+cores.html();
   if(active)targets.querySelector('[data-port="'+active+'"]')?.focus({preventScroll:true});
  }
  function update(){
   const {leg,stage:s,links}=z;
   const work=rig.active,setup=placing(),wiring=s==='wire'&&!work,wireless=radio(leg);
   const spec=work?routeControls(rig,button):null;
+  $('[data-sec=pair]').hidden=!(rig.wood&&rig.job?.ready&&(rig.mode==='terminate'||rig.mode==='strip'||wiring&&!wireless&&!overview));
   const phase=setup?'setup':work||wiring?'wire':'test';
-  const path=rig.wood?['Place','Boxes','Route','Clips','Strip','Wire','Test']:['Devices','Zones','Keypad','Test'];
-  const k=rig.wood?(setup?0:work?['',...workModes].indexOf(rig.mode):wiring?5:6):setup?0:wiring?(leg===2?2:1):3;
+  const path=rig.wood?['Place','Boxes','Bases','Route','Clips','Strip','Wire','Test']:['Devices','Zones','Keypad','Test'];
+  const k=rig.wood?(setup?0:work?['',...workModes].indexOf(rig.mode):wiring?6:7):setup?0:wiring?(leg===2?2:1):3;
   const heading=work?spec.title:wiring?(wireless?'Pair ':'Wire ')+deviceName(leg):
    {ready:'Start the walk test',walk:'Walk test',tamper:'Cover tamper test',pass:'Circuit complete'}[s];
   wrap.dataset.camera=flat()?'flat':'orbit';
@@ -186,7 +208,7 @@ export function mountIntruder(root,kit,family){
    tray.innerHTML=tile('panel',kit.id,'Panel',chosen<0)+detectors.map(d=>tile(d.id,d.id,d.label,chosen>=0&&chosen<2&&z.devices[chosen]===d.id)).join('')+
     tile('keypad','pad-'+kit.id,'Keypad',chosen===2);
   }
-  const row=(title,n)=>'<div class="ltitle"><span class="llabel">'+title+'</span><b>'+n+'</b></div>';
+  const row=(title,n)=>'<div class="ltitle">'+taskTitle(title,rig.wood&&(rig.active||wiring&&!overview),button)+'<b>'+n+'</b></div>';
   const msg=(t,d='',cls='')=>'<div class="lmessage '+cls+'" role="status"><b>'+t+'</b>'+(d?'<span>'+d+'</span>':'')+'</div>';
   const next=(t,off=false)=>button('next',t+svg('next'),'lgo',off);
   let body='',foot=setup?'':button('back',svg('back')+' Back');
@@ -231,7 +253,7 @@ export function mountIntruder(root,kit,family){
       msg(done?'Connections complete':hint>=0?'Join the highlighted screws':'Tap or drag between screws',done?'':'Select a lead above for a hint.'))+
      (overview?button('overview','Return to terminals','lgo'):next(rig.wood?(z.links.every((_,i)=>z.wired(i))?'Fit covers & test':radio(1)?'Pair detector':'Next section'):leg===2?'Fit covers & test':leg===1?'Connect keypad':'Next detector',!done));
    }
-   foot+=button('undo',svg('undo')+'Undo','lsub',!here.length&&!z.first);
+   foot+=button('undo',svg('undo')+'Undo','lsub',!here.length&&!z.first&&!(rig.wood&&rig.job?.endHistory?.length));
    if(!wireless&&!overview)foot+=button('overview','Full circuit');
   }else{
    const walk=s==='walk',end=s==='pass',n=walk?z.walked.size:z.checked.size;
@@ -268,7 +290,10 @@ export function mountIntruder(root,kit,family){
   }
  }
  function restore(){
-  z.clear();hint=-1;feedback=null;overview=false;inspection='';view=camera(rig.active?rig.mode:z.stage);
+  tasks.stop();cores.clear();
+  if(!rig.wood||inspection)view=camera(rig.active?rig.mode:z.stage);
+  else if(rig.active||z.stage==='wire'){view.pitch=0;view.yaw=0}
+  z.clear();hint=-1;feedback=null;overview=false;inspection='';
  }
  function animate(kind,i){
   if(reduced.matches)return;
@@ -293,14 +318,24 @@ export function mountIntruder(root,kit,family){
   stage.append(pulse);pulse.onanimationend=()=>pulse.remove();
  }
  function connect(side,i){
-  feedback=z.pick(side,i);hint=-1;update();
+  feedback=cores.pick(z.leg,{side,i});hint=-1;update();
  }
  function handle(action){
   stage.querySelector('.ipulse')?.remove();
-  if(rig.animation)return;
+  if(rig.animation&&!['plus','minus','fit'].includes(action))return;
+  if((action==='pair'||action==='focus-task'&&['terminate','wire'].includes(rig.mode||z.stage))&&rig.wood&&rig.job?.ready){
+   if(rig.mode==='strip'){controller.command('next');update()}
+   if(rig.mode==='terminate'){controller.command('next');update()}
+   geo.zoomPair?.();return;
+  }
+  if(action==='focus-task')return geo.zoomTask?.();
+  if(action==='undo'&&['strip','terminate','wire'].includes(rig.mode||z.stage)&&cores.undo())return;
+  if(action==='next'&&rig.mode==='terminate'&&rig.job.board.legs.every(l=>z.wired(l.device))){
+   rig.mode='';z.selectWire(0);installer.next();restore();update();return;
+  }
   if(rig.active){
    if(action==='back-strip'){controller.stage('strip');update();return}
-   if(action.startsWith('box-')||action.startsWith('section-')||['next','draw','strip','undo','guides','cancel-route','unroute','routes','back-clips','edit-layout'].includes(action)){
+   if(action.startsWith('base-')||action.startsWith('box-')||action.startsWith('section-')||['next','draw','strip','undo','guides','cancel-route','unroute','routes','back-clips','edit-layout'].includes(action)){
     controller.command(action);update();return;
    }
   }
@@ -331,7 +366,11 @@ export function mountIntruder(root,kit,family){
   if(action==='again'){z.repeat();restore()}
   if(action==='enrol')z.enrol();
   if(action==='undo'){z.undo();restore()}
-  if(action==='panel'){inspection=inspection?'':'panel';view=camera(z.stage)}
+  if(action==='panel'){
+   inspection=inspection?'':'panel';
+   if(rig.wood&&inspection)tasks.zoomTo(geo.frames[-1]);
+   else view=camera(z.stage);
+  }
   if(action==='overview'){inspection='';overview=!overview;view=camera(overview?'setup':z.stage);z.clear();hint=-1;feedback=null}
   if(action==='cabinet'||action.startsWith('slot')){
    chosen=action==='cabinet'?-1:Number(action.at(-1));
@@ -370,7 +409,10 @@ export function mountIntruder(root,kit,family){
     animate('cover',i);
    }
   }
-  if(action==='fit')view=camera(overview?'setup':rig.active?rig.mode:z.stage);
+  if(action==='fit'){
+   if(rig.wood)inspection='';
+   view=camera(overview?'setup':rig.active?rig.mode:z.stage);
+  }
   if(action==='plus'||action==='minus')gestures.zoomBy(action==='plus'?1.28:1/1.28);
   update();
  }
@@ -398,17 +440,22 @@ export function mountIntruder(root,kit,family){
   update();
  }
  const gestures=boardGestures(stage,{
-  camera:()=>view,draw,enabled:()=>!!geo&&!rig.animation,flat,
-  minZoom:()=>rig.wood?.45:1,maxZoom:4.6,
+  camera:()=>view,draw,enabled:()=>!!geo,flat:()=>!!rig.animation||flat(),
+  minZoom:()=>rig.wood?.45:1,maxZoom:()=>rig.wood?boardZoom:4.6,
   begin(e,x,y){
-   return {from:near(x,y),action:e.target.closest('button[data-board]')?.dataset.board,
+   if(rig.animation)return {locked:true};
+   const action=e.target.closest('button[data-board]')?.dataset.board;
+   const held=!action&&cores.begin(e,x,y);if(held)return held;
+   return {from:action?null:near(x,y),action,
     command:e.target.closest('button[data-sec]')?.dataset.sec};
   },
   hover(x,y){
    if(geo.facing&&rig.mode==='fix'&&rig.job?.draft){rig.cursor=controller.point(x,y);draw()}
   },
-  cancel(g){line.removeAttribute('d');controller.abortDrag(g)},
+  cancel(g){cores.cancel(g);line.removeAttribute('d');controller.abortDrag(g)},
   drag(g,x,y,samples){
+   if(g.locked||rig.animation)return true;
+   if(cores.drag(g,x,y))return true;
    if(controller.dragCable(g,x,y,samples)){draw();return true}
    const {from}=g;
    if(!from)return false;
@@ -417,18 +464,19 @@ export function mountIntruder(root,kit,family){
    return true;
   },
   finish(g,x,y){
+   if(g.locked||rig.animation||cores.finish(g,x,y))return;
    line.removeAttribute('d');
    if(g.drawing)return controller.dropCable(x,y);
    if(!g.from){
     if(!g.moved&&g.command)return handle(g.command);
-    if(!g.moved&&rig.active)controller.hit(g.action,x,y);
+    if(!g.moved&&(rig.active||g.action))controller.hit(g.action,x,y);
     return;
    }
    if(!g.from.side)return spare();
    if(g.moved){
     const to=near(x,y);if(!to||to===g.from)return;
     if(!to.side)return spare();
-    z.clear();feedback=z.pick(g.from.side,g.from.i);
+    z.clear();feedback=cores.pick(z.leg,g.from);
     if(z.first)connect(to.side,to.i);else update();
    }else connect(g.from.side,g.from.i);
   }
@@ -437,5 +485,5 @@ export function mountIntruder(root,kit,family){
  const resize=new ResizeObserver(draw);
  wrap.addEventListener('boardchange',material);
  root.addEventListener('click',click);resize.observe(stage);update();
- return ()=>{disposed=true;gestures.dispose();wrap.removeEventListener('boardchange',material);releaseBoard();resize.disconnect();cancelAnimationFrame(frame);lid.dispose();for(const cover of covers)cover.dispose();root.removeEventListener('click',click);scene.dispose()};
+ return ()=>{disposed=true;tasks.dispose();gestures.dispose();wrap.removeEventListener('boardchange',material);releaseBoard();resize.disconnect();cancelAnimationFrame(frame);lid.dispose();for(const cover of covers)cover.dispose();root.removeEventListener('click',click);scene.dispose()};
 }

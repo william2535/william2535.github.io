@@ -279,3 +279,83 @@ body:has(.wirelab){overflow:hidden}
 .wirelab[data-step=boxes] .lside .llabel{text-transform:uppercase}
 @media(max-width:360px){.wirelab[data-step=boxes] .lfoot button{font-size:12px;padding:5px;min-width:0}.wirelab .lmark.lraised{width:21px;height:21px}}
 
+
+/* Board prompts are screen-space controls. Their rings never catch a lead. */
+.wirelab .ltask,.wirelab .ltaskring{
+ position:absolute;transform:translate(-50%,-50%);touch-action:none
+}
+.wirelab .ltask{
+ min-height:30px;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;
+ white-space:nowrap;color:#1a1604;background:#ffdd36;border-radius:20px;
+ border:1px solid #ffe993;box-shadow:0 0 0 1.5px #221900,0 3px 8px #0006;
+ font:800 12px/1.1 system-ui
+}
+.wirelab .ltask:focus-visible{outline:3px solid white;outline-offset:3px}
+.wirelab .ltask svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.wirelab .ltask b{font:800 17px/1 system-ui}
+.wirelab .ltaskring{
+ pointer-events:none;border:2px solid var(--gold);border-radius:14px;
+ box-shadow:0 0 0 1px #362800a1,inset 0 0 0 1px #362800a1,0 0 13px #ffc70080;
+ animation:ltask-glow 1.6s ease-in-out infinite
+}
+.wirelab .ltaskring.run{border-style:dashed}
+.wirelab .ltaskring.round,.wirelab .ltaskring.ghost{border-radius:50%}
+.wirelab .ltaskring.ghost{border:1.5px dashed #51351999;box-shadow:none;background:#5135190c;animation:none}
+@keyframes ltask-glow{50%{opacity:.56}}
+@media(prefers-reduced-motion:reduce){.wirelab .ltaskring{animation:none}}
+.wirelab .lstage canvas.lstripdetail{
+ width:min(45%,245px);height:auto;aspect-ratio:201/108;pointer-events:none;
+ background:#080b0ff5;border:1px solid #ffdc3699;border-radius:13px;box-shadow:0 6px 20px #0006
+}
+.wirelab .ltitle .ltasktitle{display:inline-flex;align-items:center;gap:6px;background:none;text-transform:uppercase;min-height:0;color:var(--gold);position:relative;padding:0;border:0}
+.wirelab .ltasktitle svg{width:15px;height:15px}
+.wirelab .ltasktitle:after{position:absolute;content:'';inset:-8px}
+.wirelab .lsmokedetail{position:absolute;top:9px;pointer-events:none;overflow:hidden;width:min(34%,166px);aspect-ratio:164/228;max-height:67%;background:#080b0ff5;border-radius:16px;border:1px solid #ffdc3699;box-shadow:0 6px 20px #0006}
+.wirelab .lstage .lsmokedetail canvas{height:100%}
+/* Reserve the second feedback line so the board stays steady on a tap. */
+@media(max-width:940px) and (min-height:711px){
+ .wirelab[data-board=wood]:is([data-step=wire],[data-step=eol],[data-step=strip],[data-step=boxes]) .lside .lmessage{min-height:74px}
+}
+@media(max-width:760px) and (max-height:710px){
+ .wirelab[data-board=wood]:not(.ilab):is([data-step=wire],[data-step=eol],[data-step=strip],[data-step=boxes]) .lside .lmessage{min-height:65px}
+}
+
+/* Live ends and screw centres move with the model. The copper grips are
+   kept separate from the numbered route controls. */
+.wirelab .lcore,.wirelab .lscrew,.wirelab .lbusy{
+ position:absolute;transform:translate(-50%,-50%);border-radius:50%;touch-action:none
+}
+.wirelab .lcore{
+ padding:0;min-height:0;border:1px solid #fff2c2;background:#eeae66;
+ box-shadow:0 0 0 1px #1c1008,0 0 0 2.5px var(--core),0 1px 5px #080808ad;
+ cursor:grab
+}
+.wirelab .lcore:before{content:"";position:absolute;inset:-6px;border-radius:50%}
+.wirelab .lcore.lon,.wirelab .lcapture{outline:3px solid var(--gold);outline-offset:3px;box-shadow:0 0 14px 4px #ffd60080}
+.wirelab .lscrew{pointer-events:none;border:1px solid #e9f4ff50}
+.wirelab .lbusy{
+ display:flex;align-items:center;justify-content:center;gap:1px;pointer-events:none;
+ color:#eff5f8;background:#19232bf2;border:1px solid #f8fafb;
+ font:800 10px/1 system-ui;padding:2px 3px;border-radius:7px;
+ box-shadow:0 1px 4px #0008
+}
+.wirelab .lbusy svg{height:12px;width:11px;stroke-width:2.3}
+.wirelab .ldrag path.lflex{stroke-linecap:round;stroke-dasharray:none}
+.wirelab .lcamera button.lpair{color:var(--gold);border-color:#88752d}
+.wirelab .lcamera button.lpair[hidden]{display:none}
+.wirelab .lboardopts{display:none}
+.wirelab[data-board=wood]:is([data-step=setup],[data-step=place]) .lboardopts{
+ position:absolute;top:7px;left:8px;display:flex;gap:5px;z-index:1
+}
+.wirelab .lboardopts select{
+ color:#ffdf50;background:#10171eed;border:1px solid #6e622e;border-radius:9px;
+ font:700 12px system-ui;padding:5px;min-height:32px;width:auto;max-width:120px;touch-action:manipulation
+}
+.wirelab.ilab .lbusy{
+ font-size:clamp(7px,calc(var(--r) * 1.5),11px);padding:1px 2px
+}
+.wirelab.ilab .lbusy svg{width:.92em;height:1em}
+.wirelab .lbusy.lshared{
+ transform:translate(-50%,calc(-100% - var(--r) - 2px));
+ color:#96f8ed;background:#0c3735;border-color:#7deadd
+}

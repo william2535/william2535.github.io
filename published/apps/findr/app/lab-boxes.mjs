@@ -14,7 +14,7 @@ const entry=(leg,side)=>side?dir(leg.to,leg.path.at(-2)):dir(leg.from,leg.path[1
 // can swap two opposite entries for two parallel drops from the upper rail.
 // Spare hubs get plugs, never additional electrical branches.
 export function boxPlan(board){
- const points=board.devices.map(({x,y},id)=>({id,x,y,ends:[],turn:0,type:'stop',fixed:false}));
+ const points=board.devices.map(({x,y},id)=>({id,x,y,ends:[],turn:0,type:'stop',fixed:false,mounted:false}));
  board.legs.forEach((l,i)=>{
   const ids=ends(l,i,points.length);
   ids.forEach((id,side)=>{
@@ -25,7 +25,7 @@ export function boxPlan(board){
  const list=points.slice(1).filter(p=>p.ends.length);
  // The loose stop ends start facing sideways. Rotate each towards its drop.
  if(board.legs[0]?.device!=null)for(const p of list)p.turn=3;
- return {list,index:0,original:board.legs,panel:points[0],height:board.height};
+ return {list,index:0,mountOrder:[],original:board.legs,panel:points[0],height:board.height};
 }
 export function matching(p){
  const ports=portsFor(p.type,p.turn),used=ports.map(()=>false);
@@ -62,7 +62,7 @@ export function fitEntries(board,boxes){
    assign(e,offset([p.x,p.y],dir,61,k),dir);
   });
  }
- const height=boxes.height+(boxes.list.some(p=>p.type==='u')?96:0);
+ const height=boxes.height+(!board.sheet&&boxes.list.some(p=>p.type==='u')?96:0);
  const candidate={...board,legs,height};
  for(const [i,l] of legs.entries()){
   const {from:a,to:b,dirs:[u,v]}=l;
@@ -90,10 +90,11 @@ function diagram(type){
   '<g transform="rotate('+d*90+' 22 22)"><rect x="'+(18+k*.35)+'" y="1" width="8" height="11" rx="2" fill="#919fa9"/><path d="M'+(18+k*.35)+' 5h8" stroke="#28343d" stroke-width="2"/></g>').join('');
  return '<svg viewBox="0 0 44 44" aria-hidden="true">'+sockets+'<circle cx="22" cy="22" r="12.5" fill="#72818f" stroke="#e1e6e8" stroke-width="2.4"/><path d="M16 19h2m8 6h2" stroke="#202930" stroke-linecap="round" stroke-width="3"/></svg>';
 }
+const deviceName=(s,p)=>s.alarm?s.device(p.ends[0].i):p.id===s.zone.mcp?'Call point':'Smoke';
 export function boxControls(s,btn){
  const {index,list}=s.job.boxes,p=list[index],active=!!s.animation;
  const {ok,required,used}=matching(p);
- const point=s.alarm?s.device(p.ends[0].i):p.id===s.zone.mcp?'Call point':'Smoke';
+ const point=deviceName(s,p);
  const choices=Object.entries(types).map(([type,label])=>btn('box-'+type,diagram(type)+label,'lbtype',active,'aria-pressed="'+(type===p.type)+'"')).join('');
  const rotate=(a,d,text)=>btn('box-'+a,d+' 90°','lsub',active,'aria-label="Rotate '+text+' 90 degrees"');
  const nav='<div class="lbtray">'+choices+'</div>';
@@ -129,7 +130,59 @@ export function boxFinished(s,stage){
   s.feedback={title:'No clear route',detail:'Try a different box or go back and turn an earlier entry.',ok:false};
   return;
  }
- stage('fix');
+ stage('bases');
+}
+
+// The galvanised boxes stay in place. Fit the matching backplate or
+// detector base at each wired point, in the order the learner chooses.
+export function baseLabel(s,p){
+ const part=s.alarm||p.id===s.zone.mcp?'backplate':'base';
+ return deviceName(s,p)+' '+String(p.id).padStart(2,'0')+' '+part;
+}
+export function baseControls(s,btn){
+ const {list,mountOrder}=s.job.boxes;
+ const active=s.animation,first=list.find(p=>!p.mounted);
+ const current=active?list.find(p=>p.id===active.i):first;
+ const nav='<div class="lcsections">'+list.map(p=>{
+  const label=(p.mounted?'Fitted ':'Fit ')+baseLabel(s,p);
+  return btn('base-'+p.id,'<i>'+(p.mounted?'✓':p.id)+'</i><span>'+deviceName(s,p)+'</span>',
+   'lsub',!!active||p.mounted,'aria-label="'+label+'" title="'+label+'"');
+ }).join('')+'</div>';
+ const title=s.alarm?'Fit the backplates':'Fit the bases';
+ const status=mountOrder.length+' / '+list.length+' fitted';
+ const f={title:active?'Fitting '+baseLabel(s,current):'Tap a numbered box',
+  detail:active?'Securing it to the box.':'Choose any point or fit the next one in order.'};
+ const go=btn('base-next',active?'Fitting…':'Fit next →','lgo',!!active||!first);
+ const foot=btn('base-back','‹ Change boxes','lsub',!!active||!!mountOrder.length,
+  mountOrder.length?'title="Undo fitted bases before changing boxes"':'')+
+  btn('undo','↶ Undo','lsub',!!active||!mountOrder.length);
+ return {title,caption:s.alarm?'Backplates':'Device bases',nav,go,foot,f,status};
+}
+export function baseCommand(s,key,stage,animate){
+ if(s.animation)return;
+ const {board,boxes}=s.job,{list,mountOrder}=boxes;
+ if(key==='undo'){
+  const last=mountOrder.pop();
+  if(last)last.mounted=false;
+  return;
+ }
+ if(key==='base-back'&&!mountOrder.length){
+  board.legs=boxes.original;
+  board.height=boxes.height;
+  boxes.index=list.length-1;
+  list[boxes.index].fixed=false;
+  stage('boxes');
+  return;
+ }
+ const p=list.find(p=>!p.mounted&&(key==='base-next'||key==='base-'+p.id));
+ if(p?.fixed)animate('base',p.id);
+}
+export function baseFinished(s,id,stage){
+ const {list,mountOrder}=s.job.boxes,p=list.find(p=>p.id===id);
+ if(s.mode!=='bases'||!p?.fixed||p.mounted)return;
+ p.mounted=true;
+ mountOrder.push(p);
+ if(list.every(p=>p.mounted))stage('fix');
 }
 export function boxScene(gl,put,state){
  const {boxes}=state.job;
@@ -152,14 +205,14 @@ export function boxScene(gl,put,state){
  const {x,y,type,turn}=focus;
  const turns=[screw?1:driverProgress(phase),screw?driverProgress(phase):0];
  const tip=screwPoints(type,turn,turns)[screw];
- return {x,y,width:171,height:171,tip:[x+tip[0],y+tip[1],tip[2]],phase};
+ return {x,y,tip:[x+tip[0],y+tip[1],tip[2]],phase};
 }
 export function boxOverlay(state,geo){
  const {project,scale,focus}=geo;
  if(!focus)return '';
  if(state.animation?.kind==='drive'){
   const [x,y]=project(focus.tip);
-  return driverFrame(x,y,focus.phase,Math.max(.6,Math.min(1.6,scale*.52)));
+  return driverFrame(x,y,focus.phase,Math.max(.6,Math.min(1.6,scale*.52)),{centre:project([focus.x,focus.y,18]),scale,time:state.animation.t});
  }
  const b=state.job.boxes,p=b.list[b.index];
  const {required,ok}=matching(p);

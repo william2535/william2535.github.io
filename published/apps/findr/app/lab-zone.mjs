@@ -80,6 +80,10 @@ export function trainingZone(count=3,kit=cfpKit,mcp=0){
   get cleared(){return tested.size===count&&(restored||(count===1&&mcp===1))&&!removed&&!fire},
   get canUndo(){return !!first||!!history.length},
   clear(){first=null},
+  accepts(run,line,side,p){
+   return !!p&&validPin(p)&&!!links[run]&&!links[run][line]&&
+    eq(p,linkEnds(kit,count,run,line,mcp)[side]);
+  },
   pick(leg,p){
    const last=!loop&&leg===count;
    if(!Number.isInteger(leg)||leg<0||leg>count||!Array.isArray(p)||!validPin(p))return retry('Outside this exercise','Choose a marked terminal.');

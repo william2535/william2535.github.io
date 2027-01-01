@@ -50,6 +50,9 @@ export function projectCup(project,scale,tool,centre){
  const {x,y,z}=tool;
  const [u,v]=project([x,y,z]),[a,b]=project([x,y,z+1]);
  const dx=a-u,dy=b-v,len=Math.hypot(dx,dy);
+ // A tester pointing straight at the viewer has no projected shaft axis.
+ // The board's side view shows the chamber in this position.
+ if(len<scale*.001)return null;
  const along=len/scale,depth=Math.sqrt(Math.max(0,1-along*along));
  const top=20*along,bottom=109*along;
  const [lx,ly]=project([x,y+(centre?0:36),centre?64:35]);

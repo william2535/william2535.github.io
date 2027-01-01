@@ -193,6 +193,30 @@ export function addSheath(gl,put,points,{selected=false,dim=false,strip=0,previe
 // Shared mechanical parts of the two cable preparation views.
 export {smooth,saddle,die as stripJaw};
 
+// Keep the board camera still. Close the jaws around the real end of
+// each run, pull off the cut sleeve and lift the tool clear of the box.
+export function stripping(gl,add,path,t,axis,colour=red){
+ const grasp=smooth(t,.06,.23)*(1-smooth(t,.74,.9));
+ const lift=1-smooth(t,0,.2)*(1-smooth(t,.73,1));
+ const pull=10*smooth(t,.24,.72);
+ for(const end of [false,true]){
+  const [x,y]=path.at(end?-1:0),[u,v]=path.at(end?-2:1);
+  const angle=Math.atan2(y-v,x-u),c=Math.cos(angle),s=Math.sin(angle);
+  const along=pull-5,depth=axis+lift*37;
+  for(const side of [-1,1]){
+   const key='strip-jaw/'+side;
+   gl.mesh(key,m=>die(m,side));
+   const gap=side*(3+16*(1-grasp)),reach=along+3;
+   add(key,x+c*reach-s*gap,y+s*reach+c*gap,depth-4,.39,{angle});
+  }
+  if(pull>0&&t<.92){
+   const key='strip-sleeve/'+colour;
+   gl.mesh(key,m=>m.ring(0,0,0,3.2,3.69,5,colour,0,PI*2,18));
+   add(key,x+c*along,y+s*along,depth,1,{angle,tilt:roll});
+  }
+ }
+}
+
 // The enlarged cutaway uses a single fixed frame. The gripping carriage
 // travels along the cable, leaving the inner pair in the stationary clamp.
 const axisZ=10.6,split=-18,tip=45,breakout=32;

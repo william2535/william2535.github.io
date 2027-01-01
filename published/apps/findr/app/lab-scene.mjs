@@ -1,3 +1,5 @@
+import {isSeated,looseCore} from './lab-cores.mjs';
+import {holdScale,rectBoard} from './lab-gestures.mjs';
 import {boxScene} from './lab-boxes.mjs';
 import {placeLid} from './lab-cover.mjs';
 import {mcpPinsFor,mcpBase,mcpFront,mcpKey,placeKey,mcpTrim,placeTrim} from './lab-mcp.mjs';
@@ -9,10 +11,11 @@ import * as series from './lab-series65.mjs';
 import {curve} from './lab-routing.mjs';
 import {layout} from './lab-first-fix.mjs';
 import {guides} from './lab-fixings.mjs';
-import {addSheath,stripDetail,mountedRun,fireEntryDepth} from './lab-sheath.mjs';
+import {addSheath,mountedRun,stripping,smooth,fireEntryDepth} from './lab-sheath.mjs';
 import {frontLead,pairPath} from './lab-dress.mjs';
 import {view3D} from './lab-gl.mjs';
-import {tester,projectCup} from './lab-smoke.mjs';
+import {canvas3D} from './lab-canvas.mjs';
+import {tester,projectCup,smokeLayer} from './lab-smoke.mjs';
 import {pairId,cfpKit,linkEnds} from './lab-zone.mjs';
 // This exercise uses the brown and blue detector pair. Keep fire LEDs independent.
 export const leads=[
@@ -57,34 +60,60 @@ export function makeScene(canvas,kit=cfpKit){
   m.box(0,0,-.3,92,98,2,'#395264');
   m.box(0,0,1.7,91,97,.8,'#0e1822');
  });
+ // Looking straight down the pole hides the inside of the cup. Show a
+ // simultaneous side view, leaving the camera and detector in place.
+ let scope;
+ function sideView(tool,alarm,t,project){
+  if(!tool){scope?.box.remove();return}
+  const stage=canvas.parentElement;
+  if(!scope){
+   const box=document.createElement('div'),side=document.createElement('canvas');
+   box.className='lsmokedetail';box.append(side);
+   side.setAttribute('aria-label','Smoke tester side view');
+   const mini=canvas3D(side);
+   mini.mesh('head',head);mini.mesh('active',m=>head(m,true));mini.mesh('tester',tester);
+   scope={box,mini,fog:smokeLayer(box,kit.gent)};
+  }
+  const {box,mini,fog}=scope;
+  if(!box.isConnected)stage.append(box);
+  box.style[project([tool.x,tool.y])[0]>canvas.clientWidth/2?'left':'right']='9px';
+  box.style[project([tool.x,tool.y])[0]>canvas.clientWidth/2?'right':'left']='auto';
+  const pole={key:'tester',x:0,y:0,z:tool.z};
+  const cam=mini.draw([{key:alarm?'active':'head',x:0,y:0,z:0},pole],
+    {x:0,y:162,width:164,height:228,pitch:-1.03,yaw:-.17});
+  if(cam)fog(projectCup(cam.project,cam.scale,pole,kit.gent),t,alarm);
+ }
  function render(state){
   const {zone,mode,leg,focus,view,animation,showAll,blink}=state;
   const {count,mcp}=zone;
   const preview=mode==='setup',placing=mode==='place',study=mode==='study'||mode==='detail',fitting=mode==='heads',test=mode==='test';
   const open=state.lidOpen??(preview||test?0:1);
   const closed=open<.5;
-  const full=showAll||!['wire','eol','detail'].includes(mode);
+  const full=state.wood||showAll||!['wire','eol','detail'].includes(mode);
   const example=preview||study;
   const fixed=state.wood&&state.job;
   const draw=mode==='fix';
-  const board=fixed?.board||layout(kit,count,canvas.clientHeight>canvas.clientWidth*.68,mcp);
+  const board=fixed?.board||layout(kit,count,state.wood?!state.landscape:canvas.clientHeight>canvas.clientWidth*.68,mcp);
   const paths=example||!fixed?board.legs.map(l=>l.path):fixed?.paths||[];
-  const section=state.selectedRun;
+  const section=['wire','detail'].includes(mode)&&state.wood?leg:state.selectedRun;
   const tagsVisible=state.inspection!=='panel';
   const returning=loop&&leg===count;
   const cap=mode==='eol'&&!full;
-  const items=[],loc=new Map(),targets=[],tags=[];
+  const items=[],loc=new Map(),targets=[],tags=[],loose=[],allPorts=[];
+  loose.drag=state.coreDrag;
   const put=(key,x,y,z=0,scale=1,more={})=>{const item={key,x,y,z,scale,...more};items.push(item);return item};
   const galv=full&&fixed?.boxes;
-  const bare=galv&&['boxes','fix','clips','strip'].includes(mode);
+  const bare=galv&&mode==='boxes';
   const raised=galv&&!bare?22:0;
   const detailFocus=galv?boxScene(gl,put,state):null;
   const addBase=(i,x,y)=>{
-   if(bare){loc.set(i,{x,y,z:0,scale:1});return}
+   const fitting=mode==='bases'&&animation?.kind==='base'&&animation.i===i;
+   if(bare||mode==='bases'&&!galv?.list.find(p=>p.id===i)?.mounted&&!fitting){loc.set(i,{x,y,z:0,scale:1});return}
    if(placing&&!state.devices[i-1]){loc.set(i,{x,y});return}
-   if(i===mcp){loc.set(i,put('mcp-base',x,y,raised));return}
-   if(loop&&!kit.gent)gl.mesh('address'+i,m=>base(m,i));
-   loc.set(i,put(loop&&!kit.gent?'address'+i:'base',x,y,raised));
+   if(i!==mcp&&loop&&!kit.gent)gl.mesh('address'+i,m=>base(m,i));
+   const lift=fitting?1-smooth(animation.t,0,.84):0;
+   const key=i===mcp?'mcp-base':loop&&!kit.gent?'address'+i:'base';
+   loc.set(i,put(key,x+lift*14,y-lift*32,raised+lift*65,1,{angle:-.21*lift}));
   };
   let terminalBox,width,height,cx=0,cy=-4;
   const vertical=canvas.clientHeight>canvas.clientWidth*.96;
@@ -97,10 +126,11 @@ export function makeScene(canvas,kit=cfpKit){
    }
    for(let i=1;i<=count;i++)addBase(i,board.devices[i].x,board.devices[i].y);
    const space=state.wood?1.1:1;
-   width=board.width*space;height=board.height*space;cy=-5;
-   if(state.inspection==='panel'){
+   const sheet=state.wood?rectBoard(board,state):board;
+   width=sheet.width*space;height=sheet.height*space;cy=-5;
+   if(!state.wood&&state.inspection==='panel'){
     width=loop&&!kit.xfp?179:248;height=topEntry?184:164;cx=px;cy=py-9;
-   }else if(fitting&&animation?.kind==='head'&&animation.close){
+   }else if(!state.wood&&fitting&&animation?.kind==='head'&&animation.close){
     const o=loc.get(animation.i);const f=animation.close;
     cx=(o.x+8)*f;cy+=f*(o.y-22);width+=(226-width)*f;height+=(174-height)*f;
    }
@@ -168,8 +198,9 @@ export function makeScene(canvas,kit=cfpKit){
      selected:full&&active&&tagsVisible,
      dim:full&&section>=0&&!active,
      clips:full&&state.wood?(example?guides(path):state.mounts?.clips[j]):[],
-     strip:!full||!fixed||example||fixed?.stripped[j]?1:0
+     strip:!full||!fixed||example||fixed?.stripped[j]?1:animation?.kind==='strip'&&animation.i===j?smooth(animation.t,.24,.72):0
     });
+    if(animation?.kind==='strip'&&animation.i===j)stripping(gl,put,route,animation.t,galv?10:4);
     if(full&&fixed&&!fixed.stripped[j])continue;
     for(const line of [0,1]){
      const pair=linkEnds(kit,count,j,line,mcp);
@@ -188,6 +219,12 @@ export function makeScene(canvas,kit=cfpKit){
        const dx=Math.sign(x-a),dy=Math.sign(y-b);
        const lane=(line?4.3:-4.3)*(reverse?-1:1);
        const tip=(d,z)=>[x+dx*d-dy*lane,y+dy*d+dx*lane,z];
+       const side=Number(reverse),seated=isSeated(fixed,j,line,side);
+       if(seated){attach(seated,line,[x,y],reverse);continue}
+       if(galv){
+        looseCore(gl,put,loose,{run:j,line,side,origin:tip(-2,10),object:loc.get(i),panel:!i,count:2,color:colours[line]});
+        continue;
+       }
        const h=i===0&&full?24:18+raised;
        cable([tip(8,h),tip(5,h),...curve([tip(4,h),tip(0,h),tip(0,galv?14:9),tip(0,galv?10:4)],8)],line,true);
       }
@@ -240,7 +277,7 @@ export function makeScene(canvas,kit=cfpKit){
     }
    }
   }
-  const close=animation?.close||0;
+  const close=state.wood?0:animation?.close||0;
   let yaw=view.yaw,pitch=view.pitch+close*(fitting?.18:0),tool;
   const smoking=animation?.kind==='smoke';
   if(animation?.kind==='key'||animation?.kind==='press'){
@@ -261,32 +298,43 @@ export function makeScene(canvas,kit=cfpKit){
     tool=put('tester',x,y,raised+420*(1-animation.lift));
    }
   }
-  if(animation?.kind==='strip'){
-   const parts=[],insert=(key,x,y,z=0,scale=1,extra={})=>parts.push({key,x,y,z,scale,...extra});
-   stripDetail(gl,insert,animation.t);
-   const detail=gl.draw(parts,{width:200,height:108,x:0,y:0,pitch:.24,yaw:0});
-   return detail&&{...detail,targets:[],tags:[],runs:[],detail:true};
-  }
   if(animation?.kind==='zoom'){
    const a=animation.t,f=a*a*(3-2*a);
    width*=1-.56*f;height*=1-.56*f;
    cx+=(animation.x-cx)*f;cy+=(animation.y-cy)*f;
   }
-  if(detailFocus)({width,height,x:cx,y:cy}=detailFocus);
-  const visible=state.inspection==='panel'?items.filter(o=>['panel','normal','fault','fire'].includes(o.key)):items;
-  const slab=full?{width:board.width,height:board.height,x:0,y:0}:
+  if(state.wood)holdScale(view,canvas,width,height);
+  const visible=!state.wood&&state.inspection==='panel'?items.filter(o=>['panel','normal','fault','fire'].includes(o.key)):items;
+  const slab=full?(state.wood?rectBoard(board,state):{width:board.width,height:board.height,x:0,y:0}):
    {width:vertical?214:386,height:vertical?386:222,x:0,y:0};
   const result=gl.draw(visible,{board:slab,width:width/view.zoom,height:height/view.zoom,x:cx,y:cy,dx:view.dx,dy:view.dy,yaw,pitch,allowTilt:smoking});
   if(!result)return;
   const {project,scale}=result;
+  const side=state.wood&&tool&&Math.abs(Math.cos(pitch)*Math.cos(yaw))>.84;
+  sideView(side?{...tool,z:tool.z-raised}:null,!!zone.fire,animation?.t,project);
   const facing=smoking||Math.cos(yaw)*Math.cos(pitch)>.16;
+  const frames={},terminalsView={};
+  const free=galv&&!showAll&&['wire','terminate','strip'].includes(mode);
+  const working=state.wood&&!showAll&&['wire','eol','detail'].includes(mode);
   if(facing&&!detailFocus&&animation?.kind!=='zoom')for(const [i,o] of loc){
-   if(!full){
-    if(mode==='detail')continue;
+   const active=!working||(mode==='eol'?i===count:i===leg||i===(returning?0:leg+1));
+   if(!full||working||free){
+    if(!active&&!free)continue;
+    if(mode==='detail'&&!working)continue;
+    const cluster=[];
     for(const [key,[x,y,z]] of Object.entries(!i?terminals:i===mcp?callPins:seriesPins)){
      const [u,v]=project([o.x+x*o.scale,o.y+y*o.scale,o.z+z*o.scale]);
      const p=[i,key];
-     targets.push({id:pairId(p),p,x:u,y:v,r:clamp(scale*(i?4.25:6),8,28)});
+     cluster.push([u,v]);
+     const pin={id:pairId(p),p,x:u,y:v,r:full?clamp(scale*(i?4.25:3.9),1.2,22):clamp(scale*(i?4.25:6),8,28)};
+     if(free&&!covered(i))allPorts.push(pin);
+     if(mode!=='detail'&&(!full||working&&active))targets.push(pin);
+    }
+    if((free||working)&&cluster.length){
+     const xs=cluster.map(p=>p[0]),ys=cluster.map(p=>p[1]);
+     const l=Math.min(...xs),r=Math.max(...xs),a=Math.min(...ys),b=Math.max(...ys);
+     const pad=scale*(i?18:13);
+     terminalsView[i]={x:(l+r)/2,y:(a+b)/2,width:r-l+pad,height:b-a+pad};
     }
    }else if(state.inspection!=='panel'&&(!fitting||!animation||animation.close<.18||animation.i===i)){
     if(smoking&&animation.i!==i||['key','press'].includes(animation?.kind))continue;
@@ -298,7 +346,11 @@ export function makeScene(canvas,kit=cfpKit){
    }
   }
   const runs=full&&tagsVisible&&facing?paths.map(path=>path?.map(([x,y])=>project([x,y,4]))):[];
-  return {targets,tags,scale,board,project,runs,facing,focus:detailFocus,cup:tool&&projectCup(project,scale,tool,kit.gent)};
+  if(state.wood)board.devices.forEach(({x,y,w,h},i)=>{
+   const [u,v]=project([x,y,i?raised+20:12]);
+   frames[i]={x:u,y:v,width:w*scale,height:h*scale};
+  });
+  return {targets,tags,loose,allPorts,scale,board,project,runs,facing,frames,terminals:terminalsView,focus:detailFocus,cup:tool&&!side&&projectCup(project,scale,tool,kit.gent)};
  }
- return {render,dispose:gl.dispose};
+ return {render,dispose(){scope?.box.remove();scope?.mini.dispose();gl.dispose()}};
 }

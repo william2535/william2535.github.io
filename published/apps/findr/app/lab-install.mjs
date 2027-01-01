@@ -1,4 +1,6 @@
-import {boxControls,boxCommand,boxFinished,boxOverlay,beginBoxes} from './lab-boxes.mjs';
+import {boxControls,boxCommand,boxFinished,boxOverlay,beginBoxes,
+ baseControls,baseCommand,baseFinished,baseLabel} from './lab-boxes.mjs';
+import {sizeBoard} from './lab-gestures.mjs';
 import {firstFix,unproject,halfway,nearRun} from './lab-plan.mjs';
 import {clipSet} from './lab-fixings.mjs';
 
@@ -6,12 +8,13 @@ const info=(title,detail,ok=null)=>({title,detail,ok});
 const current=(s,i)=>s.mode==='terminate'?s.zone.done(i):s.mode==='strip'?s.job.stripped[i]:
  s.mode==='clips'?!!s.mounts.clips[i].length:!!s.job?.paths[i];
 const anchor=([x,y])=>'left:'+x+'px;top:'+y+'px';
-export const workModes=['boxes','fix','clips','strip','terminate'];
+export const workModes=['boxes','bases','fix','clips','strip','terminate'];
 const pointTitle=(s,i)=>!i||i>s.zone.count?s.kit.short:i===s.zone.mcp?'MCP '+i:'SD '+i;
 const label=(s,i)=>s.alarm?s.label(i):pointTitle(s,i)+' → '+pointTitle(s,i+1);
 export function routeControls(s,btn){
  const {zone:z,mode:m,job,selectedRun:k,mounts,feedback}=s;
  if(m==='boxes')return boxControls(s,btn);
+ if(m==='bases')return baseControls(s,btn);
  const example=m==='setup'||m==='study',all=job?.complete,drag=job?.draft,active=s.animation;
  const nav='<div class="lcsections">'+z.links.map((_,i)=>{
   const done=current(s,i),selected=k===i;
@@ -44,15 +47,16 @@ export function routeControls(s,btn){
  }else if(m==='strip'){
   title='Strip the ends';status=job.prepared+' / '+count+' runs';
   f=active?info('Stripping section '+(k+1),s.alarm?'Removing the white sheath and exposing the '+s.cores(k)+' coloured cores.':'Removing the sheath and preparing the brown and blue cores.'):
-   job.ready?info('Both ends prepared','Choose a cable section to wire.',true):
+   job.ready?info('All ends prepared','Drag a copper tip to its screw, or open the wiring view.',true):
     info(label(s,k),s.alarm?s.cores(k)+'-core alarm cable · Prepare both ends of this run.':'Strip both ends of each run before connecting the cores.');
-  go=job.ready?next('Choose terminals'):btn('strip',active?'Stripping…':job.stripped[k]?'Next cable':'Strip ends · '+(k+1),'lgo',!!active);
-  foot=btn('back-clips','Fixings','lsub',!!active);
+  go=job.ready?next('Wire the circuit'):btn('strip',active?'Stripping…':job.stripped[k]?'Next cable':'Strip ends · '+(k+1),'lgo',!!active);
+  foot=btn('back-clips','Fixings','lsub',!!active)+(job.endHistory?.length?undo(!!active):'');
  }else{
   title='Wire the circuit';status=z.linked+' / '+(s.alarm?s.total:count*2)+' leads';
-  f=info(label(s,k),'Tap a cable number to zoom into the terminals. Green ticks show completed sections.');
-  go=next('Zoom to terminals');
-  foot=s.alarm?btn('back-strip','Cable ends','lsub')+btn('reset','Restart','lsub'):undo(!z.canUndo)+btn('restart','New circuit','lsub');
+  f=info(label(s,k),s.wood?'Drag any copper tip to its screw. Use the magnifier for a pair of terminals.':'Tap a cable number to zoom into the terminals. Green ticks show completed sections.');
+  const finished=s.wood&&z.links.every((_,i)=>z.done(i));
+  go=next(finished?s.alarm?'Covers & tests':s.kit.loop?'Fit devices':'End of line':s.wood?'Select terminals':'Zoom to terminals');
+  foot=s.alarm?(s.wood&&job?.endHistory?.length?undo(false):'')+btn('back-strip','Cable ends','lsub')+btn('reset','Restart','lsub'):undo(!z.canUndo&&!job?.endHistory?.length)+btn('restart','New circuit','lsub');
  }
  return {nav,title,status,go,foot,f:feedback||f};
 }
@@ -62,6 +66,11 @@ export function boardLayer(s,geo){
  if(!geo.facing||s.inspection==='panel'||s.animation)return '';
  const place=(cls,xy,action,content,name)=>'<button type="button" class="lmark '+cls+'" data-board="'+action+'" style="'+anchor(xy)+'" aria-label="'+name+'">'+content+'</button>';
  const xy=([x,y])=>geo.project([x,y,4]);
+ if(m==='bases'){
+  return job.boxes.list.filter(p=>!p.mounted).map(p=>
+   place('lbase lactive',geo.project([p.x,p.y,22]),'base-'+p.id,p.id,'Fit '+baseLabel(s,p))
+  ).join('');
+ }
  if(m==='fix'&&!job.complete){
   const draft=job.draft;
   const sockets=job.board.legs.map((leg,i)=>{
@@ -109,7 +118,8 @@ export function buildController(s,geometry,mode,update,animate){
  function inspect(i){
   const g=geometry();
   s.leg=i;s.selectedRun=i;s.returnView=s.mode;
-  const p=s.wood&&s.job?s.job.paths[i]:g.board.legs[i].path;
+  if(s.wood){mode(['setup','study'].includes(s.returnView)?'detail':'wire',i);return}
+  const p=g.board.legs[i].path;
   const [x,y]=halfway(p);
   s.zoomPoint={x,y};
   animate('zoom',i);
@@ -123,11 +133,18 @@ export function buildController(s,geometry,mode,update,animate){
   s.selectedRun=i;s.feedback=null;
  }
  function startInstall(){
-  s.job=firstFix(s.kit,s.zone,geometry().board.devices[0].y<0);
+  s.job=firstFix(s.kit,s.zone,!s.landscape);
+  sizeBoard(s.job,s);
   s.mounts=null;s.guides=true;
   stage(beginBoxes(s.job)?'boxes':'fix');
  }
  function stage(key){
+  // Re-entering wood mode can resume an unfinished installation.
+  if(key==='fix'&&s.job?.boxes){
+   const {list}=s.job.boxes;
+   if(list.some(p=>!p.fixed))key='boxes';
+   else if(list.some(p=>!p.mounted))key='bases';
+  }
   mode(key,0);
   s.selectedRun=key==='fix'?first():key==='strip'?Math.max(0,s.job.stripped.indexOf(false)):key==='terminate'?Math.max(0,s.zone.links.findIndex((_,i)=>!s.zone.done(i))):0;
  }
@@ -141,6 +158,7 @@ export function buildController(s,geometry,mode,update,animate){
   const {job,mode:m,selectedRun:k}=s;
   s.feedback=null;
   if(m==='boxes'){if(key.startsWith('box-'))boxCommand(s,key,stage,animate);return}
+  if(m==='bases')return baseCommand(s,key,stage,animate);
   if(key.startsWith('section-'))return section(+key.slice(8));
   if(key==='edit-layout'){mode('place',0);return}
   if(key==='routes'){stage('fix');return}
@@ -149,6 +167,7 @@ export function buildController(s,geometry,mode,update,animate){
   if(key==='cancel-route'){job.cancel();s.cursor=null;return}
   if(key==='unroute'){job.remove(k);s.mounts?.invalidate(k);return}
   if(key==='undo'){
+   if(m==='strip'||m==='terminate')return;
    if(m==='clips')s.mounts.undo();
    else{
     const changed=job.undo();
@@ -177,6 +196,7 @@ export function buildController(s,geometry,mode,update,animate){
  }
  function finished(kind,i){
   if(kind==='drive')return boxFinished(s,stage);
+  if(kind==='base')return baseFinished(s,i,stage);
   if(kind==='strip'){
    s.job.strip(i);s.selectedRun=s.job.ready?i:s.job.stripped.indexOf(false);
   }else if(kind==='zoom')mode(['setup','study'].includes(s.returnView)?'detail':'wire',i);
@@ -184,9 +204,13 @@ export function buildController(s,geometry,mode,update,animate){
  function point(x,y){const g=geometry();return g.facing?unproject(x,y,g.project,4):null}
  function hit(action,x,y){
   const g=geometry(),{mode:m,job}=s;
+  if(action?.startsWith('focus-'))return g.zoomTask?.(+action.slice(6));
   if(m==='boxes'||!g.facing||s.inspection==='panel')return;
   const [type,index,side]=action?.split('-')||[],i=Number(index);
-  if(type==='section')section(i);
+  if(m==='bases'){
+   if(type!=='base'||s.animation)return;
+   command(action);
+  }else if(type==='section')section(i);
   else if(type==='socket')socket(i,!!Number(side));
   else if(type==='clip'||type==='guide'){
    const list=type==='clip'?s.mounts.clips[i]:s.mounts.remaining(i);
@@ -206,7 +230,7 @@ export function buildController(s,geometry,mode,update,animate){
  // Only commit a cable on a single-pointer release. Starting a pinch
  // removes a provisional socket but keeps any bends already chosen by tap.
  function dragCable(g,x,y,samples){
-  if(s.mode!=='fix'||!geometry().facing||(!s.job.draft&&!g.action?.startsWith('socket')))return false;
+  if(g.action?.startsWith('focus-')||s.mode!=='fix'||!geometry().facing||(!s.job.draft&&!g.action?.startsWith('socket')))return false;
   if(!s.job.draft){
    // Redraw the board only while the pointer is captured. Rebuilding the
    // controls here can resize the canvas and move the sockets mid-stroke.
