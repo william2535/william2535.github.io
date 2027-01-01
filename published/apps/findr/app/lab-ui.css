@@ -112,3 +112,87 @@ body:has(.wirelab){overflow:hidden}
 .wirelab .llcmu{background:#3655c1;color:#fff;border-bottom-color:#182d76}
 
 .wirelab .lstage .lsmoke{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:none;fill:initial}
+
+/* The cabinet picker stays in its own row on every kit's setup screen. */
+.wirelab .lchoose{width:100%;display:flex;align-items:stretch;gap:7px}
+.wirelab .lchoose a{display:flex;min-height:46px;padding:5px 16px;border-radius:12px;border:1px solid #3d4855;background:#171f28;color:white;font-weight:730}
+.wirelab .lchoose a.lchange{flex:1;justify-content:flex-start;color:#ffdc36;background:linear-gradient(110deg,#302c16,#1d1e1d);border-color:#8b7a28}
+.wirelab .lchoose b{display:inline-grid;place-items:center;min-width:23px;height:22px;padding:0 5px;border-radius:7px;color:#dce7f3;background:#303b47;font:750 12px/1 system-ui}
+.wirelab .lchoose .lchange b{background:#ffdc36;color:#171608}
+.wirelab .lchoose a:hover{border-color:var(--gold)}
+.wirelab .lchoose a:not(.lchange)::after{content:'';width:6px;height:6px;transform:rotate(45deg);border:solid #b3bfce;border-width:1.6px 1.6px 0 0;margin:0 2px}
+.wirelab[data-step=setup] .lsteps{padding:12px 0}
+@media(max-width:760px){
+ .wirelab[data-step=setup] .lsteps{padding:8px 0}
+ .wirelab .lchoose{gap:5px}
+ .wirelab .lchoose a{min-height:42px;gap:5px;font-size:13px;padding:4px 9px;border-radius:10px}
+ .wirelab .lchoose a.lchange{justify-content:center}
+ .wirelab .lchoose b{font-size:11px;min-width:19px;height:20px;padding:0 4px}
+ .wirelab .lchoose a:not(.lchange)::after{display:none}
+ .wirelab .lchoose svg{width:16px;height:16px}
+}
+@media(max-width:370px){
+ .wirelab .lchoose a{gap:4px;font-size:12px;padding:4px 6px}
+ .wirelab .lchoose svg{display:none}
+}
+
+.wirelab .lfboard{display:flex;flex-direction:column;min-height:0;min-width:0;gap:10px}
+.wirelab .lfboard .lstage{flex:1;min-height:180px}
+.wirelab .lfboard [hidden]{display:none}
+.wirelab .lfboard .lcover{left:10px;right:auto}
+.wirelab .lfboard .lcover button{width:auto;padding:6px 12px;font-size:13px}
+.wirelab .lfboard .lcover button:first-child{color:var(--gold);border-color:#8b782f}
+.wirelab.lfcover .lstage canvas{height:calc(100% - 52px)}
+.wirelab .lftray:not([hidden]),.wirelab .lfslots{display:flex;gap:8px;flex:none}
+.wirelab .lfpick{flex:1;min-width:0;justify-content:flex-start;padding:7px;gap:12px;background:#141c24;border:1px solid #374450;border-radius:14px}
+.wirelab .lfpick img{width:56px;height:56px;border-radius:9px}
+.wirelab .lfpick small{display:block;color:#c2cbd4;font-size:12px;font-weight:490;margin-top:3px}
+.wirelab .lfpick b{display:block;font-size:17px}
+.wirelab .lfpick svg{margin-left:auto;margin-right:6px;color:var(--gold)}
+.wirelab .lfslots button{flex:1;padding:4px;min-width:0;font-size:13px}
+.wirelab .lfslots:has(button:nth-child(4)) button{font-size:11px}
+.wirelab :is(.lfpick,.lfslots button)[aria-pressed=true],.wirelab .lfchoice{background:#302c1c;color:#ffdc36;border-color:#ffdc36}
+.wirelab .lfboard :is(.lfempty,.lfselected){border:2px dashed #8c9aa6;border-radius:16px;color:#aebbcb;background:#ffffff06}
+.wirelab .lfboard .lfselected{border-color:#ffdc36;color:#ffdc36;background:#ffdc360d}
+.wirelab .lfboard .ltag.lfire{background:#591d21;color:#ffc2b7}
+.wirelab .lfboard .ltag.lok{background:#10332b;color:var(--green)}
+.wirelab .lfboard .ltag.lfault{background:#3a2510;color:#ffb350}
+.wirelab .lfboard .lheadbtn{touch-action:manipulation}
+.wirelab[data-step=setup] .lfboard+.lside .llabel{font-size:15px;letter-spacing:-.2px}
+.wirelab[data-step=setup] .lfboard+.lside .ltitle b{flex:none}
+@media(max-width:760px){
+ .wirelab:has(.lfboard) .lwrap{min-height:584px}
+ .wirelab .lfboard{flex:1;gap:7px}
+ .wirelab.lfcover .lstage canvas{height:calc(100% - 43px)}
+ .wirelab .lfboard .lcover{left:6px}
+ .wirelab .lfboard .lcover button{padding:5px 9px;font-size:12px}
+ .wirelab .lfpick img{width:42px;height:42px}
+ .wirelab .lfpick{padding:5px;gap:7px}
+ .wirelab .lfpick b{font-size:15px}
+ .wirelab .lfpick small{font-size:11px}
+ .wirelab .lfpick svg{width:15px;margin-right:2px}
+ .wirelab .lfslots,.wirelab .lftray:not([hidden]){gap:5px}
+ .wirelab .lfslots button,.wirelab .lcount button{min-height:34px}
+ .wirelab .lfkeys .lfpick{gap:2px;padding:4px}
+ .wirelab .lfkeys .lfpick img{width:32px;height:32px}
+ .wirelab .lfkeys .lfpick b{font-size:13px}
+ .wirelab .lfkeys .lfpick small{font-size:9px}
+}
+@media(max-width:370px){
+ .wirelab .lfboard .lcover button{font-size:11px;padding:5px 6px}
+ .wirelab .lfpick svg{display:none}
+ .wirelab .lfpick small{font-size:10px}
+ .wirelab .lfkeys .lfpick{flex-direction:column;text-align:center}
+ .wirelab .lfkeys .lfpick small{display:none}
+}
+@media(max-width:760px) and (max-height:710px){
+ .wirelab:has(.lfboard) .lwrap{min-height:515px}
+ .wirelab:has(.lfboard) .lhead{min-height:40px;padding:2px 8px}
+ .wirelab:has(.lfboard) .lsteps{padding:5px 0}
+ .wirelab .lfboard+.lside{padding:7px;gap:5px}
+ .wirelab .lfboard+.lside .lcontrols{gap:5px}
+ .wirelab .lfboard+.lside .lmessage{padding:5px}
+ .wirelab .lfboard+.lside .lmessage span{font-size:11px}
+ .wirelab:has(.lfboard) .lfoot{min-height:41px;padding:2px 0}
+ .wirelab .lfboard .ltag{font-size:9px;padding:2px 4px}
+}

@@ -35,3 +35,12 @@
 .ldir .ldir-types a[aria-current]{background:#ffdc36;color:#101318}
 .ldir .ldir-types a:focus-visible{outline:2px solid #fff;outline-offset:1px}
 @media(max-width:400px){.ldir .ldir-types a{font-size:13px;gap:4px}.ldir .ldir-types a:last-child{flex:1.25}}
+.ldir .linspect{background:#11171d;border-radius:17px;border:1px solid #343f48;overflow:hidden;margin:14px 0 20px;user-select:none;-webkit-user-select:none}
+.ldir .linspect canvas{display:block;width:100%;height:clamp(265px,46vh,540px);touch-action:none;cursor:grab}
+.ldir .linspect div{display:flex;align-items:center;gap:6px;padding:10px}
+.ldir .linspect button{all:unset;cursor:pointer;display:grid;place-items:center;min-width:36px;min-height:40px;border:1px solid #3c4753;border-radius:10px;font-weight:700;background:#182029;font-size:18px}
+.ldir .linspect button:focus-visible{outline:2px solid #ffdc36}
+.ldir .linspect :is([data-cover=fit],[data-cover=lid]){padding-inline:10px;font-size:13px}
+.ldir .linspect [data-cover=lid]{background:#ffdc36;color:#191709;margin-right:auto}
+.ldir .linspect p{font-size:12px;margin:0 12px 12px}
+.ldir .linspect a{color:#ffdc36}

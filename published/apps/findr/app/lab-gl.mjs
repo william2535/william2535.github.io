@@ -6,7 +6,7 @@ layout(location=0) in vec3 pos;
 layout(location=1) in vec3 norm;
 layout(location=2) in vec3 tint;
 uniform vec4 model;
-uniform vec2 rot;
+uniform vec4 rot;
 uniform vec4 cam;
 uniform vec4 viewport;
 uniform vec4 light;
@@ -15,10 +15,15 @@ out vec3 c,n,p,shadow;
 out vec2 local;
 void main(){
  mat2 turn=mat2(rot.x,rot.y,-rot.y,rot.x);
+ mat2 roll=mat2(rot.z,rot.w,-rot.w,rot.z);
  local=pos.xy;
- p=model.xyz+vec3(turn*pos.xy,pos.z)*model.w;
+ vec3 v=pos;
+ v.xz=roll*v.xz;
+ p=model.xyz+vec3(turn*v.xy,v.z)*model.w;
  c=tint;
- n=vec3(turn*norm.xy,norm.z);
+ vec3 normal=norm;
+ normal.xz=roll*normal.xz;
+ n=vec3(turn*normal.xy,normal.z);
  shadow=vec3((p.xy-light.xy+p.z*vec2(.34,.49))*light.zw,.5-p.z/700.);
  if(shadowPass){gl_Position=vec4(shadow*2.-vec3(0.,0.,1.),1.);return;}
  vec3 q=p-vec3(viewport.xy,0.);
@@ -154,10 +159,10 @@ export function view3D(canvas){
   function scene(shadowPass){
    gl.uniform1i(uni.shadowPass,shadowPass?1:0);
    for(const item of shadowPass?items:[{key:'floor',finish:-1},...items]){
-    const {key,x=0,y=0,z=0,scale=1,angle=0,clip=full,finish=0}=item;
+    const {key,x=0,y=0,z=0,scale=1,angle=0,tilt=0,clip=full,finish=0}=item;
     const part=parts.get(key);
     if(!part)throw Error('Unknown part '+key);
-    gl.uniform4f(uni.model,x,y,z,scale);gl.uniform2f(uni.rot,Math.cos(angle),Math.sin(angle));
+    gl.uniform4f(uni.model,x,y,z,scale);gl.uniform4f(uni.rot,Math.cos(angle),Math.sin(angle),Math.cos(tilt),Math.sin(tilt));
     gl.uniform4fv(uni.clipBox,clip);gl.uniform1f(uni.material,finish);
     emit(part);
     if(!shadowPass&&part.print){

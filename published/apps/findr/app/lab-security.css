@@ -75,3 +75,15 @@
  .ilab .lmessage b{font-size:13px}
  .ilab .lstage{min-height:165px}
 }
+/* Share the existing camera strip, keeping every model and tag unobstructed. */
+.ilab .icabinet{position:absolute;bottom:12px;left:12px;display:flex;gap:5px}
+.ilab .icabinet button{background:#10171eee;min-height:36px;padding:5px 11px;font-size:13px}
+.ilab .icabinet button[hidden]{display:none}
+.ilab .icabinet [data-sec=lid]{color:var(--gold);border-color:#69603a}
+@media(max-width:760px){
+ .ilab .icabinet{bottom:6px;left:6px;gap:4px}
+ .ilab .icabinet button{font-size:12px;min-height:32px;padding:4px 7px}
+}
+@media(max-width:355px){
+ .ilab .icabinet button{font-size:11px;padding-inline:4px}
+}

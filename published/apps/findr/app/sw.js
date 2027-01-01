@@ -1,4 +1,4 @@
-importScripts('./precache.js?findr_release=0.47.105&build=6f52e6b3739e');
+importScripts('./precache.js?findr_release=0.47.105&build=bea698b03b7e');
 
 const PREFIX = 'findr-shell-';
 const CACHE = PREFIX + self.__BUILD;

@@ -29,9 +29,9 @@ export function canvas3D(canvas){
   depth.fill(-1e6);shadow.fill(0);
   const letters=[];
   for(const instance of items){
-   const {key,x:ox=0,y:oy=0,z:oz=0,scale:k=1,angle=0,clip,finish=0}=instance;
+   const {key,x:ox=0,y:oy=0,z:oz=0,scale:k=1,angle=0,tilt=0,clip,finish=0}=instance;
    const {data:v,labels}=parts.get(key);
-   const co=Math.cos(angle),si=Math.sin(angle);
+   const co=Math.cos(angle),si=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
    const X=ox-x,Y=oy-y;
    const left=clip?.[0]??-Infinity,top=clip?.[1]??-Infinity,right=clip?.[2]??Infinity,bottom=clip?.[3]??Infinity;
    for(let i=0;i<v.length;i+=27){
@@ -39,12 +39,14 @@ export function canvas3D(canvas){
      Math.min(v[i+1],v[i+10],v[i+19])>bottom||Math.max(v[i+1],v[i+10],v[i+19])<top))continue;
     for(let f=0;f<3;f++){
      const p=i+9*f,q=7*f;
-     const a=X+k*(v[p]*co-v[p+1]*si),b=Y+k*(v[p]*si+v[p+1]*co),c=oz+k*v[p+2];
+     const u=v[p]*ct-v[p+2]*st;
+     const a=X+k*(u*co-v[p+1]*si),b=Y+k*(u*si+v[p+1]*co),c=oz+k*(v[p]*st+v[p+2]*ct);
      const z=cs*c-sn*a;
      corners[q]=W*.5+s*(a*cs+c*sn);
      corners[q+1]=H*.5+s*(b*cp-z*sp);
      corners[q+2]=b*sp+z*cp;
-     const nx=v[p+3]*co-v[p+4]*si,ny=v[p+3]*si+v[p+4]*co,nz=v[p+5];
+     const normal=v[p+3]*ct-v[p+5]*st;
+     const nx=normal*co-v[p+4]*si,ny=normal*si+v[p+4]*co,nz=v[p+3]*st+v[p+5]*ct;
      const light=Math.max(0,nz*.865-.31*nx-.405*ny);
      const reflection=Math.max(0,nz*.968-.15*nx-.2*ny);
      corners[q+3]=.58+.435*light+.08*Math.pow(reflection,18)+finish*.15;
@@ -77,8 +79,9 @@ export function canvas3D(canvas){
    }
    for(const l of labels){
     if(l.x<left||l.x>right||l.y<top||l.y>bottom||l.h*k*s<2)continue;
-    const a=X+k*(l.x*co-l.y*si),b=Y+k*(l.x*si+l.y*co),z=cs*(oz+k*l.z)-sn*a;
-    letters.push([l,W*.5+s*(a*cs+(oz+k*l.z)*sn),H*.5+s*(b*cp-z*sp),b*sp+z*cp,k*s,angle]);
+    const u=l.x*ct-l.z*st,h=oz+k*(l.x*st+l.z*ct);
+    const a=X+k*(u*co-l.y*si),b=Y+k*(u*si+l.y*co),z=cs*h-sn*a;
+    letters.push([l,W*.5+s*(a*cs+h*sn),H*.5+s*(b*cp-z*sp),b*sp+z*cp,k*s,angle,tilt]);
    }
   }
   const off=Math.ceil(d*7),offset=off*(2*W+1);
@@ -94,10 +97,17 @@ export function canvas3D(canvas){
   }
   ctx.putImageData(img,0,0);
   ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const [l,X,Y,z,r,angle] of letters){
+  for(const [l,X,Y,z,r,angle,tilt] of letters){
    if(X<0||X>=W||Y<0||Y>=H||depth[Math.round(Y)*W+Math.round(X)]>z+1.5)continue;
-   ctx.setTransform(cs*r,sn*sp*r,0,cp*r,X,Y);
-   ctx.rotate(l.angle+angle);
+   if(tilt){
+    const ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
+    ctx.setTransform((cs*ca*ct+sn*st)*r,(sa*ct*cp+sp*(sn*ca*ct-cs*st))*r,
+     -cs*sa*r,(cp*ca-sp*sn*sa)*r,X,Y);
+    ctx.rotate(l.angle);
+   }else{
+    ctx.setTransform(cs*r,sn*sp*r,0,cp*r,X,Y);
+    ctx.rotate(l.angle+angle);
+   }
    ctx.font=(l.bold?'700':'500')+' 48px Arial, sans-serif';
    ctx.fillStyle=l.col;
    ctx.scale(l.h/48,l.h/48);

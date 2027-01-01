@@ -1,4 +1,5 @@
 import {view3D} from './lab-gl.mjs';
+import {placeLid} from './lab-cover.mjs';
 import {device,cover,devicePins,keypadPins,actionPin} from './lab-intruder-devices.mjs';
 import {deviceLabels,leads} from './lab-intruder-circuit.mjs';
 
@@ -24,11 +25,17 @@ export function makeSecurityScene(canvas,kit){
  const gl=view3D(canvas),id=kit.id;
  gl.mesh('board',kit.panel);gl.mesh('lid',m=>kit.lid(m,'normal'));
  const pinsFor=type=>type==='keypad'?keypadPins(id):devicePins[type];
- function render({z,view,overview,inspection,animation}){
+ function render({z,view,overview,inspection,animation,lidOpen=z.stage==='wire'?1:0}){
   const {stage,leg,devices,links}=z;
   const items=[],ports=[],spares=[],targets=[],anchors=[];
   function put(key,x=0,y=0,scale=1,props={}){
    const part={key,x,y,z:0,scale,...props};items.push(part);return part;
+  }
+  function cabinet(x=0,y=0,scale=1){
+   const body=put('board',x,y,scale);
+   const place=(key,x,y,z,scale,props)=>put(key,x,y,scale,{z,...props});
+   placeLid(place,'lid',body,kit.width,kit.height,lidOpen);
+   return body;
   }
   function lead(a,b,i,full=false){
    const key='lead'+JSON.stringify([a,b,i,full]);
@@ -58,7 +65,10 @@ export function makeSecurityScene(canvas,kit){
   let width,height,cy=0;
   const portrait=canvas.clientHeight>canvas.clientWidth*.91;
   const setup=stage==='setup',wiring=stage==='wire',rf=wiring&&!kit.pins[leg].length;
-  if(wiring&&!overview&&!rf){
+  if(inspection==='panel'){
+   width=kit.width*1.14;height=kit.height*1.14;cy=-7;
+   cabinet();
+  }else if(wiring&&!overview&&!rf){
    // Magnify the actual panel PCB. Split distant AUX and zone blocks into
    // two crops. The screws are never rearranged within a terminal bank.
    const pins=kit.pins[leg],t=devices[leg];
@@ -104,9 +114,6 @@ export function makeSecurityScene(canvas,kit){
      }
     }
    }
-  }else if(inspection==='panel'){
-   width=kit.width*1.14;height=kit.height*1.14;cy=-7;
-   put('board');if(!setup&&!wiring)put('lid');
   }else if(!overview&&stage==='ready'){
    fit(2,0,0,1);width=162;height=143;cy=-6;
    anchors.push({action:'next',point:actionPin(id),r:8.5});
@@ -131,8 +138,7 @@ export function makeSecurityScene(canvas,kit){
    const panelScale=Math.min(300/kit.width,260/kit.height);
    const ph=kit.height*panelScale,pw=panelScale*kit.width;
    const sx=portrait?0:-154,sy=portrait?-78:0;
-   const pb=put('board',sx,sy,panelScale);
-   if(!setup&&!wiring)put('lid',sx,sy,panelScale);
+   const pb=cabinet(sx,sy,panelScale);
    const dx=portrait?0:pw/2+18,dy=portrait?sy+ph/2+101:0;
    const pos=portrait?[[-117,dy],[-26,dy],[94,dy]]:[[dx-50,-79],[dx+49,-79],[dx,81]];
    width=portrait?360:pw+292;height=portrait?ph+239:359;
@@ -145,7 +151,8 @@ export function makeSecurityScene(canvas,kit){
     if(!kit.pins[i].length||setup)continue;
     for(const k of links[i]){
      const a=kit.pins[i][k],d=pinsFor(devices[i])[k];
-     const start=wiring?world(pb,a.entry):[sx+(i-1)*pw*.27+k*4,sy+ph/2-10,4];
+     // Keep just two sets of lead meshes, regardless of animation length.
+     const start=lidOpen>.34?world(pb,a.entry):[sx+(i-1)*pw*.27+k*4,sy+ph/2-10,4];
      const end=z.wired(i)?world(obj,[d[0]*.35,-50,4]):world(obj,[d[0],-39.5,14.5]);
      if(portrait)lead(start,end,k,true);
      else{
