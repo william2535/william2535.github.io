@@ -1,0 +1,32 @@
+.wbench{margin:auto;max-width:760px;line-height:1.35}
+.wbench .mx-enclosure{margin:auto;max-width:680px}
+.wbench .mx-printed button,.wbench .mx4-operations button,.wbench .sentri-emergency button,.wbench .vp-operation button{
+ background:linear-gradient(#454f58,#23292f);color:#fff;min-height:36px;padding:3px 4px;border:1px solid #92999f;border-radius:4px;
+ font-size:clamp(9px,2.3vw,12px);line-height:1.08;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.wbench .mx4-operations button{background:linear-gradient(#eee6d7,#ccc1ad);color:#2a2621;border-color:#9d937f}
+.wbench .mx-printed button,.wbench .mx4-operations button{text-transform:uppercase}
+.wbench .vp-operation button{display:block;width:100%;min-width:0;font-size:10px}
+.wbench .vp-operation button:disabled{opacity:.48}
+.wbench .mx-lcd,.wbench .mx4-lcd,.wbench .vp-display,.wbench .sentri-lcd{overflow-wrap:anywhere}
+.wbench .mx-lcd{font-size:clamp(11px,2.45vw,15px)}
+.wbench .mx-leds li{font-size:clamp(8px,2.2vw,11px)}
+.wbench button:active{filter:brightness(1.45)}
+.wbench-note{font:500 13px/1.45 system-ui;color:#bcc8d5;margin:14px 4px}
+.wbench .sentri-emergency button{min-height:43px;font-size:11px}
+@media(max-width:500px){
+ .wbench .mx-face{grid-template-columns:100%}
+ .wbench .mx-keydeck{grid-template-columns:1fr 1.12fr;align-items:center;gap:7px}
+ .wbench .mx-arrows button,.wbench .mx-digits button{font-size:13px;min-height:38px;padding:1px}
+ .wbench .mx-printed{grid-template-columns:1fr 1fr;width:62%}
+ .wbench .mx-printed button{min-height:38px}
+ .wbench .mx-lcd{min-height:94px;font-size:13px}
+ .wbench .mx-aux{display:none}
+ .wbench .mx4-indicators{grid-template-columns:100%}
+ .wbench .mx4-operations{grid-template-columns:1fr 1fr}
+ .wbench .mx4-operations button{min-height:38px;font-size:9px}
+ .wbench .mx4-operations span{align-content:center}
+ .wbench .mx4-lcd.lcd{font-size:12px}
+}
+@media(max-width:350px){
+ .wbench .vp-operation button{font-size:9px;padding-inline:1px}
+}

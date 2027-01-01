@@ -1,3 +1,4 @@
+import {panelConsole} from './lab-console.mjs';
 import {boardControls} from './lab-surface.mjs';
 import {boardGestures,boardZoom,holdScale} from './lab-gestures.mjs';
 import {boardTasks} from './lab-task.mjs';
@@ -172,7 +173,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  <p>In Cable, drag between glands or tap bends along the way. Tap any cable in Clips to add or remove a fixing. In Wire, select a cable, strip the ends, then drag each core to a terminal. Tap an end of the cable in the toolbar to see its terminals. Tap a ticked core to disconnect just that end.</p>
  <p>Drag empty space with one finger to spin and tilt. In View, drag anywhere. Pinch to zoom and slide with two fingers. Tap Fit whole board to return to the front. On desktop, use the wheel and Shift + drag.</p>
  <p>On a phone, drag or tap the small bar between Undo and Zoom to hide or restore the tools.</p>
- <p>${alarm?'':'Choose Base for an empty detector base. Use Fit head or Remove head to change it without disturbing the wiring. '}${conventional?'Tap EOL to fit or remove a component at a detector or call point. ':''}Power on starts a simulation with a virtual supply and checks the circuits you built. Unused zones are assumed healthy. Use Test device to trigger an alarm, then Silence and Reset. Power off to edit.</p>
+ <p>${alarm?'':'Choose Base for an empty detector base. Use Fit head or Remove head to change it without disturbing the wiring. '}${conventional?'Tap EOL to fit or remove a component at a detector or call point. ':''}Power on starts a simulation with a virtual supply and checks the circuits you built. Unused zones are assumed healthy. Tap Panel controls or the powered cabinet to use its keys. Practice access lists the training codes and access method. Use Test device to trigger an alarm and the panel to silence and reset it. Power off to edit.</p>
  <p>Training simulation only. It cannot verify a real installation.</p>
  ${btn('quick','Quick wire')}${btn('empty','Clear board')}</dialog>
  <dialog class="pfeoldialog" aria-label="End of line"></dialog>
@@ -193,7 +194,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   animation:null,route:null,drag:null};
  const history=[],redo=[];
  const eolDialog=$('.pfeoldialog');
- let readEol,bootTimer,alarmTone,editState;
+ let readEol,bootTimer,alarmTone,editState,consoles;
  let geo,first,chosen,activeCable,busyFrame,disposed=false,notice,box=alarm?'stop':'through',turn=alarm?0:1,cores=alarm?4:2;
  const tasks=boardTasks(stage,()=>s.view,draw);
  function tell(msg){
@@ -542,6 +543,8 @@ export function practiceBoard(owner,kit,alarm,leave){
  function finish(g,x,y){
   if(g.inspect)return;
   if(s.power){
+   if(!s.power.booting&&g.item?.type==='panel')return consoles.open(findItem(s.board,g.item.id));
+   if(!s.power.booting&&g.item?.type==='keypad')return consoles.open(currentPanel());
    const index=s.power.tests.findIndex(t=>t.id===g.item?.id);
    if(index>=0&&!s.power.booting&&!s.power.alarmId)testDevice(index);
    else if(g.item){s.selected=g.item.id;draw()}
@@ -659,6 +662,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   editState={tool:s.tool,selected:s.selected,view:s.view,chosen};
   chosen=null;
   s.power=inspect(s.board,kit,alarm,geo.allPins);
+  consoles=panelConsole(wrap,{board:s.board,kit,id,alarm,power:s.power,title,command:panelCommand});
   s.tool='test';s.selected=panel.id;s.view=centre();
   el('empty').disabled=true;
   fx.play('clip');refresh();
@@ -671,7 +675,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  }
  function powerOff(repair){
   clearTimeout(bootTimer);clearInterval(alarmTone);fx.cancel();
-  s.power=null;
+  consoles.dispose();consoles=null;s.power=null;
   const {tool,view,selected:previous,chosen:core}=editState;
   s.tool=tool;s.selected=previous;s.view=view;chosen=core;
   editState=null;el('empty').disabled=false;
@@ -684,22 +688,44 @@ export function practiceBoard(owner,kit,alarm,leave){
  }
  function testDevice(index){
   const p=s.power;
-  if(!p.tests[index])return;
+  const device=p.tests[index];
+  if(!device)return;
+  if(consoles.disabled(device.panel,device.zone,device.id))return tell('Device or zone disabled on the practice panel');
   p.test=index;p.alarmId=p.tests[index].id;p.silenced=false;
   s.selected=p.alarmId;
+  consoles.sync();
+  if(consoles.sounders(device.panel)===false){p.silenced=true;consoles.sync()}
+  else soundAlarm();
+  drawer.expand();refresh();
+ }
+ function soundAlarm(){
   clearInterval(alarmTone);
   const beep=()=>{if(!document.hidden)fx.play('buzzer')};
   beep();alarmTone=setInterval(beep,850);
-  drawer.expand();refresh();
+ }
+ function panelCommand(action){
+  const p=s.power;
+  if(!p?.alarmId)return;
+  clearInterval(alarmTone);fx.cancel();
+  p.silenced=action==='silence';
+  if(action==='reset'){p.alarmId=null;s.selected=p.faults[p.index]?.id}
+  if(action==='resound')soundAlarm();
+  consoles.sync();refresh();
+ }
+ function currentPanel(){
+  const p=s.power,issue=p.faults[p.index];
+  const target=p.tests.find(t=>t.id===p.alarmId);
+  const area=p.zones.find(z=>z.zone===issue?.zone&&(z.id===issue?.id||z.devices.includes(issue?.id)));
+  const focus=selected()?.type==='panel'?s.selected:p.tests[p.test]?.panel;
+  return findItem(s.board,target?.panel??area?.id??focus)||s.board.objects.find(o=>o.type==='panel');
  }
  function liveAction(k){
   const p=s.power;
   if(p.booting&&k!=='show-panel')return;
   const issue=p.faults[p.index];
+  if(k==='controls')return consoles.open(currentPanel());
   if(k==='show-panel'){
-   const target=p.tests.find(t=>t.id===p.alarmId);
-   const area=p.zones.find(z=>z.zone===issue?.zone&&(z.id===issue?.id||z.devices.includes(issue?.id)));
-   s.selected=target?.panel??area?.id??s.board.objects.find(o=>o.type==='panel').id;
+   s.selected=currentPanel().id;
    s.view=centre();refresh();return zoomSelection();
   }
   if(k==='repair')return powerOff(issue);
@@ -709,13 +735,27 @@ export function practiceBoard(owner,kit,alarm,leave){
    s.view=centre();refresh();return zoomSelection();
   }
   if(k==='test')return testDevice(p.test);
-  if(k==='restore'||k==='silence'){
-   clearInterval(alarmTone);fx.cancel();p.silenced=true;
-   if(k==='restore'){p.alarmId=null;s.selected=p.faults[p.index]?.id}
-  }
   refresh();
  }
 
+ // A fast drag can suppress the browser's next synthetic click. Recognise
+ // a short tap on these fixed buttons even immediately after a spin or move.
+ // Leave keyboard, mouse, long drags and multi-finger gestures alone.
+ for(const button of [el('reset'),placeButton]){
+  let down=null;
+  button.addEventListener('touchstart',e=>{
+   down=e.touches.length===1?e.touches[0]:null;
+  },{passive:true});
+  button.addEventListener('touchcancel',()=>{down=null});
+  button.addEventListener('touchend',e=>{
+   const start=down,end=e.changedTouches[0];
+   down=null;
+   if(!start||e.touches.length||end?.identifier!==start.identifier||button.disabled||button.hidden)return;
+   if(Math.hypot(end.clientX-start.clientX,end.clientY-start.clientY)>8||!e.cancelable)return;
+   e.preventDefault();
+   button.click();
+  },{passive:false});
+ }
  const hints={
   fit:'Move the preview, turn the box, then tap Place.',
   cable:'Drag from a blue entry to another. Tap the board to add bends.',
@@ -843,7 +883,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  if(geo&&!s.board.objects.length)pick('panel',[0,-dims(s.board).height*.23]);
  refresh();
  return ()=>{
-  disposed=true;clearTimeout(bootTimer);clearInterval(alarmTone);clearTimeout(notice);cancelAnimationFrame(busyFrame);watcher.disconnect();
+  disposed=true;consoles?.dispose();clearTimeout(bootTimer);clearInterval(alarmTone);clearTimeout(notice);cancelAnimationFrame(busyFrame);watcher.disconnect();
   drawer.dispose();gestures.dispose();tasks.dispose();fx.dispose();scene.dispose();surface();wrap.remove();
  };
 }

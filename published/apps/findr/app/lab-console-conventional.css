@@ -1,0 +1,43 @@
+/* Retain the standalone face geometry. All session feedback sits off the fascia. */
+.lc-conventional{
+ --accent:#ffdc36;--line:#35424d;--muted:#c1cbd5;
+ width:100%;max-width:960px;min-width:0;margin-inline:auto;
+ color:#edf2f6;font:500 14px/1.4 system-ui,-apple-system,sans-serif;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
+}
+.lc-conventional *{box-sizing:border-box}
+.lc-conventional button{font-family:inherit;cursor:pointer}
+.lc-conventional .cfp-face-controls{gap:6px;margin-bottom:10px}
+.lc-conventional .cfp-face-controls button,.lc-conventional .lc-time{
+ color:#eef3f5;background:#1a242e;border:1px solid var(--line);border-radius:10px;
+ font-size:12px;font-weight:650;min-height:40px;padding:5px 10px
+}
+.lc-conventional .cfp-zoom-controls{padding:0;border:none;gap:5px}
+.lc-conventional .cfp-zoom-controls button[aria-pressed=true]{color:var(--accent);border-color:#b3973a;background:#332e1b}
+.lc-conventional .cfp-zoom-large .cfp-cabinet,.lc-conventional .sigma-zoom-large .sigma-cabinet{width:max(800px,100%);min-width:800px}
+.lc-conventional .cfp-zoom-large .cfp-cabinet[data-cover=open]{width:max(920px,100%);min-width:920px}
+.lc-conventional .cfp-view-note,.lc-conventional .cfp-reference-photo,.lc-conventional .cfp-board-caption{display:none}
+.lc-conventional .cfp-zoom-note{margin:5px 0!important;text-align:center}
+.lc-conventional .sigma-internal-panel{padding:10px;margin:8px 0}
+.lc-conventional .sigma-internal-heading{display:none}
+.lc-conventional .sigma-write-source{width:auto;max-width:100%;max-height:78px;margin:0 auto 6px}
+.lc-conventional .sigma-internal-note{margin:5px 0 0;font-size:11px!important}
+.lc-conventional .sigma-write-switch{min-height:42px}
+.lc-conventional .lc-reading{padding:11px 3px 5px;display:grid;gap:4px}
+.lc-conventional .lc-reading strong{color:var(--accent);font-size:14px}
+.lc-conventional .lc-reading span{color:var(--muted);font-size:13px;line-height:1.45}
+.lc-conventional .lc-holding:after{
+ content:"";height:3px;background:var(--accent);border-radius:2px;
+ transform-origin:left;animation:lc-hold 3s linear
+}
+@keyframes lc-hold{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.lc-conventional .lc-holding:after{animation-timing-function:steps(1,end)}}
+.lc-conventional .lc-delay{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px}
+.lc-conventional .lc-delay input{flex:1;min-width:0;accent-color:var(--accent)}
+.lc-conventional .lc-delay output{width:22px;font-weight:700}
+.lc-conventional .cfp-control-pcb.fallback{background:#235749}
+.lc-conventional .fallback .cfp-pcb-key,.lc-conventional .fallback .cfp-pcb-switch{background:#131a21;border:1px solid #a9bac7;color:white}
+.lc-conventional .fallback .cfp-pcb-key:after,.lc-conventional .fallback .cfp-pcb-switch:after{content:attr(data-short);font:700 1.5cqw system-ui;position:absolute}
+@media(max-width:350px){
+ .lc-conventional .cfp-face-controls button{font-size:11px;padding-inline:7px}
+}

@@ -646,3 +646,35 @@ body:has(.wirelab){overflow:hidden}
 .pfboard .pfeoldialog footer button{min-height:43px}
 .pfboard .pfeoldialog footer .pfgo{color:#171306;background:var(--gold);font-weight:750;flex:1}
 @media(max-width:355px){.pfboard .pfdesk .pftray [data-free=pick-mcp]{font-size:10px}.pfboard .pfline .pfhead,.pfboard .pfline .pftake{font-size:11px;padding-inline:4px}}
+
+/* The face has its own styles so each emulator retains its physical controls. */
+.pfboard .pftest section>span{color:#d4dde5;font-size:13px}
+.pfboard .pftest section.pcopen .pfgo{font-size:14px;min-height:42px}
+.pfboard .pftest:has(.pcopen) section:not(.pcopen) .pfgo{background:#24332b;color:#abf0bf;border-color:#476052}
+.pfboard dialog.pfconsole{
+ position:fixed;inset:0;width:min(920px,100vw);max-width:none;height:min(940px,100dvh);max-height:100dvh;
+ margin:auto;border:1px solid var(--edge);border-radius:18px;background:#080b0f;color:white;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ overflow:hidden;overscroll-behavior:contain;box-shadow:0 18px 90px #000a
+}
+.pfboard .pfconsole[open]{display:flex;flex-direction:column}
+.pfboard .pfconsole::backdrop{background:#000c}
+.pfboard .pcbar,.pfboard .pcline{display:flex;align-items:center;gap:10px}
+.pfboard .pcbar{padding:8px 12px;border-bottom:1px solid #2b343e}
+.pfboard .pcbar b{font-size:15px;flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.pfboard .pclevel{font-size:12px;color:var(--gold);max-width:36%;line-height:1.25;font-weight:710}
+.pfboard .pcbar .lsub{color:var(--gold);padding:0 13px;min-height:38px}
+.pfboard .pcbody{overflow:auto;min-height:0;overscroll-behavior:contain;flex:1;padding:0 10px 22px;scrollbar-width:thin}
+.pfboard .pcline{font-size:14px;--light:#7de8b0;min-height:38px;padding:4px}
+.pfboard .pfconsole[data-state=fault] .pcline{--light:#ffc551}
+.pfboard .pfconsole[data-state=alarm] .pcline{--light:#ff7878}
+.pfboard .pcline strong{color:var(--light)}
+.pfboard .pcline i{width:8px;height:8px;border-radius:50%;background:var(--light);box-shadow:0 0 8px var(--light)}
+.pfboard .pcline small{font-size:12px;color:#b8c6d3;margin-left:auto}
+.pfboard .pcguide{margin-bottom:12px;border:1px solid #343e49;background:#121920;border-radius:12px;overflow:hidden}
+.pfboard .pcguide summary{font-size:13px;color:var(--gold);font-weight:700;padding:10px 12px;cursor:pointer;touch-action:manipulation}
+.pfboard .pcguide p,.pfboard .pcwait{margin:0;padding:2px 12px 14px;white-space:pre-line;font-size:13px;color:#e0e6ef;line-height:1.52}
+.pfboard .pcwait{padding-block:28px;text-align:center}
+.pfboard .pfconsole [hidden]{display:none!important}
+@media(max-width:920px),(max-height:750px){.pfboard dialog.pfconsole{border-radius:0;border:0}}
+@media(max-height:490px){.pfboard .pcbar{padding-block:3px}.pfboard .pcbody{padding-inline:8px}}

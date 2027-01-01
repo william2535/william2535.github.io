@@ -1,0 +1,17 @@
+.lab-keypad,.lab-keypad *{box-sizing:border-box}
+.lab-keypad{width:100%;padding:9px 3px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font:14px/1.35 system-ui,sans-serif}
+.lab-keypad .practice-key{font-family:inherit;cursor:pointer;touch-action:manipulation}
+.lab-keypad .practice-key>*{pointer-events:none}
+.lab-keypad .practice-lcd-lines{font-variant-numeric:tabular-nums}
+.lab-keypad .lab-keypad-note{margin:0 0 4px;width:100%;max-width:405px;min-height:2.8em;font-size:13px;line-height:1.4;color:#c2ceda;text-align:center}
+.lab-keypad .practice-keypad.practice-device-orisec .practice-diamond-pad .practice-key{font-size:19px}
+.lab-keypad .practice-device-risco .key-enter::after{content:'OK';font-size:11px;color:#216c57}
+.lab-keypad .practice-key{font-variant-emoji:text}
+@media(max-height:750px){
+ .lab-keypad{gap:6px;padding-block:3px}
+ .lab-keypad .practice-device-risco .practice-risco-flap{height:22px;padding:8px}
+ .lab-keypad .practice-risco-fascia{margin-bottom:9px;padding-block:8px}
+ .lab-keypad .practice-risco-fascia>strong{margin-bottom:5px}
+ .lab-keypad .practice-risco-keys{row-gap:6px;padding-bottom:9px}
+ .lab-keypad .practice-scantronic-navigation{margin-block:6px}
+}

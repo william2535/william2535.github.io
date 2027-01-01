@@ -1,0 +1,47 @@
+.lab-addressable{container-type:inline-size;max-width:100%;font-family:Arial,sans-serif}
+.la-face{overflow:auto;overscroll-behavior-x:contain}
+.la-actions{display:flex;justify-content:center;gap:8px}
+.la-actions button,.la-pad button{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:5px 14px;background:#1a222c;color:#fafafa;font:bold 14px system-ui}
+.la-actions button{margin:10px auto 0;width:100%;max-width:320px}
+.la-actions [data-key=DOOR]{margin:0 auto 10px;color:var(--yellow)}
+.la-actions button:active,.la-pad button:active{background:#3e464b}
+.la-status{font:13px/1.4 system-ui;color:var(--muted);margin:9px 0;text-align:center}
+.la-face .xfp-source-reference,.la-face .xfp-face-note,.la-pad{display:none}
+.la-face .xfp-face-viewport{padding:0;overflow:visible}
+.la-face.la-zoom .xfp-face-workspace{width:1350px}
+.la-face.la-zoom .xfp-cabinet{max-width:none}
+@container (max-width:800px){
+ .la-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px auto 0;max-width:520px}
+ .la-pad output{grid-column:1/-1;white-space:pre-wrap;background:#c3d591;color:#19200f;font:bold 13px/1.4 monospace;padding:10px;border-radius:5px;min-height:58px}
+ .la-pad button{font-size:12px;padding:5px 2px;line-height:1.2}
+ .la-pad [data-key=KEY_SWITCH]{grid-column:span 2;color:var(--yellow)}
+ .la-pad [data-key=KEY_SWITCH][aria-pressed=true]{background:#554a1e;border-color:#c7a035}
+}
+@container (max-width:570px){
+ .la-face .gent-face,.la-face .nano-case{min-width:0;padding:8px 6px;border-width:4px}
+ .la-face .gent-face-brand{padding-bottom:6px}
+ .la-face .gent-zone-strip{margin:0 0 8px;gap:3px;grid-template-columns:32px 1fr}
+ .la-face .gent-zone-numbers{gap:2px}
+ .la-face .gent-indicator-deck{grid-template-columns:1fr 1fr;gap:5px}
+ .la-face .gent-indicator-deck>div:nth-child(2){grid-column:1/-1;grid-row:2}
+ .la-face .gent-leds{display:grid;grid-template-columns:1fr 1fr;gap:3px 0}
+ .la-face .gent-led{gap:3px;font-size:8.5px}
+ .la-face .gent-routing-leds{grid-row:2/4;grid-column:2;gap:2px;padding:6px 1px 0}
+ .la-face .gent-screen-lines{font-size:12px}
+ .la-face .gent-soft-row{grid-template-columns:15% 1fr 15%;gap:5px}
+ .la-face .gent-soft-group{gap:5px}
+ .la-face .gent-wide-key{max-width:100%;height:32px}
+ .la-face .gent-operation-row{padding:12px 0;gap:4px}
+ .la-face .gent-keyboard{padding:0;gap:8px 3px}
+ .la-face .gent-round-key{width:100%;min-height:28px;aspect-ratio:auto;padding:0}
+ .la-face .gent-round-key.small-word{font-size:7px}
+ .la-face .nano-face{padding:8px 5px}
+ .la-face .nano-lcd-frame{margin:0;padding:3px}
+ .la-face .nano-lcd{font-size:clamp(10px,3.55cqw,13px);padding:8px 5px}
+ .la-face .nano-lcd-lines{white-space:pre-wrap}
+ .la-face .nano-navigation,.la-face .nano-emergency{margin:12px 0;gap:4px}
+ .la-face .nano-key{height:39px}
+ .la-face .nano-soft-key{width:52px;height:36px}
+ .la-face .nano-indicators,.la-face .nano-zone-grid{gap:10px 4px;margin:16px 0}
+ .la-face .nano-led{font-size:9px;gap:3px}
+}

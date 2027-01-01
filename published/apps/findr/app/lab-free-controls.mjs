@@ -22,11 +22,11 @@ export function powerPanel(p,board,alarm,button){
  const status=booting?'Starting up…':tripped?(alarm?'Intruder alarm':'Fire')+' · '+zoneName(tripped.zone):
   issue?zoneName(issue.zone)+' fault':tests.length?'System normal':'Supply present';
  const mode=booting?'starting':tripped?'alarm':issue?'fault':'normal';
- const tag=booting?'Lamp test':tripped?'Alarm latched':issue?(index+1)+' of '+faults.length:tests.length+' available';
+ const tag=booting?'Lamp test':tripped?(p.silenced?'Silenced':'Alarm latched'):issue?(index+1)+' of '+faults.length:tests.length+' available';
  let html='<header><i></i><b>'+escape(status)+'</b><span>'+tag+'</span></header>';
  if(booting)return {mode,html:html+'<div class="pfboot"><i></i></div>'};
  if(tripped){
-  html+='<p>'+escape(part(findItem(board,tripped.id)))+' · Test activated</p><section>'+button('locate','Show device')+button('silence',p.silenced?'Silenced':'Silence','','',p.silenced)+button('restore','Reset')+'</section>';
+  html+='<section><span>'+escape(part(findItem(board,tripped.id)))+' · Test activated</span>'+button('locate','Show device')+'</section>';
  }else{
   if(issue){
    const obj=findItem(board,issue.id);
@@ -40,6 +40,7 @@ export function powerPanel(p,board,alarm,button){
    html+='<section><select aria-label="Device to test">'+tests.map(({id,zone},i)=>option(i,zoneName(zone)+' · '+part(findItem(board,id)),i===p.test)).join('')+'</select>'+button('test','Test device','','pfgo')+'</section>';
   }
  }
+ html+='<section class="pcopen">'+button('controls',alarm?'Keypad controls':'Panel controls','','pfgo')+'</section>';
  return {mode,html};
 }
 export const eolTargets=b=>b.objects.filter(o=>['smoke','mcp'].includes(o.type));
