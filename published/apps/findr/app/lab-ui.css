@@ -455,3 +455,111 @@ body:has(.wirelab){overflow:hidden}
  .pfboard .pfline .lsub{font-size:12px}
 }
 .wirelab.lbfull .lhead > .lmodes{display:inline-flex}
+
+/* The grip occupies the free space between the two camera button groups. */
+.pfboard .pfdrawer{display:contents}
+.pfboard .pfgrip{display:none}
+.pfboard.lbfull:not(.lbmenus) :is(.pfdrawer,.pfgrip){display:none}
+@media(max-width:940px) and (orientation:portrait), (max-width:685px){
+ .pfboard .pfbody{gap:0;min-height:0}
+ .pfboard .pfsheet{min-height:0}
+ .pfboard .pfdrawer{
+  display:block;flex:none;overflow:auto;overscroll-behavior:contain;max-height:calc(100% - 222px);
+  scrollbar-width:thin;scrollbar-color:#46505a transparent
+ }
+ .pfboard .pfdrawer .pfdesk{margin-top:7px}
+ .pfboard .pfrail{
+  position:absolute;inset:auto 8px 0;display:flex;align-items:center;justify-content:space-between;
+  gap:4px;height:46px
+ }
+ .pfboard .pfrail .lcamera{position:static;flex:none}
+ .pfboard .pfgrip{
+  display:flex;flex:1;max-width:130px;min-width:0;height:44px;gap:4px;flex-direction:column;
+  cursor:ns-resize;touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  border-radius:16px 16px 0 0;outline-offset:-3px
+ }
+ .pfboard .pfgrip i{
+  display:block;background:var(--gold);width:min(52px,78%);height:5px;border-radius:99px;
+  box-shadow:0 1px 5px #0009
+ }
+ .pfboard .pfgrip span{display:none;font:700 12px/1 system-ui;color:#edeff1}
+ .pfboard .pfgrip[aria-expanded=false] span{display:block}
+ .pfboard .pfgrip:is(:active,:focus-visible,.pfpull) i{width:min(72px,85%)}
+ .pfboard .pfgrip:is(:active,.pfpull){background:#161b22}
+}
+@media(prefers-reduced-motion:no-preference){
+ .pfboard .pfgrip i{transition:width 140ms ease}
+}
+
+/* The diagram shares the black camera with the work in progress. */
+.wirelab[data-diagram=true] .lwrap{min-height:0}
+.wirelab[data-diagram=true] .lsteps{padding:9px 2px}
+.wirelab .ldiagram-panel{flex:1;min-width:0;color:var(--gold);min-height:36px;justify-content:flex-start;font-size:16px}
+.wirelab .ldiagram-panel span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wirelab .ldiagram-panel b{margin-left:auto;color:#c8d1d9;white-space:nowrap;font-size:12px}
+.wirelab[data-diagram=true] .lstage{background:#000;min-height:0}
+.wirelab[data-diagram=true] .lside{gap:10px;padding:14px}
+.wirelab .ldiagram-title,.wirelab .lprogress{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 8px;align-items:center}
+.wirelab .ldiagram-title b{font-size:15px;letter-spacing:-.25px}
+.wirelab .ldiagram-title span{font-size:12px;color:#bec8d1}
+.wirelab .lprogress{font-size:14px;color:#d6dfe9}
+.wirelab .lprogress b{color:var(--gold)}
+.wirelab .ltrace{display:flex;gap:6px}
+.wirelab .ltrace .lkey{flex:1;min-width:0;gap:7px;padding:8px}
+.wirelab .ltrace .lkey small{line-height:1.25}
+.wirelab[data-diagram=true] .lfoot{justify-content:flex-end}
+.wirelab[data-diagram=true] .lfoot .lgo{flex:1;max-width:390px}
+.wirelab[data-diagram=true] .lfoot .lsub{min-width:86px}
+.wirelab .lfoot .lboard-toggle.lsub{color:var(--gold);border-color:#8d7a38;background:#262313}
+.wirelab[data-diagram=true] .lsection:not(.lactive){background:#131b24;color:#eef4fc;border-color:#7e8a97;box-shadow:none;width:21px;height:21px;font-size:11px}
+@media(max-width:760px){
+ .wirelab[data-diagram=true] .lsteps{padding:5px 1px}
+ .wirelab[data-diagram=true] .lside{padding:10px;gap:7px}
+ .wirelab[data-diagram=true] .lfoot .lgo{max-width:none}
+ .wirelab[data-diagram=true] .lfoot .lsub{min-height:40px}
+ .wirelab .ldiagram-panel{font-size:14px}
+ .wirelab .ldiagram-title b{font-size:14px}
+ .wirelab .ldiagram-title span{font-size:11px}
+ .wirelab .ltrace .lkey{padding:6px 8px;min-height:48px}
+ .wirelab .ltrace .lkey small{font-size:11px}
+ .wirelab[data-diagram=true] .lcsections button{min-height:38px}
+}
+@media(max-width:370px),(max-height:650px){
+ .wirelab[data-diagram=true] .lside{padding:7px;gap:5px}
+ .wirelab .ltrace{gap:4px}
+ .wirelab .ltrace .lkey{padding:4px 6px;gap:5px}
+ .wirelab .ldiagram-title span{font-size:10px}
+ .wirelab .ldiagram-title b{font-size:13px}
+ .wirelab .ldiagram-panel{min-height:28px}
+ .wirelab:not(.lbfull) .lfoot:has(.lboard-toggle) .lsub{padding-inline:6px;font-size:11px;gap:3px}
+}
+/* Keep the four to six panel/device pairs aligned with the colour bar. */
+.ilab[data-diagram] .ltrace{min-height:49px;align-items:stretch}
+.ilab[data-diagram] .ltrace>span{margin:auto;font-size:13px;text-align:center;color:#c1cbd6}
+.ilab[data-diagram] .ltrace button{display:flex;flex:1 1 0;min-width:0;flex-direction:column;gap:2px;min-height:49px;padding:2px 1px;font-size:11px;line-height:1.12}
+.ilab[data-diagram] .ltrace i{width:56%;height:4px;border-radius:2px;background:var(--wire);margin-bottom:2px}
+.ilab[data-diagram] .ltrace b{color:#aab9c6;font-weight:570}
+.ilab[data-diagram] .itarget{touch-action:none}
+.ilab[data-diagram] .itarget.iselected{background:transparent;border:2px solid var(--gold)}
+@media(max-width:369px){
+ .ilab[data-diagram] .ltrace button{font-size:10px}
+ .ilab[data-diagram] .lcsections .lsub{font-size:11px;padding-inline:3px}
+}
+@media(max-width:420px){
+ .ilab[data-board=black] .lfoot:has(.lboard-toggle) :is(.lsub svg,.lspacer){display:none}
+ .ilab[data-board=black] .lfoot:has(.lboard-toggle){justify-content:space-between}
+}
+@media(min-width:761px) and (orientation:portrait){
+ .wirelab[data-diagram=true] .lbody{display:flex;flex-direction:column;gap:10px}
+ .wirelab[data-diagram=true] :is(.lfboard,.iboard){flex:1}
+ .wirelab[data-diagram=true] .lside{flex:none}
+ .wirelab[data-diagram=true] .lcsections:has(span){flex-wrap:nowrap}
+ .wirelab[data-diagram=true] .lcsections:has(span) button{flex:1}
+ .wirelab[data-diagram=true] .lfoot .lgo{max-width:none}
+}
+/* Keep the return path on screen even when the rest of the menus fold away. */
+.wirelab.lbfull:not(.lbmenus)[data-board=black] .lwrap .lfoot:has(.lboard-toggle){
+ display:flex;justify-content:center;min-height:0;padding:4px 9px;background:#000
+}
+.wirelab.lbfull:not(.lbmenus)[data-board=black] .lfoot:has(.lboard-toggle)>:not(.lboard-toggle){display:none}
+.wirelab.lbfull:not(.lbmenus)[data-board=black] .lfoot .lboard-toggle{min-height:36px;flex:1;max-width:340px}

@@ -6,7 +6,7 @@ import {coreControls,busyMark,usedBy,lens} from './lab-core-ui.mjs';
 import {boardTasks,taskTitle} from './lab-task.mjs';
 import {boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs';
 import {buildController,routeControls,boardLayer,workModes} from './lab-install.mjs';
-import {panelChooser} from './lab-chooser.mjs';
+import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
 import {keyName,mcpName,mcpSource,keys,matchingKey} from './lab-mcp-info.mjs';
 import {makeScene,leads} from './lab-scene.mjs';
@@ -145,7 +145,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  const vapour=smokeLayer(stage,kit.gent);
  let geo,raf,disposed=false,blinkTimer;
  const wrap=$('.wirelab'),lidButton=$('[data-lab=lid]'),detailButton=$('[data-lab=panel-view]');
- const flat=()=>flatStages.has(state.mode)&&state.inspection!=='panel'&&!state.showAll;
+ const flat=()=>flatStages.has(state.mode)&&state.inspection!=='panel'&&!state.showAll&&!state.fullBoard;
  const fx=state.fx=boardSound(wrap);
  const controller=buildController(state,()=>geo,mode,update,animate);
  const tasks=boardTasks(stage,()=>state.view,paint);
@@ -154,6 +154,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  const surface=boardControls(wrap);
  state.wood=isWood(wrap);
  function changeBoard(){
+  state.fullBoard=null;
   fx.cancel();state.proposed=null;
   cores.clear();
   state.wood=isWood(wrap);
@@ -174,7 +175,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    controller.stage(state.resume.key);
    state.selectedRun=state.resume.run;
    state.resume=null;
-  }else if(state.wood&&state.quick&&!state.job&&!state.zone.linked&&['wire','terminate'].includes(state.mode)){
+  }else if(state.wood&&state.quick&&!state.job&&!state.zone.linked&&['study','detail','wire','terminate'].includes(state.mode)){
    mode('setup',0);
   }else if(state.wood&&!state.job&&state.mode==='terminate'&&!state.zone.linked){
    controller.startInstall();
@@ -215,6 +216,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  });
  wrap.dataset.lid='closed';
  function mode(key,leg=state.leg){
+  state.fullBoard=null;
   if(key!=='setup'&&key!=='place')resetCovers();
   if(key==='setup'){state.selected=0;state.quick=false}
   tasks.stop();cores.clear();
@@ -239,9 +241,12 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  }
  function paint(){
   if(disposed)return;
-  geo=renderer.render(state);if(!geo)return;
+  // The progress view uses the same zone, with covers lifted. It never
+  // asks the example for missing wires or consumes a selected screw.
+  const shown=state.fullBoard?{...state,mode:'progress',focus:-1,inspection:'all',lidOpen:1}:state;
+  geo=renderer.render(shown);if(!geo)return;
   vapour(geo.cup,state.animation?.t,!!state.zone.fire);
-  const {zone:z,mode:m,leg,focus}=state;
+  const {zone:z,mode:m,leg,focus}=shown;
   const ref=state.hints&&['wire','eol'].includes(m)?expected(focus>=0?focus:z.links[leg]?.[0]?1:0):[];
   const linked=new Map();
   if(m==='detail')for(const line of [0,1]){
@@ -283,7 +288,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    const d=2*r;
    const button=eligible?`<button type="button" ${attr} aria-label="${label}" class="lheadbtn${selected?' lfselected':''}${ghost?' lghostslot':empty?' lfempty':''}" style="top:${y}px;left:${x}px;width:${placing||m==='setup'?w:d}px;height:${placing||m==='setup'?h:d}px">${empty&&!ghost?icon('plus'):''}</button>`:'';
    return button+`<span class="ltag ${style}" ${eligible&&!placing&&m!=='setup'?attr:''} style="left:${tx}px;top:${ty}px">${checked?'✓ ':''}${text}</span>`;
-  }).join('')+boardLayer(state,geo)+tasks.prompts(state,geo,z,m,leg,state.showAll||state.inspection==='panel')+blocked+cores.html();
+  }).join('')+boardLayer(shown,geo)+tasks.prompts(shown,geo,z,m,leg,state.showAll||state.inspection==='panel')+blocked+cores.html();
   if(active)targets.querySelector('[data-port="'+active+'"]')?.focus({preventScroll:true});
  }
  function feedback(){
@@ -340,9 +345,47 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(z.tested.size===z.count)return info(z.mcp?'All devices tested':'Smoke tests complete','Remove a head to check the fault indication.',true);
   return info(loop?'Normal · Loop 1':'Normal · Zone 1',z.mcp?'Tap a smoke for the pole or press the call point.':'Tap a detector to raise the smoke pole.',true);
  }
+ function diagramControls(){
+  const {zone:z,selectedRun:run,focus,fullBoard,mode:m}=state;
+  const review=!!fullBoard;
+  $('.lsteps').innerHTML=diagramHeader(kit.title);
+  $('.lftray').hidden=true;
+  $('.lcover').hidden=review;
+  wrap.classList.add('lfcover');
+  detailButton.hidden=true;
+  $('[data-lab=pair]').hidden=true;
+  wrap.dataset.camera='orbit';
+  wrap.dataset.step=review?'progress':'study';
+  if(review){
+   const total=z.links.length*2,left=total-z.linked;
+   const caption=left?left+(left===1?' core left':' cores left'):!loop&&!z.eol?'End of line still to fit':'All connections made';
+   $('.lside').innerHTML='<div class="ldiagram-title"><b>Your wiring</b><span>Drag to spin · Pinch to zoom</span></div>'+
+    '<div class="lprogress" role="status"><b>'+z.linked+' / '+total+' cores</b><span>'+caption+'</span></div>';
+   const sections=m==='wire'&&!state.quick?btn('sections','Choose section','lsub'):'';
+   $('.lfoot').innerHTML=sections+btn('overview',icon('back')+(m==='heads'?'Back to devices':m==='test'?'Back to test':'Back to terminals'),'lgo lboard-toggle');
+  }else{
+   const route=routeControls(state,btn);
+   const lines=leads.map(({name},i)=>{
+    const desc=run<0?(kit.gent?(i?'Loop 0V':'Loop line'):i?'Negative':'Positive'):
+     linkEnds(kit,z.count,run,i,z.mcp).map(terminal).join(' → ');
+    return btn('line'+i,'<i style="--line:'+colour[i]+'">'+(kit.gent?(i?'0':'L'):i?'−':'+')+'</i><span><b>'+name+'</b><small>'+desc+'</small></span>',
+     'lkey'+(focus===i?' lon':''),false,'aria-pressed="'+(focus===i)+'"');
+   }).join('');
+   $('.lside').innerHTML='<div class="ldiagram-title"><b>Trace a section</b><span>Drag to spin · Pinch to zoom</span></div>'+
+    route.nav+'<div class="ltrace">'+lines+'</div>';
+   $('.lfoot').innerHTML=btn('kit','Setup','lsub')+next('Start wiring');
+  }
+  paint();
+ }
  function update(){
   const {zone:z,mode:m,leg,focus,showAll,inspection}=state;
   const setup=m==='setup',placing=m==='place',detail=m==='detail',study=m==='study'||detail,work=workModes.includes(m),wire=m==='wire',cap=m==='eol',heads=m==='heads',test=m==='test';
+  const diagram=state.fullBoard||!state.wood&&state.quick&&m==='study';
+  if(diagram){
+   wrap.dataset.diagram='true';
+   return diagramControls();
+  }
+  delete wrap.dataset.diagram;
   const applying=state.animation?.kind==='smoke'&&!z.fire;
   const pending=state.preview=firePreview(state,state.proposed);
   wrap.dataset.preview=pending?.type||'';
@@ -406,6 +449,12 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    <span class="lspacer"></span><span class="linstruction">${setup?gestureHint():study?kit.gent?'Brown line · Blue 0V · Detector pair only':'Brown + · Blue − · Detector pair only':test?'Simulated indications':'Training only · '+z.misses+' '+(z.misses===1?'retry':'retries')}</span>
    ${wire||cap||heads?reset:''}`;
   if(work)$('.lfoot').innerHTML=install.foot;
+  if(!state.wood&&(wire||cap||heads||test)){
+   const foot=$('.lfoot'),existing=foot.querySelector('[data-lab=overview]');
+   if(existing){
+    existing.textContent='See full board';existing.classList.add('lboard-toggle');
+   }else foot.insertAdjacentHTML('afterbegin',btn('overview','See full board','lsub lboard-toggle'));
+  }
   if(placing){
    $('.lfoot').innerHTML=btn('back','Back','lsub')+btn('guided',state.hints?'✓ Hints':'Hints','lsub',false,'aria-pressed="'+!!state.hints+'"')+
     '<span class="lspacer"></span><div class="lcount"><b>Points</b>'+btn('less','−','lsq',n===1,'aria-label="Remove point"')+'<strong>'+n+'</strong>'+btn('more','+','lsq',n===4,'aria-label="Add point"')+
@@ -495,7 +544,10 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  }
  function proceed(){
   const {mode:m,leg:j,zone:z}=state;
-  if(m==='setup'){
+  if(m==='study'&&state.quick&&!state.wood){
+   const leg=z.links.findIndex((_,i)=>!z.done(i));
+   if(leg>=0)mode('wire',leg);
+  }else if(m==='setup'){
    if(state.wood){place('clear');mode('place',0)}
    else controller.stage('terminate');
   }else if(m==='place'){
@@ -529,6 +581,16 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(k==='leave'){location.hash='#home';return}
   if(k==='docs'){dialog.showModal();return}
   if(k==='close'){dialog.close();return}
+  if(k==='sections'){controller.stage('terminate');return update()}
+  if(k==='overview'&&!state.wood){
+   tasks.stop();
+   if(state.fullBoard){
+    state.view=state.fullBoard;state.fullBoard=null;
+   }else{
+    state.fullBoard=state.view;state.view=camera('study');
+   }
+   return update();
+  }
   if(k==='pair'&&!state.wood)return zoomQuick(stage.querySelector('canvas'),geo,tasks,z.first);
   if(state.wood&&m==='detail'&&(k==='pair'||k==='focus-task'))return geo.zoomPair?.();
   if((k==='pair'||k==='focus-task'&&['terminate','wire'].includes(m))&&state.wood&&state.job?.ready){
@@ -588,7 +650,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   }
   if(k==='fit'){
    if(state.wood)state.inspection='all';
-   state.view=camera(m);
+   state.view=camera(state.fullBoard?'study':m);
   }
   if(k==='plus'||k==='minus')gestures.zoomBy(k==='plus'?1.28:1/1.28);
   if(k==='overview'&&m==='wire'){controller.stage('terminate');update();return}
@@ -629,6 +691,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   camera:()=>state.view,draw:paint,enabled:()=>!!geo&&(!state.animation||state.wood),flat:()=>!!state.animation||flat(),speed:.011,
   minZoom:()=>state.wood?.45:1,maxZoom:()=>state.wood?boardZoom:14,
   begin(e,x,y){
+   if(state.fullBoard)return {review:true};
    if(state.animation)return {locked:true};
    const action=e.target.closest('button[data-board]')?.dataset.board;
    const held=!action&&cores.begin(e,x,y);if(held)return held;
@@ -655,7 +718,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    return true;
   },
   finish(g,x,y){
-   if(g.locked||state.animation||cores.finish(g,x,y))return;
+   if(g.review||g.locked||state.animation||cores.finish(g,x,y))return;
    line.removeAttribute('d');
    if(g.drawing)return controller.dropCable(x,y);
    if(g.moved&&g.from){
@@ -685,7 +748,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   const leg=state.zone.links.findIndex((_,i)=>!state.zone.done(i));
   if(leg<0)return;
   state.quick=true;
-  mode('wire',leg);update();
+  mode(state.zone.linked||state.job?'wire':'study',leg);update();
  }
  const leaveModes=labModes(wrap,kit,false,startQuick);
  return ()=>{disposed=true;leaveModes();fx.dispose();tasks.dispose();gestures.dispose();wrap.removeEventListener('boardchange',changeBoard);surface();resetCovers();lid.dispose();clearInterval(blinkTimer);cancelAnimationFrame(raf);vapour(null);resize.disconnect();root.removeEventListener('click',click);renderer.dispose()};

@@ -125,6 +125,11 @@ export function buildController(s,geometry,mode,update,animate){
   animate('zoom',i);
  }
  function section(i){
+  if(s.mode==='study'&&s.quick&&!s.wood){
+   s.selectedRun=s.selectedRun===i?-1:i;
+   s.leg=i;
+   return;
+  }
   if(s.showAll&&s.zone.eol)return;
   if(['setup','study','terminate'].includes(s.mode)||s.showAll)return inspect(i);
   if(s.mode==='fix'&&s.job.draft&&s.job.draft.index!==i){

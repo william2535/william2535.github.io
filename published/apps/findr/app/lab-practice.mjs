@@ -39,6 +39,86 @@ function closest(list,x,y,max){
  return best;
 }
 
+// As in Jobs, remember the last usable height for a short upward pull.
+// Only resize the tray. The board owns the active tool, draft and camera.
+function practiceDrawer(wrap){
+ const grip=wrap.querySelector('.pfgrip'),drawer=wrap.querySelector('.pfdrawer');
+ const desk=drawer.querySelector('.pfdesk');
+ const mobile=matchMedia('(max-width:940px) and (orientation:portrait), (max-width:685px)');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let height=null,prior=null,drag,motion,moved=false;
+ const current=()=>drawer.getBoundingClientRect().height;
+ const full=()=>desk.offsetHeight+7;
+ const size=n=>drawer.style.height=n==null?'':n+'px';
+ function state(){
+  const open=height!==0||!mobile.matches;
+  grip.setAttribute('aria-expanded',String(open));
+  grip.setAttribute('aria-label',open?'Fold away tools':'Show tools');
+  grip.title=open?'Drag down or tap to fold away tools':'Drag up or tap to show tools';
+  drawer.inert=!open;
+ }
+ function settle(next,animate=true){
+  const start=current();
+  motion?.cancel();
+  if(next===0&&height!==0)prior=height;
+  height=next;
+  size(height);state();
+  const end=current();
+  if(animate&&!reduced.matches&&Math.abs(start-end)>1&&drawer.animate){
+   motion=drawer.animate([{height:start+'px'},{height:end+'px'}],
+    {duration:190,easing:'cubic-bezier(.2,.75,.25,1)'});
+  }
+ }
+ const toggle=()=>settle(height===0?prior:0);
+ function change(){
+  drag=null;grip.classList.remove('pfpull');motion?.cancel();size(mobile.matches?height:null);state();
+ }
+ grip.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||drag)return;
+  e.stopPropagation();
+  const start=current();
+  motion?.cancel();size(start);
+  moved=false;
+  drag={id:e.pointerId,y:e.clientY,start,limit:full()};
+  grip.setPointerCapture(e.pointerId);
+ };
+ grip.onpointermove=e=>{
+  if(e.pointerId!==drag?.id)return;
+  const dy=drag.y-e.clientY;
+  if(!moved&&Math.abs(dy)<4)return;
+  moved=true;
+  grip.classList.add('pfpull');
+  size(clamp(drag.start+dy,0,drag.limit));
+ };
+ grip.onpointerup=e=>{
+  if(e.pointerId!==drag?.id)return;
+  const {start,y,limit}=drag;
+  drag=null;grip.classList.remove('pfpull');
+  if(!moved){size(height);return}
+  const visible=clamp(start+y-e.clientY,0,limit);
+  if(visible<105)settle(height===0&&y-e.clientY>8?prior:0);
+  else settle(visible>=limit-8?null:Math.round(visible));
+ };
+ grip.onpointercancel=grip.onlostpointercapture=e=>{
+  if(e.pointerId!==drag?.id)return;
+  drag=null;moved=true;grip.classList.remove('pfpull');settle(height);
+ };
+ grip.onclick=e=>{
+  e.stopPropagation();
+  if(!moved||!e.detail)toggle();
+ };
+ grip.onkeydown=e=>{
+  if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  if(e.key==='Home'||e.key==='End')return settle(e.key==='Home'?null:0);
+  const next=current()+(e.key==='ArrowUp'?32:-32);
+  settle(next<105?height===0&&next>0?prior:0:next>=full()-8?null:next);
+ };
+ mobile.addEventListener('change',change);
+ state();
+ return ()=>{motion?.cancel();mobile.removeEventListener('change',change)};
+}
+
 export function practiceBoard(owner,kit,alarm,leave){
  const id=kit.id||(kit.activeEol?'kentec-sigma-cp':'c-tec-cfp-standard');
  const storage='findr.wiring.sandbox.v1.'+id;
@@ -58,23 +138,24 @@ export function practiceBoard(owner,kit,alarm,leave){
  ${btn('bigger',icon('plus'),'Bigger board','pfkey')}</nav>
  <div class="lstage"><canvas data-board="wood" aria-label="Free practice board"></canvas><div class="ltargets"></div>
  <div class="pfmessage" role="status" hidden></div>
- <div class="lcamera pfleft">${key('undo','Undo')}${key('redo','Redo')}</div>
+ <div class="pfrail"><div class="lcamera pfleft">${key('undo','Undo')}${key('redo','Redo')}</div>
+ <button type="button" class="pfgrip" aria-controls="pf-tools" aria-expanded="true"><i></i><span>Tools</span></button>
  <div class="lcamera">${key('zoom','Zoom to selection')}${key('minus','Zoom out')}${key('plus','Zoom in')}${key('reset','Fit whole board')}</div>
- </div></div>
- <aside class="pfdesk"><nav class="pftools">${Object.entries({fit:'Place',cable:'Cable',clip:'Clips',wire:'Wire',orbit:'View'}).map(([k,t])=>btn(k,icon(k)+t)).join('')}</nav>
+ </div></div></div>
+ <div class="pfdrawer" id="pf-tools"><aside class="pfdesk"><nav class="pftools">${Object.entries({fit:'Place',cable:'Cable',clip:'Clips',wire:'Wire',orbit:'View'}).map(([k,t])=>btn(k,icon(k)+t)).join('')}</nav>
  <div class="pftray"></div><div class="pfline"></div>
- <div class="pffoot"><span class="pfstats"></span>${btn('hints','Hints')}${btn('example','Worked example')}</div></aside></div>
+ <div class="pffoot"><span class="pfstats"></span>${btn('hints','Hints')}${btn('example','Worked example')}</div></aside></div></div>
  <dialog class="lref"><header><b>Practice board</b>${btn('shut',icon('close'),'Close options','pfkey')}</header>
  <p>Drag a preview into position, then tap Place. Fit a device to a bare box by selecting the box first. Drag a fitted part to move it. Lift off keeps the back box and cable runs in place so you can fit a different device.</p>
  <p>In Cable, drag between glands or tap bends along the way. Tap any cable in Clips to add or remove a fixing. In Wire, select a cable, strip the ends, then drag each core to a terminal. Tap an end of the cable in the toolbar to see its terminals. Tap a ticked core to disconnect just that end.</p>
- <p>Pinch to zoom and slide with two fingers. In View, drag to spin. On desktop, use the wheel and Shift + drag.</p>
+ <p>On a phone, drag or tap the small bar between Undo and Zoom to hide or restore the tools. Pinch to zoom and slide with two fingers. In View, drag to spin. On desktop, use the wheel and Shift + drag.</p>
  <p>Free practice has no marking. Use Worked example for a checked circuit and tests.</p>
  ${btn('quick','Quick wire')}${btn('empty','Clear board')}</dialog>`;
  owner.after(wrap);
  const $=q=>wrap.querySelector(q),el=k=>$('[data-free="'+k+'"]');
  $('.pftop a span').textContent=title;
  const stage=$('.lstage'),canvas=$('canvas'),layer=$('.ltargets'),options=$('dialog');
- const surface=boardControls(wrap);
+ const surface=boardControls(wrap),disposeDrawer=practiceDrawer(wrap);
  canvas.dataset.board=wrap.dataset.board='wood';
  $('[data-surface=wood]').hidden=true;
  const scene=freeScene(canvas,kit,alarm),fx=boardSound(wrap);
@@ -116,7 +197,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  function draw(){
   if(disposed)return;
   const {width,height}=dims(s.board);
-  holdScale(s.view,canvas,width,height,maxZoom());
+  holdScale(s.view,canvas,width,height,maxZoom(),.4);
   geo=scene.render(s);
   if(!geo)return;
   const {objects,scale,pins,loose,runs,project}=geo;
@@ -527,6 +608,6 @@ export function practiceBoard(owner,kit,alarm,leave){
  refresh();
  return ()=>{
   disposed=true;clearTimeout(notice);cancelAnimationFrame(busyFrame);watcher.disconnect();
-  gestures.dispose();tasks.dispose();fx.dispose();scene.dispose();surface();wrap.remove();
+  disposeDrawer();gestures.dispose();tasks.dispose();fx.dispose();scene.dispose();surface();wrap.remove();
  };
 }

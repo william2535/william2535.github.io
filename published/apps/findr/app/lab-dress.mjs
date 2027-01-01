@@ -60,7 +60,8 @@ export function frontLead({pin,box,entry,line,panel,call,top,full,reverse,wide})
  const vert=panel&&full?Math.abs(b-box.y)>38:Math.abs(a-box.x)<Math.abs(b-box.y);
  const u=vert?0:Math.sign(a-box.x),v=vert?Math.sign(b-box.y):0;
  const lane=offset(line)*(reverse?-1:1);
- const h=(panel?(full?24:45):call?23:22)+line*1.7;
+ const scale=panel&&full?(box.scale??.5)*2:1;
+ const h=(panel?(full?24*scale:45):call?23:22)+line*1.7;
  const start=outlet(entry,u,v,lane);
  if(panel&&full){
   // In the cabinet keep long runs parallel to the terminal bank. The
@@ -73,7 +74,7 @@ export function frontLead({pin,box,entry,line,panel,call,top,full,reverse,wide})
    return around([start,[edge,start[1],h],[edge,row,h],[x,row,h],aim],pin);
   }
   if(top||Math.abs(start[0]-x)>18){
-   const edge=top?box.x-84-lane:start[0];
+   const edge=top?box.x-84*scale-lane:start[0];
    return around([start,[edge,b-13,h],[edge,row,h],[x,row,h],aim],pin);
   }
  }

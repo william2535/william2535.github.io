@@ -110,7 +110,7 @@ export function startLab(wrap,kit,onChoose){
  <a href="#home" class="ls-close" aria-label="Leave Wiring Lab">${icon('M6 6l12 12M6 18 18 6')}</a></div>
  <div class="ls-heading" id="ls-title">How do you want to practise?</div>
  <div class="ls-modes">
- ${option('quick','Quick wire','See the cores and terminals on black.')}
+ ${option('quick','Quick wire','Explore the finished 3D diagram on black, then wire it yourself.')}
  ${option('board','Practice board','Position the equipment and draw your own cable runs.')}
  </div>
  <div class="ls-links">

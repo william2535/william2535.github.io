@@ -10,7 +10,7 @@ import {boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.m
 import {circuit,addr,deviceLabels,detectors,names,colours} from './lab-intruder-circuit.mjs';
 import {makeSecurityScene} from './lab-security-scene.mjs';
 import {actionLabel} from './lab-intruder-devices.mjs';
-import {panelChooser} from './lab-chooser.mjs';
+import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
 
 const icons={
@@ -31,7 +31,7 @@ const coreNames=['Red','Black','Yellow','Green','Blue','White'];
 const camera=stage=>({dx:0,dy:0,zoom:1,pitch:stage==='setup'?.37:(stage==='wire'||workModes.includes(stage))?0:.23,yaw:stage==='setup'?-.12:0});
 
 export function mountIntruder(root,kit,family){
- let z=circuit(kit),selected=0,overview=false,inspection='',hint=-1,feedback=null;
+ let z=circuit(kit),selected=0,study=null,overview=false,inspection='',hint=-1,feedback=null;
  let view=camera('setup'),geo,frame,animation,disposed=false;
  let lidOpen=0,lidPhase='setup';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -87,7 +87,9 @@ export function mountIntruder(root,kit,family){
  let chosen=rig.wood?-1:0;
  const flat=()=>!overview&&!inspection&&(rig.active||z.stage==='wire');
  const installed=i=>i<0?rig.panel:i===2?rig.keypad:!!z.devices[i];
- const placing=()=>z.stage==='setup'&&!rig.active;
+ const placing=()=>!study&&z.stage==='setup'&&!rig.active;
+ const diagram=()=>!!study||(!rig.wood&&!!overview);
+ const runName=i=>(i<2?'Z'+addr(kit,i)+' · ':'')+names[(study||z).devices[i]]+(radio(i)?' · RF':'');
  function installMotion(kind,i){
   const sound=placementSound(fx,kind);
   const start=performance.now(),duration=reduced.matches?0:kind==='base'?560:kind==='drive'?2240:kind==='strip'?3350:290;
@@ -102,7 +104,7 @@ export function mountIntruder(root,kit,family){
   tick();
  }
  function material(){
-  fx.cancel();rig.proposed=null;
+  study=null;fx.cancel();rig.proposed=null;
   cancelAnimationFrame(frame);animation=rig.animation=null;
   if(isWood(wrap)&&!rig.job&&z.stage==='wire'&&!z.links.some(run=>run.length))z.back();
   installer.material(isWood(wrap));
@@ -136,9 +138,9 @@ export function mountIntruder(root,kit,family){
   const i=coverIndex(),active=covers[i]||lid;
   const amount=i<0?lidOpen:detectorOpen[i];
   const action=active.open?'Refit':'Remove';
-  panelButton.hidden=!!rig.animation||rig.active||rig.wood&&placing()&&!rig.panel;
+  panelButton.hidden=diagram()&&overview||!!rig.animation||rig.active||rig.wood&&placing()&&!rig.panel;
   lidButton.disabled=rig.wood&&placing()&&!inspection&&(!installed(chosen)||chosen===2&&radio(2));
-  lidButton.hidden=rig.active||!(detail||overview||z.stage==='setup'||(z.stage==='wire'&&radio(z.leg)));
+  lidButton.hidden=diagram()||rig.active||!(detail||overview||z.stage==='setup'||(z.stage==='wire'&&radio(z.leg)));
   lidButton.textContent=action+(i<0?'':' '+names[z.devices[i]])+' cover';
   lidButton.title=action+' cover · '+(i<0?kit.name:deviceName(i));
   panelButton.textContent=detail?(overview?'Full circuit':z.stage==='setup'?'All devices':'Back'):'Panel view';
@@ -147,7 +149,7 @@ export function mountIntruder(root,kit,family){
  }
  function draw(){
   if(disposed)return;
-  geo=scene.render({z,rig,view,overview,inspection,animation,lidOpen,detectorOpen});
+  geo=scene.render({z,rig,view,study,overview,inspection,animation,lidOpen,detectorOpen});
   if(!geo)return;
   if(!geo.facing){
    geo.ports=[];geo.spares=[];geo.targets=[];geo.anchors=[];
@@ -170,6 +172,13 @@ export function mountIntruder(root,kit,family){
    const id=panel?'cabinet':(setup?'slot':'test')+i;
    const style=pos(x,y,w||67*size,h||104*size);
    const tagStyle='left:'+tag.x+'px;top:'+tag.y+'px';
+   if(diagram()){
+    const chosen=study?.section===i;
+    const control=study?button('trace-'+i,'','itarget'+(chosen?' iselected':''),false,
+     'aria-label="Trace '+runName(i)+'" style="'+style+'"'):'';
+    const label=i===2?'Keypad':names[(study||z).devices[i]];
+    return control+'<span class="ltag '+(chosen?'ichoice':'')+'" style="'+tagStyle+'">'+label+(radio(i)?' · RF':'')+'</span>';
+   }
    const ghost=setup&&i===rig.preview?.i;
    const choice=setup&&i===(rig.wood?chosen:selected);
    const tone=ghost?'lghosttag':z.open===i?'lfault':done?'lok':choice?'ichoice':'';
@@ -196,6 +205,21 @@ export function mountIntruder(root,kit,family){
   targets.innerHTML=ports+items+anchors+(rig.active?boardLayer(rig,geo):'')+tasks.prompts(rig,geo,z,rig.active?rig.mode:z.stage,z.leg,overview||inspection||animation)+[...busy.values()].join('')+cores.html();
   if(active)targets.querySelector('[data-port="'+active+'"]')?.focus({preventScroll:true});
  }
+ function diagramControls(){
+  const {section,core}=study;
+  const sections=scene.diagramOrder.map(i=>button('section-'+i,runName(i),'lsub',false,pressed(section===i)));
+  let trace;
+  if(section<0)trace='<span>Tap a device to follow its connections.</span>';
+  else if(radio(section))trace='<span>'+names[study.devices[section]]+' · RF pairing by radio, no wired connection.</span>';
+  else{
+   const labels=deviceLabels(kit,section);
+   trace=kit.pins[section].map(({label},k)=>button('core-'+k,
+    '<i style="--wire:'+colours[k]+'"></i><span>'+label+'</span><b>'+labels[k]+'</b>','lsub',false,
+    pressed(core===k)+' aria-label="'+coreNames[k]+' core, panel '+label+' to '+names[study.devices[section]]+' '+labels[k]+'"')).join('');
+  }
+  return '<div class="ldiagram-title"><b>Trace a section</b><span>Drag to spin · Pinch to zoom</span></div>'+
+   '<div class="lcsections">'+sections.join('')+'</div><div class="ltrace" aria-live="polite">'+trace+'</div>';
+ }
  function update(){
   const {leg,stage:s,links}=z;
   const work=rig.active,setup=placing(),wiring=s==='wire'&&!work,wireless=radio(leg);
@@ -206,14 +230,15 @@ export function mountIntruder(root,kit,family){
   $('[data-sec=pair]').hidden=rig.wood
    ?!(rig.job?.ready&&(rig.mode==='terminate'||rig.mode==='strip'||wiring&&!wireless&&!overview))
    :!wiring||wireless||overview||!!inspection;
-  const phase=setup?'setup':work||wiring?'wire':'test';
+  const phase=diagram()?'diagram':setup?'setup':work||wiring?'wire':'test';
   const path=rig.wood?['Place','Boxes','Bases','Route','Clips','Strip','Wire','Test']:['Devices','Zones','Keypad','Test'];
   const k=rig.wood?(setup?0:work?['',...workModes].indexOf(rig.mode):wiring?6:7):setup?0:wiring?(leg===2?2:1):3;
   const heading=work?spec.title:wiring?(wireless?'Pair ':'Wire ')+deviceName(leg):
    {ready:'Start the walk test',walk:'Walk test',tamper:'Cover tamper test',pass:'Circuit complete'}[s];
   wrap.dataset.camera=flat()?'flat':'orbit';
-  wrap.dataset.step=work?rig.mode:s;
-  $('.lsteps').innerHTML=setup?panelChooser:'<div><small class="llabel">'+kit.name.toUpperCase()+'</small><h1>'+heading+'</h1></div><div class="lpath">'+
+  wrap.dataset.step=diagram()?(study?'study':'progress'):work?rig.mode:s;
+  if(diagram())wrap.dataset.diagram='true';else delete wrap.dataset.diagram;
+  $('.lsteps').innerHTML=diagram()?diagramHeader(kit.name):setup?panelChooser:'<div><small class="llabel">'+kit.name.toUpperCase()+'</small><h1>'+heading+'</h1></div><div class="lpath">'+
    path.map((t,i)=>'<span class="'+(k===i?'lcurrent':k>i?'ldone':'')+'"><i>'+(k>i?svg('tick'):i+1)+'</i>'+t+'</span>').join('')+'</div>';
   const tray=$('.itray');
   tray.hidden=!setup;
@@ -228,7 +253,19 @@ export function mountIntruder(root,kit,family){
   const msg=(t,d='',cls='')=>'<div class="lmessage '+cls+'" role="status"><b>'+t+'</b>'+(d?'<span>'+d+'</span>':'')+'</div>';
   const next=(t,off=false)=>button('next',t+svg('next'),'lgo',off);
   let body='',foot=setup?'':button('back',svg('back')+' Back');
-  if(work){
+  if(study){
+   body=diagramControls();
+   foot=button('back',svg('back')+' Setup')+next('Start wiring');
+  }else if(diagram()){
+   const total=kit.pins.flat().length;
+   const connected=links.reduce((n,run,i)=>n+(radio(i)?0:run.length),0);
+   const paired=links.filter((run,i)=>radio(i)&&z.wired(i)).length;
+   const left=total-connected;
+   const caption=radio(1)?paired+' / 2 RF devices paired':left?left+(left===1?' core left':' cores left'):'All connections made';
+   body='<div class="ldiagram-title"><b>Your wiring</b><span>Drag to spin · Pinch to zoom</span></div>'+
+    '<div class="lprogress" role="status"><b>'+connected+' / '+total+' cores</b><span>'+caption+'</span></div>';
+   foot=button('overview',svg('back')+(wiring?(wireless?'Back to pairing':'Back to terminals'):'Back to test'),'lgo lboard-toggle');
+  }else if(work){
    body=row(spec.caption||'Cable sections',spec.status)+spec.nav+msg(spec.f.title,spec.f.detail,spec.f.ok===false?'lbad':spec.f.ok?'lok':'')+spec.go;
    foot=spec.foot;
   }else if(setup){
@@ -272,7 +309,7 @@ export function mountIntruder(root,kit,family){
    foot+=button('undo',svg('undo')+'Undo','lsub',!here.length&&!z.first&&!(rig.wood&&rig.job?.endHistory?.length));
    if(!wireless&&!overview){
     if(!rig.wood)foot+=button('tips',rig.hints?'✓ Hints':'Hints','lsub',false,pressed(!!rig.hints));
-    foot+=button('overview',rig.wood?'Full circuit':'Circuit','lsub',false,'aria-label="Full circuit"');
+    if(rig.wood)foot+=button('overview','Full circuit');
    }
   }else{
    const walk=s==='walk',end=s==='pass',n=walk?z.walked.size:z.checked.size;
@@ -292,17 +329,20 @@ export function mountIntruder(root,kit,family){
     body+=msg(walk?n===2?'Both zones responded':'Tap a detector to walk past it':z.open!==null?'Refit the cover on '+zone(z.open):'Tap a detector to open its cover',detail);
     if(walk&&n===2)body+=next('Check tampers');
    }
-   foot+=button('overview',overview?'Test view':'Full circuit');
+   if(rig.wood)foot+=button('overview',overview?'Test view':'Full circuit');
    if(end)foot+='<a class="lsub lpanelgo" href="'+family.route+'">Emulator</a>';
   }
-  if(!setup&&!work&&s!=='pass')foot+='<span class="lspacer"></span>';
-  if(!setup&&!work)foot+=button('reset','Restart');
+  if(!diagram()&&!setup&&!work){
+   if(!rig.wood)foot+=button('overview','See full board','lsub lboard-toggle');
+   if(s!=='pass')foot+='<span class="lspacer"></span>';
+   foot+=button('reset','Restart');
+  }
   $('.lside').innerHTML=body;
   $('.lfoot').innerHTML=foot;
   if(phase!==lidPhase){
    lidPhase=phase;
    seatCover(0);seatCover(1);seatCover(2);
-   lid.set(wiring||work);
+   lid.set(diagram()||wiring||work);
   }else{
    cabinetControls();
    draw();
@@ -369,6 +409,21 @@ export function mountIntruder(root,kit,family){
    const active=covers[coverIndex()]||lid;
    return active.set(!active.open,true);
   }
+  if(study){
+   if(action.startsWith('section-')||action.startsWith('trace-')){
+    const i=Number(action.at(-1));
+    study.section=study.section===i?-1:i;study.core=-1;
+    if(inspection){inspection='';view=camera('wire')}
+   }
+   if(action.startsWith('core-')){
+    const k=Number(action.at(-1));study.core=study.core===k?-1:k;
+   }
+   if(action==='back'){study=null;restore();update();return}
+   if(action==='next'){
+    for(const i of [0,1])if(!z.devices[i])z.fit(i,study.devices[i]);
+    study=null;
+   }
+  }
   if(action==='point-prev')action='slot0';
   if(action==='point-next')action='slot1';
   // Keep the two kit inputs fixed. Clearing a wired setup needs the same
@@ -393,9 +448,16 @@ export function mountIntruder(root,kit,family){
   if(action==='panel'){
    inspection=inspection?'':'panel';
    if(rig.wood&&inspection)tasks.zoomTo(lidOpen>.9&&geo.terminals?.[-1]||geo.frames[-1]);
-   else view=camera(z.stage);
+   else view=camera(diagram()?'wire':z.stage);
   }
-  if(action==='overview'){inspection='';overview=!overview;view=camera(overview?'setup':z.stage);z.clear();hint=-1;feedback=null}
+  if(action==='overview'&&!rig.wood){
+   // Keep the current screw, feedback, inspection and zoom intact.
+   tasks.stop();
+   if(overview){view=overview.view;inspection=overview.inspection;overview=false}
+   else{overview={view,inspection};view=camera('wire');inspection=''}
+  }else if(action==='overview'){
+   inspection='';overview=!overview;view=camera(overview?'setup':z.stage);z.clear();hint=-1;feedback=null;
+  }
   if(action==='cabinet'||action.startsWith('slot')){
    rig.proposed=null;
    chosen=action==='cabinet'?-1:Number(action.at(-1));
@@ -453,7 +515,7 @@ export function mountIntruder(root,kit,family){
   }
   if(action==='fit'){
    if(rig.wood)inspection='';
-   view=camera(overview?'setup':rig.active?rig.mode:z.stage);
+   view=camera(diagram()?'wire':overview?'setup':rig.active?rig.mode:z.stage);
   }
   if(action==='plus'||action==='minus')gestures.zoomBy(action==='plus'?1.28:1/1.28);
   update();
@@ -530,11 +592,14 @@ export function mountIntruder(root,kit,family){
  root.addEventListener('click',click);resize.observe(stage);update();
  function startQuick(){
   if(z.stage!=='setup')return;
-  // Supply only the missing detectors. Back still lets the learner
-  // choose either type, without replacing already connected equipment.
-  if(!z.devices[0])z.fit(0,'pir');
-  if(!z.devices[1])z.fit(1,'dt');
-  if(z.next()){restore();update()}
+  // The model is a read-only reference. Only Start wiring fits defaults.
+  if(z.links.some(run=>run.length)){
+   if(z.next()){restore();update()}
+   return;
+  }
+  cancelAnimationFrame(frame);animation=null;
+  study={devices:[z.devices[0]||'pir',z.devices[1]||'dt','keypad'],section:-1,core:-1};
+  inspection='';view=camera('wire');update();
  }
  const leaveModes=labModes(wrap,kit,true,startQuick);
  return ()=>{disposed=true;leaveModes();fx.dispose();tasks.dispose();gestures.dispose();wrap.removeEventListener('boardchange',material);releaseBoard();resize.disconnect();cancelAnimationFrame(frame);lid.dispose();for(const cover of covers)cover.dispose();root.removeEventListener('click',click);scene.dispose()};

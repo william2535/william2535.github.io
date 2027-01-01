@@ -38,12 +38,18 @@ export function boardOptions(stage,s,reset){
  };
  stage.append(options);
 }
-export function holdScale(view,canvas,width,height,maxZoom=boardZoom){
+export function holdScale(view,canvas,width,height,maxZoom=boardZoom,minZoom=1){
  const fit=Math.min(canvas.clientWidth/width,canvas.clientHeight/height);
  if(!fit)return;
  if(view.fit&&view.fit!==fit){
   const ratio=fit/view.fit,previous=view.zoom;
-  if(previous>1.001)view.zoom=clamp(previous/ratio,1,maxZoom);
+  // A manual zoom can cross 1× as the tool drawer slides. Keep the
+  // intended scale even if the expanded canvas reaches a zoom limit.
+  if(minZoom<1){
+   if(previous!==view.resizedZoom)view.manualScale=previous===1?0:previous*view.fit;
+   if(view.manualScale)view.zoom=clamp(view.manualScale/fit,minZoom,maxZoom);
+   view.resizedZoom=view.zoom;
+  }else if(previous>1.001)view.zoom=clamp(previous/ratio,1,maxZoom);
   const move=ratio*view.zoom/previous;
   view.dx*=move;view.dy*=move;
  }
@@ -88,7 +94,7 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
   if(active)cancel?.(active);
  }
  function down(e){
-  if(e.button!==0||e.target.closest('.lcamera,.icabinet,.lboardopts')||!enabled())return;
+  if(e.button!==0||e.target.closest('.lcamera,.pfrail,.icabinet,.lboardopts')||!enabled())return;
   if(e.isPrimary&&points.size&&!points.has(e.pointerId))clear();
   if(points.size>=2||points.has(e.pointerId))return;
   if(!points.size)rect=canvas.getBoundingClientRect();

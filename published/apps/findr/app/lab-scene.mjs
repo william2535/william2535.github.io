@@ -103,7 +103,9 @@ export function makeScene(canvas,kit=cfpKit){
   const example=preview||study;
   const fixed=state.wood&&state.job;
   const draw=mode==='fix';
-  const board=fixed?.board||layout(kit,count,state.wood?!state.landscape:canvas.clientHeight>canvas.clientWidth*.68,mcp);
+  const diagram=!state.wood&&(mode==='progress'||mode==='terminate'||state.quick&&mode==='study');
+  const verticalLayout=state.wood?!state.landscape:diagram||canvas.clientHeight>canvas.clientWidth*.68;
+  const board=fixed?.board||layout(kit,count,verticalLayout,mcp,diagram);
   const paths=example||!fixed?board.legs.map(l=>l.path):fixed?.paths||[];
   const section=['wire','detail'].includes(mode)&&state.wood?leg:state.selectedRun;
   const tagsVisible=state.inspection!=='panel';
@@ -131,13 +133,13 @@ export function makeScene(canvas,kit=cfpKit){
   let terminalBox,width,height,cx=0,cy=-4;
   const vertical=canvas.clientHeight>canvas.clientWidth*.96;
   if(full){
-   const {x:px,y:py,w,h}=board.devices[0];
+   const {x:px,y:py,w,h,scale=.5}=board.devices[0];
    if(placing&&!state.panel&&!ghostAt(0))loc.set(0,{x:px,y:py});
    else{
     ghost=ghostAt(0);
     const lift=drop(0);
-    loc.set(0,put('panel',px+lift*14,py-lift*31,lift*62,.5));
-    placeLid(put,zone.fire?'fire':zone.removed&&blink?'fault':'normal',loc.get(0),w*2,h*2,ghost?0:open);
+    loc.set(0,put('panel',px+lift*14,py-lift*31,lift*62,scale));
+    placeLid(put,zone.fire?'fire':zone.removed&&blink?'fault':'normal',loc.get(0),w/scale,h/scale,ghost?0:open);
     ghost=false;
    }
    for(let i=1;i<=count;i++)addBase(i,board.devices[i].x,board.devices[i].y);
@@ -162,10 +164,10 @@ export function makeScene(canvas,kit=cfpKit){
    }else addBase(leg,x,y);
    addBase(returning?count:leg+1,-x,-y);
   }
-  const covered=i=>i===0?closed:preview?(state.covers.get(i)||0)<.5:zone.heads.has(i)&&zone.removed!==i&&
+  const covered=i=>i===0?closed:preview?(state.covers.get(i)||0)<.5:mode!=='progress'&&zone.heads.has(i)&&zone.removed!==i&&
     !(animation?.kind==='head'&&animation.i===i&&animation.t<.55);
-  function cable(path,line,tip=false){
-   const dim=focus>=0&&line!==focus;
+  function cable(path,line,j,tip=false){
+   const dim=focus>=0&&line!==focus||diagram&&study&&section>=0&&j!==section;
    const r=tip?(full?1.55:1.4):(full?1.96:1.65);
    const key='wire/'+JSON.stringify([path[0],path.at(-1),line,dim,r,vertical,tip]);
    gl.mesh(key,m=>{
@@ -174,7 +176,7 @@ export function makeScene(canvas,kit=cfpKit){
    });
    put(key,0,0,0,1,{finish:dim?.04:.17});
   }
-  function attach(p,line,entry,reverse){
+  function attach(p,line,entry,reverse,j){
    const [i,k]=p;
    if(full&&covered(i))return;
    const box=loc.get(i),call=i!==0&&i===mcp;
@@ -185,7 +187,7 @@ export function makeScene(canvas,kit=cfpKit){
    }else pin=wirePoint(p,loc,full);
    const path=frontLead({pin,box:!full&&i===0?terminalBox:box,entry,line,panel:i===0,call,top:topEntry,wide:kit.gent,full,reverse});
    if(galv)for(const q of path)q[2]+=i?6+16*clamp((q[2]-4)/8,0,1):6*clamp((18-q[2])/14,0,1);
-   cable(path.reverse(),line,true);
+   cable(path.reverse(),line,j,true);
   }
   if(!cap&&!placing){
    for(let j=0;j<zone.links.length;j++){
@@ -220,10 +222,12 @@ export function makeScene(canvas,kit=cfpKit){
      const pair=linkEnds(kit,count,j,line,mcp);
      if(j&&line)pair[0][1]='com2';
      const ref=zone.links[j][line]||(example?pair:null);
-     if(!state.wood&&(ref||full))cable(pairPath(path,line),line);
+     // Only the reference supplies example pairs. An unfinished run on
+     // the black board has no wire until the learner joins both ends.
+     if(!state.wood&&ref)cable(pairPath(path,line),line,j);
      if(ref){
-      attach(ref[0],line,route[0],false);
-      attach(ref[1],line,route.at(-1),true);
+      attach(ref[0],line,route[0],false,j);
+      attach(ref[1],line,route.at(-1),true,j);
      }else if(state.wood){
       // Before termination show the prepared ends inside the two boxes.
       for(const reverse of [false,true]){
@@ -234,13 +238,13 @@ export function makeScene(canvas,kit=cfpKit){
        const lane=(line?4.3:-4.3)*(reverse?-1:1);
        const tip=(d,z)=>[x+dx*d-dy*lane,y+dy*d+dx*lane,z];
        const side=Number(reverse),seated=isSeated(fixed,j,line,side);
-       if(seated){attach(seated,line,[x,y],reverse);continue}
+       if(seated){attach(seated,line,[x,y],reverse,j);continue}
        if(galv){
         looseCore(gl,put,loose,{run:j,line,side,origin:tip(-2,10),object:loc.get(i),panel:!i,count:2,color:colours[line]});
         continue;
        }
        const h=i===0&&full?24:18+raised;
-       cable([tip(8,h),tip(5,h),...curve([tip(4,h),tip(0,h),tip(0,galv?14:9),tip(0,galv?10:4)],8)],line,true);
+       cable([tip(8,h),tip(5,h),...curve([tip(4,h),tip(0,h),tip(0,galv?14:9),tip(0,galv?10:4)],8)],line,j,true);
       }
      }
     }

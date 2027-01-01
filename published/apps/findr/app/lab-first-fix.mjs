@@ -10,24 +10,30 @@ const side=(o,s)=>[o.x+s*o.w/2,o.y];
 const top=(o,offset=0)=>[o.x+offset,o.y-o.h/2];
 const bottom=(o,offset=0)=>[o.x+offset,o.y+o.h/2];
 
-export function layout(kit,count,vertical,mcp=0){
+export function layout(kit,count,vertical,mcp=0,diagram=false){
  if(!Number.isInteger(count)||count<1||count>4)throw new RangeError('Select 1–4 devices');
- const w=kit.activeEol?194:!kit.loop||kit.xfp?190:kit.gent?96:112;
- const h=kit.activeEol?156:118;
+ const panelWidth=kit.activeEol?194:!kit.loop||kit.xfp?190:kit.gent?96:112;
+ const panelHeight=kit.activeEol?156:118;
  const size=kit.gent?118:100;
- const pitch=size+80,rack=size+pitch*(count-1);
+ const pitch=size+(diagram?48:80),rack=size+pitch*(count-1);
+ // On black there is no timber edge, gland spacing or room needed for
+ // clips. Frame the cabinet and device row as one compact drawing.
+ const span=Math.max(rack,320);
+ const ratio=diagram?Math.min(span*.83/panelWidth,span*.56/panelHeight):1;
+ const w=panelWidth*ratio,h=panelHeight*ratio;
  // Run the landscape loop return above the row, leaving the captions below
  // each device unobstructed. In portrait the two feeds share a clear lane
  // between the panel and the heads, each on its own side of the centreline.
  const extra=kit.loop&&!vertical?80:0;
- const width=2*margin+(vertical?Math.max(w,rack):w+96+rack);
- const height=2*margin+h+(vertical?size+144:extra);
- const cabinet={x:vertical?0:margin+(w-width)/2,y:vertical?margin+(h-height)/2:extra/2,w,h};
+ const pad=diagram?36:margin;
+ const width=diagram?span+24:2*margin+(vertical?Math.max(w,rack):w+96+rack);
+ const height=2*pad+h+(vertical?size+(diagram?68:144):extra);
+ const cabinet={x:vertical?0:pad+(w-width)/2,y:vertical?pad+(h-height)/2:extra/2,w,h,scale:ratio*.5};
  const devices=[cabinet],legs=[];
  for(let i=1;i<=count;i++){
   const d=i===mcp?96:size;
   const x=(i-(count+1)/2)*pitch+(vertical?0:(w+96)/2);
-  const y=vertical?(height-size)/2-margin:cabinet.y;
+  const y=vertical?(height-size)/2-pad:cabinet.y;
   devices.push({x,y,w:d,h:d});
  }
  function add(path){
@@ -39,7 +45,7 @@ export function layout(kit,count,vertical,mcp=0){
  const first=devices[1],last=devices[count];
  if(vertical){
   const lane=(bottom(cabinet)[1]+top(first)[1])/2;
-  const exit=count===1?offset(1):w>=140?64:30;
+  const exit=count===1?offset(1):diagram?Math.min(w*.34,pitch*(count-1)/2-38):w>=140?64:30;
   add(elbow(bottom(cabinet,-exit),top(first,-offset(1)),lane));
   for(let i=1;i<count;i++)add([side(devices[i],1),side(devices[i+1],-1)]);
   if(kit.loop)add(elbow(top(last,offset(count)),bottom(cabinet,exit),lane));

@@ -6,8 +6,8 @@ import {addAlarmCable,alarmOutlet} from './lab-alarm-cable.mjs';
 import {looseCore,isSeated} from './lab-cores.mjs';
 import {view3D} from './lab-gl.mjs';
 import {placeLid} from './lab-cover.mjs';
-import {device,cover,devicePins,keypadPins,actionPin} from './lab-intruder-devices.mjs';
-import {deviceLabels,leads} from './lab-intruder-circuit.mjs';
+import {device,cover,devicePins,keypadPins,keypadWidth,actionPin} from './lab-intruder-devices.mjs';
+import {deviceLabels,leads,colours} from './lab-intruder-circuit.mjs';
 
 const world=(o,[x,y,z])=>{
  const a=o.angle||0,c=Math.cos(a),s=Math.sin(a);
@@ -45,16 +45,20 @@ export function makeSecurityScene(canvas,kit){
  const gl=view3D(canvas),id=kit.id;
  gl.mesh('board',kit.panel);gl.mesh('lid',m=>kit.lid(m,'normal'));
  const pinsFor=type=>type==='keypad'?keypadPins(id):devicePins[type];
+ // Keep the three runs separated as they leave the cabinet. Place a
+ // keypad fed from the left of the PCB on the left of the detectors.
+ const centre=pins=>pins.length?pins.reduce((x,p)=>x+p.x,0)/pins.length:Infinity;
+ const diagramOrder=centre(kit.pins[2])<centre(kit.pins[0])?[2,0,1]:[0,1,2];
  const allPins=kit.pins.flat(),below=new Map();
  for(const pin of allPins){
   if(pin.entry[0]!==pin.x)continue;
   const lower=allPins.find(p=>p.y>pin.y&&p.entry[0]===p.x&&pin.x>=p.extent.start&&pin.x<=p.extent.end);
   if(lower)below.set(pin,lower.extent);
  }
- function render({z,rig,view,overview,inspection,animation,lidOpen=z.stage==='wire'?1:0,detectorOpen=[]}){
+ function render({z,rig,view,study,overview,inspection,animation,lidOpen=z.stage==='wire'?1:0,detectorOpen=[]}){
   const {stage,leg,links}=z;
   const preview=rig?.wood&&stage==='setup'&&!rig.active&&!inspection?rig.preview:null;
-  const devices=preview&&preview.i>=0?z.devices.map((d,i)=>i===preview.i?preview.type:d):z.devices;
+  const devices=study?study.devices:preview&&preview.i>=0?z.devices.map((d,i)=>i===preview.i?preview.type:d):z.devices;
   const wood=rig?.wood,work=rig?.active;
   const add=(key,x,y,z=0,scale=1,more={})=>put(key,x,y,scale,{z,...more});
   const colors=i=>leads.slice(0,kit.pins[i].length);
@@ -199,7 +203,43 @@ export function makeSecurityScene(canvas,kit){
   const setup=stage==='setup',wiring=stage==='wire',rf=wiring&&!kit.pins[leg].length;
   const install=rig?.animation;
   const frames={},terminals={};
-  if(!wood&&inspection==='panel'){
+  if(!wood&&(study||overview)){
+   // Both views use the same hardware. The example reads the schedule
+   // directly. The learner's view can draw only cores they have landed.
+   const ps=Math.min(314/kit.width,(portrait?260:208)/kit.height),ph=kit.height*ps;
+   const sizes=[66,66,keypadWidth(id)],sc=314/(sizes[0]+sizes[1]+sizes[2]+32);
+   const gap=portrait?56:38;
+   width=336;height=9+ph+gap+112*sc+34;
+   const top=-height/2+9,pb=cabinet(0,top+ph/2,ps);
+   const row=top+ph+gap+56*sc;
+   if(inspection==='panel'){
+    width=kit.width*ps+16;height=ph+20;cy=pb.y;
+   }
+   let edge=-157;
+   for(const i of diagramOrder){
+    const pins=kit.pins[i],w=sizes[i]*sc,x=edge+w/2;
+    edge+=w+16*sc;
+    const obj=fit(i,x,row,sc,!!pins.length);
+    if(!inspection)targets.push({i,obj,box:{w,h:112*sc}});
+    if(!pins.length)continue;
+    const dp=pinsFor(devices[i]);
+    for(const [k,pin] of pins.entries()){
+     if(!study&&!links[i].includes(k))continue;
+     const a=world(pb,pin.entry),b=world(obj,[dp[k][0],-39.1,14.5]);
+     const side=Math.sign(pin.entry[0]-pin.x);
+     if(pins.indexOf(pin)!==pins.lastIndexOf(pin))a[0]+=k===1?-1.2:1.2;
+     const muted=study&&study.section>=0&&(study.section!==i||study.core>=0&&study.core!==k);
+     const traced=study?.section===i&&study.core===k;
+     const key='diagram/'+[portrait,i,k,!!muted,traced];
+     gl.mesh(key,m=>{
+      const rise=54*ps+i*3+k*.6,dy=b[1]-a[1];
+      const path=bezier(a,[a[0]+side*(18+4*k),a[1]+dy*.44,rise],[b[0],b[1]-dy*.4,rise],b);
+      m.tube(path,traced?2:muted?.81:1.45,traced?colours[k]:muted?'#39404b':leads[k],9);
+     });
+     put(key,0,0,1,{finish:.19});
+    }
+   }
+  }else if(!wood&&inspection==='panel'){
    width=kit.width*1.14;height=kit.height*1.14;cy=-7;
    cabinet();
    slab={width:kit.width+144,height:kit.height+144};
@@ -389,7 +429,7 @@ export function makeSecurityScene(canvas,kit){
    }
    view.cx=cx;
   }
-  const x=!wood&&(setup||overview||rf)&&inspection!=='panel'?view.cx||0:0;
+  const x=!wood&&!study&&!overview&&(setup||rf)&&inspection!=='panel'?view.cx||0:0;
   if(wood)holdScale(view,canvas,width,height);
   const cam={board:slab,width:width/view.zoom,height:height/view.zoom,x,y:cy,dx:view.dx,dy:view.dy,yaw:view.yaw,pitch:view.pitch};
   const result=gl.draw(items,cam);if(!result)return;
@@ -436,5 +476,5 @@ export function makeSecurityScene(canvas,kit){
     size:scale*o.scale,w:box?.w*scale,h:box?.h*scale})),
    anchors:anchors.map(({point,r,action})=>({action,...pos(point),r:scale*r}))};
  }
- return {render,dispose:gl.dispose};
+ return {render,diagramOrder,dispose:gl.dispose};
 }
