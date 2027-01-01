@@ -9,6 +9,10 @@ function synth(context,event,index){
   keys.forEach((key,i)=>note(i*step,key,i===keys.length-1?tail:260,.107-i*.003,i%2?.26:-.26));
  };
  switch(event){
+  case 'toast': note(0,9,86,.084,-.2,-.4);note(75,16,105,.081,.2,-.2);break;
+  case 'night': note(0,-8,60,.09,-.35,1.25);note(67,17,80,.072,.35,.45);break;
+  case 'loop': note(0,-4,63,.082,-.2,1);note(40,9,85,.07,.2,.9);break;
+  case 'missed': note(0,3,110,.067,0,.24);note(110,-4,175,.064,0,.35);break;
   case 'key': note(0,7,85,.066,0,.58);break;
   case 'spin':
    note(0,-15,240,.14,0,2);

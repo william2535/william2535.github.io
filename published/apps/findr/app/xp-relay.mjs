@@ -1,9 +1,13 @@
-import {relayIcon,relayMarquee} from './xp-relay-art.mjs';
+import {toastCSS} from './rw-toast.mjs';
+import {nightCSS} from './rw-night.mjs';
+import {loopCSS} from './rw-loop.mjs';
+import {relayIcon,relayMarquee,reelMotionCSS} from './xp-relay-art.mjs';
 import {menuFor,advanceWalkPanel,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=relay-works';
 import {createRelaySound} from './xp-relay-sound.mjs';
-import {STAKE,SERVICE_XP,FREE_SPINS,SYMBOLS,WEIGHTS,PAYS,LINES,evaluate} from './xp-relay-engine.mjs?findr_release=relay-bonus';
+import {STAKE,SERVICE_XP,FREE_SPINS,SYMBOLS,WEIGHTS,LINES,evaluate,payTable,oldRound,oldRules,replayGame,GAMES} from './xp-relay-engine.mjs?findr_release=relay-bonus';
 
-const colours=['#ffe375','#63e2fe','#ff8ab8','#9ff794','#f2a1ff','#ffaf56','#70ffe1','#a4adff','#fc7564'];
+const colours=['#ffe375','#63e2fe','#ff8ab8','#9ff794','#f2a1ff','#ffaf56','#70ffe1','#a4adff','#fc7564',
+ '#abfa44','#67bfff','#ff686f','#ffa645','#a3fff2','#db93ff','#fdf379','#22ecd6','#aad3ff','#ff7fd3','#86ef97','#e3b3ff'];
 const fmt=n=>n.toLocaleString('en-GB');
 const initial=[0,2,4,1,3,0,4,5,2,3,0,1,2,1,4];
 const icons=SYMBOLS.map(id=>'<span class="rw-cell" role="img" aria-label="'+id+'">'+relayIcon(id)+'</span>');
@@ -15,23 +19,89 @@ const points=(line,length=5)=>LINES[line-1].slice(0,length).map((row,i)=>(i*60+3
 function trace(line,length,animate=false){
  return '<svg aria-hidden="true" class="rw-line '+(animate?'is-tracing':'')+'" viewBox="0 0 300 180" preserveAspectRatio="none"><polyline pathLength="1" points="'+points(line,length)+'" stroke="'+colours[line-1]+'"/></svg>';
 }
-function table(){
- return '<details class="rw-table"><summary>Paytable · 9 fixed lines</summary><p>Start at reel 1, left to right. Only the longest unbroken run of 3, 4 or 5 identical symbols pays per line. Lines may share symbols. A regular spin costs '+STAKE+' XP in total. Free spins cost 0 XP and use the same symbols, chances and line awards.</p>'+
- '<div class="rw-paths">'+LINES.map((_,i)=>button('path', 'L'+(i+1)+'<svg viewBox="0 0 300 180" aria-hidden="true">'+Array.from({length:15},(_,n)=>'<circle cx="'+(30+60*Math.floor(n/3))+'" cy="'+(30+60*(n%3))+'" r="10" fill="#817e70"/>').join('')+'<polyline fill="none" stroke-width="13" points="'+points(i+1)+'" stroke="'+colours[i]+'"/></svg>','data-line="'+(i+1)+'" aria-label="Show line '+(i+1)+'"')).join('')+'</div><output data-path-info>Tap a line to inspect its route.</output>'+
- '<table><caption>XP per line · chance per cell</caption><thead><tr><th>Symbol</th><th>Odds</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>'+PAYS.map((row,i)=>'<tr><th>'+icons[i]+SYMBOLS[i]+'</th><td>'+WEIGHTS[i]+'/19</td>'+row.map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
- '<p>'+icons[5]+' Tools (1/19) don’t pay on lines. Three or more anywhere open one Panel Service Call. Solve it for '+SERVICE_XP+' XP and '+FREE_SPINS+' free spins. Calls during free spins can earn another '+SERVICE_XP+' XP, with no extra spins. A wrong answer or exit earns no extra XP. Any unused free spins stay on this cabinet. Each of the 15 cells is drawn independently.</p></details>';
+function table(old){
+ const count=old?9:LINES.length;
+ return '<details class="rw-table"><summary>Paytable · '+count+' fixed lines</summary><p>Start at reel 1, left to right. Only the longest unbroken run of 3, 4 or 5 identical symbols pays per line. Lines may share symbols. A regular spin costs '+STAKE+' XP in total. Free spins cost 0 XP and use the same symbols, chances and line awards.</p>'+
+ '<div class="rw-paths">'+LINES.slice(0,count).map((_,i)=>button('path', 'L'+(i+1)+'<svg viewBox="0 0 300 180" aria-hidden="true">'+Array.from({length:15},(_,n)=>'<circle cx="'+(30+60*Math.floor(n/3))+'" cy="'+(30+60*(n%3))+'" r="10" fill="#817e70"/>').join('')+'<polyline fill="none" stroke-width="13" points="'+points(i+1)+'" stroke="'+colours[i]+'"/></svg>','data-line="'+(i+1)+'" aria-label="Show line '+(i+1)+'"')).join('')+'</div><output data-path-info>Tap a line to inspect its route.</output>'+
+ '<table><caption>XP per line · chance per cell</caption><thead><tr><th>Symbol</th><th>Odds</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>'+payTable(old).map((row,i)=>'<tr><th>'+icons[i]+SYMBOLS[i]+'</th><td>'+WEIGHTS[i]+'/19</td>'+row.map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
+ '<p>'+icons[5]+' Tools (1/19) don’t pay on lines. Three or more anywhere (4.12% of spins) open '+(old?'a Panel Service Call':'your chosen bonus or a random game if none is selected')+'. Solve it for '+SERVICE_XP+' XP and '+FREE_SPINS+' free spins. Bonuses during reward spins can earn another '+SERVICE_XP+' XP, with no extra spins. A wrong answer or exit earns no extra XP. Any unused free spins stay on this cabinet. Each of the 15 cells is drawn independently.</p></details>';
 }
 function result(receipt){
- if(!receipt)return '<strong>Ready for shift</strong>3+ tools open a call. Solve it for '+SERVICE_XP+' XP and '+FREE_SPINS+' free spins.';
- const {wins,paid}=evaluate(receipt.grid);
+ if(!receipt)return '<strong>Ready for shift</strong>Match 3 or more from the left on any line.';
+ const {wins,paid}=evaluate(receipt.grid,oldRules(receipt));
+ if(receipt.status==='open')return '<strong>'+bonusName(receipt)+' in progress</strong>'+(receipt.freeSpin?'Reward spin':STAKE+' XP spent')+' · '+paid+' XP from lines';
  const extra=receipt.status==='solved'?SERVICE_XP:0,total=paid+extra,net=total-(receipt.freeSpin?0:STAKE);
- const service={solved:'Call solved · +'+SERVICE_XP+' XP'+(receipt.freeSpins===FREE_SPINS?' · '+FREE_SPINS+' free spins':''),missed:'Incorrect · +0 XP',exited:'Call exited · +0 XP',open:'Service call pending',none:''}[receipt.status];
+ const name=bonusName(receipt);
+ const service={solved:name+' solved · +'+SERVICE_XP+' XP'+(receipt.freeSpins===FREE_SPINS?' · '+FREE_SPINS+' free spins':''),missed:name+' missed · +0 XP',exited:name+' exited · +0 XP',open:name+' in progress',none:''}[receipt.status];
  return '<strong class="'+(net>0?'rw-positive':'')+'">'+(wins.length?wins.length+' line'+(wins.length===1?'':'s')+' · ':'')+total+' XP paid · '+(receipt.freeSpin?'Free spin':net<0?'Net loss '+(-net)+' XP':net===0?'Break even':'Net +'+net+' XP')+'</strong>'+service+
  (wins.length?'<div class="rw-receipt">'+wins.map(w=>button('inspect','L'+w.line+' · '+SYMBOLS[w.id]+' ×'+w.length+' · '+w.xp+' XP','style="border-color:'+colours[w.line-1]+'" data-line="'+w.line+'"')).join('')+'</div>':'');
 }
-function panel(receipt,state={screen:'home',cursor:0}){
+function servicePanel(receipt,state={screen:'home',cursor:0}){
  const menu=menuFor(state.screen,receipt.call);
  return '<section class="rw-panel"><small>PRACTICE PANEL · +'+SERVICE_XP+' XP'+(receipt.freeSpin?'':' + '+FREE_SPINS+' FREE SPINS')+'</small><h2>Panel Service Call</h2><p>'+BONUS_SCENARIOS[receipt.call][1]+'</p><div role="status" class="rw-lcd"><b>'+menu.title+'</b>'+menu.items.map((s,i)=>'<span class="'+(i===state.cursor?'focus':'')+'">'+(i===state.cursor?'› ':'')+s+'</span>').join('')+'</div><div class="rw-keys">'+button('back','Home')+button('up','▲','aria-label="Up"')+button('down','▼','aria-label="Down"')+button('enter','Enter')+'</div><p>Open View status, find the record, then select your answer. One attempt.</p>'+button('exit','End call · no bonus')+'</section>';
+}
+const roster={...GAMES,panel:{title:'Service Call',badge:relayIcon('panel'),brief:'Use the practice panel keys to find the right status record.'}};
+const bonusName=r=>GAMES[r.call]?.title??'Panel Service Call';
+const hints={
+ toast:'Practise reading the event type and location in a fire panel log.',
+ night:'Explore the difference between a live camera feed and recorded footage.',
+ loop:'Try tracing the location of a loop fault in a panel course.',
+ panel:'Practise finding the difference between active faults and historic events.'
+};
+function preference(){
+ try{
+  const key=localStorage.getItem('findr:relay:pick');
+  if(Object.hasOwn(roster,key))return key;
+ }catch{}
+}
+function menuNote(pick){
+ return pick?roster[pick].brief+' Tap again for random.':'Land 3 tools for a random bonus or pick one above. Win '+SERVICE_XP+' XP and '+FREE_SPINS+' reward spins from a paid spin.';
+}
+function bonusDeck(pick){
+ return `<section class="rw-deck" aria-label="Choose a bonus game">
+  <div class="rw-deck-label"><span>${relayIcon('service')} 3+ TOOLS</span><b>CHOOSE BONUS</b></div>
+  <div class="rw-crew">${Object.entries(roster).map(([id,g])=>button('pick',g.badge+'<span>'+g.title+'</span>',
+   'data-pick="'+id+'" aria-pressed="'+(id===pick)+'"')).join('')}</div>
+  <p aria-live="polite" data-rw-note>${menuNote(pick)}</p></section>`;
+}
+function panel(receipt,state){
+ const game=GAMES[receipt.call];
+ if(!game)return servicePanel(receipt,state);
+ return `<section class="rw-panel rw-challenge">
+   <small>BONUS · +${SERVICE_XP} XP${receipt.freeSpin?'':' + '+FREE_SPINS+' REWARD SPINS'}</small>
+   <h2>${game.title}</h2><p>${game.brief}</p>
+   <div class="rw-stage">${game.html(replayGame(receipt))}</div>
+   ${button('exit','Leave game · no bonus')}
+  </section>`;
+}
+function lessonLink(receipt){
+ if(!receipt||!['solved','missed'].includes(receipt.status))return '';
+ const topic=receipt.call==='night'?'#quizzes/callouts':'#training';
+ return '<a class="rw-tip" href="'+topic+'">'+(hints[receipt.call]??hints.panel)+' →</a>';
+}
+function dispatchArt(r){
+ const lights=Array.from({length:16},(_,i)=>`<path d="M${i*26} 77v-${14+i*27%39}h24V77" fill="${i%2?'#21465f':'#283d5d'}"/><path d="M${i*26+6} 70v-${8+i*27%39}m10 7V70" stroke="#ffc264" stroke-width="4" stroke-dasharray="3 5"/>`).join('');
+ return `<div class="rw-deploy" aria-hidden="true"><small>TOOLS ONLINE</small>
+  <strong>${bonusName(r)}</strong><svg viewBox="0 0 400 116">
+   <g class="rw-sky">${lights}</g>
+   <path d="M0 78H400" stroke="#78d9ed" stroke-width="2"/><path d="M0 103H400" stroke="#ffe5ac" stroke-width="4" stroke-dasharray="36 21"/>
+   <g class="rw-van"><ellipse cx="173" cy="96" rx="77" ry="5" fill="#090e17"/>
+    <g stroke="#101824" stroke-width="3" stroke-linejoin="round">
+     <path d="M111 83V29Q111 21 119 21H194L212 28 232 60 249 66V86H111Z" fill="#ffbd29"/>
+     <path d="M112 28H184V63H112" fill="#ffe687"/>
+     <path d="M194 32H209L225 59H194Z" fill="#266686"/>
+     <path d="M198 34H204L218 56H211Z" fill="#b1fcff" stroke="none"/>
+     <path d="M110 68H249V80H110Z" fill="#eb5637"/>
+     <path d="M118 74H235" stroke="#fff7a7" stroke-dasharray="12" stroke-width="8"/>
+     <path d="M110 82H250V88H110Z" fill="#728199"/>
+     <path d="M116 20V11H182V20M108 9H193" stroke="#d5deed" stroke-width="4"/>
+     <path d="M197 21V11Q204 6 211 11V22Z" fill="#66f5fa"/>
+     <path d="M250 70L322 55V85L250 77" fill="#fff58d66" stroke="none"/>
+     <path d="M145 33H165L150 47H159L134 60 143 48H133Z" fill="#151c2e"/>
+     ${[138,219].map(x=>`<g transform="translate(${x} 85)"><circle r="14" fill="#142136"/><circle r="8" fill="#bac9d8"/><path d="M-5 0H5M0-5V5" stroke="#284054" class="rw-wheel"/></g>`).join('')}
+    </g>
+   </g>
+  </svg></div>`;
 }
 function gridHtml(grid){
  return Array.from({length:5},(_,i)=>'<div class="rw-reel"><div>'+grid.slice(i*3,i*3+3).map(n=>icons[n]).join('')+'</div></div>').join('');
@@ -39,7 +109,7 @@ function gridHtml(grid){
 
 function strip(receipt){
  const left=receipt?.freeSpins||0;
- if(!left&&!receipt?.freeSpin)return '<i></i> 05 REELS &nbsp; / &nbsp; 09 LINES <i></i>';
+ if(!left&&!receipt?.freeSpin)return '<i></i> 05 REELS &nbsp; / &nbsp; '+(oldRound(receipt)?'09':LINES.length)+' LINES <i></i>';
  const lamps=Array.from({length:FREE_SPINS},(_,i)=>'<i class="rw-lamp'+(i<left?' lit':'')+'"></i>').join('');
  const text=left?left+' FREE SPIN'+(left===1?'':'S'):receipt.status==='open'?'LAST FREE SPIN':'ROUND TOTAL';
  return '<span class="rw-meter">'+lamps+'</span>'+text+'<b>'+fmt(receipt.roundXP)+' XP</b>';
@@ -48,12 +118,12 @@ export function renderRelay(balance,receipt){
  const call=receipt?.status==='open',free=receipt?.freeSpins>0;
  const round=free||!!receipt?.freeSpin,cost=free?0:STAKE;
  const label=free?'FREE SPIN':'SPIN';
- return '<section class="rw-machine'+(round?' rw-round':'')+'" aria-label="Relay Works"><div class="rw-marquee">'+relayMarquee()+'</div><div class="rw-strip">'+strip(receipt)+'</div>'+
+ return '<section class="rw-machine'+(round?' rw-round':'')+(reduced()?' rw-reduced':'')+'" aria-label="Relay Works"><style>'+reelMotionCSS+toastCSS+nightCSS+loopCSS+'</style><div class="rw-marquee">'+relayMarquee()+'</div><div class="rw-strip">'+strip(receipt)+'</div>'+
  (call?panel(receipt):'<div class="rw-grid">'+gridHtml(receipt?.grid||initial)+'</div>')+
  '<div class="rw-console"><div><small>BALANCE</small><b data-rw-balance>'+fmt(balance)+' XP</b></div>'+
  (call?'':'<div><small>NEXT SPIN</small><b>'+cost+' XP</b></div>'+button('spin',label,balance<cost?'disabled':free?'class="rw-free"':''))+'</div>'+
- (balance<cost&&!call?'<p>'+STAKE+' XP required. <a href="#quizzes">Practise a quiz</a></p>':'')+
- '<div role="status" class="rw-result">'+result(receipt)+'</div><div class="rw-switches">'+pref('mute',read('mute'))+pref('reduce',reduced())+'</div>'+table()+'<p class="rw-fine">Only XP earned in FINDR. No cash value, purchases of XP, transfers or cash-outs.</p></section>';
+ (balance<cost&&!call?'<p>'+STAKE+' XP required. <a href="#training">Earn XP on a course</a></p>':'')+
+ '<div role="status" class="rw-result">'+result(receipt)+'</div>'+lessonLink(receipt)+(!call&&!oldRound(receipt)?bonusDeck(preference()):'')+'<div class="rw-switches">'+pref('mute',read('mute'))+pref('reduce',reduced())+'</div>'+table(oldRound(receipt))+'<p class="rw-fine">Only XP earned in FINDR. No cash value, purchases of XP, transfers or cash-outs.</p></section>';
 }
 
 // The whole light show sits inside the glass. It never owns wallet state.
@@ -66,7 +136,7 @@ function celebration(kind,title,amount,caption,symbol){
  '<path d="M60 10 87 25V53L60 68 33 53V25Z" fill="#135456" stroke="#50fbe3" stroke-width="2"/>'+
  '<path d="M63 14 42 43H58L53 65 79 32H63L69 14Z" fill="#ffae19" stroke="#ffef85" stroke-linejoin="round" stroke-width="2"/>'+
  '<path d="M64 14 43 42H50L68 14Z" fill="#fff9e4"/></svg>';
- const emblem=kind==='win'?'<div class="rw-trio">'+relayIcon(symbol).repeat(3)+'</div>':medallion;
+ const emblem=kind==='miss'?'<div class="rw-trio">'+relayIcon('service')+'</div>':kind==='win'?'<div class="rw-trio">'+relayIcon(symbol).repeat(3)+'</div>':medallion;
  const wing='<path d="M0 32H38L54 16H96L109 29H124M14 49H51L66 34H89L103 48H118M0 62H30L38 54H54"/>'+
   '<circle cx="124" cy="29" r="3"/><circle cx="118" cy="48" r="3"/>';
  const circuit='<svg class="rw-circuit" viewBox="0 0 360 80" fill="none" stroke="currentColor" stroke-width="2">'+wing+'<g transform="translate(360) scale(-1 1)">'+wing+'</g></svg>';
@@ -98,14 +168,14 @@ export function createRelay({app,transaction,current}){
   });
   const status=root.querySelector('.rw-result'),spin=root.querySelector('[data-rw=spin]');
   const previousLabel=spin?.textContent;
-  status.textContent='Saving…';
+  if(command.type!=='play')status.textContent='Saving…';
   if(spin)spin.disabled=true;
   audio.unlock();
-  audio.play(spin?'spin':'key');
+  audio.play(spin?'spin':command.type==='play'?current().call:'key');
   try{
    const {receipt,balance}=await transaction(command);
    if(!present())return;
-   const {wins,paid}=evaluate(receipt.grid);
+   const {wins,paid}=evaluate(receipt.grid,oldRules(receipt));
    const net=paid-(receipt.freeSpin?0:STAKE);
    const solved=receipt.status==='solved',open=receipt.status==='open';
    const last=receipt.freeSpin&&!receipt.freeSpins&&!open;
@@ -117,10 +187,13 @@ export function createRelay({app,transaction,current}){
     const reels=[...grid.children];
     for(const [i,reel] of reels.entries()){
      const track=reel.firstElementChild;
-     track.prepend(track.cloneNode(true));
-     track.firstElementChild.style.display='contents';
+     // A full strip of all six symbols rolls ahead of the saved result.
+     const strip=document.createElement('div');
+     strip.style.display='contents';
+     strip.innerHTML=Array.from({length:9},(_,j)=>icons[(i+j)%icons.length]).join('');
+     track.prepend(strip);
      track.classList.add('rw-running');
-     track.style.animationDuration=(.18+i*.017)+'s';
+     track.style.animationDuration=(.29+i*.017)+'s';
     }
     for(const [i,reel] of reels.entries()){
      await pause(i?175:380);
@@ -144,21 +217,34 @@ export function createRelay({app,transaction,current}){
      if(open&&motion()){
       grid.querySelector('.rw-line')?.remove();
       highlight(i=>receipt.grid[i]===5);
-      status.textContent='Service call · '+receipt.grid.filter(n=>n===5).length+' tools';
+      status.textContent=bonusName(receipt)+' · '+receipt.grid.filter(n=>n===5).length+' tools';
       grid.classList.add('rw-call');
       audio.play('call');
-      await pause(940);
+      await pause(520);
+      if(motion()){
+       grid.insertAdjacentHTML('beforeend',dispatchArt(receipt));
+       await pause(1550);
+      }
      }
     }
-   }else if(open&&playing())audio.play('call');
+   }else if(spin&&open&&playing())audio.play('call');
    if(!present())return;
+   if(open&&command.type==='play'){
+    const stage=root.querySelector('.rw-stage');
+    const focus=stage.contains(document.activeElement);
+    stage.innerHTML=GAMES[receipt.call].html(replayGame(receipt));
+    root.querySelector('[data-rw-balance]').textContent=fmt(balance)+' XP';
+    status.innerHTML=result(receipt);
+    if(focus)([...stage.querySelectorAll('button')].find(b=>b.dataset.pick===command.key)||stage.querySelector('button'))?.focus({preventScroll:true});
+    return;
+   }
    reset();
    const focus=root.contains(document.activeElement);
    root.outerHTML=renderRelay(balance,receipt);
    root=app.querySelector('.rw-machine');
    if(open){
     root.querySelector('.rw-panel')?.scrollIntoView({block:'nearest'});
-    if(focus)root.querySelector('[data-rw=enter]')?.focus({preventScroll:true});
+    if(focus)root.querySelector('[data-rw=enter], [data-rw=play]')?.focus({preventScroll:true});
     return;
    }
    const next=root.querySelector('[data-rw=spin]');
@@ -168,6 +254,7 @@ export function createRelay({app,transaction,current}){
     if(!motion())return;
     const grid=root.querySelector('.rw-grid');
     const label=next.textContent,disabled=next.disabled;
+    // Skip never changes the recorded result.
     next.disabled=false;next.dataset.rw='skip';next.textContent='Skip';
     grid.insertAdjacentHTML('beforeend',celebration(kind,title,amount,caption,SYMBOLS[wins[0]?.id]));
     root.classList.add('rw-lit');
@@ -176,14 +263,18 @@ export function createRelay({app,transaction,current}){
     root.classList.remove('rw-lit');
     next.textContent=label;next.dataset.rw='spin';next.disabled=disabled;
    };
+   if(receipt.status==='missed'){
+    audio.play('missed');
+    await feature('miss',bonusName(receipt),'NO BONUS','Attempt complete',1100);
+   }
    if(solved){
     audio.play('solved');
-    if(!receipt.freeSpin)await feature('award','CALL SOLVED',FREE_SPINS+' FREE SPINS','+'+SERVICE_XP+' XP  ·  BONUS UNLOCKED',2200);
-    else if(!last)await feature('award','CALL SOLVED','+'+SERVICE_XP+' XP','FREE SPIN BONUS',1550);
+    if(!receipt.freeSpin)await feature('award',GAMES[receipt.call]?'GAME CLEARED':'CALL SOLVED',FREE_SPINS+' FREE SPINS','+'+SERVICE_XP+' XP  ·  BONUS UNLOCKED',2200);
+    else if(!last)await feature('award',GAMES[receipt.call]?'GAME CLEARED':'CALL SOLVED','+'+SERVICE_XP+' XP','FREE SPIN BONUS',1550);
    }else if(spin&&net>0&&!last){
     const tier=net>=100?3:net>=30?2:1;
     audio.play('win',tier);
-    await feature('win',receipt.freeSpin?'FREE SPIN WIN':wins.length>1?'MULTI-LINE WIN':'LINE WIN','+'+fmt(net)+' XP',receipt.freeSpin?'ROUND TOTAL  ·  '+fmt(receipt.roundXP)+' XP':'NET WIN  ·  '+wins.length+(wins.length===1?' LINE':' LINES'),950+tier*190);
+    await feature('win',wins.some(w=>w.length===5)?'FULL CIRCUIT':receipt.freeSpin?'FREE SPIN WIN':wins.length>1?'MULTI-LINE WIN':'LINE WIN','+'+fmt(net)+' XP',receipt.freeSpin?'ROUND TOTAL  ·  '+fmt(receipt.roundXP)+' XP':'NET WIN  ·  '+wins.length+(wins.length===1?' LINE':' LINES'),950+tier*190);
    }
    if(last&&playing()){
     if(receipt.roundXP>0){
@@ -207,7 +298,10 @@ export function createRelay({app,transaction,current}){
   const action=b.dataset.rw,receipt=current();
   if(action==='mute'||action==='reduce'){
    try{localStorage.setItem('findr:relay:'+action,read(action)?'0':'1');}catch{return true;}
-   if(action==='reduce'&&reduced())job?.abort();
+   if(action==='reduce'){
+    root.classList.toggle('rw-reduced',!!reduced());
+    if(reduced())job?.abort();
+   }
    if(action==='mute'){
     if(read('mute'))audio.stop();
     else{audio.unlock();audio.play('key');}
@@ -216,19 +310,37 @@ export function createRelay({app,transaction,current}){
   }
   if(action==='skip'){job?.abort();audio.stop();return true;}
   if(job)return true;
+  if(action==='pick'){
+   const pick=b.getAttribute('aria-pressed')==='true'?undefined:b.dataset.pick;
+   if(pick&&!Object.hasOwn(roster,pick))return true;
+   try{
+    if(pick)localStorage.setItem('findr:relay:pick',pick);
+    else localStorage.removeItem('findr:relay:pick');
+   }catch{}
+   for(const choice of root.querySelectorAll('[data-rw=pick]'))choice.setAttribute('aria-pressed',String(choice.dataset.pick===pick));
+   root.querySelector('[data-rw-note]').textContent=menuNote(pick);
+   audio.unlock();audio.play('key');return true;
+  }
   if(action==='path'||action==='inspect'){
    const line=Number(b.dataset.line);
-   const count=action==='path'?5:evaluate(receipt.grid).wins.find(w=>w.line===line).length;
+   const count=action==='path'?5:evaluate(receipt.grid,oldRules(receipt)).wins.find(w=>w.line===line).length;
    if(action==='path'){
     root.querySelector('[data-path-info]').textContent='L'+line+' · '+LINES[line-1].map(i=>['Top','Middle','Bottom'][i]).join(' → ');
     root.querySelectorAll('[data-rw=path]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
    }
    const grid=root.querySelector('.rw-grid');
-   if(grid)drawLine(grid,line,count,!reduced());return true;
+   if(grid){
+    drawLine(grid,line,count,!reduced());
+    grid.querySelectorAll('.rw-cell').forEach((c,i)=>c.classList.toggle('rw-hit',Math.floor(i/3)<count&&LINES[line-1][Math.floor(i/3)]===i%3));
+    if(action==='path')grid.scrollIntoView({block:'nearest',behavior:reduced()?'instant':'smooth'});
+   }
+   return true;
   }
   const id=receipt?.id??0;
-  if(action==='spin'||action==='exit')void run(root,{type:action,id});
-  else if(receipt?.status==='open'){
+  if(action==='spin')void run(root,{type:action,id,pick:root.querySelector('[data-rw=pick][aria-pressed=true]')?.dataset.pick});
+  else if(action==='exit')void run(root,{type:action,id});
+  else if(action==='play'&&receipt?.status==='open'&&GAMES[receipt.call])void run(root,{type:action,id,key:b.dataset.pick});
+  else if(receipt?.status==='open'&&!GAMES[receipt.call]){
    keys.push(action);panelState=advanceWalkPanel(panelState.screen,panelState.cursor,action,receipt.call);
    if(panelState.success||panelState.incorrect)void run(root,{type:'answer',id,keys:[...keys]});
    else{
