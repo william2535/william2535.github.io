@@ -17,6 +17,10 @@ export const MENU_MAP_FAMILIES = Object.freeze([
  ].map(([id,title])=>({id,title,kind:'keypad',route:'#emulator/'+id,mapKind:'menu',category:'security'}))
 ].map(Object.freeze));
 const TEST_LAB_MAPS = Object.freeze([
+ {id:'ems-firecell-radio-hub-rev3',title:'EMS FireCell Radio Hub · Rev 3',build:'ems-firecell-radio-hub-rev3',category:'fire'},
+ {id:'galaxy-flex-v3',title:'Honeywell Galaxy Flex V3 · FX050',build:'galaxy-flex-v3',category:'security'},
+ {id:'morley-ias-zx5se',title:'Morley-IAS ZX5Se',build:'morley-ias-zx5se',category:'fire'},
+ {id:'kentec-syncro-as',title:'Kentec Syncro AS',build:'kentec-syncro-as',category:'fire'},
  {id:'gent-vigilon-plus',title:'Gent Vigilon Plus · VIGPLUS-24/72',build:'gent-vigilon-plus'},
  {id:'cast-zfp',title:'C-TEC CAST ZFP',build:'c-tec-cast-zfp'},
  {id:'simplex-4100es',title:'Simplex 4100ES Color ES',build:'simplex-4100es'},

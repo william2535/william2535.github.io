@@ -1,0 +1,1391 @@
+{
+  "schemaVersion": 1,
+  "profileId": "galaxy-flex-v3",
+  "title": "Honeywell Galaxy Flex V3 · FX050 fault finding",
+  "panelModels": [
+    "Galaxy Flex V3 FX050"
+  ],
+  "keypadModels": [
+    "Galaxy Flex V3 LCD keypad"
+  ],
+  "baseline": "Honeywell Galaxy Flex V3 Installer Manual, archived 800-11184 A1 copy. A fictional FX050 with Full Menu access illustrates this edition.",
+  "scope": "Fictional FX050 Full Menu exercise. Compare present readings with saved records, trace a missed radio message and retest detectors. Roles are chosen within FINDR. No connection to real equipment.",
+  "verifiedAt": "2027-01-01",
+  "sources": [
+    {
+      "id": "flex-v3",
+      "publisher": "Honeywell Security",
+      "title": "Galaxy Flex V3 Installer Manual",
+      "edition": "V3 · 800-11184 A1 as identified by the archived filename",
+      "url": "https://www.ukwatchsecurity.co.uk/folder1/Galaxy%20Flex%20Installer_Manual_800-11184_A1.pdf",
+      "pageNumbering": "The indexed PDF page anchors match the printed numbers for the sections cited here.",
+      "scope": "Installer mirror. The Full Menu table on p. 36 sets the role for each section. Pages 50–52, 56–57 and 159–162 describe the selected functions.",
+      "totalPdfPages": 252
+    },
+    {
+      "id": "flex-user",
+      "publisher": "Honeywell Security",
+      "title": "Galaxy Flex V3 User Guide",
+      "edition": "800-09957-01 Rev A1",
+      "url": "https://www.integra-systems.co.uk/wp-content/uploads/2022/11/GALAXY-FLEX-USER-GUIDE.pdf",
+      "pageNumbering": "The cited PDF and printed page numbers match.",
+      "scope": "Page 24 identifies the FX050 in the Flex family. Pages 17, 19–22 and 25 corroborate user menu roles, readings and test results. The installer edition determines the available branches."
+    }
+  ],
+  "numbering": {
+    "style": "numbered",
+    "explanation": "20, 30 and 60 are headings. Each two-digit option below a heading has its own address. Dots separate the choices within an option.",
+    "examples": [
+      {
+        "code": "22",
+        "meaning": "Event history in the Display section."
+      },
+      {
+        "code": "61.4",
+        "meaning": "Diagnostic log in the Engineer 2 section."
+      }
+    ],
+    "caveats": [
+      "All numbers describe menu choices only.",
+      "The example uses the Full Menu. Quick Menu positions may differ.",
+      "Unnumbered views are explained on their parent entry."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "A / B",
+      "action": "Browse choices or move between records.",
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "51",
+          "pdfPage": 51
+        }
+      ]
+    },
+    {
+      "keys": "ent",
+      "action": "Open the highlighted choice. In a selected-zone exercise it confirms the test list.",
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "56",
+          "pdfPage": 56
+        }
+      ]
+    },
+    {
+      "keys": "esc",
+      "action": "Go back one level or finish the active walk test.",
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "57",
+          "pdfPage": 57
+        }
+      ]
+    },
+    {
+      "keys": "#",
+      "action": "Show details for the current zone or event. In the test selector this changes which zones are included. During a test it shows the zones already seen.",
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "50",
+          "pdfPage": 50
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "51",
+          "pdfPage": 51
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "56",
+          "pdfPage": 56
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "57",
+          "pdfPage": 57
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "flex-20",
+      "parentId": null,
+      "order": 20,
+      "label": "Display",
+      "code": "20",
+      "address": "20",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Full Menu user type 4 or above",
+      "summary": "Identify the zone and panel, then find events from the reported time.",
+      "aliases": [],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        },
+        {
+          "sourceId": "flex-user",
+          "pdfPage": 17,
+          "printedPage": "17"
+        },
+        {
+          "sourceId": "flex-user",
+          "pdfPage": 24,
+          "printedPage": "24"
+        },
+        {
+          "sourceId": "flex-user",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-21",
+      "parentId": "flex-20",
+      "order": 21,
+      "label": "Display Zones",
+      "code": "21",
+      "address": "21",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Full Menu user type 4 or above",
+      "summary": "The zone function alternates with its state. The detail view shows the strongest and weakest radio readings and the associated RF portal for a wireless zone.",
+      "aliases": [
+        "zone status",
+        "RF signal history",
+        "resistance",
+        "RIO voltage"
+      ],
+      "conditions": [
+        "Group assignments limit which zones appear."
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "50",
+          "pdfPage": 50
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        },
+        {
+          "sourceId": "flex-user",
+          "pdfPage": 19,
+          "printedPage": "19"
+        },
+        {
+          "sourceId": "flex-user",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ],
+      "notes": [
+        "For a wired RIO input, the first detail view pairs circuit resistance with the voltage at the RIO. The next view gives the daily resistance range for up to 14 days."
+      ],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-22",
+      "parentId": "flex-20",
+      "order": 22,
+      "label": "Display Log",
+      "code": "22",
+      "address": "22",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Full Menu user type 4 or above",
+      "summary": "The latest event appears first. Browse by event or date. Use the test start and end entries to identify the set of zones recorded in that session.",
+      "aliases": [
+        "event log",
+        "alarm history",
+        "zone test results",
+        "RF test reading"
+      ],
+      "conditions": [
+        "If group selection is available, the chosen groups filter the events."
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "50",
+          "pdfPage": 50
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "51",
+          "pdfPage": 51
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "57",
+          "pdfPage": 57
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        },
+        {
+          "sourceId": "flex-user",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ],
+      "notes": [
+        "Each tested zone appears once in a session even if it triggers repeatedly. A wireless test entry can show the measured signal strength in its detail view.",
+        "Only the first high and first low resistance events of a day are logged."
+      ],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-23",
+      "parentId": "flex-20",
+      "order": 23,
+      "label": "System",
+      "code": "23",
+      "address": "23",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Full Menu user type 4 or above",
+      "summary": "Check the software version and count the RF portals and other modules before interpreting a missing reading.",
+      "aliases": [
+        "version",
+        "firmware",
+        "portal count"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "52",
+          "pdfPage": 52
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        },
+        {
+          "sourceId": "flex-user",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-30",
+      "parentId": null,
+      "order": 30,
+      "label": "Test",
+      "code": "30",
+      "address": "30",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Full Menu user type 5 or above",
+      "summary": "The walk test is the exercise for checking whether a detector registers at the keypad.",
+      "aliases": [],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        },
+        {
+          "sourceId": "flex-user",
+          "pdfPage": 17,
+          "printedPage": "17"
+        },
+        {
+          "sourceId": "flex-user",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-31",
+      "parentId": "flex-30",
+      "order": 31,
+      "label": "Walk Test",
+      "code": "31",
+      "address": "31",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Full Menu user type 5 or above",
+      "summary": "Compare the devices seen during a test with the entries later shown in the event log. The test ends on exit or after 20 minutes without a zone activation.",
+      "aliases": [
+        "start walk test",
+        "finish walk test",
+        "walk test results"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "56",
+          "pdfPage": 56
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "57",
+          "pdfPage": 57
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        },
+        {
+          "sourceId": "flex-user",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ],
+      "notes": [
+        "This edition marks 31.1 as unused. Review completed results under 22."
+      ],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-31.2",
+      "parentId": "flex-31",
+      "order": 2,
+      "label": "Activate",
+      "code": "2",
+      "address": "31.2",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Full Menu user type 5 or above",
+      "summary": "Choose a silent or audible test, then choose the coverage. While the test is active, the keypad can show which zones have responded.",
+      "aliases": [],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "56",
+          "pdfPage": 56
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "57",
+          "pdfPage": 57
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [
+        "A wireless test also records signal strength in reduced gain mode."
+      ],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-31.2.1",
+      "parentId": "flex-31.2",
+      "order": 1,
+      "label": "Silent",
+      "code": "1",
+      "address": "31.2.1",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Full Menu user type 5 or above",
+      "summary": "Choose the silent branch for either all eligible zones or an individually selected list.",
+      "aliases": [],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "56",
+          "pdfPage": 56
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-31.2.1.1",
+      "parentId": "flex-31.2.1",
+      "order": 1,
+      "label": "Test All Zones",
+      "code": "1",
+      "address": "31.2.1.1",
+      "kind": "command",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Full Menu user type 5 or above",
+      "summary": "The silent test includes the zones configured as omittable. With no eligible zones the keypad reports an empty list.",
+      "aliases": [
+        "silent walk test all zones"
+      ],
+      "conditions": [
+        "Zones without the omit attribute remain active outside this test."
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "56",
+          "pdfPage": 56
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-31.2.1.2",
+      "parentId": "flex-31.2.1",
+      "order": 2,
+      "label": "Selected Zones",
+      "code": "2",
+      "address": "31.2.1.2",
+      "kind": "command",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Full Menu user type 5 or above",
+      "summary": "In the silent test, mark the intended zones and confirm the list. Track the first activation of each selected device and compare the results with the event log.",
+      "aliases": [
+        "silent walk test selected zones",
+        "single detector test"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "56",
+          "pdfPage": 56
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "57",
+          "pdfPage": 57
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-31.2.2",
+      "parentId": "flex-31.2",
+      "order": 2,
+      "label": "Audible",
+      "code": "2",
+      "address": "31.2.2",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Full Menu user type 5 or above",
+      "summary": "Choose the audible branch for either all eligible zones or an individually selected list.",
+      "aliases": [],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "56",
+          "pdfPage": 56
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-31.2.2.1",
+      "parentId": "flex-31.2.2",
+      "order": 1,
+      "label": "Test All Zones",
+      "code": "1",
+      "address": "31.2.2.1",
+      "kind": "command",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Full Menu user type 5 or above",
+      "summary": "The audible test includes the zones configured as omittable. With no eligible zones the keypad reports an empty list.",
+      "aliases": [
+        "audible walk test all zones"
+      ],
+      "conditions": [
+        "Zones without the omit attribute remain active outside this test."
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "56",
+          "pdfPage": 56
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-31.2.2.2",
+      "parentId": "flex-31.2.2",
+      "order": 2,
+      "label": "Selected Zones",
+      "code": "2",
+      "address": "31.2.2.2",
+      "kind": "command",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Full Menu user type 5 or above",
+      "summary": "In the audible test, mark the intended zones and confirm the list. Track the first activation of each selected device and compare the results with the event log.",
+      "aliases": [
+        "audible walk test selected zones",
+        "single detector test"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "56",
+          "pdfPage": 56
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "57",
+          "pdfPage": 57
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-60",
+      "parentId": null,
+      "order": 60,
+      "label": "Engineer 2",
+      "code": "60",
+      "address": "60",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "This section contains the diagnostics used to investigate intermittent faults.",
+      "aliases": [],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61",
+      "parentId": "flex-60",
+      "order": 61,
+      "label": "Diagnostics",
+      "code": "61",
+      "address": "61",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Separate current readings from earlier checks, warning conditions and the diagnostic event history.",
+      "aliases": [
+        "intermittent fault",
+        "fault finding"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "159",
+          "pdfPage": 159
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.1",
+      "parentId": "flex-61",
+      "order": 1,
+      "label": "Latest",
+      "code": "1",
+      "address": "61.1",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Inspect the current state of connected modules and zones before comparing earlier readings.",
+      "aliases": [
+        "live diagnostics"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "159",
+          "pdfPage": 159
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "160",
+          "pdfPage": 160
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.1.3",
+      "parentId": "flex-61.1",
+      "order": 3,
+      "label": "RIO Comms",
+      "code": "3",
+      "address": "61.1.3",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Compare communication quality, supply voltage and software version across the RIO modules.",
+      "aliases": [
+        "RIO supply",
+        "expander comms"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "159",
+          "pdfPage": 159
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.1.4",
+      "parentId": "flex-61.1",
+      "order": 4,
+      "label": "PSU Comms",
+      "code": "4",
+      "address": "61.1.4",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Inspect communication and supply readings alongside battery and fuse indications for each power supply.",
+      "aliases": [
+        "power supply",
+        "battery fault",
+        "fuse status"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "159",
+          "pdfPage": 159
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.1.7",
+      "parentId": "flex-61.1",
+      "order": 7,
+      "label": "Zones",
+      "code": "7",
+      "address": "61.1.7",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Check the current state of an individual input against its earlier recorded state.",
+      "aliases": [
+        "current zone status"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "160",
+          "pdfPage": 160
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.1.9",
+      "parentId": "flex-61.1",
+      "order": 9,
+      "label": "RF Modules",
+      "code": "9",
+      "address": "61.1.9",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Compare how reliably each RF module communicates with the panel. The additional view separates background noise for the two radio channels.",
+      "aliases": [
+        "RF portal noise",
+        "radio communications"
+      ],
+      "conditions": [
+        "The scenario needs an RF portal."
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "160",
+          "pdfPage": 160
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.1.12",
+      "parentId": "flex-61.1",
+      "order": 12,
+      "label": "RF Strength",
+      "code": "12",
+      "address": "61.1.12",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Choose whether to inspect the radio signal of a zone or a user device.",
+      "aliases": [
+        "wireless signal strength"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "160",
+          "pdfPage": 160
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.1.12.1",
+      "parentId": "flex-61.1.12",
+      "order": 1,
+      "label": "RF Zones",
+      "code": "1",
+      "address": "61.1.12.1",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Read the radio signal for the detector under investigation. Compare it with the earlier walk-test entry.",
+      "aliases": [
+        "detector signal strength",
+        "RF zone signal"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "160",
+          "pdfPage": 160
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "51",
+          "pdfPage": 51
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.1.12.2",
+      "parentId": "flex-61.1.12",
+      "order": 2,
+      "label": "RF Users",
+      "code": "2",
+      "address": "61.1.12.2",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Review the signal from a wireless user device separately from the detector readings.",
+      "aliases": [
+        "RF user signal"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "160",
+          "pdfPage": 160
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.2",
+      "parentId": "flex-61",
+      "order": 2,
+      "label": "Historical",
+      "code": "2",
+      "address": "61.2",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Identify the saved readings and when the relevant checks were last made.",
+      "aliases": [
+        "diagnostic baseline"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "160",
+          "pdfPage": 160
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "161",
+          "pdfPage": 161
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.2.1",
+      "parentId": "flex-61.2",
+      "order": 1,
+      "label": "View",
+      "code": "1",
+      "address": "61.2.1",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Look up the previous diagnostic snapshot for comparison with the current reading.",
+      "aliases": [],
+      "conditions": [
+        "The fictional site needs an earlier saved baseline."
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "160",
+          "pdfPage": 160
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "161",
+          "pdfPage": 161
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.2.1.7",
+      "parentId": "flex-61.2.1",
+      "order": 7,
+      "label": "Zones",
+      "code": "7",
+      "address": "61.2.1.7",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Review how the input appeared at the last saved check.",
+      "aliases": [
+        "zone snapshot"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "161",
+          "pdfPage": 161
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.2.1.9",
+      "parentId": "flex-61.2.1",
+      "order": 9,
+      "label": "RF Modules",
+      "code": "9",
+      "address": "61.2.1.9",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Compare the earlier radio module record with its current communication quality.",
+      "aliases": [
+        "RF portal snapshot"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "161",
+          "pdfPage": 161
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "160",
+          "pdfPage": 160
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.2.2",
+      "parentId": "flex-61.2",
+      "order": 2,
+      "label": "Timeline",
+      "code": "2",
+      "address": "61.2.2",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Find the date and time of the last check for each category. The checks can have different timestamps.",
+      "aliases": [
+        "last check date"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "161",
+          "pdfPage": 161
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.2.2.2",
+      "parentId": "flex-61.2.2",
+      "order": 2,
+      "label": "Batt RF",
+      "code": "2",
+      "address": "61.2.2.2",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Check the recorded battery condition for the wireless devices.",
+      "aliases": [
+        "wireless battery history"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "161",
+          "pdfPage": 161
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.2.2.5",
+      "parentId": "flex-61.2.2",
+      "order": 5,
+      "label": "Zone Ohms",
+      "code": "5",
+      "address": "61.2.2.5",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "This entry shows resistance on wired inputs. For wireless inputs it shows radio strength and time since the last supervision message.",
+      "aliases": [
+        "zone resistance",
+        "time since supervision",
+        "supervision interval"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "161",
+          "pdfPage": 161
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.2.2.6",
+      "parentId": "flex-61.2.2",
+      "order": 6,
+      "label": "Communication",
+      "code": "6",
+      "address": "61.2.2.6",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Identify the type and address of a peripheral and its communication percentage.",
+      "aliases": [
+        "peripheral communications"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "161",
+          "pdfPage": 161
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.3",
+      "parentId": "flex-61",
+      "order": 3,
+      "label": "Warnings",
+      "code": "3",
+      "address": "61.3",
+      "kind": "menu",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Review equipment that is still working but shows signs of deteriorating performance.",
+      "aliases": [
+        "early warning"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "161",
+          "pdfPage": 161
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.3.1",
+      "parentId": "flex-61.3",
+      "order": 1,
+      "label": "Low Sig Level",
+      "code": "1",
+      "address": "61.3.1",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Identify weak radio signals and compare the affected zone with its recorded test result.",
+      "aliases": [
+        "low signal level",
+        "weak RF signal"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "161",
+          "pdfPage": 161
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "51",
+          "pdfPage": 51
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.3.2",
+      "parentId": "flex-61.3",
+      "order": 2,
+      "label": "Noise Level",
+      "code": "2",
+      "address": "61.3.2",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Check for a noise warning and compare the relevant portal readings under RF Modules.",
+      "aliases": [
+        "background noise warning"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "161",
+          "pdfPage": 161
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "160",
+          "pdfPage": 160
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.3.3",
+      "parentId": "flex-61.3",
+      "order": 3,
+      "label": "Low Battery",
+      "code": "3",
+      "address": "61.3.3",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Check for a battery warning and compare it with the most recent battery check.",
+      "aliases": [
+        "battery warning"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "161",
+          "pdfPage": 161
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [],
+      "practiceTaskIds": []
+    },
+    {
+      "id": "flex-61.4",
+      "parentId": "flex-61",
+      "order": 4,
+      "label": "Diagnostic Log",
+      "code": "4",
+      "address": "61.4",
+      "kind": "status",
+      "simulationStatus": "implemented",
+      "access": "Fictional role · Engineer type 7",
+      "summary": "Trace missed supervision messages and other intermittent events to the second. Compare their times with the user log and the original fault report.",
+      "aliases": [
+        "diagnostic history",
+        "missed supervision",
+        "missed frame",
+        "RF noise change",
+        "MIF",
+        "SSC",
+        "NOL"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "162",
+          "pdfPage": 162
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "51",
+          "pdfPage": 51
+        },
+        {
+          "sourceId": "flex-v3",
+          "printedPage": "36",
+          "pdfPage": 36
+        }
+      ],
+      "notes": [
+        "MIF marks a missed wireless supervision message before the supervision interval expires. SSC concerns variation in received signal strength. NOL concerns a change in noise at an RF portal.",
+        "These abbreviations describe events in the list. They are not menu choices."
+      ],
+      "practiceTaskIds": []
+    }
+  ],
+  "gaps": [
+    {
+      "id": "flex-screen-check",
+      "title": "FX050 display and behaviour",
+      "question": "Which V3 software revision and LCD keypad does the practice profile represent?",
+      "reason": "The reference covers one manual edition. These screens and their timings have not been checked on a bench.",
+      "priority": "high",
+      "affectedNodeIds": [
+        "flex-23",
+        "flex-31",
+        "flex-61"
+      ],
+      "neededEvidence": "Matching bench firmware and anonymised examples of the test and log screens."
+    }
+  ],
+  "coverage": {
+    "strategy": "A partial Full Menu map for one fault-finding exercise. Each reference links the relevant printed pages and the access table.",
+    "mappedAreas": [
+      "Zone readings and event history",
+      "Walk test scope and results",
+      "Current radio and supply readings",
+      "Saved readings and check times",
+      "Warnings and diagnostic events"
+    ],
+    "excludedAreas": [
+      "Authentication, programming, resets, outputs, settings and hardware actions",
+      "Quick Menu, unused 31.1 and unrelated functions",
+      "Other Galaxy families and unverified software versions"
+    ],
+    "hardwareVerified": false,
+    "confidence": "The referenced choices are available in the offline exercise. All readings, examples and site details are fictional. No hardware verification.",
+    "counts": {
+      "nodes": 36,
+      "implemented": 36,
+      "referenceOnly": 0
+    }
+  }
+}

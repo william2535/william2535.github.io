@@ -879,17 +879,21 @@
       "id": "al2-reset",
       "parentId": "al2-other",
       "label": "Reset System",
-      "kind": "reference",
+      "kind": "command",
       "order": 44,
-      "simulationStatus": "reference-only",
-      "summary": "Reset control label only.",
-      "access": "User reference",
-      "aliases": [],
+      "simulationStatus": "implemented",
+      "summary": "In the Level 2 or Level 3 loop exercise a reset leaves a present fault latched. The repaired loop returns to normal on reset.",
+      "access": "Fictional Level 2 or Level 3",
+      "aliases": [
+        "reset loop fault",
+        "clear repaired fault",
+        "latched fault"
+      ],
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 2,
-          "printedPage": "2"
+          "printedPage": "43",
+          "pdfPage": 43
         }
       ]
     },
@@ -1120,17 +1124,26 @@
       "id": "eng-walk",
       "parentId": "engineering",
       "label": "Walk Test",
-      "kind": "reference",
+      "kind": "menu",
       "order": 57,
-      "simulationStatus": "reference-only",
-      "summary": "Zone walk-test controls listed for recognition.",
-      "access": "Commissioning reference",
-      "aliases": [],
+      "simulationStatus": "implemented",
+      "summary": "Select practice zones and trigger their fitted devices. A tested point moves from the pending list to Alarms while its zone stays on test.",
+      "access": "Fictional Level 3 engineer",
+      "aliases": [
+        "walk test",
+        "test zone",
+        "test detector"
+      ],
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 40,
-          "printedPage": "40"
+          "printedPage": "40",
+          "pdfPage": 40
+        },
+        {
+          "sourceId": "manual",
+          "printedPage": "41",
+          "pdfPage": 41
         }
       ]
     },
@@ -1138,17 +1151,21 @@
       "id": "eng-clear-test",
       "parentId": "engineering",
       "label": "Clear All Tests",
-      "kind": "reference",
+      "kind": "command",
       "order": 58,
-      "simulationStatus": "reference-only",
-      "summary": "Exit control for test states.",
-      "access": "Commissioning reference",
-      "aliases": [],
+      "simulationStatus": "implemented",
+      "summary": "Remove every active exercise test together. The button is unavailable when no practice test is running. Recorded examples stay separate.",
+      "access": "Fictional Level 3 engineer",
+      "aliases": [
+        "end walk test",
+        "clear tests",
+        "stop tests"
+      ],
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 41,
-          "printedPage": "41"
+          "printedPage": "41",
+          "pdfPage": 41
         }
       ]
     },
@@ -1156,17 +1173,28 @@
       "id": "eng-loop-break",
       "parentId": "engineering",
       "label": "Find Loop Break",
-      "kind": "reference",
+      "kind": "menu",
       "order": 59,
-      "simulationStatus": "reference-only",
-      "summary": "Loop diagnostic category; no live procedures.",
-      "access": "Commissioning reference",
-      "aliases": [],
+      "simulationStatus": "implemented",
+      "summary": "Use the fictional engineer exercise to scan Loop 1. Identify the neighbouring devices in cable order, repair the simulated fault, then check the latch.",
+      "access": "Fictional Level 3 engineer",
+      "aliases": [
+        "loop open circuit",
+        "short circuit",
+        "loop break",
+        "find faulty cable",
+        "trace loop fault"
+      ],
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 42,
-          "printedPage": "42"
+          "printedPage": "42",
+          "pdfPage": 42
+        },
+        {
+          "sourceId": "manual",
+          "printedPage": "43",
+          "pdfPage": 43
         }
       ]
     },
@@ -2217,7 +2245,9 @@
       "Standalone silent lamps check and local AL2 demo clock",
       "Offline spare-only Find New Devices, fitted/vacant loop confirmation, and simulator-only removal; baseline records protected",
       "Exact Rev3 touchscreen current-event cards: first/latest fire zones and per-zone point list, multiple fault, disablement and test entries; unsupported historical menu labels remain reference-only",
-      "AL1 temporary display lock recognition, optional AL2 supervisory readout, optional local paper previews from AL2 and AL3 logs"
+      "AL1 temporary display lock recognition, optional AL2 supervisory readout, optional local paper previews from AL2 and AL3 logs",
+      "Open and short circuit practice on one fictional loop, including repair and latched reset",
+      "Walk Test, remaining points, test alarms and Clear All Tests"
     ],
     "excludedAreas": [
       "Real credentials, live operating steps, site-specific output values and external PC configuration."

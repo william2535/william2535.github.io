@@ -1,0 +1,449 @@
+{
+  "profileId": "kentec-syncro-as",
+  "title": "Kentec Syncro AS",
+  "baseline": "Kentec Man-1096 Issue 15, May 2024. Firmware revision unconfirmed.",
+  "scope": "Single local loop on a fictional Syncro AS. Compare addresses with the schedule and investigate contamination or bad data. Level 2 access is pre-authorised. Keys inside the diagnostic pages and poll timings are illustrative.",
+  "panelModels": [
+    "Kentec Syncro AS"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "as15",
+      "title": "Syncro AS analogue addressable fire control panel product manual",
+      "publisher": "Kentec Electronics",
+      "edition": "Man-1096 Issue 15, May 2024",
+      "url": "https://kentec.co.uk/wp-content/uploads/2024/05/Man-1096_SyncroAS_15.pdf",
+      "totalPdfPages": 38
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "The numbers identify access levels. Test actions and readouts use descriptive labels where the manual does not show the exact screen.",
+    "examples": [],
+    "caveats": [
+      "Top-level indications describe panel states. They are separate from the facilities menu.",
+      "Test readings, actions and outcomes are grouped by function. The map does not assert a separate key or submenu for each item."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "More Events",
+      "action": "Reveals additional events when the display cannot show all of them (p. 10)."
+    },
+    {
+      "keys": "?",
+      "action": "Shows contextual help for the current condition or menu (p. 10)."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "initialisation",
+      "parentId": null,
+      "label": "Loop initialisation",
+      "kind": "status",
+      "order": 1,
+      "simulationStatus": "reference-only",
+      "summary": "The start-up display tracks the loop number, the device count and progress as a percentage. Time varies with the number of devices and the loop protocol.",
+      "access": "Fictional observer • panel indication",
+      "aliases": [
+        "initialising loops",
+        "device count",
+        "autolearn"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "double-address",
+      "parentId": null,
+      "label": "Double address",
+      "kind": "status",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "The panel can detect an address clash without identifying the devices involved. The next check is the Level 2 list of devices by loop.",
+      "access": "Fictional observer • panel indication",
+      "aliases": [
+        "duplicate address",
+        "double addressed",
+        "address conflict"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "bad-data",
+      "parentId": null,
+      "label": "Bad data fault",
+      "kind": "status",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Four successive invalid replies from the same device trigger a fault. Three followed by a valid reply do not. A total across the loop cannot establish that sequence.",
+      "access": "Fictional observer • panel indication",
+      "aliases": [
+        "bad data",
+        "four consecutive polls",
+        "intermittent fault"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "level-2",
+      "parentId": null,
+      "label": "Access level 2",
+      "kind": "menu",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "The operator can inspect the device list and contamination records. This map includes only entries relevant to diagnosis.",
+      "access": "Fictional authorised operator • Level 2",
+      "aliases": [
+        "facilities menu"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "view-devices",
+      "parentId": "level-2",
+      "label": "View devices",
+      "kind": "menu",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "The loop list supports an address check. On a network, the operator can also view information from a different panel.",
+      "access": "Fictional authorised operator • Level 2",
+      "aliases": [
+        "device list",
+        "address list"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 13,
+          "printedPage": "13"
+        },
+        {
+          "sourceId": "as15",
+          "pdfPage": 14,
+          "printedPage": "14"
+        },
+        {
+          "sourceId": "as15",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "by-loop",
+      "parentId": "view-devices",
+      "label": "View devices by loop",
+      "kind": "status",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Compare the listed devices with the expected schedule for that loop. A single missing entry alongside one double address suggests which device to investigate. Several clashes make the evidence less conclusive.",
+      "access": "Fictional authorised operator • Level 2",
+      "aliases": [
+        "double address",
+        "duplicate address",
+        "missing detector",
+        "missing device",
+        "loop list"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "remote-devices",
+      "parentId": "view-devices",
+      "label": "Remote device details",
+      "kind": "status",
+      "order": 7,
+      "simulationStatus": "reference-only",
+      "summary": "A networked panel can display devices from another panel. Scrolling and updates are slower for remote devices.",
+      "access": "Fictional authorised operator • Level 2",
+      "aliases": [
+        "select panel",
+        "network devices"
+      ],
+      "conditions": [
+        "Networked system only"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "contamination",
+      "parentId": "level-2",
+      "label": "Contamination Status",
+      "kind": "status",
+      "order": 8,
+      "simulationStatus": "implemented",
+      "summary": "A device enters this list above 85% of its calibration fault limit. The entry alone does not mean a fault has been raised. The list can also be viewed across a panel network.",
+      "access": "Fictional authorised operator • Level 2",
+      "aliases": [
+        "dirty detector",
+        "contamination log",
+        "calibration limit"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 14,
+          "printedPage": "14"
+        },
+        {
+          "sourceId": "as15",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "level-3",
+      "parentId": "level-2",
+      "label": "Access level 3",
+      "kind": "menu",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "The engineering menu branches from Level 2. The reference assumes a fictional engineer with permission to view it.",
+      "access": "Fictional maintenance engineer • Level 3",
+      "aliases": [
+        "engineering menu"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "event-log",
+      "parentId": "level-3",
+      "label": "View/print event log",
+      "kind": "reference",
+      "order": 10,
+      "simulationStatus": "implemented",
+      "summary": "The manual places the event log in this menu. Only its location is mapped.",
+      "access": "Fictional maintenance engineer • Level 3",
+      "aliases": [
+        "history",
+        "event history"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "loop-data-test",
+      "parentId": "level-3",
+      "label": "Loop Data Test",
+      "kind": "menu",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "Each loop has separate counts of successful and unsuccessful polls. Their proportions help compare signalling quality between loops.",
+      "access": "Fictional maintenance engineer • Level 3",
+      "aliases": [
+        "diagnostics",
+        "loop errors",
+        "bad data",
+        "polling"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 14,
+          "printedPage": "14"
+        },
+        {
+          "sourceId": "as15",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "loop-start",
+      "parentId": "loop-data-test",
+      "label": "Start a loop test",
+      "kind": "command",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "Testing begins individually for each selected loop. This entry describes the choice without operating a panel.",
+      "access": "Fictional maintenance engineer • Level 3",
+      "aliases": [
+        "start test",
+        "select loop"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "loop-report",
+      "parentId": "loop-data-test",
+      "label": "Loop test readings",
+      "kind": "status",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "The report shows when the test started and both counters for that loop. Each successful poll raises the good count. A signalling error raises the bad count.",
+      "access": "Fictional maintenance engineer • Level 3",
+      "aliases": [
+        "good counter",
+        "bad counter",
+        "start time",
+        "view counters"
+      ],
+      "conditions": [
+        "Test started for the selected loop"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "loop-cancel",
+      "parentId": "loop-data-test",
+      "label": "Cancel a loop test",
+      "kind": "command",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "An engineer can end the running test without waiting for a counter to reach its limit.",
+      "access": "Fictional maintenance engineer • Level 3",
+      "aliases": [
+        "cancel test",
+        "end test"
+      ],
+      "conditions": [
+        "Test running"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "counter-limit",
+      "parentId": "loop-data-test",
+      "label": "Counter limit",
+      "kind": "reference",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "Testing stops on the affected loop when either count reaches 9,999,999. This is an automatic outcome.",
+      "access": "Fictional maintenance engineer • Level 3",
+      "aliases": [
+        "maximum count",
+        "test halted"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "as15",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Cross-check the menu hierarchy in section 9 against the address example in section 8.2 and the diagnostic descriptions in sections 25.1, 25.2 and 25.4.",
+    "mappedAreas": [
+      "Double address and comparison by loop",
+      "Loop counters and the separate device fault condition",
+      "Networked device details",
+      "Contamination status",
+      "Event log location"
+    ],
+    "excludedAreas": [
+      "Credentials, hardware controls, configuration and PC tools",
+      "Exact key sequences, screen layouts, timing and printer operation"
+    ],
+    "confidence": "Offline practice verified against documented outcomes. No physical keypad or firmware certification.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "loop-screen-evidence",
+      "title": "Loop test screens",
+      "question": "How are loop selection, cancellation and return shown on the target firmware?",
+      "reason": "Section 25.1 describes the behaviour without showing the full key sequence.",
+      "neededEvidence": "Matching Syncro AS screen walkthrough with the firmware revision.",
+      "affectedNodeIds": [
+        "loop-start",
+        "loop-report",
+        "loop-cancel"
+      ]
+    },
+    {
+      "id": "loop-list-layout",
+      "title": "Device list layout",
+      "question": "Which device fields, cursor positions and return screens appear on the target panel?",
+      "reason": "Section 8.2 explains the comparison by loop without illustrating every display.",
+      "neededEvidence": "A matching panel demonstration with a known fictional loop schedule.",
+      "affectedNodeIds": [
+        "by-loop",
+        "remote-devices"
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "verifiedAt": "2027-01-01"
+}

@@ -112,3 +112,8 @@
 .prx-controller-switch small{color:#263237!important;font-weight:700}
 .prx-successive .prx-buzzer{font-weight:800;color:var(--yellow);margin:.25rem 0 .6rem}
 .prx-successive .prx-scenarios button:disabled{opacity:.46;cursor:not-allowed}
+.prx-trainer .prx-test-recognition{margin:10px 0;padding:12px;border:1px solid #594f22;border-radius:12px;background:#151309}
+.prx-walk-info{margin:.4em 0 .8em;color:#f7efd6;line-height:1.4}
+.prx-walk-log{margin-top:12px;font-variant-numeric:tabular-nums;font-size:.86rem}
+.prx-walk-log summary{min-height:32px;cursor:pointer}
+.prx-test-recognition [hidden]{display:none!important}

@@ -159,6 +159,11 @@ export function conditionalGuides(t,s){
    if(screen==='status'&&s.sample)add('faults','Read current faults','two','system status trouble');
    break;
   case 'global-fire-junior-v4':
+   if(role==='service'&&screen==='monitor'){
+    add('values','Review the detector list','enter enter','device count');
+    add('sounders','Set audible confirmation','enter down enter','sounders');
+    add('zones','Select a zone to test','enter up enter','walk test');
+   }
    if(screen==='status'&&s.mixed&&!s.queue){
     add('faults','Review the fault queue','review-fault','faults');
     add('fires','Review the fire queue','review-fire','alarms');

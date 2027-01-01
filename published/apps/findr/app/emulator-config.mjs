@@ -1,11 +1,11 @@
-import {configureIonReports,ionSampleKey,ionSampleZone,ionSampleScreen} from './scantronic-demo-devices.mjs';
+import {restoreIonSignals,configureIonReports,ionSampleKey,ionSampleZone,ionSampleScreen} from './scantronic-demo-devices.mjs?findr_release=0.47.101';
 // Behaviour overlays for the source-pinned menu atlases. These are local training
 // fixtures, not downloaded panel settings or manufacturer's factory defaults.
 // Every override retains the atlas node's source references. Additional bounds
 // below were checked against those same manuals, at the pages noted inline.
-import {addTexecomReports,texecomReports} from './texecom-demo-devices.mjs';
+import {addTexecomReports,texecomReports} from './texecom-demo-devices.mjs?findr_release=0.47.101';
 import {addOrisecReports,orisecReports} from './emulator-orisec-reports.mjs';
-import {applyGalaxyExtras,galaxyReports} from './emulator-galaxy-extra.mjs';
+import {applyGalaxyExtras,galaxyReports} from './emulator-galaxy-extra.mjs?findr_release=0.47.101';
 import {getMenvierConfig} from './emulator-menvier.mjs';
 import {enforcerReports} from './emulator-enforcer-reports.mjs';
 import {getPyronixConfig} from './emulator-pyronix.mjs';
@@ -557,11 +557,12 @@ const ionTests={
     if(node.id!=='user-v7-outputs-on-off')return;
     for(const name of ionLamps)state.outputStates[name]=state.runtimeState.lamps?.[name]===true;
   },
-  restore({state,saved}){
+  restore({model,state,saved}){
+    restoreIonSignals(model,state,saved);
     if(saved.runtimeState?.lamps)state.runtimeState.lamps=Object.fromEntries(ionLamps.map(name=>[name,saved.runtimeState.lamps[name]===true]));
   },
-  onKey({state,node,frame:f,key,helpers}){
-    if(ionSampleKey(state,node,f,key))return true;
+  onKey({model,state,node,frame:f,key,helpers}){
+    if(ionSampleKey(state,node,f,key,model))return true;
     if(node.id==='user-v7-outputs-on-off'&&['left','right'].includes(key)){
       const name=ionLamps[f.cursor];
       state.outputStates[name]=!state.runtimeState.lamps?.[name];

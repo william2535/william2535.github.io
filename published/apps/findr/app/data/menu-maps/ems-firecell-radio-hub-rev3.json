@@ -1,0 +1,737 @@
+{
+  "schemaVersion": 1,
+  "profileId": "ems-firecell-radio-hub-rev3",
+  "title": "EMS FireCell Radio Hub · Rev 3",
+  "panelModels": [
+    "EMS FireCell Radio Hub Rev 3"
+  ],
+  "keypadModels": [
+    "Radio Hub rotary control and Back button"
+  ],
+  "baseline": "FireCell Rev 3 software. EMS MK98-99 Issue 20, 31 March 2025.",
+  "scope": "A fictional Rev 3 radio hub, two communicators and four wireless points. Compare device and shared link faults, replace the sample battery packs, then check fresh readings. No live equipment.",
+  "sources": [
+    {
+      "id": "ems20",
+      "title": "FireCell Programming Guide",
+      "publisher": "EMS Ltd",
+      "edition": "MK98-99 Issue 20, 31 March 2025",
+      "url": "https://emsgroup.co.uk/wp-content/uploads/2026/01/MK98-99-FireCell-Programming-Guide-Issue-20.pdf",
+      "totalPdfPages": 40,
+      "pageNumbering": "Guide and PDF pages agree. Page 3 gives the software version and page 16 the menu tree."
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Loop, address and RCC numbers identify equipment. Browse by label.",
+    "examples": [],
+    "caveats": [
+      "Selected units represent list entries. A pending message is a display state."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "Rotate",
+      "action": "Browse entries or compare the two channels in the signal display (pp. 17, 22, 27)."
+    },
+    {
+      "keys": "Press rotary control",
+      "action": "Open the selection. In signal views switch between directions (pp. 17, 22, 27)."
+    },
+    {
+      "keys": "Back",
+      "action": "Exit the menu option. Allow for the 30-second automatic exit described on p. 17."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "front",
+      "parentId": null,
+      "label": "Front display",
+      "kind": "status",
+      "order": 1,
+      "summary": "Standby shows totals for this sample hub, its two communicators and four points, plus active alarms and faults.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "normal screen",
+        "fault count"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "devices",
+      "parentId": null,
+      "label": "Device Status",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Browse four wireless points in loop and address order. Compare logged-on and faulted states.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "detectors",
+        "device list"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 16,
+          "printedPage": "16"
+        },
+        {
+          "sourceId": "ems20",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "point",
+      "parentId": "devices",
+      "label": "Select a device",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Match the selected point to its loop, address and device type.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "select address",
+        "combined detector"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "point-fault",
+      "parentId": "point",
+      "label": "Fault Status",
+      "kind": "status",
+      "order": 4,
+      "summary": "Check the selected point for a signal or battery fault. Previous status may remain after the shared link fails.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "radio fault",
+        "tamper",
+        "head missing",
+        "intermittent radio fault"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "point-alarm",
+      "parentId": "point",
+      "label": "Alarm Status",
+      "kind": "status",
+      "order": 5,
+      "summary": "Read the example normal alarm status. Interfaces have a separate I/O field.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "prealarm"
+      ],
+      "conditions": [
+        "Only where alarm status applies."
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 16,
+          "printedPage": "16"
+        },
+        {
+          "sourceId": "ems20",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "point-io",
+      "parentId": "point",
+      "label": "I/O Status",
+      "kind": "status",
+      "order": 6,
+      "summary": "Read the two inputs and two outputs in place of the alarm field.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "interface status"
+      ],
+      "conditions": [
+        "Only for input/output units."
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 16,
+          "printedPage": "16"
+        },
+        {
+          "sourceId": "ems20",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "point-battery",
+      "parentId": "point",
+      "label": "Battery Level",
+      "kind": "status",
+      "order": 7,
+      "summary": "Compare both installed packs. The west exit scenario starts with a low second pack.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "battery packs",
+        "power warning"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "point-signal",
+      "parentId": "point",
+      "label": "Signal Level",
+      "kind": "status",
+      "order": 8,
+      "summary": "Compare the two directions on both channels between the point and its assigned RCC. Use Manual Update to obtain a new sample.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "device signal strength",
+        "weak detector",
+        "RF diagnostics"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "point-refresh",
+      "parentId": "point",
+      "label": "Manual Update",
+      "kind": "command",
+      "order": 9,
+      "summary": "Request a reading for this device. Reopen its signal screen to check the result.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "refresh detector",
+        "retest signal"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "point-wait",
+      "parentId": "point-refresh",
+      "label": "Update requested",
+      "kind": "status",
+      "order": 10,
+      "summary": "The request is pending. Keep the previous reading until the sample is available.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "waiting for update"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "point-id",
+      "parentId": "point",
+      "label": "RCC Number & Ident",
+      "kind": "status",
+      "order": 11,
+      "summary": "Identify the assigned communicator and the device. Only the existing association is covered.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "which RCC",
+        "device ID"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "point-version",
+      "parentId": "point",
+      "label": "Software Version",
+      "kind": "status",
+      "order": 12,
+      "summary": "The device software field contains an illustrative value.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "device firmware"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "hub-options",
+      "parentId": null,
+      "label": "Hub/RCC Options",
+      "kind": "menu",
+      "order": 13,
+      "summary": "Open the communicator branch to investigate a shared link.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "radio cluster communicator"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 16,
+          "printedPage": "16"
+        },
+        {
+          "sourceId": "ems20",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "hub-status",
+      "parentId": "hub-options",
+      "label": "Hub/RCC Status",
+      "kind": "menu",
+      "order": 14,
+      "summary": "Choose between the hub and the listed communicators. Each has its own condition.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "RCC list",
+        "radio hub status"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "unit",
+      "parentId": "hub-status",
+      "label": "Select a hub or RCC",
+      "kind": "selection",
+      "order": 15,
+      "summary": "Use the loop, address and communicator number to match the unit to the affected points.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "select communicator"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 25,
+          "printedPage": "25"
+        },
+        {
+          "sourceId": "ems20",
+          "pdfPage": 26,
+          "printedPage": "26"
+        }
+      ]
+    },
+    {
+      "id": "unit-fault",
+      "parentId": "unit",
+      "label": "Fault Status",
+      "kind": "status",
+      "order": 16,
+      "summary": "Read the simulated shared link fault or the normal status of a different unit.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "RCC fault",
+        "interference"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 26,
+          "printedPage": "26"
+        }
+      ]
+    },
+    {
+      "id": "unit-signal",
+      "parentId": "unit",
+      "label": "Signal Level",
+      "kind": "status",
+      "order": 17,
+      "summary": "Compare both radio channels in both directions on the communicator link to the hub.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "RCC signal strength",
+        "weak hub link"
+      ],
+      "conditions": [
+        "Select an RCC."
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "unit-refresh",
+      "parentId": "unit",
+      "label": "Manual Update",
+      "kind": "command",
+      "order": 18,
+      "summary": "Request a new signal reading for this communicator. Reopen its signal view after completion.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "refresh RCC",
+        "retest communicator"
+      ],
+      "conditions": [
+        "Select an RCC."
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "unit-wait",
+      "parentId": "unit-refresh",
+      "label": "Update requested",
+      "kind": "status",
+      "order": 19,
+      "summary": "The communicator has a pending refresh. This message alone gives no result.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "RCC update pending"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "unit-background",
+      "parentId": "unit",
+      "label": "Background Level",
+      "kind": "status",
+      "order": 20,
+      "summary": "Compare radio background readings on both channels.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "noise",
+        "interference"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "unit-channels",
+      "parentId": "unit",
+      "label": "Radio Channels",
+      "kind": "status",
+      "order": 21,
+      "summary": "Identify the channels in use. This is a diagnostic view.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "RCC frequencies"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "unit-ident",
+      "parentId": "unit",
+      "label": "Ident",
+      "kind": "status",
+      "order": 22,
+      "summary": "Check the unique identifier against the site record.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "hub ID",
+        "RCC ID"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "unit-version",
+      "parentId": "unit",
+      "label": "Software Version",
+      "kind": "status",
+      "order": 23,
+      "summary": "The communicator software field contains an illustrative value.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "hub firmware",
+        "RCC firmware"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "parentId": null,
+      "label": "Advanced",
+      "kind": "menu",
+      "order": 24,
+      "summary": "Compare individual findings against network summaries.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "network reports"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 16,
+          "printedPage": "16"
+        },
+        {
+          "sourceId": "ems20",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "assignment",
+      "parentId": "advanced",
+      "label": "Dev RCC Listing",
+      "kind": "status",
+      "order": 25,
+      "summary": "Choose a communicator and browse its devices. Look for a link shared by several affected points.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "device RCC listing",
+        "which devices",
+        "group by RCC"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 16,
+          "printedPage": "16"
+        },
+        {
+          "sourceId": "ems20",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "batteries",
+      "parentId": "advanced",
+      "label": "Global Batt Stat",
+      "kind": "status",
+      "order": 26,
+      "summary": "Review both battery packs across all devices in loop and address order.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "global battery status",
+        "all battery levels"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "signals",
+      "parentId": "advanced",
+      "label": "Global Sig Stat",
+      "kind": "status",
+      "order": 27,
+      "summary": "Compare the 24-hour signal record for devices and communicators with the individual readings. A fresh sample covers a different period.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "24 hour signal history",
+        "global signal status",
+        "intermittent signal history"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 33,
+          "printedPage": "33"
+        },
+        {
+          "sourceId": "ems20",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "path",
+      "parentId": "advanced",
+      "label": "RCC Comms Path",
+      "kind": "status",
+      "order": 28,
+      "summary": "Check the direct paths to the example hub. Push to identify the next unit.",
+      "access": "Fictional Radio Hub user · local diagnostics",
+      "simulationStatus": "implemented",
+      "aliases": [
+        "relay path",
+        "radio hops",
+        "network route"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ems20",
+          "pdfPage": 34,
+          "printedPage": "34"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Map the readouts and refresh states needed to investigate single and shared radio faults.",
+    "mappedAreas": [
+      "Device diagnostics",
+      "Hub and RCC diagnostics",
+      "Network summaries"
+    ],
+    "excludedAreas": [
+      "Rev 2, SmartCell and the FireCell control panel",
+      "Registration, reconfiguration and output tests",
+      "Automatic radio polling, unassigned devices, alarm scenarios, relayed paths, exact firmware readouts and live signal acquisition"
+    ],
+    "confidence": "Based on Issue 20 menus. Normal and fault readings are fictional. A three-second training refresh and return to standby after 30 seconds are approximations.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "timing-and-firmware",
+      "title": "Confirm behaviour on the target hub",
+      "question": "Which screen does the hub return to after a timeout or refresh?",
+      "reason": "The guide describes the refresh and navigation, but the actual display timing still needs checking.",
+      "affectedNodeIds": [
+        "point-wait",
+        "unit-wait"
+      ]
+    }
+  ],
+  "verifiedAt": "2027-01-01"
+}

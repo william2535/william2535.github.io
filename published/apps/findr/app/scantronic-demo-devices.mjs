@@ -56,7 +56,10 @@ export function scantronicDemoModel(model,saved){
     ['i-devices-radio-keypads-key-rkpz-edit-keypad-keypad-kn-nn',[]]]){
     if(nodes[prefix])nodes[prefix]={...nodes[prefix],selectorRecordIds:ids};
   }
-  return {...model,nodes,profile:{...model.profile,zones},config:{...model.config,records,ionDevices:inv}};
+  const keys=model.profile.keys.filter(k=>!['hash','set-d'].includes(k.id));
+  keys.push({id:'hash',label:'#',ariaLabel:'Hash · reset the selected radio record in Signal Strengths'},
+    {id:'set-d',label:'D',ariaLabel:'D · reset all radio records in Signal Strengths'});
+  return {...model,nodes,profile:{...model.profile,keys,zones},config:{...model.config,records,ionDevices:inv}};
 }
 
 // 13368866 pp108–113, 139. One wired ten-zone unit and one EXP-PSU.
@@ -79,11 +82,43 @@ const samples={
   [psu+'-battery-2-status']:['E2 battery 2','Low','battery2'],
   'i-test-psu-current-panel':['Panel PSU','561 mA'],
   'i-test-psu-current-external-psu':['External PSU 2','418 mA'],
-  [strength+'detectors']:['Detector','7 (4)','radio'],
-  [strength+'radio-keypads-i-rk01']:['i-RK01','6 (3)','radioKeypad'],
-  [strength+'radio-keypads-key-ras']:['KEY-RAS','5 (2)','radioArming'],
+  [strength+'detectors']:['Detector',[7,4],'radio'],
+  [strength+'radio-keypads-i-rk01']:['i-RK01',[6,3],'radioKeypad'],
+  [strength+'radio-keypads-key-ras']:['KEY-RAS',[5,2],'radioArming'],
 };
 export const ionReportIds=Object.freeze(Object.keys(samples));
+// 13368866 pp110–111. Capture the last and lowest signal even when the
+// installer is elsewhere. A cleared record waits for the next transmission.
+const radioIds=ionReportIds.filter(id=>id.startsWith(strength));
+export function ionTransmitter(id){
+  return radioIds.includes(id)?samples[id][2]:null;
+}
+function radioRecord(state,id){
+  const stored=state.runtimeState.strengths;
+  return stored&&Object.hasOwn(stored,id)?stored[id]:samples[id][1];
+}
+export function restoreIonSignals(model,state,saved){
+  const stored=saved.runtimeState?.strengths;
+  if(!stored||typeof stored!=='object')return;
+  for(const id of radioIds){
+    if(!model.config.ionDevices?.[ionTransmitter(id)])continue;
+    const row=stored[id];
+    if(row===null||Array.isArray(row)&&row.length===2&&row.every(v=>Number.isInteger(v)&&v>=1&&v<=9)&&row[1]<=row[0])
+      (state.runtimeState.strengths??={})[id]=row?.slice()??null;
+  }
+}
+function receive(state,id,level){
+  const minimum=radioRecord(state,id)?.[1]??level;
+  (state.runtimeState.strengths??={})[id]=[level,Math.min(level,minimum)];
+}
+export function ionTransmission(model,previous,id,level){
+  const device=ionTransmitter(id);
+  if(!device||!model.config.ionDevices?.[device]||!Number.isInteger(level)||level<1||level>9)return previous;
+  const state=structuredClone(previous);
+  receive(state,id,level);
+  state.feedback=samples[id][0]+' · demo signal received. Compare the latest reading with the minimum.';
+  return state;
+}
 export function configureIonReports(put,records){
   records.module=[{id:'1',label:'Wired expander 1'},{id:'2',label:'EXP-PSU 2'}];
   put(wired,{selectorRecordIds:['1']});put(psu,{selectorRecordIds:['2']});
@@ -91,7 +126,7 @@ export function configureIonReports(put,records){
     const radio=id.startsWith(strength);
     put(id,{mode:'status',ionSample:true,keypadNote:true,
       sourceRefs:radio?[110,111].map(pdfPage=>({sourceId:'cfg6',pdfPage,printedPage:String(pdfPage)})):[],
-      evidenceNote:radio?'Latest received signal with minimum in brackets. Add the matching training device first. All readings are fictional.':
+      evidenceNote:radio?'Installer v6. Latest signal with the minimum in brackets. # clears a single record and D clears all records. The demo shows dashes until a new sample arrives.':
         'Sample i-on40H+ readings. Expander 1 is wired and expander 2 is an EXP-PSU. Each has ten inputs. Fit the second monitored demo battery to see its sample state.'});
   }
   put('i-test-zone-resistances',{recordIds:['001','002','003']});
@@ -100,7 +135,18 @@ export function configureIonReports(put,records){
 function walkList(state){
   return state.walk.view?state.walk.allowed.filter(id=>!state.walk.hits.includes(id)):state.walk.allowed;
 }
-export function ionSampleKey(state,node,f,key){
+export function ionSampleKey(state,node,f,key,model){
+  if(node.id.startsWith('i-test-signal-strengths')&&key==='set-d'){
+    for(const id of radioIds)if(model.config.ionDevices?.[ionTransmitter(id)])(state.runtimeState.strengths??={})[id]=null;
+    state.feedback='All fitted demo radio records cleared. Waiting for new signals.';
+    return true;
+  }
+  if(ionTransmitter(node.id)&&key==='hash'){
+    if(!model.config.ionDevices?.[ionTransmitter(node.id)]){state.feedback='No transmitter fitted.';return true;}
+    (state.runtimeState.strengths??={})[node.id]=null;
+    state.feedback='Selected radio record cleared. Waiting for a new signal.';
+    return true;
+  }
   if(node.id===strength+'detectors'&&['left','right'].includes(key)){
     f.number=!f.number;return true;
   }
@@ -116,7 +162,9 @@ export function ionSampleKey(state,node,f,key){
   }else return false;
   return true;
 }
-export function ionSampleZone({state,address,status,previous,old}){
+export function ionSampleZone({model,state,address,status,previous,old}){
+  if(address===RF_ZONE&&model.config.ionDevices?.radio&&status!==old)
+    receive(state,strength+'detectors',status==='secure'?7:6);
   if(!state.walk.running||!state.walk.allowed.includes(address)||status===old)return;
   const f=state.trail.at(-1);
   if(!f.id.startsWith('i-walk-'))return;
@@ -137,7 +185,13 @@ export function ionSampleScreen(model,state,node,f){
       const battery=required==='battery2';
       return {lines:[title,battery?'Not enabled':'Not fitted'],note:battery?'Fit the second monitored demo battery.':'Add the matching radio device on the demo bench.'};
     }
-    if(node.id===strength+'detectors')return {lines:['Signal '+value,f.number?'Zone 010':state.zoneNames['010']],note:'Latest (minimum) · ◀ / ▶ name or number'};
+    if(ionTransmitter(node.id)){
+      const sample=radioRecord(state,node.id);
+      const reading=sample?sample[0]+' ('+sample[1]+')':'– (–)';
+      const detector=node.id===strength+'detectors';
+      return {lines:detector?['Signal '+reading,f.number?'Zone 010':state.zoneNames['010']]:[title,reading],
+        note:'Latest (minimum) · # clear this · D clear all'+(detector?' · ◀ / ▶ name or number':'')};
+    }
     const spare=node.id.endsWith('-spare-zones');
     return {lines:[title,spare?(state.zoneTypes[value]==='Not Used'?'10':'9')+' of 10 unused':value],
       note:spare?'Zone '+value+' is the only editable input on this expander.':node.id.startsWith(strength)?'Latest (minimum) · ✕ returns':'Demo reading · ✕ returns'};

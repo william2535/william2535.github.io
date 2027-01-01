@@ -31,13 +31,7 @@ export function texecomDemoModel(model,saved) {
   records.keypad=keypads;
   records.module=(records.module||['1','2'].map(id=>({id,label:'Module '+id}))).filter(r=>r.id!=='3');
   if(inv.wired)records.module.push({id:'3',label:'8XP + PSU200XP'});
-  const nodes={...model.nodes}, id='util-confirm-1', node=nodes[id];
-  if(node){
-    const pad='12'+(inv.keypad?'3':'.')+(inv.radioKeypad?'4':'.')+'....';
-    nodes[id]={...node,mode:'status',displayLines:['Net RKP>'+pad,'1 Exp>'+(inv.receiver?'1.':'..')+(inv.wired?'3':'.')+'.....'],
-      evidenceNote:'Read-only snapshot of Network 1 in this fictional bench. This does not perform device confirmation or reproduce missing-device or fault-clearing procedures.'};
-  }
-  return {...model,nodes,profile:{...model.profile,zones},config:{...model.config,records,texecomInventory:inv}};
+  return {...model,profile:{...model.profile,zones},config:{...model.config,records,texecomInventory:inv}};
 }
 
 // Engineer Utilities, INS176-9 pp112, 115–118. The PE48 has one network.
@@ -59,7 +53,93 @@ const filters=[
 const category=event=>filters.findIndex(([,pattern])=>pattern.test(event.label));
 const refs=(...pages)=>pages.map(pdfPage=>({sourceId:'install',pdfPage,printedPage:String(pdfPage)}));
 
+// INS176-9 p117. A fitted device, an expected address and a past bus
+// error are independent. No network messages leave the training bench.
+const ports=['R1','R2','R3','R4','E1','E3'];
+function presentDevices(inventory={}){
+  return ['R1','R2',...(inventory.keypad?['R3']:[]),...(inventory.radioKeypad?['R4']:[]),
+    ...(inventory.receiver?['E1']:[]),...(inventory.wired?['E3']:[])];
+}
+function network(model,state){
+  const connected=presentDevices(model.config.texecomInventory);
+  return state.runtimeState.network??{confirmed:connected,errors:connected.includes('E3')?3:2,
+    last:connected.includes('E3')?'E3':'R2',lost:false};
+}
+function seen(model,n){
+  return presentDevices(model.config.texecomInventory).filter(id=>!n.lost||id!=='R2');
+}
+function restoreNetwork(model,state,saved){
+  const old=saved.runtimeState?.network;
+  const savedInventory=texecomDemoInventory(saved.texecomInventory??model.config.texecomInventory);
+  const baseline=presentDevices(savedInventory);
+  const valid=Array.isArray(old?.confirmed)&&old.confirmed.includes('R1');
+  const n=state.runtimeState.network={
+    confirmed:valid?ports.filter(id=>old.confirmed.includes(id)):baseline,
+    lost:old?.lost===true,
+    errors:Number.isInteger(old?.errors)&&old.errors>=0&&old.errors<=9999?old.errors:baseline.includes('E3')?3:2,
+    last:ports.includes(old?.last)?old.last:old?.errors===0?'':baseline.includes('E3')?'E3':'R2',
+  };
+  // Inventory changes are applied by rebuilding the model. A reload of
+  // the same hardware must never count the same loss twice.
+  for(const id of baseline)if(n.confirmed.includes(id)&&!presentDevices(model.config.texecomInventory).includes(id)){
+    n.last=id;n.errors=Math.min(9999,n.errors+1);
+  }
+}
+export function texecomBusFault(model,previous,lost){
+  if(!model.config.runtime||model.id!==TEXECOM_DEMO_PROFILE||typeof lost!=='boolean')return previous;
+  const old=network(model,previous);
+  if(lost===old.lost)return previous;
+  const state=structuredClone(previous);
+  const n=state.runtimeState.network={...old,lost};
+  if(lost){n.last='R2';n.errors=Math.min(9999,n.errors+1);}
+  const f=state.trail.at(-1);
+  if(f.id==='util-confirm'&&f.cursor===1)f.cursor=0;
+  if(f.id==='util-rkp'&&f.address==='2')stopLights(state);
+  state.feedback=lost?'Demo bus fault. Compare the address list and network errors.':'Keypad 2 is responding again. Check the list before confirming.';
+  return state;
+}
+function networkScreen(model,state,f){
+  const n=network(model,state),active=seen(model,n);
+  const missing=n.confirmed.filter(id=>!active.includes(id));
+  const added=active.filter(id=>!n.confirmed.includes(id));
+  if(f.cursor===2){
+    const last=n.last?(n.last[0]==='R'?'RKP':'Exp')+'>'+n.last[1]:'None';
+    return {lines:['Net Errors> '+String(n.errors).padStart(4,'0'),'1 Last '+last],
+      note:'Reset clears the network counter only · Area returns to the list.'};
+  }
+  if(f.cursor===1)return {lines:['Confirm devices?', 'YES again / NO'],
+    note:missing.length?'Missing '+missing.join(', ')+'. YES accepts their removal in this demo. NO keeps the old list.':'YES saves this list · NO cancels.'};
+  const bank=prefix=>Array.from('12345678',d=>active.includes(prefix+d)?d:missing.includes(prefix+d)?'X':'.').join('');
+  const delta=missing.length?'X = missing '+missing.join(', ')+'. ':added.length?'Found '+added.join(', ')+'. ':'';
+  return {lines:['Net RKP>'+bank('R'),'1 Exp>'+bank('E')],note:delta+'Area for errors · YES to review · Menu exits.'};
+}
+function networkKey(model,state,f,key,helpers){
+  const n=network(model,state);
+  if(key==='back')return false;
+  if(f.cursor===1){
+    if(key==='enter'){
+      n.confirmed=seen(model,n);state.runtimeState.network=n;
+      helpers.addEvent('Network confirmed',n.confirmed.join(', '));
+      helpers.back();state.feedback='Network 1 saved in the demo.';state.chimeCount=1;
+    }else if(key==='change'||key==='reset-key'){f.cursor=0;state.feedback='Cancelled. Previous network retained.';}
+    else state.feedback='YES to confirm or NO to cancel.';
+  }else if(key==='area')f.cursor=f.cursor===2?0:2;
+  else if(key==='reset-key'&&f.cursor===2){
+    state.runtimeState.network={...n,errors:0,last:''};
+    state.feedback='Network counter cleared. Device presence is unchanged.';
+  }else if(key==='enter')f.cursor=1;
+  else if(key==='next'||key==='previous')state.feedback='Only Network 1 is fitted on this demo.';
+  else return false;
+  return true;
+}
 export function addTexecomReports(put){
+  put('util-confirm',{mode:'status',keypadNote:true,statusRows:[
+    {label:'Network devices',nodeId:'util-confirm-1'},
+    {label:'Confirm devices',nodeId:'util-confirm-2',pickKey:'enter'},
+    {label:'Network errors',nodeId:'util-confirm-3',pickKey:'area'},
+  ],aliases:['lost keypad','missing expander','network errors','confirm devices'],
+  evidenceNote:'INS176-9 p117. Demo Network 1. Area shows error history, Reset there clears its count, and two YES presses accept the detected devices. X marks a previously confirmed device that has stopped responding.'});
+
   put('util-zone-status',{keypadNote:true,evidenceNote:'Omit temporarily disables the selected input including its tamper. Chime sounds on activation in this view. Leaving clears both, with no change to user settings.'});
   put('util-walk',{keypadNote:true,aliases:['last activation','inactive zones','untested','chime'],evidenceNote:'Select a fictional area. Activation ages are examples and remain on a fixed practice day. The inactivity filter accepts three digits up to 255.'});
   for(const id of ['util-log-1','util-log-2','util-log-3','um-log']){
@@ -74,7 +154,7 @@ export function addTexecomReports(put){
     evidenceNote:'Add the demo 8XP with PSU200XP for the wired readings on expander 3. Its first contact is input 025. Wireless 32XP-W status is limited to a zone overview. No real outputs or bus.'});
 }
 const fitted=(model,state,f)=>{
-  if(f.id==='util-rkp')return state.records.keypad.some(r=>r.id===f.address);
+  if(f.id==='util-rkp')return !(f.address==='2'&&network(model,state).lost)&&state.records.keypad.some(r=>r.id===f.address);
   const inv=model.config.texecomInventory;
   return f.address==='3'?!!inv?.wired:f.address==='1'&&!!inv?.receiver;
 };
@@ -104,7 +184,7 @@ function moduleKey(model,state,f,key){
 function moduleScreen(model,state,f){
   const keypad=f.id==='util-rkp',address='N1,'+(keypad?'R':'E')+f.address;
   const expanderHint=model.config.texecomInventory?.wired?'Press 3 for the wired tests.':'Add the demo 8XP to try address 3.';
-  if(!fitted(model,state,f))return {lines:[address,'*Not Fitted*'],note:keypad?'1–8 choose a keypad · 1 and 2 are fitted.':'1–8 select · '+expanderHint};
+  if(!fitted(model,state,f))return {lines:[address,'*Not Fitted*'],note:keypad?'1–8 choose a keypad · check missing devices in Confirm Devices.':'1–8 select · '+expanderHint};
   const lights=state.outputStates;
   const title=address+(lights.Sounder?' SND ON':'');
   if(keypad){
@@ -212,15 +292,18 @@ export const texecomReports={
       state.feedback+=' · Chime';
     }
   },
-  restore({state,saved}){
+  restore({model,state,saved}){
+    restoreNetwork(model,state,saved);
     if(Array.isArray(saved.runtimeState?.today))
       state.runtimeState.today=Object.keys(state.zoneStates).filter(id=>saved.runtimeState.today.includes(id));
   },
   stop({state}){
     const f=state.trail.at(-1);
     delete f.chimes;delete f.testZones;delete state.chimeCount;
+    if(f.id==='util-confirm'&&f.cursor===1)f.cursor=0;
   },
   onKey({node,state,frame:f,key,helpers,model}){
+    if(node.id==='util-confirm')return networkKey(model,state,f,key,helpers);
     if(node.moduleReport)return moduleKey(model,state,f,key);
     if(node.mode==='log')return logKey(state,node,f,key,helpers);
     if(node.id==='util-walk')return walkKey(state,f,key);
@@ -235,6 +318,7 @@ export const texecomReports={
     return false;
   },
   screen({node,state,frame:f,model,view,logEntries}){
+    if(node.id==='util-confirm')return networkScreen(model,state,f);
     if(node.moduleReport)return moduleScreen(model,state,f);
     if(node.mode==='log')return logScreen(state,node,f,logEntries());
     if(node.walkArea&&state.armed)return {lines:['Walk Test','System armed'],note:'Menu returns without starting a test.'};

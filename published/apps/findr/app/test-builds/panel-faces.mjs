@@ -74,6 +74,7 @@ export function castZfpFascia(){
 }
 
 export function castZfpScreen(screen){
+  if(screen.scanProgress)return `<div class="cast-zfp-content" style="grid-row:1 / -1;text-align:center" role="status"><strong class="cast-zfp-title" tabindex="-1">Find Loop Break</strong><p>${esc(screen.lines[0])}</p><progress value="${screen.scanProgress}" max="100" aria-label="Fictional scan progress"></progress><p>${esc(screen.lines[1])}</p></div>`;
   if(screen.cleanDisplay)return `<div class="cast-zfp-clean-preview" role="status"><strong class="cast-zfp-title" tabindex="-1">Clean the Display</strong><span>Touchscreen locked · fictional preview</span><small>4-second local demonstration</small><span class="cast-zfp-clean-progress" aria-hidden="true"></span></div>`;
   const key=(id,label,classes='',attrs='')=>`<button type="button" data-key="${id}" class="${classes}" ${attrs}>${esc(label)}</button>`;
   const tabs=[['alarm','Alarms'],['faults','Faults'],['disables','Disablements'],['tests','Tests']];
@@ -84,6 +85,12 @@ export function castZfpScreen(screen){
     return key(id,id==='alarm'?label:total+' '+label,'cast-tab'+(total?' '+style:'')+(currentTab(id)?' cast-chosen':''),
       (currentTab(id)?'aria-current="true" ':'')+((!screen.observerMode&&total)||(id==='tests'&&screen.observerMode)?'':'aria-disabled="true"'));
   }).join('');
+  const cable=screen.cableOrder?`<div class="cast-zfp-cable" style="display:flex;align-items:center;justify-content:space-evenly;gap:1px;background:#f5f9ff;color:#072c53;font:700 11px monospace;text-align:center;padding:6px 1px;margin-bottom:3px" role="group" aria-label="Fictional cable order">OUT → ${screen.cableOrder.map((address,i)=>{
+    const marked=screen.breakPair.includes(address);
+    const gap=marked&&screen.breakPair.includes(screen.cableOrder[i+1]);
+    const light=marked?'background:#ff1f27;border:1px solid #870511;box-shadow:0 0 5px #ff4444':'background:#bcc8d3;border:1px solid #73869b';
+    return `<span role="img" aria-label="Address ${esc(address)} · LED ${marked?'steady red':'off'}" data-cable-address="${esc(address)}" data-led="${marked?'red':'off'}" style="display:grid;justify-items:center;gap:3px;color:${marked?'#a00818':'#072c53'}"><i aria-hidden="true" style="height:11px;width:11px;border-radius:50%;${light}"></i>${esc(address)}</span>`+(gap?' <b style="color:#a00818;font-size:16px">×</b> ':' → ');
+  }).join('')} IN</div>`:'';
   const lines=screen.menu?`<div class="cast-zfp-menu cast-zfp-${screen.screen}">${screen.menu.map(o=>key(o.id,o.label,
     o.id===screen.selected?'cast-chosen':'',(o.id===screen.selected?'aria-current="true" ':'')+(o.disabled?'disabled ':'')+(typeof o.pressed==='boolean'?'aria-pressed="'+o.pressed+'"':''))).join('')}</div>`
     :screen.eventCards?`<div class="cast-zfp-event-cards">${screen.eventCards.map(card=>{
@@ -99,9 +106,9 @@ export function castZfpScreen(screen){
     :screen.entryAction?key(screen.entryAction,screen.lines.join(' · '),'cast-zfp-card cast-chosen','aria-current="true"')
     :`<div class="cast-zfp-lines">${screen.lines.map((line,i)=>`<p${i===0&&screen.current?' class="cast-chosen" aria-current="true"':''}>${esc(line)}</p>`).join('')}${screen.reportAction?key(screen.reportAction.id,screen.reportAction.label,screen.reportAction.selected?'cast-chosen':'',screen.reportAction.selected?'aria-current="true"':''):''}</div>`;
   return `<div class="cast-zfp-topline" role="group" aria-label="System event tabs">${tabBtns}${key('up','▲','cast-arrow','aria-label="Scroll up"')}</div>
-    <div class="cast-zfp-content"><div class="cast-zfp-title" tabindex="-1" role="status" aria-live="polite">${esc(screen.title)}</div>${screen.headerLines?.length?`<div class="cast-zfp-form-value" role="status">${screen.headerLines.map(line=>`<p>${esc(line)}</p>`).join('')}</div>`:''}${lines}</div>
+    <div class="cast-zfp-content"><div class="cast-zfp-title" tabindex="-1" role="status" aria-live="polite">${esc(screen.title)}</div>${screen.headerLines?.length?`<div class="cast-zfp-form-value" role="status">${screen.headerLines.map(line=>`<p>${esc(line)}</p>`).join('')}</div>`:''}${screen.loopWarning?'<mark>Loop fault</mark>':''}${cable}${lines}</div>
     <div class="cast-zfp-nav" role="group" aria-label="Touchscreen navigation">
-      ${key('menu','Menu')}<span>Reset</span><span>Mute</span><span>Silence</span>${key('back','↶','','aria-label="Back"')}${key('down','▼','cast-arrow','aria-label="Scroll down"')}
+      ${key('menu','Menu')}${screen.canReset?key('reset','Reset'):'<span>Reset</span>'}<span>Mute</span><span>Silence</span>${key('back','↶','','aria-label="Back"')}${key('down','▼','cast-arrow','aria-label="Scroll down"')}
     </div>`;
 }
 

@@ -1,4 +1,4 @@
-import {ionReportIds} from "./scantronic-demo-devices.mjs";
+import {ionReportIds} from "./scantronic-demo-devices.mjs?findr_release=0.47.101";
 // Standalone entry points. Keys come only from this file, never from a URL.
 // All starts are local, already-authorised practice contexts. The map owns
 // edition, model, role and page citations. The tests replay each named path.
@@ -593,7 +593,12 @@ export const keypadDiagnostics={
  'texecom-premier-elite':{network:'util-rkp util-exp'},
  'pyronix-enforcer':{radio:'py-diag-frequency py-diag-channel py-diag-frequency-status py-diag-first-sf'},
 };
-export const keypadIds=id=>[keypadChecks[id],readouts[id],keypadRoutes[id],keypadDiagnostics[id]].flatMap(part=>Object.values(part||{})).flatMap(group=>group.split(' '));
+// Dedicated keypad call-outs covered in tests/keypad-callouts.test.mjs.
+const calloutRoutes={
+ 'texecom-premier-elite':{confirm:'util-confirm util-confirm-1 util-confirm-2 util-confirm-3'},
+ 'galaxy-dimension':{standby:'galaxy-51.36 galaxy-51.37'}
+};
+export const keypadIds=id=>[calloutRoutes[id],keypadChecks[id],readouts[id],keypadRoutes[id],keypadDiagnostics[id]].flatMap(part=>Object.values(part||{})).flatMap(group=>group.split(' '));
 const checked=new Map(Object.keys(keypadChecks).map(id=>[id,new Set(keypadIds(id))]));
 export const checkedKeypad=(id,node)=>checked.get(id)?.has(node)===true;
 
@@ -631,7 +636,80 @@ export const frontControls=Object.fromEntries(Object.entries(conventionalControl
 // standalone screen. Never infer a guide from a similar label or list index.
 // The tests replay these paths on the matching model and its rendered controls.
 export const labGuidePaths={
- 'cast-zfp':{'lamps': 'menu lamp-test', 'alarm-counter': 'menu counter'},
+ 'ems-firecell-radio-hub-rev3':{
+  'point-fault':'push push push push',
+  'point-signal':'push push push next next next push',
+  'point-battery':'push push push next next push',
+  'point-id':'push push push prev prev push',
+  'unit-fault':'push prev prev prev push prev push next push push',
+  'unit-signal':'push prev prev prev push prev push next push next push',
+  'assignment':'push prev push next push push',
+  'batteries':'push prev push next next push',
+  'signals':'push prev push next next next push',
+  'path':'push prev push next next next next next next push push',
+  'point-wait':'push push push next next next next push',
+  'unit-wait':'push prev prev prev push prev push next push next next push'
+ },
+ 'kentec-syncro-as':{
+  "by-loop": "menu down right right right",
+  "contamination": "menu up up right",
+  "event-log": "menu up right down down right",
+  "loop-data-test": "menu up right up right right right"
+},
+ 'morley-ias-zx5se':{
+  "view-log": "shift 7 2",
+  "view-faults": "shift 7 3",
+  "view-devices": "shift 7 1 1 0 0 2",
+  "view-system": "shift 7 6",
+  "view-disabled-zones": "shift 7 5 1",
+  "test-zones": "shift 2 3 no 3 enter 3 enter",
+  "test-led": "shift 2 1"
+},
+ 'galaxy-flex-v3':{
+  "flex-20": "2 0 ent",
+  "flex-21": "2 1 ent",
+  "flex-22": "2 2 ent",
+  "flex-23": "2 3 ent",
+  "flex-30": "3 0 ent",
+  "flex-31": "3 1 ent",
+  "flex-31.2": "3 1 ent 2 ent",
+  "flex-31.2.1": "3 1 ent 2 ent 1 ent",
+  "flex-31.2.1.1": "3 1 ent 2 ent 1 ent 1 ent",
+  "flex-31.2.1.2": "3 1 ent 2 ent 1 ent 2 ent",
+  "flex-31.2.2": "3 1 ent 2 ent 2 ent",
+  "flex-31.2.2.1": "3 1 ent 2 ent 2 ent 1 ent",
+  "flex-31.2.2.2": "3 1 ent 2 ent 2 ent 2 ent",
+  "flex-60": "6 0 ent",
+  "flex-61": "6 1 ent",
+  "flex-61.1": "6 1 ent 1 ent",
+  "flex-61.1.3": "6 1 ent 1 ent 3 ent",
+  "flex-61.1.4": "6 1 ent 1 ent 4 ent",
+  "flex-61.1.7": "6 1 ent 1 ent 7 ent",
+  "flex-61.1.9": "6 1 ent 1 ent 9 ent",
+  "flex-61.1.12": "6 1 ent 1 ent 1 2 ent",
+  "flex-61.1.12.1": "6 1 ent 1 ent 1 2 ent 1 ent",
+  "flex-61.1.12.2": "6 1 ent 1 ent 1 2 ent 2 ent",
+  "flex-61.2": "6 1 ent 2 ent",
+  "flex-61.2.1": "6 1 ent 2 ent 1 ent",
+  "flex-61.2.1.7": "6 1 ent 2 ent 1 ent 7 ent",
+  "flex-61.2.1.9": "6 1 ent 2 ent 1 ent 9 ent",
+  "flex-61.2.2": "6 1 ent 2 ent 2 ent",
+  "flex-61.2.2.2": "6 1 ent 2 ent 2 ent 2 ent",
+  "flex-61.2.2.5": "6 1 ent 2 ent 2 ent 5 ent",
+  "flex-61.2.2.6": "6 1 ent 2 ent 2 ent 6 ent",
+  "flex-61.3": "6 1 ent 3 ent",
+  "flex-61.3.1": "6 1 ent 3 ent 1 ent",
+  "flex-61.3.2": "6 1 ent 3 ent 2 ent",
+  "flex-61.3.3": "6 1 ent 3 ent 3 ent",
+  "flex-61.4": "6 1 ent 4 ent"
+},
+ 'global-fire-junior-v4':{
+  "values": "demo-service enter enter",
+  "sounder-choice": "demo-service enter down enter",
+  "test-zones": "demo-service enter up enter"
+},
+
+ 'cast-zfp':{'eng-loop-break':'demo-loop-open engineering find-loop-break break-loop-1 break-go','eng-walk':'practice-engineer engineering walk-test','eng-clear-test':'practice-engineer engineering walk-test zone-1 fixture-1 back clear-tests','lamps': 'menu lamp-test', 'alarm-counter': 'menu counter'},
  'simplex-4100es':{'ip-info': 'menu system-info ip-info', 'ip-gateway': 'menu system-info ip-gateway', 'software-revisions': 'menu system-info software-revisions'},
  'eaton-cf3000':{'faults': 'faults-tab', 'pre-alarm': 'pre-alarm-tab', 'active-fires': 'fires-tab'},
  'fire-lite-es-200x':{'zones-installed': 'enter digit-1 digit-2 digit-1', 'timers': 'enter digit-1 down digit-2'},

@@ -1,6 +1,6 @@
 import {quickGuideButton,openQuickGuides} from '../quick-guides.mjs';
 import {publishedGuides} from './published-guides.mjs?findr_release=0.47.93';
-import {benchGuides} from './bench-guides.mjs?findr_release=0.47.98';
+import {benchGuides} from './bench-guides.mjs?findr_release=0.47.101';
 
 export const guideDock='<section class="fqr-dock" aria-label="Panel guidance">'+quickGuideButton+
  '<div class="fqr-coach" hidden><div aria-live="polite" aria-atomic="true"><small></small><strong></strong></div>'+
@@ -114,7 +114,7 @@ export function mountPanelGuides(root,trainer,read){
  // Only highlight a complete route currently available on this bench.
  // No key is issued and the role is never changed by this link.
  function followPath(path){
-  const route=plans().find(g=>g.keys.join(' ')===path);
+  const route=[...plans(),...(trainer.menuGuides?.(read())||[])].find(g=>g.keys.join(' ')===path);
   if(!route||!control(route.keys[0])){
    note('paused','Guide unavailable','Return to the initial display or choose Quick guides for this screen.');
    return;

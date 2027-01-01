@@ -1,0 +1,95 @@
+/* The practice controls are outside the moulding so they cannot be mistaken for hardware. */
+.board[data-model]{container-type:inline-size;padding:clamp(6px,2vw,15px)}
+.cabinet{color:#262e35;background:linear-gradient(115deg,#d5d6d3,#f3f3f1 50%,#c9cbca);border:1px solid #989d9e;border-radius:9px;box-shadow:inset 2px 3px 4px #fff9,inset -2px -4px 4px #5555,0 4px 12px #0008;padding:4%;margin:0 auto;font:600 .9rem/1.35 Arial,sans-serif}
+.cabinet header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap;padding:4px 2px 12px}
+.cabinet header strong{font-size:1.16rem;letter-spacing:-.04em}
+.cabinet header span{letter-spacing:.06em;font-size:.82rem}
+.cabinet .control-plate{border-radius:7px;padding:3%;box-shadow:inset 1px 2px 5px #1d283860,0 1px 2px #fff;background:#e6e7e4}
+.cabinet .lcd{grid-area:display;min-width:0;min-height:6.6em;margin:0;padding:.55em;border:3px inset #abb0a6;border-radius:6px;box-shadow:inset 2px 2px 7px #29340599,0 1px 0 #fff;background:linear-gradient(160deg,#aebf62,#9caf51);color:#182511;font:650 clamp(.8rem,3.7cqi,1rem)/1.35 ui-monospace,monospace;white-space:pre-wrap}
+.cabinet .lcd strong{display:block;font-weight:800}
+.cabinet .lcd p[aria-current=true]{background:#26351a;color:#e2f8a0}
+.cabinet .keys{grid-area:keys;display:grid;align-content:center;gap:6px;margin:0}
+.cabinet button{padding:2px;min-width:0;min-height:44px;font:700 .91rem/1.1 Arial,sans-serif;border:1px solid #576973;color:#192a37;background:linear-gradient(#bacdd8,#8ba7b9);box-shadow:0 2px 2px #30353a66,inset 1px 2px 2px #ffffff96;border-radius:1.8rem;overflow-wrap:anywhere;touch-action:manipulation}
+.cabinet button:active{transform:translateY(1px);box-shadow:inset 1px 2px 4px #0006}
+.cabinet button:focus-visible{outline-color:#123c67}
+.cabinet .leds{grid-area:lamps;margin:.65rem 0;gap:5px 10px}
+.cabinet .leds li{font:600 .73rem/1.2 Arial,sans-serif;color:#364047;gap:.25rem}
+.cabinet .leds li b{flex:none;width:9px;height:9px;border:1px solid #58605c;box-shadow:inset 0 1px 2px #0006,0 1px 1px #fff;background:#7f8782}
+.cabinet .leds li[data-active=true] b{box-shadow:0 0 4px 1px #fff,inset 1px 2px 2px #fff8}
+.cabinet .leds li[data-active=true][data-color=green] b{background:#17da54}
+.cabinet .zone-bank{grid-area:zones;display:grid;gap:2px;grid-template-columns:repeat(16,1fr);border-bottom:1px solid #924446;padding:3px 0}
+.zone-bank i{color:#762d24;display:grid;justify-items:center;font:600 clamp(7px,1.9cqi,10px) Arial}
+.zone-bank i:after{content:"";width:6px;height:6px;border-radius:50%;background:#706460;box-shadow:inset 0 1px 2px #000a,0 1px 1px #fff}
+.zone-bank i[data-lamp=red]:after{background:#ff2b19;box-shadow:0 0 4px red}
+.zone-bank i[data-lamp=amber]:after{background:#ffc20e;box-shadow:0 0 4px orange}
+.field-reference{margin:.65rem auto;color:#c3c6cd;font-size:.9rem}
+.field-reference summary{cursor:pointer;width:fit-content;padding:.5rem 0}
+.field-reference img{display:block;max-height:310px;max-width:100%;margin:auto;border-radius:7px}
+.field-reference p{margin:.55rem 0 0}
+.field-bench{margin:.7rem 0 1rem;border-left:3px solid #ffe03e;padding:.3rem .7rem;font-size:.91rem}
+.field-bench p{margin:.18rem 0}
+.board[data-model] .demo button{font-size:.88rem}
+[data-model=kentec-syncro-as] .cabinet{padding-top:5%;padding-bottom:8%}
+[data-model=kentec-syncro-as] .control-plate{display:grid;grid-template-areas:"display display" "lamps keys" "zones zones";grid-template-columns:minmax(0,1fr) minmax(146px,48%);gap:.55rem}
+[data-model=kentec-syncro-as] .keys{grid-template-columns:repeat(3,1fr);gap:5px}
+[data-model=kentec-syncro-as] .leds{display:grid;align-content:center;gap:.8rem}
+[data-model=kentec-syncro-as] .keys button{font-size:1.25rem}
+[data-model=kentec-syncro-as] .keys :is([data-key=menu],[data-key=more]){grid-row:4;font-size:.75rem}
+[data-model=kentec-syncro-as] [data-key=up]{grid-area:1/2;border-radius:70% 70% 32% 32%}
+[data-model=kentec-syncro-as] [data-key=left]{grid-area:2/1}
+[data-model=kentec-syncro-as] [data-key=help]{grid-area:2/2}
+[data-model=kentec-syncro-as] [data-key=right]{grid-area:2/3}
+[data-model=kentec-syncro-as] [data-key=down]{grid-area:3/2;border-radius:32% 32% 70% 70%}
+[data-model=kentec-syncro-as] [data-key=more]{grid-column:2/4}
+@container (min-width:475px){
+ [data-model=kentec-syncro-as] .control-plate{grid-template-areas:"display keys" "lamps keys" "zones keys";grid-template-columns:minmax(0,1fr) 148px}
+}
+[data-model=galaxy-flex-v3] .cabinet{max-width:355px;padding:4% 5% 7%;border-radius:9px 9px 16% 16% / 8px 8px 18px 18px;background:linear-gradient(95deg,#cdcac5,#f7f6f1 20%,#eceae4 88%,#c0bfb9)}
+[data-model=galaxy-flex-v3] .control-plate{padding:0;display:flex;flex-direction:column;background:transparent;box-shadow:none}
+[data-model=galaxy-flex-v3] .lcd{padding:.75em .55em;min-height:4.6em;font-size:clamp(.95rem,5cqi,1.2rem);background:#acc2a1;border:8px inset #e7e7e0;border-radius:3px}
+[data-model=galaxy-flex-v3] .lcd strong{display:none}
+[data-model=galaxy-flex-v3] .keys{width:100%;justify-content:center;grid-template-columns:repeat(4,minmax(0,52px));margin:1.2rem 0;gap:clamp(6px,2.7cqi,11px)}
+[data-model=galaxy-flex-v3] .keys button{aspect-ratio:1;border-radius:50%;width:100%;font-size:1.17rem;border-color:#7c909c}
+[data-model=galaxy-flex-v3] .keys button:nth-child(4n){font-size:.89rem}
+[data-model=galaxy-flex-v3] .leds{order:1;margin:0;border-top:1px solid #bbb;padding-top:.7rem}
+[data-model=morley-ias-zx5se] .cabinet{border-radius:4px;padding:5% 3%;background:linear-gradient(100deg,#e7e6de,#fafaf7 60%,#d5d6cf)}
+[data-model=morley-ias-zx5se] header strong{color:#f6fcff;font-size:.87rem;letter-spacing:.08em;padding:.24rem .45rem;background:linear-gradient(105deg,#276096 60%,#963f3e 61%)}
+[data-model=morley-ias-zx5se] .control-plate{display:grid;gap:.45rem;grid-template-areas:"display" "lamps" "keys" "zones";padding:2%}
+[data-model=morley-ias-zx5se] .leds{margin:.35rem 0}
+[data-model=morley-ias-zx5se] .keys{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(66px,1.5fr);grid-template-rows:repeat(5,auto);background:#bfc1be;border-radius:4px;gap:4px;padding:5px}
+[data-model=morley-ias-zx5se] .keys button{background:linear-gradient(#fcfbf6,#e9e9e7);border:1px solid #969999;border-radius:4px}
+[data-model=morley-ias-zx5se] .keys button:nth-child(n+11){font-size:.77rem}
+[data-model=morley-ias-zx5se] .keys [data-key=shift]{grid-area:1/4;color:#175497}
+[data-model=morley-ias-zx5se] .keys [data-key=enter]{grid-area:2/4}
+[data-model=morley-ias-zx5se] .keys [data-key=yes]{grid-area:3/4}
+[data-model=morley-ias-zx5se] .keys [data-key=no]{grid-area:4/4}
+[data-model=morley-ias-zx5se] .keys [data-key=left]{grid-area:4/1}
+[data-model=morley-ias-zx5se] .keys [data-key=right]{grid-area:4/3}
+[data-model=morley-ias-zx5se] .keys [data-key=mute]{grid-area:1/5/3/6}
+[data-model=morley-ias-zx5se] .keys [data-key=silence]{grid-area:3/5/5/6;color:#8a2824}
+[data-model=morley-ias-zx5se] .keys [data-key=reset]{grid-area:5/1/6/6}
+[data-model=morley-ias-zx5se] .zone-bank{grid-template-columns:repeat(20,1fr);gap:4px 1px}
+[data-model=ems-firecell-radio-hub-rev3] .cabinet{background:linear-gradient(120deg,#fcf9ed,#d6d2c6);border-radius:16px}
+[data-model=ems-firecell-radio-hub-rev3] header span{border-right:8px solid #149cd1;padding-right:7px}
+[data-model=ems-firecell-radio-hub-rev3] .control-plate{background:#1f5d4e;box-shadow:inset 0 0 5px 2px #092921;padding:7%}
+[data-model=ems-firecell-radio-hub-rev3] .lcd{border:6px solid #192a29;border-radius:2px;background:#b4da69}
+[data-model=ems-firecell-radio-hub-rev3] .leds li{color:white}
+[data-model=ems-firecell-radio-hub-rev3] .keys{grid-template-columns:1fr 77px 1fr;align-items:center;gap:9px}
+[data-model=ems-firecell-radio-hub-rev3] .keys [data-key=push]{width:77px;height:77px;border-radius:50%;background:radial-gradient(circle,#474848 40%,#202324 57%,transparent 58%),repeating-conic-gradient(#464849 0deg 3deg,#171d1e 4deg 9deg);color:white;box-shadow:0 3px 5px #000a}
+[data-model=ems-firecell-radio-hub-rev3] .keys [data-key=back]{grid-column:2}
+[data-model=ems-firecell-radio-hub-rev3] .cabinet small{display:block;color:#364644;text-align:center;letter-spacing:.09em;margin-top:1rem;font-size:.72rem}
+.gfe110-static button{font-size:.73rem;border-radius:4px;background:#f7f8f4;color:#733b38}
+.gfe110-status i.junior-fire{background:red;box-shadow:0 0 4px red}
+.gfe110-status i.junior-test{background:#ffbe16;box-shadow:0 0 4px #ffbe16}
+.gfe110-case button:disabled{opacity:.5}
+.syncro-plan{margin:.65rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));border:1px solid #9caaad;background:#10181d}
+.syncro-plan div{display:grid;grid-template-columns:repeat(4,1fr);padding:.25rem;border:1px solid #9caaad}
+.syncro-plan span{grid-column:1/-1;margin:.15rem .28rem .25rem;color:#d5dee2;font-size:.8rem}
+.syncro-plan button{font:600 .77rem monospace;background:transparent;border:none;padding:0;display:grid;align-content:center;justify-items:center;gap:.3rem;min-height:44px}
+.syncro-plan button:before{content:"";width:10px;height:10px;border:2px solid;border-radius:50%}
+.syncro-plan button[aria-pressed=true]{background:#ffe03e;color:#101418}
+[data-model=kentec-syncro-as] .keys :is([data-key=exit],[data-key=enter]){grid-row:3;font-size:.75rem}
+[data-model=kentec-syncro-as] .keys [data-key=enter]{grid-column:3}
+.gfe110-status,.gfe110-queue{font-size:clamp(.67rem,2.3cqi,.78rem)}
+.gfe110-status i{width:.6em}
+.gfe110-status span{min-height:1.65em}

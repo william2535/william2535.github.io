@@ -1,4 +1,4 @@
-import {extraKeypad,extraReceiver} from './emulator-galaxy-extra.mjs';
+import {extraKeypad,extraReceiver} from './emulator-galaxy-extra.mjs?findr_release=0.47.101';
 // FINDR's fictional GD-48 installation. The switches below change demo fixtures,
 // not Honeywell enrolment. Mk7 uses the bus; RF RIO serves radio zones.
 export const GALAXY_DEMO_PROFILE = 'galaxy-dimension';

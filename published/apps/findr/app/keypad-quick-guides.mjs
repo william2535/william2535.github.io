@@ -1,4 +1,4 @@
-import {checkedKeypad} from './main-menu-paths.mjs';
+import {checkedKeypad} from './main-menu-paths.mjs?findr_release=0.47.101';
 import {practiceAccessChoices} from './practice-access.mjs';
 import {hintKeyLabel} from './emulator-hints.mjs';
 

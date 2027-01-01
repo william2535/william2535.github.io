@@ -1,8 +1,8 @@
 // A local, stateful panel emulator. It has no panel transport or live commands.
 // Documented menu structure and explicit behavior adapters are deliberately separate.
-import {galaxyWordKey,galaxyWordScreen} from './emulator-galaxy-extra.mjs';
+import {galaxyWordKey,galaxyWordScreen} from './emulator-galaxy-extra.mjs?findr_release=0.47.101';
 import {orisecChimes} from './emulator-orisec-reports.mjs';
-import {getEmulatorConfig} from './emulator-config.mjs';
+import {getEmulatorConfig} from './emulator-config.mjs?findr_release=0.47.101';
 import {activateExtendedTest,handleExtendedTestKey,extendedTestScreen,updateExtendedWalk,doubleKnockPrompt} from './emulator-test-flow.mjs';
 
 const clone = value => JSON.parse(JSON.stringify(value));

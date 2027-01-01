@@ -1105,7 +1105,7 @@
       "label": "Test Options",
       "kind": "menu",
       "order": 54,
-      "summary": "Open local indicator and analogue report practice; walk test and RVAV remain reference-only.",
+      "summary": "Local lamp test, analogue reports, a fictional walk test and the RVAV recognition display.",
       "aliases": [],
       "simulationStatus": "implemented",
       "access": "Fictional practice · no equipment connection",
@@ -1220,10 +1220,10 @@
       "label": "Walk Test Menu",
       "kind": "menu",
       "order": 59,
-      "summary": "Archived numbered Walk Test menu is a read-only recognition preview. Select Walk Test Zone opens an inert prompt; optional global label and actual test control are not executed.",
+      "summary": "Check the example delay and choose a single zone. The optional Global label is a read-only example.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Fictional read-only screen recognition",
+      "access": "Fictional user",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1237,37 +1237,54 @@
       "id": "walk-return",
       "parentId": "walk-test",
       "label": "Return to Test Options Menu",
-      "kind": "reference",
+      "kind": "command",
       "order": 60,
-      "summary": "Documented submenu exit.",
+      "summary": "Zero or Esc goes back to Test Options. Re-select the active zone to end its test.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional user",
       "sourceRefs": [
         {
           "sourceId": "user",
           "pdfPage": 51,
           "printedPage": "51"
         }
-      ]
+      ],
+      "code": "0"
     },
     {
       "id": "walk-zone",
       "parentId": "walk-test",
       "label": "Select Walk Test Zone",
-      "kind": "setting",
+      "kind": "menu",
       "order": 61,
-      "summary": "Archived zone prompt may be recognised, but numeric entry, confirmation, disabling and test-mode operation are blocked.",
-      "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "summary": "Confirm a single zone and trigger a sample detector. The test activation resets after the configured interval. An outside-zone activation follows the normal fictional fire response. Select the active zone again to finish.",
+      "aliases": [
+        "single zone walk test",
+        "end walk test",
+        "test fire",
+        "outside zone"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional user",
       "sourceRefs": [
         {
           "sourceId": "user",
           "pdfPage": 52,
           "printedPage": "52"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 53,
+          "printedPage": "53"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
         }
-      ]
+      ],
+      "code": "1"
     },
     {
       "id": "global-walk",
@@ -1296,15 +1313,20 @@
       "label": "Configured test delay",
       "kind": "status",
       "order": 63,
-      "summary": "Recognise the archived fixed Configuration Delay field with explicitly unspecified synthetic value. No delay is set, timed or recommended.",
+      "summary": "The training site uses a 5 or 10 second example. The countdown belongs only to the simulated point in the chosen zone.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Fictional read-only screen recognition",
+      "access": "Fictional user",
       "sourceRefs": [
         {
           "sourceId": "user",
           "pdfPage": 51,
           "printedPage": "51"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 53,
+          "printedPage": "53"
         }
       ]
     },
@@ -2107,21 +2129,21 @@
     }
   ],
   "coverage": {
-    "strategy": "Edition-pinned control and menu reference. 54 supported fictional practice destinations; remaining nodes explicitly reference-only or conditional.",
+    "strategy": "Edition-specific menu map. Supported practice uses fictional events and visual indicators.",
     "mappedAreas": [
       "DCN status and current event readouts",
       "Main Menu and Display Events (historical fire and fault examples)",
-      "Reference-only time/date, printer, disablement, test, text and advanced branches",
+      "Selected date, printer, disablement, test and text menus",
       "Distinct RDN and loop repeater reference sections; separate three-key network LCD companion",
       "Fictional loop analogue graphs, software placeholder fields, local DCN lamp preview, existing disablement status and view-only location text.",
       "Pre-existing fictional fire-link and fault-link status recognition from pp43–44, distinct indication only",
       "Source-specific numerical date/time menu and local session clock",
       "Separate three-key Network LCD repeat display recognition, conditional read-only current reports and local visual check (pp73–78,81–82,84)",
-      "Archived Walk Test menu and configuration-delay recognition, separate fictional test-fire screen, RVAV eligible-loop/address list recognition, with actual test/RVAV operation blocked (pp51–55)."
+      "Single-zone walk test, timed test fire, outside-zone alarm, optional Global label and separate recorded example. RVAV remains read-only."
     ],
     "excludedAreas": [
       "Actual access codes and real hardware/programming operations",
-      "Executable output, disablement, walk test, printer and exchange routines",
+      "Physical outputs, real disablements, global walk test operation, printing and exchange routines",
       "Issue 4 firmware parity or RDN / loop repeater simulation"
     ],
     "confidence": "Manufacturer-authored source pages checked. No claim of hardware testing, complete firmware parity, live authorization or compliance."
@@ -2145,7 +2167,7 @@
       "title": "Fill remaining DCN readout and configuration gaps",
       "priority": "high",
       "question": "Fill remaining DCN readout and configuration gaps",
-      "reason": "Read-only analogue, lamp, device text and local printer previews are simulated. Walk Test and RVAV menu recognition is available; actual test, RVAV, output control and configuration remain reference-only.",
+      "reason": "Single-zone testing uses fictional activations. Global test, RVAV operation and physical control remain unavailable.",
       "neededEvidence": "Source-confirmed simulated readouts, harmless bench fixtures and restoration tests before enabling practice.",
       "affectedNodeIds": [
         "printer",

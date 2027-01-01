@@ -2,21 +2,22 @@ import {keypadDirectory,register} from "./practice-labels.mjs";
 import {loadVerifiedKeypadMap} from './keypad-map-cache.mjs';
 import {newPracticeAccess,practiceAccessChoices,practiceAccessKey,practiceAccessScreen,reachablePracticeNodes} from './practice-access.mjs';
 import {createTonePreview} from './emulator-preview.mjs';
-import {checkedKeypad} from './main-menu-paths.mjs';
+import {checkedKeypad} from './main-menu-paths.mjs?findr_release=0.47.101';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {caretakerStorageKey,caretakerSnapshot,setCaretakerStatus,paintCaretakerSnapshot,hkcCaretakerModel} from './hkc-practice-site.mjs';
 import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs';
-import {MENU_MAP_CATALOGUE} from './menu-map-registry.mjs?findr_release=0.47.6';
+import {MENU_MAP_CATALOGUE} from './menu-map-registry.mjs?findr_release=0.47.101';
 import {helpBar} from './onsite.mjs';
 import {RELEASE_BASE_URL} from './deployment-config.mjs';
-import {APP_VERSION} from './version.mjs?findr_release=0.47.100';
+import {APP_VERSION} from './version.mjs?findr_release=0.47.101';
 import {customSeedLink,mountCustomEmulators} from './custom-emulators.mjs?findr_release=0.47.9-creator-tools';
-import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs';
+import {galaxySupply,changeGalaxySupply} from './emulator-galaxy-extra.mjs?findr_release=0.47.101';
+import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs?findr_release=0.47.101';
 import {shopStorageKey,shopSnapshot,setShopStatus,paintShopSnapshot,texecomShopModel} from './texecom-practice-site.mjs';
 import {outpostStorageKey,outpostSnapshot,setOutpostStatus,paintOutpostSnapshot,galaxyOutpostModel} from './galaxy-practice-site.mjs';
-import {TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDependency,changeTexecomDemoInventory,texecomDemoModel} from './texecom-demo-devices.mjs';
+import {texecomBusFault,TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDependency,changeTexecomDemoInventory,texecomDemoModel} from './texecom-demo-devices.mjs?findr_release=0.47.101';
 import {workshopStorageKey,workshopSnapshot,setWorkshopStatus,paintWorkshopSnapshot,scantronicWorkshopModel} from './scantronic-practice-site.mjs';
-import {SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeScantronicDemoInventory,scantronicDemoModel} from './scantronic-demo-devices.mjs';
+import {ionTransmitter,ionTransmission,SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeScantronicDemoInventory,scantronicDemoModel} from './scantronic-demo-devices.mjs?findr_release=0.47.101';
 import {rehearsalStorageKey,rehearsalSnapshot,setRehearsalStatus,paintRehearsalSnapshot,orisecRehearsalModel} from './orisec-practice-site.mjs';
 import {ORISEC_DEMO_PROFILE,orisecRows,orisecDemoInventory,orisecBlocked,changeOrisecDemoInventory,orisecDemoModel} from './orisec-demo-devices.mjs';
 import {loadingBayStorageKey,loadingBaySnapshot,setLoadingBayStatus,paintLoadingBaySnapshot,menvierLoadingBayModel} from './menvier-practice-site.mjs';
@@ -80,11 +81,11 @@ import {
   buildEmulatorModel, createEmulatorState, pressEmulatorKey, openEmulatorNode,
   setEmulatorZone, setEmulatorRoot, restoreEmulatorState, emulatorView,
   setEmulatorText, applyEmulatorEdit, leaveEmulator as pauseEmulator,
-} from './emulator-engine.mjs?findr_release=0.47.98';
+} from './emulator-engine.mjs?findr_release=0.47.101';
 import {keypadFace, lookFor, practiceKeyboardKey} from './practice.mjs';
-import {prepareMenuMap, searchMenuMaps, menuBreadcrumbs} from './menu-map-engine.mjs';
+import {prepareMenuMap, searchMenuMaps, menuBreadcrumbs} from './menu-map-engine.mjs?findr_release=0.47.101';
 import {openQuickGuides} from './quick-guides.mjs';
-import {keypadQuickGuides,keypadAccessHint} from './keypad-quick-guides.mjs';
+import {keypadQuickGuides,keypadAccessHint} from './keypad-quick-guides.mjs?findr_release=0.47.101';
 import {startHints, advanceHints} from './emulator-hints.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';
 
@@ -126,7 +127,7 @@ const experimentalLab = './test-builds/index.html';
 let experimentalCatalogue;
 function getExperimentalCatalogue() {
   if (!experimentalCatalogue) {
-    const registry = new URL('./test-builds/registry.mjs?findr_release=0.47.98', import.meta.url);
+    const registry = new URL('./test-builds/registry.mjs?findr_release=0.47.101', import.meta.url);
     registry.searchParams.set('findr_release', APP_VERSION);
     experimentalCatalogue = import(registry.href).then(({trainers}) => trainers.filter(trainer=>!isPublishedPanel(trainer.id))).catch(error => {
       experimentalCatalogue = undefined;
@@ -168,7 +169,7 @@ function attachExperimentalDivider(root) {
       status.textContent = trainers.length + ' experimental emulators · Test builds in progress';
       cards.innerHTML = `<ul class="emulator-experimental-grid" role="list">${trainers.map(trainer =>
         `<li><a class="emulator-experimental-card" href="${experimentalLab}#build/${encodeURIComponent(trainer.id)}">
-          <img src="./panels/${encodeURIComponent(trainer.illustration || trainer.image)}" alt="" loading="lazy" decoding="async" width="58" height="44">
+          <img src=".${trainer.deviceImage?'/devices/':'/panels/'}${encodeURIComponent(trainer.deviceImage || trainer.illustration || trainer.image)}" alt="" loading="lazy" decoding="async" width="58" height="44">
           <span><span class="emulator-experimental-category">${esc(trainer.category)}</span><strong>${esc(trainer.title)}</strong></span>${icon('arrow')}
         </a></li>`).join('')}</ul>`;
       loaded = true;
@@ -247,6 +248,21 @@ function keyboardHelp(profile){
   return 'Click or focus the keypad, then use number keys, Enter, Escape and arrow keys. Backspace deletes from the current entry; * and # use the matching physical key where available. Each function key follows its current menu context.';
 }
 
+// Call-outs load the usual panel. Field changes are made by the trainee.
+export const virtualCallouts=Object.freeze([
+  ['kentec-syncro-as','Kentec Syncro AS','Two heads share an address','Check the Loop 1 list against the schedule. Correct the missing head on the demo site, then verify all 24 addresses and the restored event.'],
+  ['morley-ias-zx5se','Morley-IAS ZX5Se','The office detector has disappeared','Choose Unfit office smoke. Compare address 002 on both loops. Refit the demo detector, reset and distinguish current faults from past events.'],
+  ['ems-firecell-radio-hub-rev3','EMS FireCell Radio Hub','Three points drop off together','Choose West wing. Compare the two communicators and their assigned points. Restore the shared link and request a fresh reading before signing off.'],
+  ['c-tec-cast-zfp','C-TEC CAST ZFP','A cable break on Loop 1','Choose Engineer · Open circuit. Locate the two heads either side of the break. Repair the demo cable, repeat the scan and check the fault clears after reset.'],
+  ['protec-6400','Protec 6400','Zone 6 needs a retest','Start a single-zone walk test for zone 6. Trigger the sample, check its event and wait for it to reset. Select zone 6 again to end the test and check the test light.'],
+  ['global-fire-junior-v4','GFE JUNIOR V4','Which points are actually on test?','Start the test bench. Check detector readings and put zone 02 on test. Trigger it and review the Test queue. Reset the demo and check the test has ended.'],
+  ['galaxy-flex-v3','Galaxy Flex V3','The stores PIR keeps dropping out','Compare the warnings and RF strength for 1002. Restore the demo radio link. Walk-test the stores PIR, finish the test and check the log.'],
+  ['texecom-premier-elite','Texecom Premier Elite 48','A keypad goes missing','Choose Lose keypad 2. Check the missing address and network errors. Clear the count and check the fault is still present. Restore the keypad and confirm the complete list.','util-confirm'],
+  ['galaxy-dimension','Galaxy Dimension GD-48','Standby time falls short','Add load and check the warning. Fit the weak demo battery, run the load test and compare the result after replacement. Remove the extra load and check standby again.','galaxy-61.1.4.display2'],
+  ['scantronic-ion','Scantronic i-on40H+','Good reception now, weak overnight','Fit the demo PIR. Send a weak signal followed by a strong one. Compare the latest and minimum values. Clear just this record and retest with a strong signal.','i-test-signal-strengths-detectors'],
+].map(([id,model,title,brief,node])=>Object.freeze({id,model,title,brief,node,route:node?href(id,node):experimentalLab+'#build/'+id})));
+export const shuffleCallout=(index,random=Math.random)=>(index+1+Math.floor(random()*(virtualCallouts.length-1)))%virtualCallouts.length;
+
 export function createEmulatorController({app, profiles, db, toast}) {
   const models = new Map(), pendingModels = new Map(), sessions = new Map();
   const queries = new Map(), demoZones = new Map(), expanded = new Map();
@@ -279,6 +295,28 @@ export function createEmulatorController({app, profiles, db, toast}) {
   function rememberProfile(id) {
     try { localStorage.setItem(recentKey,JSON.stringify([id,...recentProfiles().filter(item=>item!==id)].slice(0,3))); }
     catch { /* Recent models are optional and never block keypad play. */ }
+  }
+  const lastCallKey='findr-last-virtual-callout';
+  let lastCall='',pendingCall=null,activeCall=null;
+  try{lastCall=sessionStorage.getItem(lastCallKey)||'';}catch{}
+  let caseIndex=Math.max(0,virtualCallouts.findIndex(c=>c.id===lastCall));
+  function calloutCard(){
+    const c=virtualCallouts[caseIndex];
+    return `<div class="virtual-callout-copy" aria-live="polite"><strong>${esc(c.title)}</strong><p>${esc(c.brief)}</p></div><a class="primary" data-callout-start href="${esc(c.route)}">${c.id===lastCall?'Replay':'Start'} call-out ${icon('arrow')}</a>`;
+  }
+  function calloutPanel(){
+    return `<section class="virtual-callouts" aria-labelledby="virtual-callouts-title">
+      <div class="virtual-callout-heading"><h2 id="virtual-callouts-title">Virtual fault call-outs</h2><span>Fictional sites · ${virtualCallouts.length} cases</span></div>
+      <div class="virtual-callout-tools"><select data-callout-select aria-label="Choose a call-out by panel">${virtualCallouts.map((c,i)=>`<option value="${i}" ${caseIndex===i?'selected':''}>${esc(c.model)}</option>`).join('')}</select>
+      ${button('shuffle-callout','Shuffle','secondary')}</div>
+      <div class="virtual-callout-card" data-callout-card>${calloutCard()}</div>
+    </section>`;
+  }
+  function selectCallout(index){
+    if(!virtualCallouts[index])return;
+    caseIndex=index;
+    app.querySelector('[data-callout-select]').value=String(index);
+    app.querySelector('[data-callout-card]').innerHTML=calloutCard();
   }
   function recentPanel() {
     const ids=recentProfiles();
@@ -401,7 +439,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
 
   function save() {
     for (const [id, state] of sessions) {
-      if(practiceBenches.has(id))continue;
+      if(practiceBenches.has(id)||activeCall?.job.id===id)continue;
       restored[id] = state;
     }
     const snapshot = JSON.parse(JSON.stringify({version:1, profiles:restored}));
@@ -550,7 +588,10 @@ export function createEmulatorController({app, profiles, db, toast}) {
         },2200);
       }
     }
+    const networkSaved=model.id===TEXECOM_DEMO_PROFILE&&state.trail.at(-1)?.id==='util-confirm'
+      &&state.trail.at(-1).cursor===1&&key==='enter'&&next.chimeCount===1;
     update(next,justCompleted?'hint-restart':focus);
+    if(networkSaved&&!hint&&!isPracticeSite(model))preview.play('Chime',1);
     if(justCompleted)app.querySelector('[data-emulator-hint-guide]')?.scrollIntoView({block:'center',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
     if(hint?.status==='active') {
       const nextKey=app.querySelector('[data-hint-next="true"]'), bounds=nextKey?.getBoundingClientRect();
@@ -632,6 +673,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     app.innerHTML = `<section class="emulator-page emulator-landing" data-emulator-root data-emulator-layout="${landingLayout}">
       <div class="emulator-landing-head"><div><div class="eyebrow">FINDR / EMULATORS</div><h1>Learn the panel.<br><em>Try the controls.</em></h1><p>Choose a fire panel or intruder keypad. Explore the controls on a fictional site. <span class="emulator-shortcut-hint">Use the house + icon to save an emulator to your Home Screen.</span> Use the pencil to make a custom copy.</p></div><div class="emulator-intro"><span class="emulator-live-label">FREE PRACTICE + GUIDED HINTS</span><h2>Your own demo panel.</h2><p>Explore freely or follow a guided task. SHOW HINTS highlights the next button, and you press every key yourself.</p></div></div>
       <section class="menu-search-panel emulator-quick-open" aria-labelledby="emulator-quick-label"><label id="emulator-quick-label" for="emulator-quick-model">Find a model and open it</label><div class="menu-search-row"><input id="emulator-quick-model" type="search" placeholder="e.g. Taktis, MxPro 5 or Galaxy" autocomplete="off"></div><div data-emulator-quick-results></div></section>
+      ${calloutPanel()}
       ${recentPanel()}
       <div class="emulator-library-toolbar"><span>${firePanels.length + profiles.length} panel &amp; keypad families</span><a class="secondary emulator-custom-library" href="#emulator/custom">Build or edit a keypad</a><div class="emulator-layout-switch" role="group" aria-label="Emulator library layout">${['grid','list'].map(value=>button('layout',icon(value)+(value==='grid'?'Grid':'List'),'emulator-layout-choice',`data-emulator-layout-choice="${value}" aria-pressed="${landingLayout===value}"`)).join('')}</div></div>
       <section class="emulator-family-section" aria-labelledby="emulator-fire-heading"><div class="emulator-choice-heading"><h2 id="emulator-fire-heading">Fire panels</h2><span>${firePanels.length} panel emulators · Offline practice</span></div><div class="practice-profiles emulator-fire-profiles">${firePanels.map(firePanelCard).join('')}</div></section>
@@ -712,6 +754,56 @@ export function createEmulatorController({app, profiles, db, toast}) {
     return view.zone?.address || profile.zones[0]?.address;
   }
 
+  // Field conditions sit outside the keypad. Only the fascia can accept an
+  // inventory, run a load test, or reset RF records.
+  function diagnosticActions(model,state,view) {
+    if(practiceAccess.locked||isPracticeSite(model)||state.loggedOut||state.confirm||hint?.status==='active')return [];
+    const id=view.node.id;
+    if(model.id===TEXECOM_DEMO_PROFILE&&['util-confirm','util-rkp'].includes(id)){
+      return [state.runtimeState.network?.lost?['restore','Restore keypad 2']:['lose','Lose keypad 2']];
+    }
+    if(model.id===GALAXY_DEMO_PROFILE&&(id==='galaxy-61.1.4'||state.trail.at(-1).standbyWarning)){
+      const p=galaxySupply(state);
+      return [p.extra?['unload','Remove load']:['load','Add load'],p.weak?['replace','Replace battery']:['weak','Weak battery']];
+    }
+    const device=ionTransmitter(id);
+    if(model.id===SCANTRONIC_DEMO_PROFILE&&device){
+      if(!model.config.ionDevices[device]){
+        const label={radio:'PIR',radioKeypad:'i-RK01',radioArming:'KEY-RAS'}[device];
+        return state.armed||state.alarm||state.walk.running?[]:[['fit','Fit demo '+label]];
+      }
+      return [['low','Weak signal'],['high','Strong signal']];
+    }
+    return [];
+  }
+  function diagnosticPanel(model,state,view){
+    const actions=diagnosticActions(model,state,view);
+    if(!actions.length)return '';
+    const title=model.id===TEXECOM_DEMO_PROFILE?'Network 1':model.id===GALAXY_DEMO_PROFILE?'RIO 100':'Radio transmitter';
+    return `<section class="emulator-feedback" data-demo-diagnostics aria-label="Simulated field conditions">
+      <span class="emulator-overline">DEMO · ${esc(title)}</span>
+      <div class="inline-actions">${actions.map(([id,label],i)=>button('demo-condition',esc(label),'secondary',`data-condition="${id}" data-emulator-focus="condition-${i}"`)).join('')}</div>
+    </section>`;
+  }
+  function diagnosticAction(model,state,view,condition,focus){
+    if(!diagnosticActions(model,state,view).some(([key])=>key===condition))return;
+    clearHints();
+    if(model.id===TEXECOM_DEMO_PROFILE)return update(texecomBusFault(model,state,condition==='lose'),focus);
+    if(model.id===GALAXY_DEMO_PROFILE)return update(changeGalaxySupply(state,condition),focus);
+    const id=view.node.id,device=ionTransmitter(id);
+    if(condition==='fit'){
+      // A transmitter fitted from a signal report joins the normal inventory.
+      // Keep the current screen, prior zone data and other transmitters.
+      const inventory=changeScantronicDemoInventory(state.scantronicInventory,device,true);
+      const nextModel=scantronicDemoModel(model,inventory);
+      const next=openEmulatorNode(nextModel,restoreEmulatorState(nextModel,state),id);
+      next.scantronicInventory=inventory;
+      if(device==='radio')demoZones.set(model.id,'010');
+      next.feedback='Transmitter fitted to the demo. Compare weak and strong samples.';
+      models.set(model.id,nextModel);return update(next,focus);
+    }
+    update(ionTransmission(model,state,id,condition==='low'?1:8),focus);
+  }
   function intruderDemoInventoryPanel(model,state) {
     const spec=demoInventorySpecs[model.id];
     if(!spec)return '';
@@ -812,12 +904,13 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const locked=practiceAccess.locked&&!isPracticeSite(model);
     const screen = locked?practiceAccessScreen(practiceAccess,profile.enterLabel):view.screen || {heading:'Keypad emulator',lines:['Choose a menu','Press Enter']};
     app.innerHTML = `<section class="emulator-page" data-emulator-root data-emulator-profile="${esc(model.id)}" data-emulator-display="${compactKeypad?'keypad':'all'}" data-practice-locked="${locked}">
-      <div class="emulator-topline"><a class="back" href="${href()}">← All emulators</a><span class="emulator-save-state">${storageUnavailable ? 'Demo saved in this tab only' : 'Demo settings remembered on this device'}</span></div>
+      <div class="emulator-topline"><a class="back" href="${href()}">← All emulators</a><span class="emulator-save-state">${activeCall?'Call-out · temporary practice':storageUnavailable ? 'Demo saved in this tab only' : 'Demo settings remembered on this device'}</span></div>
       <div class="emulator-heading"><div><div class="eyebrow">FREE-USE KEYPAD EMULATOR</div><h1>${esc(shortTitle(profile))}</h1><p>${esc(look.model)} style · ${locked?'Awaiting practice code':esc(root?.role || 'Authorised access')+' session'}</p></div><label class="emulator-profile-switch">Keypad<select data-emulator-profile-select data-emulator-focus="profile-select" aria-label="Choose keypad family">${profiles.map(item => `<option value="${esc(item.id)}" ${item.id === profile.id ? 'selected' : ''}>${esc(shortTitle(item))}</option>`).join('')}</select></label></div>
       <div class="emulator-session-bar"><div class="emulator-session-copy"><strong>${locked?'Enter the code on the keypad':esc(root?.edition || 'Manual-based menu')}</strong><span>${locked?'Use FINDR’s fictional access codes below. Real panel codes and access procedures vary.':'Practice access active. Leave using the keypad to change access; fictional settings are retained.'}</span></div>${!isPracticeSite(model)?`<details class="emulator-practice-codes" data-emulator-details="codes"${opened('codes')}><summary>FINDR practice codes</summary><p>These are invented for this simulation, not real PINs.</p><dl>${practiceAccessChoices(model.roots).map(c=>`<div><dt>${esc(c.label)}</dt><dd><kbd>${c.code}</kbd></dd></div>`).join('')}</dl></details>`:''}${isPracticeSite(model)?'':button('reset-prompt',icon('reset')+' Reset demo','emulator-reset-button','data-emulator-focus="reset"')}</div>
       ${resetPrompt ? `<div class="emulator-reset-confirm" role="alert"><div><strong>Reset this demo panel?</strong><p>This clears this keypad’s fictional settings and events, then starts a fresh session.</p></div><div>${button('confirm-reset','Reset this demo','danger','data-emulator-focus="confirm-reset"')}${button('cancel-reset','Keep my demo','secondary','data-emulator-focus="cancel-reset"')}</div></div>` : ''}
       ${virtualPracticePanel(model)}${!locked&&!isPracticeSite(model)?register(keypadDirectory(model,state)):''}
-      ${helpBar(model.id,{quick:true,trainerScope:profile.scope,edition:profile.edition})}<div class="emulator-workspace"><div class="emulator-console"><section class="emulator-keypad-stage ${hint?'has-hints':''}"><div class="emulator-stage-top"><span>${esc(look.short)}</span><span class="emulator-live-label">SIMULATED PANEL</span><button type="button" class="emulator-focus-toggle" data-emulator-action="focus-keypad" data-emulator-focus="focus-keypad" aria-pressed="${compactKeypad}">${compactKeypad?'Show full view':'Focus keypad'}</button></div>${hintPanel(model,state)}${emulatorFace(profile,screen,state,false,locked?{}:view)}<div class="emulator-key-hint">${esc(locked?"Type four digits, then press "+profile.enterLabel+". "+profile.backLabel+" clears the entry.":keypadHint(profile,view))}</div><div class="emulator-feedback" role="status" aria-live="polite" aria-atomic="true">${esc(locked?practiceAccess.notice||'Choose a fictional role from Practice codes and use the actual keypad.':view.feedback || state.feedback || 'Use the keypad to explore. The display changes as you press its keys.')}</div><details class="emulator-keyboard-help" data-emulator-details="keyboard"${opened('keyboard')}><summary>Keyboard controls</summary><p>${esc(keyboardHelp(profile))}</p></details></section>${locked?'':reportPanel(state,view)+searchPanel(model)+historyPanel(model,state,view)}</div><aside class="emulator-sidebar">${locked?'':currentScreen(model,state,view)+(isPracticeSite(model)?'':intruderDemoInventoryPanel(model,state)+demoPanel(model,state,view))+evidence(model,view)}</aside></div>
+      ${activeCall?`<details class="emulator-recent"><summary>${esc(activeCall.job.title)} · Brief</summary><p>${esc(activeCall.job.brief)}</p></details>`:''}
+      ${helpBar(model.id,{quick:true,trainerScope:profile.scope,edition:profile.edition})}<div class="emulator-workspace"><div class="emulator-console"><section class="emulator-keypad-stage ${hint?'has-hints':''}"><div class="emulator-stage-top"><span>${esc(look.short)}</span><span class="emulator-live-label">SIMULATED PANEL</span><button type="button" class="emulator-focus-toggle" data-emulator-action="focus-keypad" data-emulator-focus="focus-keypad" aria-pressed="${compactKeypad}">${compactKeypad?'Show full view':'Focus keypad'}</button></div>${hintPanel(model,state)}${emulatorFace(profile,screen,state,false,locked?{}:view)}<div class="emulator-key-hint">${esc(locked?"Type four digits, then press "+profile.enterLabel+". "+profile.backLabel+" clears the entry.":keypadHint(profile,view))}</div><div class="emulator-feedback" role="status" aria-live="polite" aria-atomic="true">${esc(locked?practiceAccess.notice||'Choose a fictional role from Practice codes and use the actual keypad.':view.feedback || state.feedback || 'Use the keypad to explore. The display changes as you press its keys.')}</div>${diagnosticPanel(model,state,view)}<details class="emulator-keyboard-help" data-emulator-details="keyboard"${opened('keyboard')}><summary>Keyboard controls</summary><p>${esc(keyboardHelp(profile))}</p></details></section>${locked?'':reportPanel(state,view)+searchPanel(model)+historyPanel(model,state,view)}</div><aside class="emulator-sidebar">${locked?'':currentScreen(model,state,view)+(isPracticeSite(model)?'':intruderDemoInventoryPanel(model,state)+demoPanel(model,state,view))+evidence(model,view)}</aside></div>
       <p class="emulator-footer-note">${esc(look.recognition)}. This is a manual-based emulator with a fictional site. It does not connect to alarm hardware. Menus with incomplete key behaviour are identified inside the emulator.</p>
     </section>`;
     renderResults();
@@ -857,6 +950,16 @@ export function createEmulatorController({app, profiles, db, toast}) {
       if(!virtualSiteFor(location,'main')&&isPracticeSite(model)){
         const bench=practiceBenches.get(model.id);models.set(model.id,bench.model);sessions.set(model.id,bench.state);practiceBenches.delete(model.id);model=bench.model;
       }
+      if(pendingCall?.id===profile.id&&pendingCall.node===nodeId&&!isPracticeSite(model)){
+        // Keep each replay independent of the engineer’s stored practice bench.
+        activeCall={job:pendingCall,model,state:sessions.get(profile.id),zone:demoZones.get(profile.id)};
+        const spec=demoInventorySpecs[profile.id];
+        model=spec.model(model,null);
+        const fresh=createEmulatorState(model);
+        fresh[spec.field]=spec.inventory(null);
+        models.set(profile.id,model);sessions.set(profile.id,fresh);demoZones.delete(profile.id);
+      }
+      pendingCall=null;
       if (nodeId) {
         if (model.nodes[nodeId] || (!isPracticeSite(model) && model.map._byId.has(nodeId))) {
           if(options.hints) {startHintRoute(nodeId);return;}
@@ -876,10 +979,18 @@ export function createEmulatorController({app, profiles, db, toast}) {
   app.addEventListener('click',async event => {
     const opener=event.target.closest('.emulator-page[data-emulator-profile] [data-quick-guides]');
     if(opener&&app.contains(opener)){event.preventDefault();openKeypadGuides(opener);return;}
+    if(event.target.closest('[data-callout-start]')){
+      const job=virtualCallouts[caseIndex];
+      lastCall=job.id;
+      try{sessionStorage.setItem(lastCallKey,lastCall);}catch{}
+      if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&job.node)pendingCall=job;
+      return;
+    }
     const target = event.target.closest('[data-emulator-action]');
     if (!target || !app.contains(target)) return;
     event.preventDefault();
     const action = target.dataset.emulatorAction;
+    if(action==='shuffle-callout'){selectCallout(shuffleCallout(caseIndex));return;}
     if (action === 'layout') {if (app.querySelector('[data-emulator-layout]')) setLayout(target.dataset.emulatorLayoutChoice);return;}
     if (action === 'retry') {const launch=failedLaunch;if(launch)void render(launch.profileId,launch.nodeId,launch.options);return;}
     if (action === 'focus-keypad') {
@@ -935,6 +1046,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
         return;
       }
       if(isPracticeSite(model) && ['reset-prompt','confirm-reset','inventory-device','zone-state','pulse-zone'].includes(action))return;
+      if (action === 'demo-condition') {diagnosticAction(model,state,view,target.dataset.condition,focus);return;}
       if (action === 'key') {handleKey(model,state,target.dataset.key,focus || 'keypad');return;}
       if (action === 'show-hints') {if(!reachablePracticeNodes(model,state.rootId).has(target.dataset.node)){toast?.('Leave this mode and enter the appropriate fictional code on the keypad.');return;}void hintFeedback.unlock();startHintRoute(target.dataset.node,undefined,{keepAccess:true});return;}
       if (action === 'hint-restart'&&!hint?.access) {const targetId=hintTargetId,recordId=hint?.recordId;void hintFeedback.unlock();startHintRoute(targetId,recordId);return;}
@@ -949,7 +1061,9 @@ export function createEmulatorController({app, profiles, db, toast}) {
         clearHints();resetPrompt=false;demoZones.delete(model.id);
         const spec=demoInventorySpecs[model.id],freshModel=spec?spec.model(model,null):model;
         models.set(model.id,freshModel);
-        practiceAccess=newPracticeAccess();update(createEmulatorState(freshModel,{rootId:state.rootId}),'keypad');return;
+        const fresh=createEmulatorState(freshModel,{rootId:state.rootId});
+        if(spec)fresh[spec.field]=spec.inventory(null);
+        practiceAccess=newPracticeAccess();update(fresh,'keypad');return;
       }
       if (action === 'inventory-device' && canEditGalaxyDemo(state,Boolean(hint))) {
         const spec=demoInventorySpecs[model.id];
@@ -1017,6 +1131,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
 
   app.addEventListener('change',event => {
     const target=event.target;
+    if(target.matches('[data-callout-select]')){selectCallout(Number(target.value));return;}
     if(target.matches('[data-emulator-profile-select]')){clearHints();location.hash=href(target.value);return;}
     const model=currentModel();if(!model)return;
     
@@ -1032,7 +1147,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     if(event.repeat&&!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();return;}
     if((event.key==='Enter'||event.key===' ')&&target.closest('button'))return;
     const model=currentModel();if(!model)return;
-    const key=event.key==='#'&&model.id==='scantronic-ion'?'hash':practiceKeyboardKey(model.profile,event.key);
+    const key=model.id===SCANTRONIC_DEMO_PROFILE&&event.key.toLowerCase()==='d'?'set-d':event.key==='#'&&model.id===SCANTRONIC_DEMO_PROFILE?'hash':practiceKeyboardKey(model.profile,event.key);
     if(!key)return;
     event.preventDefault();
     try{handleKey(model,sessions.get(model.id),key,'keypad');}
@@ -1048,6 +1163,10 @@ export function createEmulatorController({app, profiles, db, toast}) {
     clearHints();
     const model=currentModel();
     if(!model||!sessions.has(model.id))return;
+    if(activeCall?.job.id===model.id){
+      models.set(model.id,activeCall.model);sessions.set(model.id,activeCall.state);
+      demoZones.set(model.id,activeCall.zone);activeCall=null;return;
+    }
     sessions.set(model.id,pauseEmulator(model,sessions.get(model.id)));
     if(!isPracticeSite(model))save();
   }

@@ -1,0 +1,1032 @@
+{
+  "profileId": "morley-ias-zx5se",
+  "title": "Morley-IAS ZX5Se",
+  "baseline": "ZX5Se software 834 · User Manual 996-182-000-1 Rev 01 · Commissioning Manual 996-175-000-1 Rev 01",
+  "scope": "ZX5Se software 834 with two configured loops on a fictional site. Use SHIFT in Operator practice to investigate a fault or run a walk test. Engineer practice adds a read-only inspection and a loop inventory comparison.",
+  "panelModels": [
+    "Morley-IAS ZX5Se"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "user",
+      "title": "ZX Fire Alarm Control Panel User Manual",
+      "publisher": "Morley-IAS",
+      "edition": "996-182-000-1 Rev 01",
+      "url": "https://www.aaisecurity.co.uk/wp-content/uploads/2019/04/Morley-IAS-ZX5Se-Control-Unit-User-Manual.pdf",
+      "totalPdfPages": 28,
+      "scope": "UK operator manual hosted by AAI Security. Only the ZX5Se is in scope.",
+      "pageNumbering": "Printed page 1 is PDF page 4."
+    },
+    {
+      "id": "commission",
+      "title": "ZX Fire Alarm Control Panels Commissioning Manual",
+      "publisher": "Morley-IAS",
+      "edition": "996-175-000-1 Rev 01",
+      "url": "https://www.manualslib.com/manual/1630381/Honeywell-Morley-Ias-Zx-Series.html",
+      "totalPdfPages": 65,
+      "pageQuery": true,
+      "scope": "ManualsLib page viewer. Sections 5.1, 5.2, 5.2.1 and 6 cover the loop inventory comparison and read-only inspection.",
+      "pageNumbering": "Printed page 15 is viewer page 19. Source links use the viewer page number."
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Each number belongs to the menu currently on display. Unnumbered items describe prompts, responses or observations.",
+    "examples": [
+      {
+        "code": "2 → 3",
+        "meaning": "Test, then Zones in the operator menu."
+      },
+      {
+        "code": "7 → 2",
+        "meaning": "View, then Log in the operator menu."
+      }
+    ],
+    "caveats": [
+      "The ZX5Se only lists configured loops. The ZX5E and Dimension DX use different menu references."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "< and >",
+      "action": "Move through the event log or current faults."
+    },
+    {
+      "keys": "NO",
+      "action": "Go back from a View report. On the active walk test screen this starts the end-of-test interval. At the Auto Learn prompt it shows stored totals."
+    },
+    {
+      "keys": ">",
+      "action": "From the walk test display, reveal the menu while the test remains active."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "display",
+      "parentId": null,
+      "label": "Front display",
+      "kind": "status",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "The sample shows current faults or a fire, or the standby display. Use the arrows to check fault entries.",
+      "access": "Fictional observer · Level 1",
+      "aliases": [
+        "current events",
+        "standby"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 9,
+          "printedPage": "6",
+          "section": "3.3"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "7",
+          "section": "4"
+        }
+      ]
+    },
+    {
+      "id": "display-fire",
+      "parentId": "display",
+      "label": "Fire indication",
+      "kind": "status",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "An activation outside the test range identifies the loop, zone and address. An uncleared sample detector keeps the alarm active.",
+      "access": "Fictional observer · Level 1",
+      "aliases": [
+        "alarm location",
+        "manual call point"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 9,
+          "printedPage": "6",
+          "section": "3.3.2"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "7",
+          "section": "4.3"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "9",
+          "section": "5.3"
+        }
+      ]
+    },
+    {
+      "id": "display-fault",
+      "parentId": "display",
+      "label": "Fault indication",
+      "kind": "status",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "The office and stair detectors share an address on different loops. Operators can compare the fault and the detector record, reset after a simulated repair and check again.",
+      "access": "Fictional observer · Level 1",
+      "aliases": [
+        "no reply",
+        "missing detector"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 9,
+          "printedPage": "6",
+          "section": "3.3.3"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "7",
+          "section": "4.4"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "19",
+          "section": "5.4.5, Table 5"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "9",
+          "section": "5.2"
+        }
+      ]
+    },
+    {
+      "id": "options",
+      "parentId": null,
+      "label": "User options",
+      "kind": "menu",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "The sample operator has access to Test and View. Commission is visible but requires the separate engineer role.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "operator menu",
+        "main menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "8",
+          "section": "5"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "10",
+          "section": "5.4"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "parentId": "options",
+      "code": "2",
+      "label": "Test",
+      "kind": "menu",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "The operator can check indicators, the display and the buzzer, or practise a zone walk test. The fourth option is restricted.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "panel checks"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "10",
+          "section": "5.4.1"
+        }
+      ]
+    },
+    {
+      "id": "test-led",
+      "parentId": "test",
+      "code": "1",
+      "label": "LEDs",
+      "kind": "status",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "The visual check represents lamps and the current zone for about 45 seconds. NO ends it earlier.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "lamp test",
+        "indicator test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "11",
+          "section": "5.4.1.1"
+        }
+      ]
+    },
+    {
+      "id": "test-lcd",
+      "parentId": "test",
+      "code": "2",
+      "label": "LCD",
+      "kind": "status",
+      "order": 7,
+      "simulationStatus": "implemented",
+      "summary": "The check cycles characters across the display positions, then returns to Test. NO ends the check early.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "display test",
+        "screen check"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "11",
+          "section": "5.4.1.2"
+        }
+      ]
+    },
+    {
+      "id": "test-zones",
+      "parentId": "test",
+      "code": "3",
+      "label": "Zones",
+      "kind": "menu",
+      "order": 8,
+      "simulationStatus": "implemented",
+      "summary": "Choose a single zone or an inclusive range on the virtual panel. The training site has twenty zones.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "walk test",
+        "start walk test",
+        "zone test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "10",
+          "section": "5.4.1"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "11",
+          "section": "5.4.1.3.1"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 15,
+          "printedPage": "12",
+          "section": "5.4.1.3.1"
+        }
+      ],
+      "documentedSteps": [
+        {
+          "title": "Sounder response",
+          "instruction": "The first question sets the response for points in the test."
+        },
+        {
+          "title": "Zone range",
+          "instruction": "The first and last zone prompts each take a number followed by ENTER."
+        },
+        {
+          "title": "Active test",
+          "instruction": "The display shows the selected range and a moving W. The Test lamp stays lit."
+        }
+      ]
+    },
+    {
+      "id": "test-bells",
+      "parentId": "test-zones",
+      "label": "Sounder choice",
+      "kind": "selection",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "For an in-range test, YES allows a short response from programmed sounders and NO keeps them quiet. Relays stay inactive for the test activation.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "ring bells",
+        "silent test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "11",
+          "section": "5.4.1.3.1"
+        }
+      ]
+    },
+    {
+      "id": "test-range",
+      "parentId": "test-zones",
+      "label": "First and last zone",
+      "kind": "setting",
+      "order": 10,
+      "simulationStatus": "implemented",
+      "summary": "The end points count too. In a fictional range from 3 to 5, the test includes zones 3, 4 and 5.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "zone range"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "11",
+          "section": "5.4.1.3.1"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 15,
+          "printedPage": "12",
+          "section": "5.4.1.3.1"
+        }
+      ]
+    },
+    {
+      "id": "test-active",
+      "parentId": "test-zones",
+      "label": "Walk test in progress",
+      "kind": "status",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "The W and Test indicator show the test is still active. The count tracks distinct sample points checked.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "active walk test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 15,
+          "printedPage": "12",
+          "section": "5.4.1.3.1"
+        }
+      ]
+    },
+    {
+      "id": "test-in-range",
+      "parentId": "test-active",
+      "label": "Point inside the range",
+      "kind": "status",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "The display identifies the activation and the history records it. After the buzzer and indicators respond, the test resets automatically. Smoke detectors have up to 30 seconds to clear.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "automatic reset",
+        "test event"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 15,
+          "printedPage": "12",
+          "section": "5.4.1.3.1"
+        }
+      ]
+    },
+    {
+      "id": "test-outside",
+      "parentId": "test-active",
+      "label": "Point outside the range",
+      "kind": "status",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "An alarm outside the selected zones follows its programmed alarm response. The brief test response applies only inside the range.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "outside test zone",
+        "out of range"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 15,
+          "printedPage": "12",
+          "section": "5.4.1.3.1"
+        }
+      ]
+    },
+    {
+      "id": "test-browse",
+      "parentId": "test-active",
+      "label": "Review conditions during a test",
+      "kind": "status",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "The > key reveals the main options while the test continues. View gives access to reports. Returning through Test then Zones brings back the active range.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "check faults during walk test",
+        "view during test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 15,
+          "printedPage": "12",
+          "section": "5.4.1.3.3"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 16,
+          "printedPage": "13",
+          "section": "5.4.1.3.3"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "19",
+          "section": "5.4.5, Table 5"
+        }
+      ]
+    },
+    {
+      "id": "test-end",
+      "parentId": "test-active",
+      "label": "End walk test",
+      "kind": "status",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "NO on the active range screen starts a 20-second closing interval. The display shows that the test is ending while detector conditions clear.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "finish walk test",
+        "cancel walk test",
+        "stop walk test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 15,
+          "printedPage": "12",
+          "section": "5.4.1.3.2"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 16,
+          "printedPage": "13",
+          "section": "5.4.1.3.3"
+        }
+      ]
+    },
+    {
+      "id": "test-outputs",
+      "parentId": "test",
+      "code": "4",
+      "label": "Outputs",
+      "kind": "reference",
+      "order": 16,
+      "simulationStatus": "reference-only",
+      "summary": "The operator sees this restricted entry. Output actuation is outside the scope of this map.",
+      "access": "Fictional engineer · Level 3",
+      "aliases": [
+        "output test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "10",
+          "section": "5.4.1"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 16,
+          "printedPage": "13",
+          "section": "5.4.1.4"
+        }
+      ]
+    },
+    {
+      "id": "test-buzzer",
+      "parentId": "test",
+      "code": "5",
+      "label": "Audible indicator",
+      "kind": "status",
+      "order": 17,
+      "simulationStatus": "implemented",
+      "summary": "The single panel beep is represented visually.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "buzzer test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "10",
+          "section": "5.4.1"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 17,
+          "printedPage": "14",
+          "section": "5.4.1.5"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "parentId": "options",
+      "code": "7",
+      "label": "View",
+      "kind": "menu",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "Six reports describe the sample system. NO returns from a report to View and from View to the main options.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "status reports"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "19",
+          "section": "5.4.5, Table 5"
+        }
+      ]
+    },
+    {
+      "id": "view-devices",
+      "parentId": "view",
+      "code": "1",
+      "label": "Devices",
+      "kind": "status",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "A loop number and point address identify the detector. Its record shows the current state and assigned text. The ZX5Se supports up to five loops.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "device inspection",
+        "device status",
+        "detector address",
+        "point details"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "19",
+          "section": "5.4.5, Table 5"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 4,
+          "printedPage": "1",
+          "section": "1.1"
+        }
+      ]
+    },
+    {
+      "id": "view-log",
+      "parentId": "view",
+      "code": "2",
+      "label": "Log",
+      "kind": "status",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "The arrows move backwards and forwards through recorded events. An earlier walk test activation remains useful after the detector has reset.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "event log",
+        "alarm history",
+        "test history",
+        "fault history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "19",
+          "section": "5.4.5, Table 5"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 15,
+          "printedPage": "12",
+          "section": "5.4.1.3.1"
+        }
+      ]
+    },
+    {
+      "id": "view-faults",
+      "parentId": "view",
+      "code": "3",
+      "label": "Faults",
+      "kind": "status",
+      "order": 21,
+      "simulationStatus": "implemented",
+      "summary": "The arrows browse current faults. Compare the active list with older entries in Log to see which conditions still need investigation.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "active faults",
+        "current faults"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "19",
+          "section": "5.4.5, Table 5"
+        }
+      ]
+    },
+    {
+      "id": "view-outputs",
+      "parentId": "view",
+      "code": "4",
+      "label": "Outputs",
+      "kind": "status",
+      "order": 22,
+      "simulationStatus": "implemented",
+      "summary": "This report describes the requested state of sounders and relays. A requested state alone cannot confirm a field device operated.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "output status",
+        "sounder state",
+        "relay state"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "19",
+          "section": "5.4.5, Table 5"
+        }
+      ]
+    },
+    {
+      "id": "view-disablements",
+      "parentId": "view",
+      "code": "5",
+      "label": "Disablements",
+      "kind": "menu",
+      "order": 23,
+      "simulationStatus": "implemented",
+      "summary": "Existing records are grouped by zone, input and output. The reports make no changes.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "view disabled",
+        "isolation report"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "19",
+          "section": "5.4.5, Table 5"
+        }
+      ]
+    },
+    {
+      "id": "view-disabled-zones",
+      "parentId": "view-disablements",
+      "code": "1",
+      "label": "Zones",
+      "kind": "status",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "The zone list includes both complete and partial disablements.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "disabled zones",
+        "partial disablement"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "19",
+          "section": "5.4.5, Table 5"
+        }
+      ]
+    },
+    {
+      "id": "view-disabled-inputs",
+      "parentId": "view-disablements",
+      "code": "2",
+      "label": "Inputs",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "implemented",
+      "summary": "This list identifies individual inputs already disabled in the example.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "disabled inputs"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "19",
+          "section": "5.4.5, Table 5"
+        }
+      ]
+    },
+    {
+      "id": "view-disabled-outputs",
+      "parentId": "view-disablements",
+      "code": "3",
+      "label": "Outputs",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "implemented",
+      "summary": "This list identifies outputs already disabled in the example.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "disabled outputs"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "19",
+          "section": "5.4.5, Table 5"
+        }
+      ]
+    },
+    {
+      "id": "view-system",
+      "parentId": "view",
+      "code": "6",
+      "label": "Sys. Events",
+      "kind": "status",
+      "order": 27,
+      "simulationStatus": "implemented",
+      "summary": "Three example records illustrate + for active, * for latched and − for inactive.",
+      "access": "Fictional operator · Level 2",
+      "aliases": [
+        "system events",
+        "latched event",
+        "event flags"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "19",
+          "section": "5.4.5, Table 5"
+        }
+      ]
+    },
+    {
+      "id": "commission",
+      "parentId": "options",
+      "code": "1",
+      "label": "Commission",
+      "kind": "menu",
+      "order": 28,
+      "simulationStatus": "implemented",
+      "summary": "The engineer branch separates configuration from read-only inspection. This map covers a loop inventory comparison.",
+      "access": "Fictional engineer · Level 3",
+      "aliases": [
+        "commissioning menu",
+        "engineer menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "10",
+          "section": "5.4"
+        },
+        {
+          "sourceId": "commission",
+          "pdfPage": 19,
+          "printedPage": "15",
+          "section": "5.1"
+        }
+      ]
+    },
+    {
+      "id": "configure",
+      "parentId": "commission",
+      "code": "1",
+      "label": "Configure",
+      "kind": "menu",
+      "order": 29,
+      "simulationStatus": "implemented",
+      "summary": "This branch depends on the fictional memory lock being open. Loop choices reflect the sample configuration.",
+      "access": "Fictional engineer · Level 3",
+      "aliases": [
+        "loop configuration"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "commission",
+          "pdfPage": 19,
+          "printedPage": "15",
+          "section": "5.1"
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "parentId": "configure",
+      "label": "Configured loop",
+      "kind": "menu",
+      "order": 30,
+      "simulationStatus": "implemented",
+      "summary": "Only configured loop numbers appear. The selected loop stays visible as the context for Devices and Auto Learn.",
+      "access": "Fictional engineer · Level 3",
+      "aliases": [
+        "loop selection"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "commission",
+          "pdfPage": 19,
+          "printedPage": "15",
+          "section": "5.1"
+        },
+        {
+          "sourceId": "commission",
+          "pdfPage": 19,
+          "printedPage": "15",
+          "section": "5.2"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 4,
+          "printedPage": "1",
+          "section": "1.1"
+        }
+      ]
+    },
+    {
+      "id": "config-devices",
+      "parentId": "loop",
+      "code": "2",
+      "label": "Devices",
+      "kind": "status",
+      "order": 31,
+      "simulationStatus": "implemented",
+      "summary": "The sample device record identifies type and address. Compare individual records with the totals from the loop scan.",
+      "access": "Fictional engineer · Level 3",
+      "aliases": [
+        "learned devices",
+        "device type"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "commission",
+          "pdfPage": 19,
+          "printedPage": "15",
+          "section": "5.2"
+        },
+        {
+          "sourceId": "commission",
+          "pdfPage": 20,
+          "printedPage": "16",
+          "section": "5.2.1.1"
+        }
+      ]
+    },
+    {
+      "id": "learn",
+      "parentId": "loop",
+      "code": "3",
+      "label": "Auto Learn",
+      "kind": "menu",
+      "order": 32,
+      "simulationStatus": "implemented",
+      "summary": "The confirmation prompt distinguishes a summary of stored devices from a scan of the fitted devices on this loop.",
+      "access": "Fictional engineer · Level 3",
+      "aliases": [
+        "autolearn",
+        "learn loop",
+        "compare fitted devices"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "commission",
+          "pdfPage": 19,
+          "printedPage": "15",
+          "section": "5.2"
+        },
+        {
+          "sourceId": "commission",
+          "pdfPage": 20,
+          "printedPage": "16",
+          "section": "5.2.1"
+        }
+      ]
+    },
+    {
+      "id": "quick",
+      "parentId": "learn",
+      "label": "NO · Quick Status Check",
+      "kind": "status",
+      "order": 33,
+      "simulationStatus": "implemented",
+      "summary": "The immediate totals describe the devices already programmed on the selected loop. A missing physical device may still appear in those counts.",
+      "access": "Fictional engineer · Level 3",
+      "aliases": [
+        "stored totals",
+        "quick status check",
+        "programmed inventory"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "commission",
+          "pdfPage": 20,
+          "printedPage": "16",
+          "section": "5.2.1.2"
+        }
+      ]
+    },
+    {
+      "id": "full",
+      "parentId": "learn",
+      "label": "YES · Full Auto Learn",
+      "kind": "status",
+      "order": 34,
+      "simulationStatus": "implemented",
+      "summary": "The fictional scan counts fitted devices by type and retains previous location text. The training site blocks an ambiguous update if two points share an address. Compare the result with the site schedule.",
+      "access": "Fictional engineer · Level 3",
+      "aliases": [
+        "full scan",
+        "duplicate address",
+        "fitted totals"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "commission",
+          "pdfPage": 20,
+          "printedPage": "16",
+          "section": "5.2.1.1"
+        }
+      ]
+    },
+    {
+      "id": "inspect",
+      "parentId": "commission",
+      "code": "2",
+      "label": "Inspect",
+      "kind": "status",
+      "order": 35,
+      "simulationStatus": "implemented",
+      "summary": "The engineer can review stored commissioning data without changing it. Further diagnostic screens depend on the loop protocol.",
+      "access": "Fictional engineer · Level 3",
+      "aliases": [
+        "read only",
+        "inspect configuration"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "commission",
+          "pdfPage": 19,
+          "printedPage": "15",
+          "section": "5.1"
+        },
+        {
+          "sourceId": "commission",
+          "pdfPage": 40,
+          "printedPage": "36",
+          "section": "6"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Check a missing detector, restore it and verify its status. Compare the scheduled, fitted and learned lists. Use the separate sample controls to introduce faults or activate points.",
+    "mappedAreas": [
+      "General display and current events",
+      "Operator checks and the full walk test cycle",
+      "All six View options, including three disablement reports",
+      "Selected engineering branches for loop counts, device inspection and Auto Learn"
+    ],
+    "excludedAreas": [
+      "Live equipment, access procedures and output operation",
+      "Changing disablements, clock or delays, and printer settings",
+      "Other commissioning branches, protocol-specific diagnostics and PC programming",
+      "Other ZX models and later firmware differences",
+      "Exact scrolling and display test timing, audible output and panel-specific routing",
+      "Additional loops and the full range of system events"
+    ],
+    "confidence": "Checked against the two listed manual editions. Behaviour on a physical ZX5Se remains unverified.",
+    "hardwareVerified": false
+  },
+  "gaps": [],
+  "schemaVersion": 1,
+  "verifiedAt": "2027-01-01"
+}

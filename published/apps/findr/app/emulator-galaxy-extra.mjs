@@ -36,13 +36,9 @@ export function applyGalaxyExtras(map, overrides) {
   for (const [i,n] of systemFields.entries()) put(n.id,{mode:'status',displayLines:[n.label,systemValues[i]||'FINDR DEMO'],evidenceNote:'Fictional system-information value. These are fields in option23, not numbered submenus.'},91);
 
   // IE1-0063 6-156–158. The seven PSU displays share one cursor.
-  // No tests are initiated on equipment. Values and labels here are examples.
+  // Readings and instant load checks belong to a fictional on-board RIO 100.
   const sample=(label,value)=>({label,value});
-  const psu=[
-    ['System','13.6V 0.52A'],['Standby Time 8h','Charge Time 4h'],
-    ['AC OK Battery OK','Low 12.1V'],['Charging','13.6V 0.11A'],
-    ['Load test','Last 12.1V'],['AUX1','13.6V 0.21A'],['AUX2','13.6V 0.20A'],
-  ].map(([title,value],i)=>{
+  const psu=supplyRows(defaultSupply()).map(({label:title,value},i)=>{
     const field=byId.get('galaxy-61.1.4.display'+(i+1));
     return {label:field.label,title,value,nodeId:field.id};
   });
@@ -60,7 +56,7 @@ export function applyGalaxyExtras(map, overrides) {
     put('galaxy-61.2.1.'+number,{mode:'status',statusRows:rows.map(({title,label,value})=>({label:title||label,value})),
       evidenceNote:'Stored fictional snapshot. A/B browses the sample readings.'});
   }
-  put('galaxy-61.1.4',{choiceNextKey:'details',choicePreviousKey:'details',evidenceNote:'# cycles the seven simulated PSU displays. Only the previous load reading is shown.'});
+  put('galaxy-61.1.4',{choiceNextKey:'details',choicePreviousKey:'details',keypadNote:true,evidenceNote:'IE1-0063 pp6-62 and 6-157. Fictional RIO 100. The standby estimate uses configured capacity, simulated current and a 10% allowance. Charge time, voltages and instant load-test outcomes are examples.'});
   put('galaxy-61.1.6',{statusRows:[...reports[6],
     {label:byId.get('galaxy-61.1.6.mux').label,nodeId:'galaxy-61.1.6.mux',title:'MUX 1',value:'100%',viaIndex:2,viaKey:'star'},
     {title:'MUX 2',value:'99%'}]});
@@ -68,6 +64,9 @@ export function applyGalaxyExtras(map, overrides) {
   put('galaxy-61.2.1.7',{mode:'status',evidenceNote:'Stored fictional snapshot. Printing is unavailable.'});
   put('galaxy-61.2.3',{mode:'status',evidenceNote:'Local demo baseline for checks 1–7. Checks 8 and 9 keep the previous time. * confirms, esc exits.'});
   for(const n of children('galaxy-61.2.2'))put(n.id,{mode:'status',evidenceNote:'Last check on the fictional panel clock.'});
+
+  put('galaxy-51.36',{defaultValue:7,evidenceNote:'The demo starts with 7 Ah. Confirm a value to update the estimate in Diagnostics, Latest, PSU Comms.'},136);
+  put('galaxy-51.37',{defaultValue:12,evidenceNote:'The demo starts with a 12 hour target. A shortfall shows ! in PSU Comms and prevents the fictional engineer handover.'},136);
 
   // User-record fields are stored separately for each selected fictional user.
   text('galaxy-42.1.3',6,107,{saveKey:'back',cancelKey:'none',textEntry:'galaxy',evidenceNote:'A/B chooses characters, ent appends, * erases and esc saves. FINDR also offers a typing aid; the library-word dictionary is not replicated.'});
@@ -156,8 +155,61 @@ export function applyGalaxyExtras(map, overrides) {
 // participate in option 32. An invalid selection must never toggle the last one.
 const historyZones='galaxy-61.2.1.7',record='galaxy-61.2.3',comms='galaxy-61.1.6';
 const sampleTime=minute=>new Date(Date.UTC(2020,0,1,7,30+minute)).toISOString().slice(2,16).replace('T',' ');
+// IE1-0063 §51.36–37 and §61.1.4. Keep historical measurements
+// separate from the current controls and retain the last test until a retest.
+const defaultSupply=()=>({extra:false,weak:false,lastLow:121,previousLow:null,size:7,target:12});
+function validatedSupply(input){
+  const data=defaultSupply();
+  for(const key of ['extra','weak'])data[key]=input?.[key]===true;
+  for(const key of ['lastLow','previousLow'])if([121,118,101,98].includes(input?.[key]))data[key]=input[key];
+  for(const key of ['size','target'])if(Number.isInteger(input?.[key])&&input[key]>=0&&input[key]<=99)data[key]=input[key];
+  return data;
+}
+export function galaxySupply(state){
+  const power=validatedSupply(state.runtimeState.supply);
+  power.size=Number(state.values['galaxy-51.36|system||']??7);
+  power.target=Number(state.values['galaxy-51.37|system||']??12);
+  return power;
+}
+export function changeGalaxySupply(previous,action){
+  if(previous.profileId!=='galaxy-dimension'||!['load','unload','weak','replace'].includes(action))return previous;
+  const state=structuredClone(previous),power=galaxySupply(state);
+  if(action==='load'||action==='unload'){
+    power.extra=action==='load';
+    state.feedback=power.extra?'Added 400 mA of demo load. Check standby time.':'Additional load removed. Review the estimate again.';
+  }else{
+    power.weak=action==='weak';
+    state.feedback=power.weak?'Weak demo battery fitted. Run a load test.':'Replacement fitted. Retest to update the recorded minimum.';
+  }
+  state.runtimeState.supply=power;
+  return state;
+}
+const minimum=tenths=>(tenths/10).toFixed(1)+'V';
+const draw=p=>p.extra?920:520;
+const shortfall=p=>p.size*900<p.target*draw(p);
+function supplyRows(p){
+  const runtime=Math.floor(p.size*900/draw(p));
+  const auxiliary=p.extra?'0.81A':'0.41A';
+  return [
+    ['System','13.6V '+(draw(p)/1000).toFixed(2)+'A'],
+    ['Standby Time '+runtime+'h'+(shortfall(p)?'!':''),'Charge Time 4h'],
+    [[101,98].includes(p.lastLow)?'AC OK Batt Low':'AC OK Battery OK','Low '+minimum(p.lastLow)],
+    ['Charging','13.6V 0.11A'],
+    ['Load test','Last '+minimum(p.lastLow)],
+    ['AUX1','13.6V '+auxiliary],['AUX2','13.6V '+auxiliary],
+  ].map(([label,value])=>({label,value}));
+}
+function supplyScreen(state,idx){
+  const p=galaxySupply(state),row=supplyRows(p)[idx];
+  let note='# cycles the seven power readings · RIO 100 demo';
+  if(idx===1)note=p.size+' Ah · '+draw(p)+' mA · '+p.target+' h target · '+(shortfall(p)?'! Standby time low':'Target met')+' · # next';
+  if(idx===4)note='ent runs a simulated load test'+(p.previousLow===null?'':' · Previous '+minimum(p.previousLow))+' · # next';
+  if(idx>4)note='Both AUX views show the combined current · # next';
+  return {lines:[row.label,row.value],note};
+}
 const historyRows=(model,state,node)=>{
   const saved=state.runtimeState.baseline;
+  if(node.id==='galaxy-61.2.1.4')return supplyRows(validatedSupply(saved?.supply));
   if(node.id===historyZones){
     const zones=saved?.zones||Object.fromEntries(model.profile.zones.filter(z=>!z.wireless).map(z=>[z.address,'secure']));
     return Object.entries(zones).map(([address,status])=>({label:address+' '+model.profile.statusLabels[status],value:state.zoneNames[address]||'Sample zone'}));
@@ -223,8 +275,25 @@ const dailyRange=(address,day)=>{
   return '+'+(1010+delta)+'Ω  -'+(990-delta)+'Ω';
 };
 export const galaxyReports={
-  onKey({model,state,node,key,frame:f}){
+  onKey({model,state,node,key,frame:f,helpers}){
     const id=node.behaviorId||node.id;
+    if(state.rootId==='galaxy-engineer-full'&&state.trail.length===1&&!state.digits){
+      if(f.standbyWarning){delete f.standbyWarning;if(key==='back'||key==='enter')return true;}
+      if(key==='back'&&shortfall(galaxySupply(state))){
+        f.standbyWarning=true;
+        state.feedback='Check demo load at 61.1.4, battery size at 51.36 and the target at 51.37 before handover.';
+        return true;
+      }
+    }
+    if(id==='galaxy-61.1.4'&&f.cursor===4&&key==='enter'){
+      const p=galaxySupply(state);
+      p.previousLow=p.lastLow;
+      p.lastLow=(p.weak?101:121)-(p.extra?3:0);
+      state.runtimeState.supply=p;
+      state.feedback='Demo load test · '+minimum(p.previousLow)+' → '+minimum(p.lastLow)+(p.weak?' · weak battery':' · healthy battery');
+      helpers.addEvent('Demo load test','RIO 100 · '+minimum(p.lastLow));
+      return true;
+    }
     if(node.doorHistory)return doorKey(state,f,key);
     if(id==='galaxy-22'&&(key==='previous'||key==='next')){
       const size=state.events.length;
@@ -279,7 +348,7 @@ export const galaxyReports={
         // p6-158 Record explicitly names areas 1–7. Leave 8 and 9 alone.
         state.runtimeState.baseline={
           minute:Math.min(525599,(state.runtimeState.baseline?.minute||0)+1),
-          zones:{...state.zoneStates},
+          zones:{...state.zoneStates},supply:galaxySupply(state),
           keypad:model.nodes['galaxy-61.1.2'].statusRows.length>2,
           receiver:model.nodes['galaxy-61.1.3'].statusRows.length>2,
         };
@@ -296,6 +365,7 @@ export const galaxyReports={
   },
   screen({model,state,node,frame:f}){
     const id=node.behaviorId||node.id,show=(...lines)=>({lines,note:node.evidenceNote});
+    if(f.standbyWarning&&shortfall(galaxySupply(state)))return show('STANDBY TIME LOW','esc to review');
     if(node.doorHistory)return doorScreen(state,f);
     if(id==='galaxy-21'&&f.historyDay!=null)return {
       lines:[f.context.zone+' '+historyDay(f.historyDay),dailyRange(f.context.zone,f.historyDay)],
@@ -307,7 +377,8 @@ export const galaxyReports={
       const output=node.outputs[f.cursor];
       return show(node.label,f.invalid?'Not fitted':f.partial?f.partial+'_':'0'+(f.cursor+1)+' '+output+(state.outputStates[output]?' ON':' OFF'));
     }
-    if(id==='galaxy-61.1.4'||id===comms){
+    if(id==='galaxy-61.1.4')return supplyScreen(state,f.cursor);
+    if(id===comms){
       const row=node.statusRows[f.cursor];
       return show(row.title||row.label,id===comms&&f.cursor===2&&f.volts?'100% CM08 13.72V':row.value);
     }
@@ -319,11 +390,12 @@ export const galaxyReports={
     }
   },
   restore({state,saved}){
+    if(saved.runtimeState?.supply)state.runtimeState.supply=validatedSupply(saved.runtimeState.supply);
     const b=saved.runtimeState?.baseline;
     if(!Number.isInteger(b?.minute)||b.minute<1||b.minute>525599)return;
     const zones={};
     for(const id of Object.keys(state.zoneStates))if(['active','tamper','secure'].includes(b.zones?.[id]))zones[id]=b.zones[id];
-    state.runtimeState.baseline={minute:b.minute,zones,keypad:b.keypad===true,receiver:b.receiver===true};
+    state.runtimeState.baseline={minute:b.minute,zones,supply:validatedSupply(b.supply),keypad:b.keypad===true,receiver:b.receiver===true};
   },
 };
 

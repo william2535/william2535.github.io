@@ -1,15 +1,15 @@
 import {register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.98';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.101';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
-import {openReport,reportFor,labGuidePath} from '../main-menu-paths.mjs';
+import {openReport,reportFor,labGuidePath} from '../main-menu-paths.mjs?findr_release=0.47.101';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.98';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.101';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.92';
+import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.101';
 import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.94';
-import {trainers} from './registry.mjs?findr_release=0.47.98';
+import {trainers} from './registry.mjs?findr_release=0.47.101';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -42,7 +42,7 @@ const nav = tab => `<nav class="nav" aria-label="Test lab">
   <a class="button" href="#packs"${tab==='packs'?' aria-current="page"':''}>Manual pack coverage</a></nav>`;
 const intro = tab => `<p class="eyebrow">FINDR / EARLY PREVIEW</p><h1>Manual-based test builds</h1>
   <p class="intro">Try manual-backed training demos and report anything that differs from the source. These are separate from the main emulators. All events and readings are fictional.</p>${nav(tab)}`;
-const modelPhoto = t => `<img src="../panels/${encodeURIComponent(t.illustration||t.image)}" alt="${esc(t.title)} ${t.illustration?'enclosure illustration':'catalogue photo'}" loading="lazy" decoding="async">`;
+const modelPhoto = t => `<img src="../${t.deviceImage?'devices':'panels'}/${encodeURIComponent(t.deviceImage||t.illustration||t.image)}" alt="${esc(t.title)} ${t.illustration?'enclosure illustration':'catalogue photo'}" loading="lazy" decoding="async">`;
 
 function renderBuilds() {
   const experimental=trainers.filter(t=>!isPublishedPanel(t.id));
@@ -484,9 +484,10 @@ function castZfpAudit(t){
       ['Display Event Log → Show Event Log / Show Alarm Log','§7.7','Playable read-only'],['Alarm Counter','§7.9','Read-only'],
       ['Disablement Functions: Zones, Devices, Input/Output Groups; printer and supervisory options depend on installation','§§7.8.1–7.8.7','Reference only'],
       ['Set Time/Date','§7.11','Playable offline demo clock only'],
-      ['Sounder controls, reset, access code, printer and supervisory controls','§§7.2–7.6, 7.10–7.13','Not simulated']]],
+      ['Sounder controls, reset outside the loop exercise, access code, printer and supervisory controls','§§7.2–7.6, 7.10–7.13','Not simulated']]],
     ['Engineering (AL3)', 'https://c-tec.com/download/cast-zfp-engineer-manual/',[
       ['Engineering Functions → Show PSU Status','§8.5.3','Playable read-only; fictional supply and battery states'],
+      ['Engineering Functions → Find Loop Break','§8.5.9 · p.42','Playable with a fictional loop and simulated reset'],
       ['Engineering Functions → Show Loop Status','§8.5.8','Playable read-only; one fictional loop'],
       ['Engineering Functions → Show System Details','§8.5.13','Playable read-only; fictional configuration and versions'],
       ['Engineering Functions → Walk Test / Clear All Tests','§§8.5.6–8.5.7','Playable with fictional detectors only'],
@@ -2234,6 +2235,24 @@ function ems111Screen(s){
   return `<strong>${esc(s.title+position)}</strong>${shown.map((line,i)=>`<p${i+start===s.selectedRow?' aria-current="true"':''}>${esc(line)}</p>`).join('')}`;
 }
 
+function fieldFascia(t,keys){
+  const flex=t.id==='galaxy-flex-v3',radio=t.id==='ems-firecell-radio-hub-rev3',zx=t.id==='morley-ias-zx5se';
+  const zones=Array.from({length:zx?80:16},(_,i)=>`<i data-lamp-zone="${i+1}">${i+1}</i>`).join('');
+  const name=flex?'Galaxy Flex':radio?'FireCell':zx?'MORLEY • IAS':'Kentec';
+  const model=flex?'V3 · FX050':radio?'EMS   /   RADIO HUB  V3':zx?'ZX5Se':'Syncro AS';
+  const photo=flex?'../panels/honeywell-galaxy-mk7-keypad.webp':radio?'../devices/'+t.deviceImage:'../panels/'+t.image;
+  return `<div class="cabinet">
+    <header><strong>${name}</strong><span>${model}</span></header>
+    <div class="control-plate">
+      <div class="lcd" role="status" aria-live="polite" aria-atomic="true"></div>
+      <ul class="leds" aria-label="Simulated indicators"></ul>
+      <div class="keys" role="group" aria-label="Panel controls">${keys}</div>
+      ${flex||radio?'':`<div class="zone-bank" aria-hidden="true">${zones}</div>`}
+    </div>
+    ${radio?'<small>ROTARY CONTROL  ·  PUSH TO SELECT</small>':''}
+  </div>
+  <details class="field-reference"><summary>Identify the hardware</summary><img src="${esc(photo)}" alt="${esc(t.title)} – reference view"><p>Practice layout with supported controls. ${radio?'The rotary control is inside the hub.':''}</p></details>`;
+}
 function gfe110Fascia(){
   const zones=Array.from({length:16},(_,i)=>`<i><span></span>${i+1}</i>`).join('');
   return `<div class="gfe110-case" tabindex="0" aria-label="Global Fire Equipment JUNIOR V4 cabinet">
@@ -2241,9 +2260,9 @@ function gfe110Fascia(){
       <div class="gfe110-status" aria-label="Reference indicators"><b>Status</b>${['Fire','Fault','Pre-alarm','Test','Disabled','System On'].map(x=>`<span><i class="${x==='System On'?'gfe110-power':''}"></i>${esc(x)}</span>`).join('')}</div>
       <div class="gfe110-center"><div class="gfe110-zones" aria-label="Numbered zone indicators">${zones}</div><div class="gfe110-title">JUNIOR <small>FIRE ALARM CONTROL PANEL</small></div>
         <div class="lcd gfe110-lcd" role="status" aria-live="polite" aria-atomic="true"></div></div>
-      <div class="gfe110-queue" aria-label="Queue Review"><b>Queue review</b><button type="button" data-key="review-fire" aria-label="Queue Review: Fire">Fire</button><button type="button" data-key="review-fault" aria-label="Queue Review: Fault">Fault</button><span title="Reference only">Test</span><span title="Reference only">Disabled</span></div>
-      <div class="gfe110-keys" role="group" aria-label="Historic Log navigation"><span aria-hidden="true">▲</span><button type="button" data-key="back" aria-label="Escape">Esc</button><button type="button" data-key="enter" aria-label="Enter">Enter</button><span aria-hidden="true">▼</span></div>
-      <div class="gfe110-static" aria-label="Other controls are inactive"><i></i><i></i><i></i><span>Reference controls</span></div>
+      <div class="gfe110-queue" aria-label="Queue Review"><b>Queue review</b><button type="button" data-key="review-fire" aria-label="Queue Review: Fire">Fire</button><button type="button" data-key="review-fault" aria-label="Queue Review: Fault">Fault</button><button type="button" data-key="review-test" aria-label="Queue Review: Test">Test</button><span title="Reference only">Disabled</span></div>
+      <div class="gfe110-keys" role="group" aria-label="JUNIOR navigation"><button type="button" data-key="up" aria-label="Up">▲</button><button type="button" data-key="back" aria-label="Escape">Esc</button><button type="button" data-key="enter" aria-label="Enter">Enter</button><button type="button" data-key="down" aria-label="Down">▼</button></div>
+      <div class="gfe110-static"><button type="button" data-key="system-reset">System reset</button></div>
     </div>
     <b class="gfe110-brand">GLOBAL FIRE EQUIPMENT</b>
   </div><ul class="leds" role="list" aria-label="Simulated indicators" hidden></ul>`;
@@ -2798,6 +2817,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     source.hash = 'page=' + w.pdfPage;
     return `<a href="${esc(source.href)}" target="_blank" rel="noopener noreferrer">Manual PDF p. ${w.pdfPage}</a>`;
   };
+  const fieldPanel=['kentec-syncro-as','morley-ias-zx5se','galaxy-flex-v3','ems-firecell-radio-hub-rev3'].includes(t.id);
   const keyLabels = {'↑':'Up','↓':'Down','←':'Left','→':'Right','✓':'Select'};
   const groupDeviceKey=k=>["gent-sentri-one","notifier-pearl","fike-duonet"].includes(t.id)&&(['demo-add-spare','demo-remove-spare'].includes(k.id)||(t.id==='fike-duonet'&&k.id.startsWith('demo-duo-')));
   const buttons = (demo,deviceGroup=false) => t.controls.filter(k=>Boolean(k.demo)===demo&&!k.hiddenShortcut&&groupDeviceKey(k)===deviceGroup).map(k=>
@@ -2832,11 +2852,12 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       <select id="lab-access-role" data-lab-role>${t.roles.map(role=>`<option value="${esc(role.id)}"${role.id===state.role?' selected':''}>${esc(role.label)} mode</option>`).join('')}</select>
       <small>Switches the practice menus and actions. No real access code required.</small></div>`:''}
     ${!readback&&!handover&&!thenNow?guideDock:''}
-    <div class="player${mx?' mx-player':id3?' id3-player':dx?' dx-player':zp?' zp3-player':st?' sentri-player':mx4?' mx4-player':duo?' duo-player':cpa?' cpa-player':cfp?' cfp-player':haes?' haes-player':cast?' cast-zfp-player':xfp?' xfp-player':pearl?' pearl-player':pr65?' pr65-player':axis?' axis-en-player':twin?' tf-player':id2?' id2-player':p63?' p63-player':d20?' d20-player':p61?' p61-player':xt2?' xt2-player':m690?' m690-player':s98?' s98-player':vr8?' r8p-player vr8-player':r8p?' r8p-player':emin?' emin-player':sl10?' sl10-player':t5?' t5-player':o40?' o40-player':ag4?' ag4-player':air?' ag4-player air-player':co125?' co125-player':(pplus||pnano)?' pax-player':exg?' exgo-player':cf3?' cf3-player':ca104?' care104-player':se105?' se105-player':ax106?' axis106-player':hk107?' hik107-player':ho108?' hoch108-player':sp109?' spc109-player':gf110?' gfe110-player':em111?' ems111-player':fc112?' fc112-player':dh113?' dahua113-player':zt114?' zeta114-player':ap115?' ampac115-player':ai116?' aip116-player':bo117?' bosch117-player':ds118?' sprite118-player':cy119?' cygnus119-player':fl120?' firelite120-player':es121?' est121-player':kf122?' kfp122-player':fm123?' fermax123-player':si124?' siemens124-player':ni126?' nittan126-player':hw127?' hrde127-player':ty128?' tyco128-player':vi129?' videx129-player':ax130?' axis130-player':sv132?' svr132-player':aj133?' ajax133-player':be134?' bell134-player':vp135?' vis135-player':po136?' pot136-player':xt137?' xts137-player':hk138?' hkc138-player':es139?' ess139-player':sk140?' sk140-player':mir141?' mir141-player':ade142?' ade142-player':gw143?' gw143-player':ats144?' ats144-player':iq145?' iq145-player':apex146?' apex146-player':dmp147?' dmp147-player':ultra148?' ultra148-player':ac149?' ac149-player':esp150?' esp150-player':vs151?' vs151-player':lyn152?' lyn152-player':pa153?' pa153-player':cd154?' cd154-player':far155?' far155-player':aba156?' aba156-player':rad157?' rad157-player':nap158?' nap158-player':tds159?' tds159-player':fen160?' fen160-player':acc161?' acc161-player':sal162?' sal162-player':cas163?' cas163-player':nex164?' nex164-player':pac165?' pac165-player':ven166?' ven166-player':eat167?' eat167-player':tak168?' tak168-player':insp169?' insp169-player':''}"><section class="board${mx?' mx-board':''}" aria-label="Practice panel">
-      ${mx ? mxproFascia() : id3 ? id3000Fascia() : dx ? morleyFascia() : zp ? zp3Fascia() : st ? sentriFascia() : mx4 ? mx4Fascia() : duo ? duonetFascia() : cpa ? cpaFascia() : cfp ? cfpFascia() : haes ? haesFascia() : cast ? castZfpFascia() : xfp ? castXfpFascia() : pearl ? pearlFascia() : pr65 ? protec6500Fascia() : axis ? axisEnFascia() : twin ? twinflexFascia() : id2 ? id2000Fascia() : p63 ? protec6300Fascia() : d20 ? dimension20Fascia() : p61 ? protec6100Fascia() : xt2 ? xt2ManagerFascia() : m690 ? ts690Fascia() : s98 ? scantronic9930Fascia() : (r8p || vr8) ? veritasR8PlusFascia(vr8) : emin ? euroMiniFascia() : sl10 ? sterlingFascia() : t5 ? ts510Fascia() : o40 ? orisec40kFascia() : (ag4 || air) ? agility4Fascia(air) : co125 ? comelit125Fascia() : pplus ? net2PlusFascia() : pnano ? net2NanoFascia() : exg ? exgoFascia() : cf3 ? cf3000Fascia() : ca104 ? careAssistFascia() : se105 ? simplex105Fascia() : ax106 ? axis106Fascia() : hk107 ? hik107Fascia() : ho108 ? hoch108Fascia() : sp109 ? spc109Fascia() : gf110 ? gfe110Fascia() : em111 ? ems111Fascia() : fc112 ? fc112Fascia() : dh113 ? dahua113Fascia(t) : zt114 ? zeta114Fascia(t) : ap115 ? ampac115Fascia(t) : ai116 ? aip116Fascia(t) : bo117 ? bosch117Fascia(t) : ds118 ? sprite118Fascia(t) : cy119 ? cygnus119Fascia(t) : fl120 ? firelite120Fascia(t) : es121 ? est121Fascia(t) : kf122 ? kfp122Fascia(t) : fm123 ? fermax123Fascia(t) : si124 ? siemens124Fascia(t) : ni126 ? nittan126Fascia(t) : hw127 ? hrde127Fascia(t) : ty128 ? tyco128Fascia(t) : vi129 ? videx129Fascia() : ax130 ? axis130Fascia() : sv132 ? svr132Fascia(t) : aj133 ? ajax133Fascia(t) : be134 ? bell134Fascia() : vp135 ? vis135Fascia() : po136 ? pot136Fascia() : xt137 ? xts137Fascia() : hk138 ? hkc138Fascia() : es139 ? ess139Fascia() : sk140 ? sk140Fascia() : mir141 ? mir141Fascia() : ade142 ? ade142Fascia() : gw143 ? gw143Fascia() : ats144 ? ats144Fascia() : iq145 ? iq145Fascia() : apex146 ? apex146Fascia() : dmp147 ? dmp147Fascia() : ultra148 ? ultra148Fascia() : ac149 ? ac149Fascia() : esp150 ? esp150Fascia() : vs151 ? vs151Fascia() : lyn152 ? lyn152Fascia() : pa153 ? pa153Fascia() : cd154 ? cd154Fascia() : far155 ? far155Fascia() : aba156 ? aba156Fascia() : rad157 ? rad157Fascia() : nap158 ? nap158Fascia() : tds159 ? tds159Fascia() : fen160 ? fen160Fascia() : acc161 ? acc161Fascia() : sal162 ? sal162Fascia() : cas163 ? cas163Fascia() : nex164 ? nex164Fascia() : pac165 ? pac165Fascia() : ven166 ? ven166Fascia() : eat167 ? eat167Fascia() : tak168 ? tak168Fascia() : insp169 ? insp169Fascia() : `${modelPhoto(t).replace('<img','<img class="fascia"')}
+    <div class="player${mx?' mx-player':id3?' id3-player':dx?' dx-player':zp?' zp3-player':st?' sentri-player':mx4?' mx4-player':duo?' duo-player':cpa?' cpa-player':cfp?' cfp-player':haes?' haes-player':cast?' cast-zfp-player':xfp?' xfp-player':pearl?' pearl-player':pr65?' pr65-player':axis?' axis-en-player':twin?' tf-player':id2?' id2-player':p63?' p63-player':d20?' d20-player':p61?' p61-player':xt2?' xt2-player':m690?' m690-player':s98?' s98-player':vr8?' r8p-player vr8-player':r8p?' r8p-player':emin?' emin-player':sl10?' sl10-player':t5?' t5-player':o40?' o40-player':ag4?' ag4-player':air?' ag4-player air-player':co125?' co125-player':(pplus||pnano)?' pax-player':exg?' exgo-player':cf3?' cf3-player':ca104?' care104-player':se105?' se105-player':ax106?' axis106-player':hk107?' hik107-player':ho108?' hoch108-player':sp109?' spc109-player':gf110?' gfe110-player':em111?' ems111-player':fc112?' fc112-player':dh113?' dahua113-player':zt114?' zeta114-player':ap115?' ampac115-player':ai116?' aip116-player':bo117?' bosch117-player':ds118?' sprite118-player':cy119?' cygnus119-player':fl120?' firelite120-player':es121?' est121-player':kf122?' kfp122-player':fm123?' fermax123-player':si124?' siemens124-player':ni126?' nittan126-player':hw127?' hrde127-player':ty128?' tyco128-player':vi129?' videx129-player':ax130?' axis130-player':sv132?' svr132-player':aj133?' ajax133-player':be134?' bell134-player':vp135?' vis135-player':po136?' pot136-player':xt137?' xts137-player':hk138?' hkc138-player':es139?' ess139-player':sk140?' sk140-player':mir141?' mir141-player':ade142?' ade142-player':gw143?' gw143-player':ats144?' ats144-player':iq145?' iq145-player':apex146?' apex146-player':dmp147?' dmp147-player':ultra148?' ultra148-player':ac149?' ac149-player':esp150?' esp150-player':vs151?' vs151-player':lyn152?' lyn152-player':pa153?' pa153-player':cd154?' cd154-player':far155?' far155-player':aba156?' aba156-player':rad157?' rad157-player':nap158?' nap158-player':tds159?' tds159-player':fen160?' fen160-player':acc161?' acc161-player':sal162?' sal162-player':cas163?' cas163-player':nex164?' nex164-player':pac165?' pac165-player':ven166?' ven166-player':eat167?' eat167-player':tak168?' tak168-player':insp169?' insp169-player':''}"><section class="board${mx?' mx-board':''}" aria-label="Practice panel" ${fieldPanel?`data-model="${esc(t.id)}"`: ""}>
+      ${mx ? mxproFascia() : id3 ? id3000Fascia() : dx ? morleyFascia() : zp ? zp3Fascia() : st ? sentriFascia() : mx4 ? mx4Fascia() : duo ? duonetFascia() : cpa ? cpaFascia() : cfp ? cfpFascia() : haes ? haesFascia() : cast ? castZfpFascia() : xfp ? castXfpFascia() : pearl ? pearlFascia() : pr65 ? protec6500Fascia() : axis ? axisEnFascia() : twin ? twinflexFascia() : id2 ? id2000Fascia() : p63 ? protec6300Fascia() : d20 ? dimension20Fascia() : p61 ? protec6100Fascia() : xt2 ? xt2ManagerFascia() : m690 ? ts690Fascia() : s98 ? scantronic9930Fascia() : (r8p || vr8) ? veritasR8PlusFascia(vr8) : emin ? euroMiniFascia() : sl10 ? sterlingFascia() : t5 ? ts510Fascia() : o40 ? orisec40kFascia() : (ag4 || air) ? agility4Fascia(air) : co125 ? comelit125Fascia() : pplus ? net2PlusFascia() : pnano ? net2NanoFascia() : exg ? exgoFascia() : cf3 ? cf3000Fascia() : ca104 ? careAssistFascia() : se105 ? simplex105Fascia() : ax106 ? axis106Fascia() : hk107 ? hik107Fascia() : ho108 ? hoch108Fascia() : sp109 ? spc109Fascia() : gf110 ? gfe110Fascia() : em111 ? ems111Fascia() : fc112 ? fc112Fascia() : dh113 ? dahua113Fascia(t) : zt114 ? zeta114Fascia(t) : ap115 ? ampac115Fascia(t) : ai116 ? aip116Fascia(t) : bo117 ? bosch117Fascia(t) : ds118 ? sprite118Fascia(t) : cy119 ? cygnus119Fascia(t) : fl120 ? firelite120Fascia(t) : es121 ? est121Fascia(t) : kf122 ? kfp122Fascia(t) : fm123 ? fermax123Fascia(t) : si124 ? siemens124Fascia(t) : ni126 ? nittan126Fascia(t) : hw127 ? hrde127Fascia(t) : ty128 ? tyco128Fascia(t) : vi129 ? videx129Fascia() : ax130 ? axis130Fascia() : sv132 ? svr132Fascia(t) : aj133 ? ajax133Fascia(t) : be134 ? bell134Fascia() : vp135 ? vis135Fascia() : po136 ? pot136Fascia() : xt137 ? xts137Fascia() : hk138 ? hkc138Fascia() : es139 ? ess139Fascia() : sk140 ? sk140Fascia() : mir141 ? mir141Fascia() : ade142 ? ade142Fascia() : gw143 ? gw143Fascia() : ats144 ? ats144Fascia() : iq145 ? iq145Fascia() : apex146 ? apex146Fascia() : dmp147 ? dmp147Fascia() : ultra148 ? ultra148Fascia() : ac149 ? ac149Fascia() : esp150 ? esp150Fascia() : vs151 ? vs151Fascia() : lyn152 ? lyn152Fascia() : pa153 ? pa153Fascia() : cd154 ? cd154Fascia() : far155 ? far155Fascia() : aba156 ? aba156Fascia() : rad157 ? rad157Fascia() : nap158 ? nap158Fascia() : tds159 ? tds159Fascia() : fen160 ? fen160Fascia() : acc161 ? acc161Fascia() : sal162 ? sal162Fascia() : cas163 ? cas163Fascia() : nex164 ? nex164Fascia() : pac165 ? pac165Fascia() : ven166 ? ven166Fascia() : eat167 ? eat167Fascia() : tak168 ? tak168Fascia() : insp169 ? insp169Fascia() : `${fieldPanel?fieldFascia(t,buttons(false)):modelPhoto(t).replace('<img','<img class="fascia"')}${fieldPanel?'':`
       <div class="lcd" role="status" aria-live="polite" aria-atomic="true"></div>
       <ul class="leds" role="list" aria-label="Simulated indicators"></ul>
       ${buttons(false)?`<p class="eyebrow">SUPPORTED PANEL KEYS</p><div class="keys">${buttons(false)}</div>`:''}
+      `}${fieldPanel?'<div class="field-bench" data-bench-readout hidden></div>':''}
       ${buttons(true)?`<p class="eyebrow">FINDR SCENARIO CONTROLS</p><div class="demo">${buttons(true)}</div>`:''}`}
       ${mx || id3 || dx || zp || st || mx4 || duo || cpa || haes || cast || xfp || pearl || pr65 || axis || twin || id2 || p63 || d20 || p61 || xt2 || m690 || s98 || r8p || vr8 || emin || sl10 || t5 || o40 || ag4 || air || exg || cf3 || ca104 || se105 || ax106 || hk107 || ho108 || sp109 || gf110 || em111 || fc112 || dh113 || zt114 || ap115 || ai116 || bo117 ? '<p class="mx-cursor-label" data-cursor-label aria-hidden="true"></p>' : ''}
       ${haes ? `<div class="haes-touch" role="group" aria-label="Larger Apollo navigation buttons">
@@ -3078,7 +3099,19 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   const panelPress=key=>{guide?.pressed(key);return t.press(state,key);};
   const refreshMx5Search=mx?mountMx5MenuFinder(content,()=>state.role):()=>{};
   let eatTimer=0,eatTimerKey='';
-  const paint = ()=>{
+  let benchClock=0;
+  const paint = (clockTick=false)=>{
+    if(t.tick && t.tickActive?.(state)){
+      if(!benchClock)benchClock=setTimeout(()=>{
+        benchClock=0;
+        if(lcd.isConnected&&t.tickActive(state)){
+          const priorScreen=state.screen;
+          state=t.tick(state);
+          // Leave an in-progress guide on its current key while counters change.
+          paint(priorScreen===state.screen);
+        }
+      },1000);
+    }else if(benchClock){clearTimeout(benchClock);benchClock=0;}
     for(const b of content.querySelectorAll('button[data-native-gate]')){const x=JSON.parse(b.dataset.nativeGate);b.disabled=x.disabled;b.tabIndex=x.tab;if(x.aria===null)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled',x.aria);delete b.dataset.nativeGate;}
     refreshMx5Search();
     if(atomicPractice&&atomicState==='ready'){
@@ -3152,7 +3185,21 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       }
     }
     let cursorLabel = mx && screen.matrix ? screen.matrix[screen.selected[0]][screen.selected[1]] : '';
-    const textRows = screen.lines.map(line=>{
+    if(fieldPanel){
+      const bench=content.querySelector('[data-bench-readout]');
+      bench.hidden=!screen.benchTitle;
+      bench.innerHTML=bench.hidden?'':'<strong>'+esc(screen.benchTitle)+'</strong>'+(screen.benchLines||[]).map(line=>'<p>'+esc(line)+'</p>').join('');
+      if(screen.plan){
+        const rooms=screen.plan.map(room=>`<div><span>${esc(room.label)}</span>${room.heads.map(head=>`<button type="button" data-key="demo-head-${head.id}" aria-label="${esc(room.label)} address ${head.label}" aria-pressed="${head.selected}">${head.label}</button>`).join('')}</div>`);
+        bench.insertAdjacentHTML('beforeend',`<div class="syncro-plan" role="group" aria-label="Expected addresses by room">${rooms.join('')}</div>`);
+      }
+      for(const lamp of content.querySelectorAll('[data-lamp-zone]')){
+        const match=screen.indicators?.find(i=>i.active&&i.label.split(' ')[0]==='Zone'&&Number(i.label.split(' ')[1])===Number(lamp.dataset.lampZone));
+        lamp.dataset.lamp=match?.color||'';
+      }
+    }
+    const textRows = screen.lines.map((line,i)=>{
+      if(fieldPanel&&screen.selectedRow===i)return `<p aria-current="true">${esc(line)}</p>`;
       // The MxPro list views mark exactly one current row in brackets.
       if (!mx || screen.matrix || !line.startsWith('[') || !line.endsWith(']')) return `<p>${esc(line)}</p>`;
       const row = line.slice(1,-1);
@@ -3295,6 +3342,14 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     if (dx) cursorLabel=screen.matrix ? screen.matrix[screen.selected[0]][screen.selected[1]]
       : screen.rows?.[screen.selectedRow] || screen.current || '';
     if (zp || st || mx4 || duo || cpa || haes || cast || xfp || pearl || pr65 || axis || twin || id2 || p63 || d20 || p61 || xt2 || m690 || s98 || r8p || vr8 || emin || sl10 || t5 || o40 || ag4 || air || exg || cf3 || ca104 || se105 || ax106 || hk107 || ho108 || sp109 || gf110 || em111 || fc112 || dh113 || zt114 || ap115 || ai116 || bo117) cursorLabel=screen.current || '';
+    if(gf110){
+      const service=state.role==='service';
+      for(const id of ['up','down','review-test','system-reset'])content.querySelector('.gfe110-case [data-key="'+id+'"]').disabled=!service;
+      const lamps=content.querySelectorAll('.gfe110-status i');
+      lamps[0].classList.toggle('junior-fire',!!screen.alarm||!!state.mixed);
+      lamps[3].classList.toggle('junior-test',!!screen.testActive);
+      content.querySelector('[data-key="review-test"]').dataset.queueStatus=screen.testActive?'pending':'inactive';
+    }
     if(gf110)for(const kind of ['fire','fault']){
       const button=content.querySelector('.gfe110-queue [data-key="review-'+kind+'"]');
       const status=screen.queueIndicators?.[kind]||'inactive';
@@ -3953,7 +4008,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         }
       }
     }
-    guide?.paint();
+    if(clockTick!==true)guide?.paint();
   };
   if(insp169){
     lcd.addEventListener('change',event=>{
@@ -4383,7 +4438,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   });
   if(gf110)content.querySelector('.gfe110-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||(event.key==='Enter'&&event.target.closest('button')))return;
-    const key={Enter:'enter',Escape:'back'}[event.key];
+    const key={Enter:'enter',Escape:'back',ArrowUp:'up',ArrowDown:'down'}[event.key];
     if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(sp109)content.querySelector('.spc109-case').addEventListener('keydown',event=>{
@@ -4632,7 +4687,7 @@ function route() {
   const readback=hash==='#practice/inspire-readback';
   const buildHash=readback?'#build/notifier-inspire-e10-history':thenNow?'#build/kentec-taktis-view-devices':hash==='#build/advanced-mxpro5'?'#build/mxpro5':hash;
   const match=/^#build\/([a-z0-9-]+)\/menu\/([a-z0-9-]+)$/.exec(buildHash);
-  const guided=/^#build\/([a-z0-9-]+)\/guide\/([a-z0-9-]+)$/.exec(buildHash);
+  const guided=/^#build\/([a-z0-9-]+)\/guide\/([a-z0-9-]+(?:\.\d+)*)$/.exec(buildHash);
   const t=buildHash.startsWith('#build/') && trainers.find(t=>buildHash==='#build/'+t.id||
     (guided&&guided[1]===t.id&&!isPublishedPanel(t.id)&&labGuidePath(t.menuMapId,guided[2]))||
     (match&&match[1]===t.id&&isPublishedPanel(t.id)&&reportFor(t.menuMapId,match[2])));

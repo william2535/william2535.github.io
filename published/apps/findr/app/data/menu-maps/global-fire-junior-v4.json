@@ -76,13 +76,99 @@
       ],
       "code": "1-1",
       "codeType": "local"
+    },
+    {
+      "id": "monitor",
+      "code": "7",
+      "codeType": "local",
+      "parentId": null,
+      "label": "Monitor Device Counts & Test",
+      "kind": "menu",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Browse the supported Group 7 functions in the fictional engineer role.",
+      "aliases": [],
+      "access": "Fictional engineer practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 58,
+          "printedPage": "58"
+        }
+      ]
+    },
+    {
+      "id": "values",
+      "code": "7-1",
+      "codeType": "local",
+      "parentId": "monitor",
+      "label": "Device Count, Type & Value",
+      "kind": "menu",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Read each sample address, type and analogue value.",
+      "aliases": [],
+      "access": "Fictional engineer practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 58,
+          "printedPage": "58"
+        }
+      ]
+    },
+    {
+      "id": "sounder-choice",
+      "code": "7-3",
+      "codeType": "local",
+      "parentId": "monitor",
+      "label": "Sounders on Test Activation",
+      "kind": "menu",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "Save a confirmation choice for zones subsequently placed on test.",
+      "aliases": [],
+      "access": "Fictional engineer practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 58,
+          "printedPage": "58"
+        }
+      ]
+    },
+    {
+      "id": "test-zones",
+      "code": "7-4",
+      "codeType": "local",
+      "parentId": "monitor",
+      "label": "Test Zones",
+      "kind": "menu",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Choose zones and review the test queue. Activations give a timed indication in the sample.",
+      "aliases": [
+        "walk test"
+      ],
+      "access": "Fictional engineer practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 58,
+          "printedPage": "58"
+        }
+      ]
     }
   ],
   "coverage": {
     "strategy": "Index only the routes supported and confirmed for this model.",
     "mappedAreas": [
       "Review Historic Log",
-      "Display Historic Log"
+      "Display Historic Log",
+      "Monitor Device Counts & Test",
+      "Device Count, Type & Value",
+      "Sounders on Test Activation",
+      "Test Zones"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."
