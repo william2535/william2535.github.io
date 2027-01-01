@@ -121,3 +121,23 @@ export function connect(b,core,pin){
  if(!r?.stripped||!end.startsWith(pin.owner+':')||core.line>=r.count)return null;
  return changeRun(b,r.id,{ends:{...r.ends,[core.side+':'+core.line]:pin.id}});
 }
+// Keep the first fix when swapping a device. Only the clamps on the
+// removed base release their cores, including on a through-wired box.
+export function liftDevice(b,id){
+ const part=findItem(b,id);
+ if(!part||part.type==='panel'||part.type==='box')return null;
+ const box={...part,type:'box',w:70,h:70,open:false};
+ const runs=b.runs.map(r=>{
+  if(!touches(r,id))return r;
+  const side=r.a.startsWith(id+':')?'0:':'1:';
+  return {...r,ends:Object.fromEntries(Object.entries(r.ends).filter(([k])=>!k.startsWith(side)))};
+ });
+ return {...b,objects:b.objects.map(p=>p===part?box:p),runs};
+}
+export function releaseCore(b,{run,line,side}){
+ const r=findRun(b,run),key=side+':'+line;
+ if(!r||!Object.hasOwn(r.ends,key))return null;
+ const ends={...r.ends};
+ delete ends[key];
+ return changeRun(b,run,{ends});
+}

@@ -38,12 +38,12 @@ export function boardOptions(stage,s,reset){
  };
  stage.append(options);
 }
-export function holdScale(view,canvas,width,height){
+export function holdScale(view,canvas,width,height,maxZoom=boardZoom){
  const fit=Math.min(canvas.clientWidth/width,canvas.clientHeight/height);
  if(!fit)return;
  if(view.fit&&view.fit!==fit){
   const ratio=fit/view.fit,previous=view.zoom;
-  if(previous>1.001)view.zoom=clamp(previous/ratio,1,boardZoom);
+  if(previous>1.001)view.zoom=clamp(previous/ratio,1,maxZoom);
   const move=ratio*view.zoom/previous;
   view.dx*=move;view.dy*=move;
  }

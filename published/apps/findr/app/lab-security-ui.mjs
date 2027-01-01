@@ -1,4 +1,4 @@
-import {labModes} from './lab-modes.mjs';
+import {labModes,zoomQuick} from './lab-modes.mjs';
 import {boardSound} from './lab-sound.mjs';
 import {alarmPreview,confirmPlacement,placementSound} from './lab-preview.mjs';
 import {alarmInstaller} from './lab-alarm-install.mjs';
@@ -27,6 +27,7 @@ const tool=(k,label)=>button(k,svg(k),'lsq',false,'aria-label="'+label+'" title=
 const pressed=b=>'aria-pressed="'+b+'"';
 const pos=(x,y,w,h)=>'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const coreNames=['Red','Black','Yellow','Green','Blue','White'];
 const camera=stage=>({dx:0,dy:0,zoom:1,pitch:stage==='setup'?.37:(stage==='wire'||workModes.includes(stage))?0:.23,yaw:stage==='setup'?-.12:0});
 
 export function mountIntruder(root,kit,family){
@@ -64,7 +65,7 @@ export function mountIntruder(root,kit,family){
    <a href="${kit.url}" target="_blank" rel="noopener">${kit.source} ↗</a>
    <h3>About this exercise</h3>
    <p>${gestureHint()}. The view stays flat while you fit and wire cables.</p>
-   <p>Pick a detector for each position. Use the labelled screw terminals in the close-up. Tap one end then the other, or drag a lead across. Select any conductor in the list for a hint.</p>
+   <p>Pick a detector for each position. Use the labelled screw terminals in the close-up. Tap one end then the other, or drag a lead across. Switch on Hints to reveal the connections and select a conductor to highlight its screws.</p>
    <p>The PIR senses infrared movement. The DT exercise checks infrared and microwave together. Complete the walk test, then open and refit both covers.</p>
    <p>Isolated practice only. Cabinet detail, detector connections, keypad backplates, cable colours and test displays are illustrative. Resistors and device addresses are preset. Power installation and commissioning are outside this exercise.</p>
    <a href="#wiring-lab/${kit.id}/drawings">Drawings and emulator controls →</a>
@@ -103,6 +104,7 @@ export function mountIntruder(root,kit,family){
  function material(){
   fx.cancel();rig.proposed=null;
   cancelAnimationFrame(frame);animation=rig.animation=null;
+  if(isWood(wrap)&&!rig.job&&z.stage==='wire'&&!z.links.some(run=>run.length))z.back();
   installer.material(isWood(wrap));
   view=camera(rig.active?rig.mode:z.stage);
   chosen=rig.wood&&!rig.panel?-1:selected;
@@ -156,8 +158,9 @@ export function mountIntruder(root,kit,family){
    const same=k=>side==='p'?pins[k]===pins[i]:k===i;
    const id=side+i,sel=z.first?.side===side&&same(z.first.i),done=z.links[z.leg].some(same);
    const tag=side==='p'?'Panel '+kit.pins[z.leg][i].label:names[z.devices[z.leg]]+' '+deviceLabels(kit,z.leg)[i];
-   const r=radius??clamp(scale*5,10,25),lit=sel||same(hint>=0?hint:rig.hints?pins.findIndex((_,k)=>!z.links[z.leg].includes(k)):-1);
-   return '<button type="button" aria-label="'+tag+'" data-port="'+id+'" class="lpin '+(lit?'lhot':'')+'" style="'+pos(x,y,r*2,r*2)+'--lc:'+(sel?'#ffdc36':lit?colours[hint]||'#ffdc36':done?colours[i]:'#ffffffa3')+'"></button>';
+   const guide=rig.hints?(hint>=0?hint:pins.findIndex((_,k)=>!z.links[z.leg].includes(k))):-1;
+   const r=radius??clamp(scale*5,10,25),lit=sel||guide>=0&&same(guide);
+   return '<button type="button" aria-label="'+tag+'" data-port="'+id+'" class="lpin '+(lit?'lhot':'')+'" style="'+pos(x,y,r*2,r*2)+'--lc:'+(sel?'#ffdc36':lit?colours[guide]||'#ffdc36':done?colours[i]:'#ffffffa3')+'"></button>';
   }).join('');
   const items=geo.targets.map(({i,x,y,tag,size,w,h})=>{
    const setup=placing(),panel=i<0,empty=setup&&(rig.wood?!installed(i):!z.devices[i]),walk=z.stage==='walk';
@@ -200,7 +203,9 @@ export function mountIntruder(root,kit,family){
   const pending=rig.preview=inspection?null:alarmPreview(rig,z,chosen,selected,rig.proposed);
   wrap.dataset.preview=pending?.type||'';
   const spec=work?routeControls(rig,button):null;
-  $('[data-sec=pair]').hidden=!(rig.wood&&rig.job?.ready&&(rig.mode==='terminate'||rig.mode==='strip'||wiring&&!wireless&&!overview));
+  $('[data-sec=pair]').hidden=rig.wood
+   ?!(rig.job?.ready&&(rig.mode==='terminate'||rig.mode==='strip'||wiring&&!wireless&&!overview))
+   :!wiring||wireless||overview||!!inspection;
   const phase=setup?'setup':work||wiring?'wire':'test';
   const path=rig.wood?['Place','Boxes','Bases','Route','Clips','Strip','Wire','Test']:['Devices','Zones','Keypad','Test'];
   const k=rig.wood?(setup?0:work?['',...workModes].indexOf(rig.mode):wiring?6:7):setup?0:wiring?(leg===2?2:1):3;
@@ -257,15 +262,18 @@ export function mountIntruder(root,kit,family){
     const labels=deviceLabels(kit,leg);
     body=row('Panel → '+names[z.devices[leg]],here.length+' / '+pins.length)+
      '<div class="iwires">'+pins.map(({label},i)=>button('hint'+i,
-      '<i style="--wire:'+colours[i]+'"></i>'+label+' → '+labels[i]+(here.includes(i)?svg('tick'):''),
-      'lsub',false,pressed(hint===i))).join('')+'</div>'+
+      '<i style="--wire:'+colours[i]+'"></i>'+(rig.hints||here.includes(i)?label+' → '+labels[i]:coreNames[i]+' core')+(here.includes(i)?svg('tick'):''),
+      'lsub',false,pressed(!!rig.hints&&hint===i))).join('')+'</div>'+
      (overview?msg('Your circuit so far','Return to the terminals to continue.'):
       feedback?msg(feedback.text,'',feedback.ok===true?'lok':feedback.ok===false?'lbad':''):
-      msg(done?'Connections complete':hint>=0?'Join the highlighted screws':'Tap or drag between screws',done?'':'Select a lead above for a hint.'))+
+      msg(done?'Connections complete':rig.hints?'Join the highlighted screws':'Tap or drag between screws',done?'':rig.hints?'Select a core to trace its path.':rig.wood?'Tap Hints to reveal the connections.':'Tap the magnifier to zoom to each end.'))+
      (overview?button('overview','Return to terminals','lgo'):next(rig.wood?(z.links.every((_,i)=>z.wired(i))?'Fit covers & test':radio(1)?'Pair detector':'Next section'):leg===2?'Fit covers & test':leg===1?'Connect keypad':'Next detector',!done));
    }
    foot+=button('undo',svg('undo')+'Undo','lsub',!here.length&&!z.first&&!(rig.wood&&rig.job?.endHistory?.length));
-   if(!wireless&&!overview)foot+=button('overview','Full circuit');
+   if(!wireless&&!overview){
+    if(!rig.wood)foot+=button('tips',rig.hints?'✓ Hints':'Hints','lsub',false,pressed(!!rig.hints));
+    foot+=button('overview',rig.wood?'Full circuit':'Circuit','lsub',false,'aria-label="Full circuit"');
+   }
   }else{
    const walk=s==='walk',end=s==='pass',n=walk?z.walked.size:z.checked.size;
    const start=s==='ready';
@@ -337,6 +345,7 @@ export function mountIntruder(root,kit,family){
   if(action==='place-item'&&rig.preview)action='add-'+rig.preview.type;
   stage.querySelector('.ipulse')?.remove();
   if((rig.animation||rig.wood&&animation?.kind==='mount')&&!['plus','minus','fit'].includes(action))return;
+  if(action==='pair'&&!rig.wood)return zoomQuick(stage.querySelector('canvas'),geo,tasks,z.first);
   if((action==='pair'||action==='focus-task'&&['terminate','wire'].includes(rig.mode||z.stage))&&rig.wood&&rig.job?.ready){
    if(rig.mode==='strip'){controller.command('next');update()}
    if(rig.mode==='terminate'){controller.command('next');update()}
@@ -366,7 +375,7 @@ export function mountIntruder(root,kit,family){
   // confirmation as Restart, since it also removes the connections.
   if(action==='clear')action=rig.job?.routed||z.links.some(leg=>leg.length)?'reset':'confirm';
   if(animation){cancelAnimationFrame(frame);animation=null}
-  if(action==='confirm'){rig.proposed=null;z=circuit(kit);selected=0;installer.reset();chosen=rig.wood?-1:0;seatCover(0);seatCover(1);seatCover(2);$('.irebuild').close();restore()}
+  if(action==='confirm'){rig.hints=false;rig.proposed=null;z=circuit(kit);selected=0;installer.reset();chosen=rig.wood?-1:0;seatCover(0);seatCover(1);seatCover(2);$('.irebuild').close();restore()}
   if(action==='reset')return $('.irebuild').showModal();
   if(action==='cancel')return $('.irebuild').close();
   if(action==='next'&&installer.next())restore();
@@ -423,8 +432,15 @@ export function mountIntruder(root,kit,family){
    }
    if(inspection)restore();
   }
+  if(action==='tips'){
+   rig.guides=rig.hints=!rig.hints;hint=-1;feedback=null;
+  }
   if(action.startsWith('hint')){
    const i=Number(action.at(-1));
+   if(!rig.hints){
+    feedback={ok:null,text:z.links[z.leg].includes(i)?coreNames[i]+' core connected.':'Tap Hints to show the matching screws.'};
+    update();return;
+   }
    hint=hint===i?-1:i;feedback=null;z.clear();
    if(overview||inspection){inspection='';overview=false;view=camera('wire')}
   }
@@ -461,8 +477,8 @@ export function mountIntruder(root,kit,family){
  }
  function spare(){
   const i=z.first?.side==='d'?z.first.i:kit.pins[z.leg].findIndex((_,k)=>!z.links[z.leg].includes(k));
-  z.clear();hint=i;
-  feedback={ok:false,text:i<0?'Connections complete.':'That screw is outside this run. Try the highlighted pair.'};
+  z.clear();hint=rig.hints?i:-1;
+  feedback={ok:false,text:i<0?'Connections complete.':rig.hints?'That screw is outside this run. Try the highlighted pair.':'That screw is outside this run. Try another.'};
   update();
  }
  const gestures=boardGestures(stage,{
@@ -485,6 +501,7 @@ export function mountIntruder(root,kit,family){
    if(controller.dragCable(g,x,y,samples)){draw();return true}
    const {from}=g;
    if(!from)return false;
+   line.classList.toggle('lflex',!rig.wood);
    const dest=near(x,y);line.style.stroke=colours[from.i]||'#ffdc36';
    line.setAttribute('d','M'+from.x+' '+from.y+' Q'+(from.x+x)/2+' '+((from.y+y)/2+20)+' '+(dest?.x??x)+' '+(dest?.y??y));
    return true;
@@ -511,6 +528,14 @@ export function mountIntruder(root,kit,family){
  const resize=new ResizeObserver(draw);
  wrap.addEventListener('boardchange',material);
  root.addEventListener('click',click);resize.observe(stage);update();
- const leaveModes=labModes(wrap,kit,true);
+ function startQuick(){
+  if(z.stage!=='setup')return;
+  // Supply only the missing detectors. Back still lets the learner
+  // choose either type, without replacing already connected equipment.
+  if(!z.devices[0])z.fit(0,'pir');
+  if(!z.devices[1])z.fit(1,'dt');
+  if(z.next()){restore();update()}
+ }
+ const leaveModes=labModes(wrap,kit,true,startQuick);
  return ()=>{disposed=true;leaveModes();fx.dispose();tasks.dispose();gestures.dispose();wrap.removeEventListener('boardchange',material);releaseBoard();resize.disconnect();cancelAnimationFrame(frame);lid.dispose();for(const cover of covers)cover.dispose();root.removeEventListener('click',click);scene.dispose()};
 }

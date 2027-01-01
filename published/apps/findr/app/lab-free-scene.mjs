@@ -6,7 +6,7 @@ import {driverFrame,driverProgress} from './lab-driver.mjs';
 import {addSheath,mountedRun,smooth} from './lab-sheath.mjs';
 import {addAlarmCable,alarmOutlet} from './lab-alarm-cable.mjs';
 import {leads} from './lab-intruder-circuit.mjs';
-import {looseCore} from './lab-cores.mjs';
+import {looseCore,endId} from './lab-cores.mjs';
 import {curve} from './lab-routing.mjs';
 import {snipsFrame} from './lab-snips.mjs';
 
@@ -16,7 +16,7 @@ export function freeScene(canvas,kit,alarm){
  const jacket=alarm?addAlarmCable:addSheath;
  function render(s){
   const {board:b,tool,preview,view,animation:a}=s;
-  const sheet=dims(b),items=[],pins=[],ports=[],loose=[],seen=[],paths=[];
+  const sheet=dims(b),items=[],pins=[],ports=[],loose=[],landed=[],seen=[],paths=[];
   const put=(key,x,y,z=0,scale=1,extra={})=>items.push({key,x,y,z,scale,...extra});
   const drive=a?.kind==='drive';
   let driver;
@@ -87,6 +87,8 @@ export function freeScene(canvas,kit,alarm){
      origin[2]=10;
      const pin=pins.find(q=>q.owner===o.id&&q.id===r.ends[side+':'+line]);
      if(pin){
+      const core={run:r.id,line,side};
+      landed.push({...core,id:endId(core),owner:o.id,color,label:pin.label});
       const [u,v,z]=pin.entry??[pin.x,pin.y,pin.z];
       const h=Math.max(46,z+10)+line*1.2;
       const id='land/'+JSON.stringify([origin,pin.entry,h,color]);
@@ -113,7 +115,7 @@ export function freeScene(canvas,kit,alarm){
   const {scale,project}=camera;
   const runs=paths.map(path=>path.map(([x,y])=>project([x,y,4])));
   const pos=p=>{const [u,v]=project([p.x,p.y,p.z??10]);return {...p,u,v}};
-  const geo={scale,project,runs,ports:ports.map(pos),pins:pins.map(pos),loose:loose.map(c=>{
+  const geo={scale,project,runs,landed,ports:ports.map(pos),pins:pins.map(pos),loose:loose.map(c=>{
    const [u,v]=project(c.tip);return {...c,u,v,owner:ends.get(c.side?b.runs.find(r=>r.id===c.run).b:b.runs.find(r=>r.id===c.run).a).owner};
   }),objects:seen.map(pos),effect:''};
   if(driver)geo.effect=driverFrame(...project(driver.point),driver.phase,1,{time:a.t,centre:project(driver.centre),scale});

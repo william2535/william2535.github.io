@@ -436,3 +436,22 @@ body:has(.wirelab){overflow:hidden}
 .pfboard .pfends i{display:block;width:12px;height:12px;border:1px solid #ffffff86;border-radius:50%}
 .pfboard .pfends .pfactive{border-color:#6ce4f7;color:#baf7ff}
 .pfboard .pfends .lsub.pfactive{background:#17323c}
+
+/* Keep Quick wire free of moving marks behind the screw heads. */
+.wirelab[data-board=black] .lstage .lbsky i{display:none}
+.wirelab .lhead .lmodes{font-size:13px;color:var(--gold);white-space:nowrap}
+@media(max-width:470px){.wirelab .lhead:has(.lmodes) b{display:none}}
+.pfboard .pftray:has([aria-label=Cable]){gap:5px}
+.pfboard .pftray [aria-label=Cable]{max-width:40%;width:0;flex:1;min-width:66px}
+.pfboard .pftray .pfend{padding-inline:7px;font-size:12px;gap:4px;min-width:0}
+.pfboard .pftray .pfend svg{width:15px;height:15px}
+.pfboard .pftray .pfend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfboard .pftray .pfend[aria-pressed=true]{color:#baf7ff;background:#17323c;border-color:#6ce4f7}
+.pfboard .pfends .pfseated{color:#8de7bb;border-color:#3a665a;background:#102923}
+.pfboard .pfends .pfseated svg{height:13px;width:13px;stroke-width:3}
+.pfboard .pfline .pftake{padding-inline:8px}
+@media(max-width:365px), (min-width:686px) and (max-height:490px){
+ .pfboard .pftray .pfend svg{display:none}
+ .pfboard .pfline .lsub{font-size:12px}
+}
+.wirelab.lbfull .lhead > .lmodes{display:inline-flex}
