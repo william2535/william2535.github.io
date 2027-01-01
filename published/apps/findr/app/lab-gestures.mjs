@@ -22,6 +22,9 @@ function pair(points,rect){
 // ownership until both lift, so the trailing finger cannot trigger a tap.
 export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.008,
  minZoom,maxZoom,begin,drag,finish,cancel,hover,wheel=()=>true}){
+ // The stage also contains the cover toolbar. Zoom relative to the
+ // rendered surface so the point under the pinch stays under the fingers.
+ const canvas=stage.querySelector('canvas')||stage;
  const points=new Map();
  let one,two,rect,frame=0;
  const position=e=>[e.clientX-rect.left,e.clientY-rect.top];
@@ -47,7 +50,7 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
   if(e.button!==0||e.target.closest('.lcamera,.icabinet')||!enabled())return;
   if(e.isPrimary&&points.size&&!points.has(e.pointerId))clear();
   if(points.size>=2||points.has(e.pointerId))return;
-  if(!points.size)rect=stage.getBoundingClientRect();
+  if(!points.size)rect=canvas.getBoundingClientRect();
   const [x,y]=position(e),view=camera();
   points.set(e.pointerId,[x,y]);
   stage.setPointerCapture(e.pointerId);
@@ -63,7 +66,7 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
  function motion(e){
   if(!points.has(e.pointerId)){
    if(!points.size&&e.pointerType==='mouse'&&hover&&enabled()){
-    rect=stage.getBoundingClientRect();hover(...position(e));
+    rect=canvas.getBoundingClientRect();hover(...position(e));
    }
    return;
   }
@@ -102,12 +105,12 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
  }
  function zoomBy(factor,x=0,y=0){
   const view=camera();
-  reframe(view,{...view,x,y},stage.getBoundingClientRect(),x,y,bound(view.zoom*factor));
+  reframe(view,{...view,x,y},canvas.getBoundingClientRect(),x,y,bound(view.zoom*factor));
  }
  function scroll(e){
   if(!wheel()||!enabled())return;
   e.preventDefault();
-  const box=stage.getBoundingClientRect();
+  const box=canvas.getBoundingClientRect();
   zoomBy(e.deltaY<0?1.13:1/1.13,e.clientX-box.left-box.width/2,e.clientY-box.top-box.height/2);
   draw();
  }
