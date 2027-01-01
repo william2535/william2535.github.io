@@ -42,6 +42,10 @@ function press(s,k){
     return previous?{...s,screen:previous,selected:null}:s;
   }
   if(/^demo-entry-[1-3]$/.test(k)&&visible(s,k))return {...s,screen:'help',selected:Number(k.at(-1))-1};
+  if(s.screen==='help'&&(k==='up'||k==='down')){
+    const selected=s.selected===null?(k==='up'?0:rows.length-1):(s.selected+(k==='up'?1:-1)+rows.length)%rows.length;
+    return {...s,selected};
+  }
   if(k!=='enter')return s;
   if(s.screen==='menu')return {...s,screen:'main'};
   if(s.screen==='main')return {...s,screen:'help'};
@@ -61,7 +65,7 @@ function view(s){
   }
   if(s.screen==='menu')return {title:'User functions',lines:['1 Review Historic Log'],selectedRow:0,current:'1 Review Historic Log',note};
   if(s.screen==='main')return {title:'Review Historic Log',lines:['1-1 Display Historic Log'],selectedRow:0,current:'1-1 Display Historic Log',note};
-  if(s.screen==='help')return {title:'Display Historic Log',lines:['Choose a sample entry',s.selected===null?'No entry selected':'Entry '+(s.selected+1)+' selected', 'Enter to read'],selectedRow:1,current:s.selected===null?'No entry selected':'Entry '+(s.selected+1),note:'The panel documents finding an entry by number and then pressing Enter. The external sample-entry buttons avoid claiming a physical number-entry sequence.'};
+  if(s.screen==='help')return {title:'Display Historic Log',lines:['↑ ↓ Sample number',s.selected===null?'No entry selected':'Entry '+(s.selected+1)+' selected', 'Enter to read'],selectedRow:1,current:s.selected===null?'No entry selected':'Entry '+(s.selected+1),note:'The panel documents finding an entry by number and then pressing Enter. Arrow selection is illustrative in this training exercise.'};
   if(s.screen==='record')return {title:'Historic Log · Entry '+(s.event+1),lines:rows[s.event],selectedRow:0,current:rows[s.event][0],note};
   return {title:s.sample?'Sample fault status':'System On',lines:s.sample?['General fault · fictional','Sample controller only']:['System On','Demo panel · Read only'],note};
 }

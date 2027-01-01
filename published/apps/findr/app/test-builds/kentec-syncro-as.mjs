@@ -249,7 +249,43 @@ const routes=[
 ];
 export const trainer={id:'kentec-syncro-as',menuMapId:'kentec-syncro-as',title:'Kentec Syncro AS',category:'Fire',packId:'kentec-fire',image:'kentec-syncro-as.webp',
  fascia:'syncro-as',roles,initialState:create,view,press,tick,tickActive,benchHTML,
- scope:'Investigate alarm inputs, zone tests, disablements and duplicate addresses across six areas. Compare the Loop 1 list with the schedule, correct the fictional head and recheck. Menu access is pre-authorised. Counter timings and repairs are simulated.',
+ scope:'Investigate alarms, tests and duplicate addresses. Standalone practice starts at Level 1. Menu opens the training prompt. Exit from status locks controls. Timings and repairs are simulated.',
+ standalone(){
+  const digits={up:'1',right:'2',down:'3',left:'4'};
+  const lock=s=>({...top(s),role:'observer',prompt:0,entry:''});
+  const ask=(s,prompt)=>({...s,prompt,entry:'',notice:''});
+  function key(s,k){
+   if(k.startsWith('practice-role:'))return s;
+   if(['demo-new','demo-pair'].includes(k))return lock(press(s,k));
+   if(['lamp','mute','tick','fires','more'].includes(k)||k.startsWith('demo-')){
+    const next=press(s,k);
+    return s.prompt&&(next.screen!==s.screen||next.fires.length!==s.fires.length)?ask(next,0):next;
+   }
+   if(s.prompt){
+    if(k==='exit')return ask(s,0);
+    if(digits[k]&&s.entry.length<4)return {...s,entry:s.entry+digits[k],notice:''};
+    if(k!=='enter')return s;
+    if(s.entry!==(s.prompt===2?'1432':'3241'))return {...s,entry:'',notice:'Incorrect practice code'};
+    const ready={...ask(s,0),role:s.prompt===2?'user':'engineer'};
+    return press(ready,s.prompt===2?'menu':'right');
+   }
+   if(k==='exit'&&s.screen==='status')return lock(s);
+   if(s.role==='observer'){
+    if(s.screen==='eventList'&&['up','down','left','exit'].includes(k))return press(s,k);
+    return digits[k]||['enter','menu','silence','resound','reset'].includes(k)?ask(top(s),2):s;
+   }
+   if(s.screen==='level2'&&s.cursor===5&&!s.help&&s.role==='user'&&['enter','right'].includes(k))return ask(s,3);
+   return press(s,k);
+  }
+  return {...this,roles:undefined,initialState:()=>lock(create()),press:key,
+   guideRoutes:s=>s.prompt||s.role==='observer'?[]:trainer.guideRoutes(s),
+   view(s){
+    const v=view(s);
+    if(s.prompt)return {...v,title:'Level '+s.prompt+' · Practice',selectedRow:-1,
+     lines:['↑1  →2  ↓3  ←4','Training only '+(s.prompt===2?'1432':'3241'),s.entry.padEnd(4,'_'),'Enter OK · Exit cancel'],note:s.notice||'Use the four arrow keys.'};
+    return s.role==='observer'?{...v,note:'Level 1 · Press Menu for Level 2 practice.'}:v;
+   }};
+ },
  source:{title:'Kentec Man-1096 Issue 15 · May 2024',url},
  controls:[['resound','Re-sound alarm'],['silence','Silence alarm'],['mute','Silence buzzer'],['lamp','Lamp test'],['reset','Reset'],['fires','More fires'],['menu','Menu'],['up','↑'],['help','?'],['left','←'],['down','↓'],['right','→'],['exit','Exit'],['enter','Enter'],['more','More events'],['demo-prev','Previous head'],['demo-next','Next head'],['demo-readdress','Correct selected head'],['demo-clean','Replace dirty head'],['demo-stable','Repair data link'],['demo-new','Another clash'],['demo-pair','Two address clashes']].map(([id,label])=>({id,label,demo:id.startsWith('demo-')})),
  controlAvailable:(s,k)=>['demo-new','demo-pair'].includes(k)?true:k==='demo-clean'?s.screen==='dirty'&&s.dirty:k==='demo-stable'?s.interference&&s.bad>0:!k.startsWith('demo-')||!!s.clash,

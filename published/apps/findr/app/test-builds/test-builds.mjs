@@ -2646,6 +2646,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   if(t.id==='gent-vigilon-plus'){renderVigilonPlus(content,requestedReport);mountPhonePanel(content,t.id);return;}
   const nativeAccess=isPublishedPanel(t.id),freshNative=nativeAccess&&!requestedReport&&!virtualSite&&!thenNow&&!handover&&!readback;
   if(nativeAccess)t=withNativePracticeAccess(t);
+  if(t.id==='kentec-syncro-as'&&!virtualSite)t=t.standalone();
   // Resolve once, after restoring this panel's saved inventory. Refreshing
   // the bench later must not replay the navigation over the user's choices.
   let pendingReport=requestedReport;
@@ -3367,7 +3368,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     if (zp || st || mx4 || duo || cpa || haes || cast || xfp || pearl || pr65 || axis || twin || id2 || p63 || d20 || p61 || xt2 || m690 || s98 || r8p || vr8 || emin || sl10 || t5 || o40 || ag4 || air || exg || cf3 || ca104 || se105 || ax106 || hk107 || ho108 || sp109 || gf110 || em111 || fc112 || dh113 || zt114 || ap115 || ai116 || bo117) cursorLabel=screen.current || '';
     if(gf110){
       const service=state.role==='service';
-      for(const id of ['up','down','review-test','system-reset'])content.querySelector('.gfe110-case [data-key="'+id+'"]').disabled=!service;
+      for(const id of ['up','down','review-test','system-reset'])content.querySelector('.gfe110-case [data-key="'+id+'"]').disabled=!service&&!(state.role==='log-user'&&state.screen==='help'&&['up','down'].includes(id));
       const lamps=content.querySelectorAll('.gfe110-status i');
       lamps[0].classList.toggle('junior-fire',!!screen.alarm||!!state.mixed);
       lamps[3].classList.toggle('junior-test',!!screen.testActive);
