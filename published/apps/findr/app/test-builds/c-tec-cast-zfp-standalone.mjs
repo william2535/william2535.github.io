@@ -521,6 +521,11 @@ function press(s,key){
     if(key==='menu')return change(s,'menu2',{selected:'set-clock',clockMessage:'Demo edits cancelled.'});
     return s;
   }
+  if(s.screen==='practice-access'){
+    if(key==='back'||key==='cancel-access')return change(s,menuFor(s.level),{selected:'reference-al'+s.requested});
+    if(key==='confirm-access'&&!s.onTest.length&&!s.observerOrigin&&!liveFire(s))
+      return startRole(s,s.requested,menuFor(s.requested));
+  }
   if(key==='menu')return change(s,menuFor(s.level),{selected:'',from:''});
   if(key==='exit-al2'&&s.level===2)return startRole(s,1,'status');
   if(s.level===3&&key==='tests'&&s.onTest.length)return change(s,'walk-results');
@@ -635,6 +640,11 @@ function press(s,key){
       delete site.names[3];delete site.renewals[3];delete site.history[3];
       return change(s,'show-loop',{site,ledTime:0,hasSpare:false,tested:s.tested.filter(id=>id!==3),selected:'vacant-spare',
         deviceNotice:'Loop 1 shows the spare slot vacant. Fictional devices 017 and 018 remain fitted; the spare can be found again.'});
+    }
+    if(key==='reference-al2'||key==='reference-al3'){
+      const requested=key==='reference-al2'?2:3;
+      if(s.onTest.length||s.observerOrigin||liveFire(s))return {...s,selected:key};
+      return change(s,'practice-access',{requested,selected:''});
     }
     if(choice.reference)return {...s,selected:key};
     if(key==='clear-tests'&&s.held.length)return {...s,benchNote:'Clear the active test devices first.'};
@@ -764,6 +774,10 @@ function view(s){
     return render(s.clockMessage||'Set Time/Date',menu.map(o=>o.label),{menu,selected:'clock-field-'+s.clockField,
       note:s.clockMessage||'Fictional time and date only. Choose Time or Date, enter six digits, and optionally tick DST. Back discards edits. No block of history is rewritten.'});
   }
+  if(s.screen==='practice-access')return render('FINDR · Practice access',['Level '+s.requested],{
+    headerLines:['Fictional training role only'],
+    menu:[select('confirm-access',s.requested===2?'Practise as authorised user':'Practise as engineer'),select('cancel-access','Cancel')],
+    note:'Switching the practice role opens the matching demo menu. No real access details are used.'});
   const menu=options(s);
   if(menu.length)return render({menu1:'Access Level 1',menu2:'Access Level 2',menu3:'Access Level 3',engineering:'Engineering Functions','find-loop-break':'Find Loop Break', 'log-menu':s.level===3?'Event Log Functions':'Event Log',
     contamination:'Contamination Check','lcd-dimming':'LCD Auto-Dimming','panel-notes':'Panel Notes',

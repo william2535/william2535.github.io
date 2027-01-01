@@ -4,7 +4,7 @@ import {practiceAccessChoices} from '../practice-access.mjs';
 // stored or accepted, and the wrapper is not used by course adapters.
 const families={
  'mxpro4':{ok:'enter',back:'esc',up:'up',down:'down',next:'right',previous:'left',digits:true},
- 'mxpro5':{ok:'enter',back:'esc',up:'up',down:'down',next:'right',previous:'left'},
+ 'mxpro5':{ok:'enter',back:'esc',up:'up',down:'down',next:'right',previous:'left',digits:true},
  'morley-dimension-dx':{ok:'enter',back:'back',up:'up',down:'down',next:'right',previous:'left',digits:true},
  'gent-sentri-one':{ok:'menu-select',back:'quit',up:'plus',down:'minus',next:'cycle'},
  'notifier-pearl':{ok:'select',back:'back',up:'up',down:'down',next:'right',previous:'left',digits:true},

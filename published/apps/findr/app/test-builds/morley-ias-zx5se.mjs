@@ -203,6 +203,10 @@ function press(s,k){
  if(k==='reset')return reset(s);
  if(s.visual)return k==='no'?closeVisual(s):s;
  if(k==='left'||k==='right'){
+  if(s.screen==='device'){
+   const rows=loopRows(s.learned,s.selectedLoop),i=rows.findIndex(p=>p.address===s.selectedAddress);
+   return {...s,selectedAddress:rows[(i+rows.length+(k==='right'?1:-1))%rows.length].address,note:''};
+  }
   if(s.screen==='log')return cursor(s,k,s.log.length);
   if(s.screen==='faults')return cursor(s,k,openFaults(s).length);
   if(s.screen==='configDevices')return cursor(s,k,loopRows(s.learned,s.selectedLoop).length);
@@ -267,6 +271,8 @@ function press(s,k){
   case 'inspect':case 'quick':case 'totals':case 'conflict':
    return /^(?:no|yes|enter|[0-9]|left|right)$/.test(k)?freshMenu(s,'commission'):s;
   case 'configDevices':return k==='no'?freshMenu(s,'loop'):s;
+  case 'disabledZones':case 'disabledInputs':case 'disabledOutputs':
+   return k==='no'?freshMenu(s,'disabledMenu'):s;
   default:return k==='no'&&(readReports.includes(s.screen)||extraReports.includes(s.screen))?freshMenu(s,'view'):s;
  }
 }

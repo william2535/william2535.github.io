@@ -8,3 +8,7 @@
 @media(prefers-reduced-motion:reduce){.nano-key.nano-hint-key,.nano-led.flashing>i{animation:none}}
 
 .nano-zone.flashing>i{animation:gent-flash .8s steps(2,start) infinite}@media(prefers-reduced-motion:reduce){.nano-zone.flashing>i{animation:none}}
+.nano-lcd .nano-menu-rows :is(button,span){display:block;min-height:22px;width:100%;padding:1px 4px;margin:0;border:0;border-radius:2px;color:inherit;background:transparent;font:inherit;white-space:pre;text-align:left;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}
+.nano-lcd .nano-menu-rows button{cursor:pointer}
+.nano-lcd .nano-menu-rows button[data-panel-menu]{background:#193a22;color:#c4e8b6}
+.nano-lcd .nano-menu-rows button:focus-visible{outline:2px solid #365f37}

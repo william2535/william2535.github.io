@@ -120,7 +120,7 @@ function open(s){
  const i=s.index;
  switch(s.screen){
   case 'front':return push(s,'main');
-  case 'main':return i===0?push(s,'devices'):i===4?push(s,'hubOptions'):i===6?push(s,'advanced'):unavailable(s);
+  case 'main':return i===0?push(s,'devices'):i===4?push(s,'hubOptions'):i===5?push(s,'channels','hub'):i===6?push(s,'advanced'):unavailable(s);
   case 'devices':return push(s,'deviceOptions',points[i].id);
   case 'deviceOptions':
    if(i===4)return request(s);
@@ -132,6 +132,12 @@ function open(s){
    if(i===2)return request(s);
    return push(s,['unitFault','unitSignal',null,'background','channels','ident','unitVersion'][i]);
   case 'advanced':return [1,2,3,6].includes(i)?push(s,advancedScreens[i]):unavailable(s);
+  case 'assigned':return push(s,'deviceOptions',menuRows(s)[i].id);
+  case 'batteries':return push(s,'pointBattery',points[i].id);
+  case 'signals':{
+   const link=menuRows(s)[i];
+   return push(s,link.via?'pointSignal':'unitSignal',link.id);
+  }
   case 'assignment':return push(s,'assigned',units[i+1].id);
   case 'path':return push(s,'pathTarget',units[i+1].id);
   case 'pointSignal':case 'unitSignal':return {...s,direction:1-s.direction};
@@ -164,7 +170,8 @@ function bench(s){
 function view(s){
  const p=byId(s.selected),i=s.index,rows=menuRows(s);
  const faults=countFaults(s),counts='TOT'+pad(all.length)+' A000 F'+pad(faults);
- const result=(title,lines=[],note='')=>({title,lines,screen:s.screen,...bench(s),note:s.feedback||note||'Turn to browse. Push to select. Back returns one level.',
+ const result=(title,lines=[],note='')=>({title,lines,screen:s.screen,...bench(s),
+  browse:rows?.length>1||isSignal(s)||s.screen==='background',select:!!rows?.length||isSignal(s),note:s.feedback||note||'Turn to browse. Push to select. Back returns one level.',
   indicators:[{label:'Power',active:true,color:'green'},{label:'Fault',active:!!faults,color:'amber'}]});
  const picker=(title,detail='')=>result(title,[detail,(i+1)+' / '+rows.length].filter(Boolean));
  const reading=(p,details)=>result(address(p)+' · '+p.type,[p.text,details]);

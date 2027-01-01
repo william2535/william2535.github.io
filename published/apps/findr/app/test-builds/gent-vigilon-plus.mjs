@@ -570,7 +570,27 @@ export function renderVigilonPlus(content,requestedReport=''){
   root.querySelector('[data-plus-model]').disabled=Boolean(pending(s));
   for(const el of root.querySelectorAll('[data-plus-title]'))el.textContent=v.displayTest?'':v.title;
   for(const el of root.querySelectorAll('[data-plus-lines]'))el.innerHTML=v.displayTest?'':v.lines.map(x=>'<p>'+esc(x)+'</p>').join('');
-  for(const el of root.querySelectorAll('[data-plus-soft]'))el.innerHTML=s.role==='al1'||v.displayTest?'':Array.from({length:4},(_,i)=>'<span>'+esc(v.softKeys[i]||'')+'</span>').join('');
+  for(const el of root.querySelectorAll('[data-plus-soft]')){
+   el.replaceChildren();
+   if(panel.role==='al1'||access?.locked||v.displayTest)continue;
+   for(let i=0;i<4;i++){
+    const label=document.createElement('span'),key='f'+(i+1);
+    label.textContent=v.softKeys[i]||'';
+    if(label.textContent&&canKey(key,v)){
+     label.setAttribute('role','button');label.tabIndex=0;
+     label.setAttribute('aria-label',key.toUpperCase()+' '+label.textContent);
+     label.onclick=()=>{
+      const button=el.closest('.vp-cabinet:not([hidden])')?.querySelector('[data-plus-key="'+key+'"]');
+      if(!button||button.disabled)return;
+      const focused=document.activeElement===label;
+      button.click();
+      if(focused)(el.querySelector('[role=button]')||button).focus({preventScroll:true});
+     };
+     label.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();label.click();}};
+    }
+    el.append(label);
+   }
+  }
   for(const el of root.querySelectorAll('[data-plus-lamp]')){const lamp=v.indicators.find(x=>x.label===el.dataset.plusLamp);el.dataset.active=String(lamp.active);el.dataset.color=lamp.color;el.setAttribute('aria-label',lamp.label+': '+(lamp.active?'on':'off'));}
   for(const el of root.querySelectorAll('[data-plus-zone]'))el.dataset.active=String(v.fireZones.includes(Number(el.dataset.plusZone)));
   for(const el of root.querySelectorAll('[data-plus-key]')){el.disabled=!canKey(el.dataset.plusKey,v);if(el.dataset.plusKey.startsWith('demo-scenario:'))el.setAttribute('aria-pressed',String(el.dataset.plusKey.slice(14)===s.scenario));}

@@ -28,7 +28,7 @@ const commissioningReferences={
  commission2:new Set(['PC-CONFIG','PASSWORDS','EN54-13']),
  commission3:new Set(['OUTPUT-GROUPS']),
  loopMenu:new Set(['CALIBRATE','SCOPE']),
- testMenu:new Set(['BUZZER','PRINTER','OUTPUTS']),
+ testMenu:new Set(['PRINTER','OUTPUTS']),
  printMenu:new Set(['FEED-PAPER','SETUP PRINTER']),
 };
 const clockBase=['1420','021226'];
@@ -414,8 +414,19 @@ function press(previous, key) {
       :removing?'Removed Device '+removing.id+' from the fictional loop.'+(removing.learned?' AUTO LEARN can keep or delete the missing record.':''):'No fitted demo devices to remove.'};
   }
   const role=roles.find(r=>key==='practice-role:'+r.id);
-  if(role)return role.id===state.role?state:selectMenu({...state,role:role.id,entry:'',draftDigits:'',appointment:null,labelDraft:null,pointEntry:'',pointTest:null},root({role:role.id}));
+  if(role){
+    if(role.id===state.role)return state;
+    const {buzzerChecks,...rest}=state;
+    return selectMenu({...rest,role:role.id,entry:'',draftDigits:'',appointment:null,labelDraft:null,pointEntry:'',pointTest:null},root({role:role.id}));
+  }
   if(screen==='setupService'||screen==='setupDue')return serviceKey(state,key,'setup');
+  if(screen==='buzzerTest'){
+    if(key==='esc'){
+      const {buzzerChecks,...rest}=state;
+      return selectMenu(rest,'testMenu',0,2);
+    }
+    return key==='enter'?{...state,buzzerChecks:state.buzzerChecks+1}:state;
+  }
   if(screen==='displayTest'){
     if(key==='esc')return selectMenu(state,'testMenu',0,1);
     if(key==='demo-display-idle')return selectMenu(state,'home');
@@ -573,6 +584,8 @@ function press(previous, key) {
     ))return {...state,feedback:'This screen uses the training bench fixture. Return to the bench to practise it.'};
     if(selected==='ENABLE CONTROLS'&&screen==='level1')return {...state,feedback:'Choose an authorised practice role above to change access. No code entry.'};
     if((screen==='main'||screen==='commission3')&&selected==='TEST')return selectMenu({...state,testParent:screen},'testMenu');
+    if(screen==='testMenu'&&selected==='BUZZER'&&['al2','al3'].includes(state.role)&&!state.conditionSample)
+      return {...selectMenu(state,'buzzerTest'),buzzerChecks:1};
     if(screen==='testMenu'&&selected==='DISPLAY')return {...selectMenu(state,'displayTest'),displayKey:null};
     if(screen==='testMenu'&&selected==='ZONES')return selectMenu(state,'testSounders',state.withSounders?1:0);
     if(screen==='testSounders')return {...state,screen:'testZones',withSounders:selected==='WITH SOUNDERS',testRow:state.onTest.length?state.testRow:0};
@@ -695,7 +708,7 @@ const cursor = (flag,label) => flag ? `[${label}]` : label;
 function view(state) {
   const {screen} = state;
   const faults=activeFaults(state);
-  const output = (title,lines,note,extra={}) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0||Boolean(state.pointTest)}:
+  const output = (title,lines,note,extra={}) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:screen==='buzzerTest'||state.onTest.length>0||Boolean(state.pointTest)}:
     i.label==='Disable'?{...i,active:disabledBench(state).length>0}:i.label==='Fire'?{...i,active:fireRecords(state).length>0}:i.label==='Fault'?{...i,active:faults.length>0||serviceFault(state)}:i),note:state.feedback || note,lcdContrast:state.contrast,...extra});
   if(screen==='printRange'){
     const fields=state.printRange.map((n,i)=>cursor(i===state.printField,(i?'Last Zone : ':'First Zone : ')+n));
@@ -705,6 +718,11 @@ function view(state) {
   if(screen==='setupService'||screen==='setupDue')return serviceScreen(state,output);
   if(screen==='printCounter')return output('View Alarm Counter',['0000000002'],'The counter is displayed only and is not part of the fictional paper output. ✓ / ESC returns to Print Menu.');
   if(screen==='commissionPrompt')return output('FINDR · Level 3 practice',['Start fictional engineer mode?','✓ Confirm   ESC Cancel','No real access code requested.'],'Training-only confirmation. Your fictional panel inventory and saved clock are retained.');
+  if(screen==='buzzerTest'){
+    const pulse=['● ○ ○','○ ● ○','○ ○ ●'][(state.buzzerChecks-1)%3];
+    return output('BUZZER TEST · DEMO',['Silent pulse '+state.buzzerChecks+'   '+pulse,'✓ Repeat   ESC Return'],
+      'Visual practice only. Each ✓ moves the pulse. No buzzer or sounder is operated.');
+  }
   if(screen==='displayTest')return output('LCD & KEY TEST',[
     state.displayKey===null?'Press an arrow, ✓ or a digit.':'KEY: '+state.displayKey,
     'Indicator and display check',

@@ -33,3 +33,16 @@
 
 .gent-mobile-step{display:none}
 @media(max-width:1040px){.gent-mobile-step{display:block;margin:0 0 14px;padding:0 2px}.gent-mobile-step p{font-size:12px;line-height:1.65;margin:8px 0}.gent-mobile-step .primary{width:100%;min-height:44px;margin-top:8px}}
+
+/* Larger copies of the active fire-panel keys. Keep the same responsive
+   controls on the main page and in the individual offline panel shortcuts. */
+.fire-menu-controls{display:grid;gap:7px;margin:10px 0 12px;min-width:0;padding:9px;background:#101112;border:1px solid #353638;border-radius:12px;color:#fff}
+.fire-menu-controls>strong{padding:2px 3px;line-height:1.35;font-size:14px;overflow-wrap:anywhere}
+.fire-menu-controls>div{display:flex;gap:6px;flex-wrap:wrap}
+.fire-menu-controls button[data-panel-menu]{display:grid;align-content:center;justify-items:center;min-width:0;flex:1 0 max(44px,min(17%,64px));min-height:46px;padding:6px 5px;background:#242527;color:#f8f8f8;border:1px solid #47484a;border-radius:8px;font:600 13px/1.25 system-ui;letter-spacing:0;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation}
+.fire-menu-controls button[data-panel-menu] small{font:700 11px/1.25 system-ui;color:#ffdf6e}
+.fire-menu-controls button[data-panel-menu]:is(:active,:focus-visible){background:#40371c;border-color:#ffe074;outline:1px solid #ffe074}
+.gent-screen-softkeys button[data-panel-menu],.nano-lcd-soft button[data-panel-menu]{display:block;padding:3px 2px;min-height:24px;min-width:0;border:1px solid #608359;border-radius:2px;background:#94bb8d;color:#122d1c;box-shadow:none;font:700 11px/1.2 'Courier New',monospace;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;text-transform:none;cursor:pointer;touch-action:manipulation}
+.nano-lcd-soft button[data-panel-menu]{font-size:13px;min-width:76px;min-height:32px}
+.gent-screen-softkeys button[data-panel-menu]:active,.nano-lcd-soft button[data-panel-menu]:active{background:#183423;color:#d8f4ca}
+.fire-menu-controls button:is([data-panel-menu=ACCEPT],[data-panel-menu=ENTER]){flex-grow:2;flex-basis:max(74px,30%);color:#ffe681}

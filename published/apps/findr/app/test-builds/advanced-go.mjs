@@ -64,7 +64,7 @@ const menu={
  leave:['Leave zone test',1,'Finished test|Keep zones in test','finished keep'],
  tools:['Tools',2,'Commission|Change time','commission clock']
 };
-const labels={home:'Go · single loop','off-inputs':'Disable inputs','on-inputs':'Enable inputs','off-outputs':'Disable outputs','on-outputs':'Enable outputs',
+const labels={point:'Input details',event:'Event details',home:'Go · single loop','off-inputs':'Disable inputs','on-inputs':'Enable inputs','off-outputs':'Disable outputs','on-outputs':'Enable outputs',
  'off-groups':'Disable groups','on-groups':'Enable groups','off-points':'Disable device','on-points':'Enable device',inputs:'Inputs',outputs:'Outputs',points:'Inputs',loads:'Outputs',
  'test-output':'Test outputs','output-list':'Output test',confirm:'Test this device?',testLive:'Output test',walk:'Test zones',range:'Last zone',display:'LCD & KEY TEST',buzzer:'Buzzer test',
  circuits:'Panel circuits',build:'Panel software',loop:'Loop software',cards:'Cards',peripheral:'Peripheral',history:'All events','fire-log':'Fire events',counter:'Alarm counter',
@@ -84,6 +84,11 @@ function lines(s){
   return mark+zoneName(z);
  });
  switch(sc){
+  case 'point':{
+   const p=points[s.point-1];
+   return [pointName(p.id),zoneName(p.zone),s.off.includes(p.id)?'Disabled':s.active.includes(p.id)?'Active':'Normal',s.seen.includes(p.id)?'Walk test · seen':'Walk test · no reading'];
+  }
+  case 'event':return [s.record[0],s.record[1],s.record[2]?'Fire event':'System event'];
   case 'home':return [
    ...(alarm(s)?s.fires.map(i=>'FIRE '+pointName(i)):[]),...(s.wait?['Delay '+s.wait+' s']:[]),...faults(s),
    ...testing(s).map(i=>'Test FIRE '+pointName(i)),
@@ -210,6 +215,9 @@ function press(s,k){
  if(k==='right'&&['inputs','outputs','test-output'].includes(sc))return move(s,{inputs:'points',outputs:'loads','test-output':'output-list'}[sc],{zone});
  if(k!=='enter')return s;
  switch(sc){
+  case 'points':return move(s,'point',{point:pair(s.zone)[c].id});
+  case 'history':case 'fire-log':return move(s,'event',{record:s.history.filter(r=>sc==='history'||r[2])[c]});
+  case 'inputs':case 'outputs':case 'test-output':return press(s,'right');
   case 'walk':return s.numberColumn?move(s,'range',{zone:zone,cursor:c}):walk(s,zone,zone);
   case 'range':return walk(s,s.zone,zone);
   case 'off-inputs':return move(s,'scope',{zone});
@@ -239,6 +247,7 @@ function view(s){
  if(extra)rows.push(extra);
  const heading=sc==='home'?(alarm(s)?'FIRE · '+s.fires.length:s.drill?'Evacuate · practice':s.low?'FAULT · battery':labels.home):grid?.[0]||labels[sc];
  return {screen:sc,title:heading+(sc==='walk'&&s.numberColumn?' · Zone #':''),lines:rows,indicators:lamps,
+  choices:grid?{labels:all,columns:cols,cursor}:null,rowCount:Math.min(all.length-offset,sc==='clock'?2:4),
   selectedRow:!grid&&all.length&&(zoneLists.includes(sc)||all.length>4||['clock','points','off-points','on-points','off-outputs','on-outputs','off-groups','on-groups','history','fire-log'].includes(sc))?cursor-offset:-1,
   buzzerActive:sc==='buzzer'||(!s.muted&&(s.low||alarm(s))),soundersActive:loud(s)};
 }

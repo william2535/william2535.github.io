@@ -65,3 +65,8 @@
 .minerva-spare-key{height:4.3cqw;position:relative;border:1px solid #0780a3;background:#0792b8;display:block}
 .minerva-spare-key:after{content:"";position:absolute;left:28%;bottom:.35cqw;width:44%;height:1.7cqw;border:1px solid #186072;border-radius:50%;background:#079abd}
 .minerva-lcd-status small,.minerva-lcd-status strong,.minerva-lcd-status span{color:#14200a}
+.minerva-menu-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:5px;margin-bottom:10px}
+.minerva-menu-rows button[data-panel-menu]{display:flex;gap:10px;align-items:center;text-align:left;min-height:44px;min-width:0;padding:8px 10px;border:1px solid #43454b;border-radius:7px;background:#191a1c;color:#f7f7f7;font:600 13px/1.25 system-ui;overflow-wrap:anywhere;touch-action:manipulation}
+.minerva-menu-rows button small{font:700 14px/1.2 monospace;color:#ffdf6e}
+.minerva-lcd button[data-panel-menu]{display:block;width:100%;min-width:0;min-height:0;border:none;padding:0;margin:0;border-radius:0;background:transparent;color:inherit;font:inherit;text-align:inherit;letter-spacing:inherit;line-height:inherit;text-transform:none;white-space:inherit;touch-action:manipulation;cursor:pointer}
+.minerva-lcd button[data-panel-menu]:is(:focus-visible,:active){background:#15200e;color:#cbdf68}

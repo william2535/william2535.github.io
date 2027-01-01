@@ -14,12 +14,12 @@ const create=(role='engineer',clash=16,second=0)=>({
  dataFault:false,history:['09:00  Double address L1','08:58  Panel started'],checked:false,verified:false
 });
 const replies=s=>[...new Map([...s.heads].reverse().map(h=>[h.address,h])).values()].sort((a,b)=>a.address-b.address);
-const time=n=>'09:'+String(Math.floor(n/60)%60).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const time=(n,offset=0)=>new Date((32400+n+offset)*1000).toISOString().slice(11,19);
 const issues=s=>[...(s.clash?['Double address · Loop 1']:[]),...(s.dataFault?['Bad data · L1 A005']:[])];
-const log=(s,event)=>[time(s.seconds)+'  '+event,...s.history].slice(0,32);
+const log=(s,event)=>[time(s.seconds,s.clockOffset)+'  '+event,...s.history].slice(0,32);
 const testLimit=9999999;
-const root=[['Disablements','isolate'],['View devices','view'],['Test Zones','testing'],['Set system time'],['Contamination Status','dirty'],['Access level 3','level3']];
-const eng=[['Edit configuration'],['Set times'],['View/print event log','log'],['Print configuration'],['Engineering disablements'],['Loop Data Test','tests']];
+const root=[['Disablements','isolate'],['View devices','view'],['Test Zones','testing'],['Set system time','setTime'],['Contamination Status','dirty'],['Access level 3','level3']];
+const eng=[['Edit configuration'],['Set times'],['View/print event log','log'],['Print configuration','printConfig'],['Engineering disablements','isolate'],['Loop Data Test','tests']];
 const areas=places.map((label,i)=>'Z'+(i+1)+' '+label);
 const group=(s,z)=>s.heads.filter(p=>p.zone===z);
 const isBlocked=(s,p)=>s.disabled.includes('Z'+p.zone)||s.disabled.includes('A'+pad(p.address));
@@ -141,6 +141,20 @@ function press(s,k){
  if(k==='demo-stable'&&s.interference&&s.bad>0)return {...s,interference:false,dataFault:false,history:log(s,'Demo data link restored'),notice:'Link repaired. Compare counts over a new test interval.'};
  if(k==='help')return {...s,help:!s.help};
  if(s.help)return {...s,help:false};
+ if(s.screen==='setTime'){
+  if(k==='up'||k==='down'){
+   const draft=[...s.draft],limit=s.cursor===0?24:60;
+   draft[s.cursor]=(draft[s.cursor]+limit+(k==='up'?1:-1))%limit;
+   return {...s,draft};
+  }
+  if(k==='left'&&s.cursor)return {...s,cursor:s.cursor-1};
+  if(k==='right'||k==='enter'){
+   if(s.cursor<2)return {...s,cursor:s.cursor+1};
+   const [h,m,sec]=s.draft,clockOffset=h*3600+m*60+sec-32400-s.seconds;
+   const updated=back({...s,clockOffset});
+   return {...updated,history:log(updated,'Time changed'),notice:'Practice clock saved · '+time(s.seconds,clockOffset)};
+  }
+ }
  if(k==='left'||k==='exit')return back(s);
  if(k==='enter')k='right';
  if(k==='menu')return enter({...s,screen:'status',cursor:0,trail:[]},'level2');
@@ -155,6 +169,7 @@ function press(s,k){
  const change=operate(s,dest);if(change)return change;
  if(!dest)return {...s,notice:'That branch is outside this diagnostic exercise.'};
  if(dest==='level3'&&s.role!=='engineer')return {...s,notice:'Engineer practice role required.'};
+ if(dest==='setTime')return {...enter(s,'setTime'),draft:time(s.seconds,s.clockOffset).split(':').map(Number)};
  if(dest==='devices')return {...enter(s,dest),checked:true,verified:s.clash===0};
  if(dest==='start')return {...enter(s,'counts'),running:true,good:0,bad:0,started:s.seconds};
  if(dest==='cancel')return {...s,cursor:0,running:false,notice:'Test stopped. Last counts retained in this exercise.'};
@@ -179,7 +194,7 @@ function view(s){
    if(s.pulse){
     const p=s.heads[s.pulse.id-1];title='TEST FIRE · '+s.pulse.left+' s';lines=[detail(p),p.text,s.pulse.sound?'Sounders ON':'Silent test'];break;
    }
-   title=issue.length?'FAULT · '+issue.length+' active':'System normal';lines=[issue[Math.min(issue.length-1,s.cursor)]||'No active faults','Panel 01 · '+time(s.seconds),s.running?'Loop Data Test running':'Menu → Access level 2'];
+   title=issue.length?'FAULT · '+issue.length+' active':'System normal';lines=[issue[Math.min(issue.length-1,s.cursor)]||'No active faults','Panel 01 · '+time(s.seconds,s.clockOffset),s.running?'Loop Data Test running':'Menu → Access level 2'];
    if(s.disabled.length||testZones(s).length){
     if(!issue.length)title='Panel 01 · Active events';
     lines=[...(issue.length?[lines[0]]:[]),'On test · '+testZones(s).length,'Disabled · '+s.disabled.length,'More events to review'];
@@ -187,6 +202,8 @@ function view(s){
    break;}
   case 'devices':{title='Loop 1 · '+visible.length+' addresses';const start=Math.min(s.cursor,visible.length-4);lines=visible.slice(start,start+4).map(x=>pad(x.address)+'  '+x.text);selectedRow=s.cursor-start;break;}
   case 'point':{const p=visible.find(x=>x.address===s.selected);title='L1 · A'+pad(p.address);lines=[p.text,'Z'+p.zone+' · '+p.type,p.type==='MCP'?(present(s,p.id)?'Activated':'Normal'):'Analogue · '+(present(s,p.id)?67:19+p.id%6),p.id===5&&s.dataFault?'Bad data':isBlocked(s,p)?'Disabled':'Responding'];break;}
+  case 'setTime':title='Set system time';lines=[s.draft.map((n,i)=>i===s.cursor?'['+pad(n).slice(1)+']':pad(n).slice(1)).join(':'),'↑ ↓ adjust · → '+(s.cursor===2?'save':'next'),'Exit cancels'];break;
+  case 'printConfig':title='Print configuration';lines=['Local preview · Panel 01','Loop 1 · '+s.heads.length+' expected',visible.length+' responding · '+areas.length+' zones',s.disabled.length+' disabled · '+testZones(s).length+' on test'];break;
   case 'dirty':title='Contamination Status';lines=s.dirty?['L1 A021 · Store 1','Optical · 89% of limit','Service advisory']:['No entries'];break;
   case 'log':title='Event log · '+(s.cursor+1)+'/'+s.history.length;lines=[s.history[s.cursor],'↑ Previous / ↓ Older'];break;
   case 'counts':title='Loop 1 · '+(s.running?'Running':'Stopped');lines=['Start  '+time(s.started),'Good   '+s.good,'Bad    '+s.bad,'← Test controls'];break;

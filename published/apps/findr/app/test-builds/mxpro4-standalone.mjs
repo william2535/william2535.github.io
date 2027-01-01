@@ -278,6 +278,13 @@ function press(previous, key) {
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role)return role.id===state.role?state:selectMenu({...initialState(role.id),benchInventory:state.benchInventory,clock:state.clock,service:state.service,zoneLabels:state.zoneLabels,statusExample:state.statusExample},root({role:role.id}));
   if(screen==='setupService'||screen==='setupDue')return serviceKey(state,key,'commissionSetup');
+  if(screen==='buzzerTest'){
+    if(key==='esc'){
+      const {buzzerChecks,...rest}=state;
+      return selectMenu(rest,'testMenu',0,2);
+    }
+    return key==='enter'?{...state,buzzerChecks:state.buzzerChecks+1}:state;
+  }
   if(screen==='displayTest'){
     if(key==='esc')return selectMenu(state,'testMenu',0,1);
     if(key==='demo-display-idle')return selectMenu(state,'home');
@@ -464,6 +471,8 @@ function press(previous, key) {
     }
     if(screen==='main'&&selected==='TEST'&&state.statusExample)return {...state,feedback:'Return to the normal demo bench before starting a fictional test.'};
     if(screen==='main'&&selected==='TEST')return selectMenu({...state,testParent:screen},'testMenu');
+    if(screen==='testMenu'&&selected==='BUZZER'&&state.role==='al2'&&!state.archive&&!state.statusExample)
+      return {...selectMenu(state,'buzzerTest'),buzzerChecks:1};
     if(screen==='testMenu'&&selected==='DISPLAY')return {...selectMenu(state,'displayTest'),displayKey:null};
     if(screen==='testMenu'&&selected==='ZONES')return selectMenu(state,'testSounders');
     if(screen==='testSounders'&&selected==='WITHOUT SOUNDERS')return {...state,screen:'testZones',testRow:0};
@@ -510,13 +519,18 @@ const cursor = (flag,label) => flag ? `[${label}]` : label;
 
 function view(state) {
   const {screen} = state;
-  const output = (title,lines,note) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0||!!state.pointTest}:i.label==='Fault'?{...i,active:activeFaults(state).length>0||serviceFault(state)}:i.label==='Fire'?{...i,active:state.statusExample==='fire'}:['Disable','Sounder disabled'].includes(i.label)?{...i,active:state.statusExample==='disabled'}:i),note:state.feedback || note});
+  const output = (title,lines,note) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:screen==='buzzerTest'||state.onTest.length>0||!!state.pointTest}:i.label==='Fault'?{...i,active:activeFaults(state).length>0||serviceFault(state)}:i.label==='Fire'?{...i,active:state.statusExample==='fire'}:['Disable','Sounder disabled'].includes(i.label)?{...i,active:state.statusExample==='disabled'}:i),note:state.feedback || note});
   if(screen==='printRange')return {...output(printTitle(state),state.printRange.map((n,i)=>'First Last'.split(' ')[i]+' Zone : '+n).map((line,i)=>cursor(i===state.printField,line)).concat(['→ Local paper preview']),'FINDR optional printer sample. Use ↑ / ↓ and digits to set the range, then → to preview.'),numericEntry:true};
   if(screen==='printPreview')return {...output('Local paper preview',['FINDR · Preview ready',state.printKind==='DISABLED-INPUTS'?'✓ Next group · ESC Cancel':'✓ / ESC · Print Menu'],'Read the separate local paper sample. No printer or device is operated.'),mxPaper:{title:state.paperTitle,rows:state.paperRows}};
   if(screen==='setupService'||screen==='setupDue')return serviceScreen(state,output);
   if(screen==='printCounter')return output('View Alarm Counter',['0000000002'],'Counter is displayed only; no fictional paper output. ✓ / ESC returns.');
 
   if(screen==='commissionPrompt')return output('FINDR · Level 3 practice',['Start fictional engineer mode?','✓ Confirm   ESC Cancel','No real access code requested.'],'Training-only confirmation. Your fictional panel inventory and saved clock are retained.');
+  if(screen==='buzzerTest'){
+    const pulse=['● ○ ○','○ ● ○','○ ○ ●'][(state.buzzerChecks-1)%3];
+    return output('BUZZER TEST · DEMO',['Silent pulse '+state.buzzerChecks+'   '+pulse,'✓ Repeat   ESC Return'],
+      'Visual practice only. Each ✓ moves the pulse. No buzzer or sounder is operated.');
+  }
   if(screen==='displayTest')return {
     ...output('LCD & KEY TEST',[state.displayKey===null?'Press an arrow, ✓ or a digit.':'KEY: '+state.displayKey,'Indicator and display check'],
       'Fictional indicators only. No sounders or outputs. ESC returns to Test; the demo idle button reproduces the manual’s normal-screen timeout without waiting.'),
