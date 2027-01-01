@@ -108,7 +108,7 @@ export function castZfpScreen(screen){
   return `<div class="cast-zfp-topline" role="group" aria-label="System event tabs">${tabBtns}${key('up','▲','cast-arrow','aria-label="Scroll up"')}</div>
     <div class="cast-zfp-content"><div class="cast-zfp-title" tabindex="-1" role="status" aria-live="polite">${esc(screen.title)}</div>${screen.headerLines?.length?`<div class="cast-zfp-form-value" role="status">${screen.headerLines.map(line=>`<p>${esc(line)}</p>`).join('')}</div>`:''}${screen.loopWarning?'<mark>Loop fault</mark>':''}${cable}${lines}</div>
     <div class="cast-zfp-nav" role="group" aria-label="Touchscreen navigation">
-      ${key('menu','Menu')}${screen.canReset?key('reset','Reset'):'<span>Reset</span>'}<span>Mute</span><span>Silence</span>${key('back','↶','','aria-label="Back"')}${key('down','▼','cast-arrow','aria-label="Scroll down"')}
+      ${key('menu','Menu')}${screen.canReset?key('reset','Reset'):'<span>Reset</span>'}${screen.canMute?key('mute','Mute'):'<span>Mute</span>'}${screen.canSilence?key('silence','Silence'):screen.canResound?key('resound','Resound'):'<span>Silence</span>'}${key('back','↶','','aria-label="Back"')}${key('down','▼','cast-arrow','aria-label="Scroll down"')}
     </div>`;
 }
 

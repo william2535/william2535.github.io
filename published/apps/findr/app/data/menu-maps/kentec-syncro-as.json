@@ -2,7 +2,7 @@
   "profileId": "kentec-syncro-as",
   "title": "Kentec Syncro AS",
   "baseline": "Kentec Man-1096 Issue 15, May 2024. Firmware revision unconfirmed.",
-  "scope": "Single local loop on a fictional Syncro AS. Compare addresses with the schedule and investigate contamination or bad data. Level 2 access is pre-authorised. Keys inside the diagnostic pages and poll timings are illustrative.",
+  "scope": "One simulated loop with 24 points in six zones. Investigate faults, practise the alarm controls, test zones and restore disabled inputs. Level 2 is pre-authorised. The selection screens and sample readings are illustrative.",
   "panelModels": [
     "Kentec Syncro AS"
   ],
@@ -15,6 +15,14 @@
       "edition": "Man-1096 Issue 15, May 2024",
       "url": "https://kentec.co.uk/wp-content/uploads/2024/05/Man-1096_SyncroAS_15.pdf",
       "totalPdfPages": 38
+    },
+    {
+      "id": "asUser03",
+      "title": "Syncro AS User Manual",
+      "publisher": "Kentec Electronics",
+      "edition": "Man-1100 Issue 03 · October 2009",
+      "totalPdfPages": 9,
+      "url": "https://www.intelligentsecurity.org/resources/fire-safety/Kentec-Syncro-AS-User-Manual.TextMark.pdf"
     }
   ],
   "numbering": {
@@ -399,6 +407,142 @@
           "sourceId": "as15",
           "pdfPage": 36,
           "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "disable-zones",
+      "parentId": "level-2",
+      "label": "Disable Zones",
+      "kind": "menu",
+      "order": 16,
+      "simulationStatus": "implemented",
+      "summary": "Choose an area to change the state of its inputs. The practice site keeps the disablement during a reset.",
+      "access": "Fictional authorised operator • Level 2",
+      "aliases": [],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "asUser03",
+          "pdfPage": 7,
+          "printedPage": "7"
+        }
+      ]
+    },
+    {
+      "id": "disable-point",
+      "parentId": "level-2",
+      "label": "Disable Addresses",
+      "kind": "menu",
+      "order": 17,
+      "simulationStatus": "implemented",
+      "summary": "Choose a detector or call point on the practice loop.",
+      "access": "Fictional authorised operator • Level 2",
+      "aliases": [],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "asUser03",
+          "pdfPage": 7,
+          "printedPage": "7"
+        }
+      ]
+    },
+    {
+      "id": "restore-iso",
+      "parentId": "level-2",
+      "label": "View / Restore Disablements",
+      "kind": "menu",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "Examine active disablements and use Enter to restore a selected item.",
+      "access": "Fictional authorised operator • Level 2",
+      "aliases": [],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "asUser03",
+          "pdfPage": 8,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "test-zones",
+      "parentId": "level-2",
+      "label": "Test Zones",
+      "kind": "menu",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "Practise the three-second test with or without sounders. The guide selects a silent test for the lobby.",
+      "access": "Fictional authorised operator • Level 2",
+      "aliases": [
+        "walk test",
+        "sounder test"
+      ],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "asUser03",
+          "pdfPage": 8,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "restore-test",
+      "parentId": "level-2",
+      "label": "View & Restore Zones in Test",
+      "kind": "menu",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "End the selected zone test using Enter and recheck the remaining list.",
+      "access": "Fictional authorised operator • Level 2",
+      "aliases": [],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "asUser03",
+          "pdfPage": 8,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "alarm-controls",
+      "parentId": "level-2",
+      "label": "Alarm controls",
+      "kind": "menu",
+      "order": 21,
+      "simulationStatus": "implemented",
+      "summary": "Compare the buzzer with the alarm outputs. Activate another point, find both events, then clear the causes and reset the demo panel.",
+      "access": "Fictional authorised operator • Level 2",
+      "aliases": [],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "asUser03",
+          "pdfPage": 6,
+          "printedPage": "6"
+        }
+      ]
+    },
+    {
+      "id": "lamp-test",
+      "parentId": "level-2",
+      "label": "Lamp Test",
+      "kind": "menu",
+      "order": 22,
+      "simulationStatus": "implemented",
+      "summary": "Check the indicator bank using the Lamp Test key.",
+      "access": "Fictional authorised operator • Level 2",
+      "aliases": [],
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "sourceId": "asUser03",
+          "pdfPage": 4,
+          "printedPage": "4"
         }
       ]
     }

@@ -30,11 +30,14 @@ const config = Object.freeze({
  ['Recognise optional fire brigade controller',13,'Separate illustrated optional 3500 family controller shown in archived Fig14.0. Compare the operated indicator off/on as two existing snapshots; all controls are inert, and fitted UK 3504 hardware is not inferred.'],
  ['Visual lamp check',15,'Use the fictional practice access code; check the simultaneous lamp preview.'],
  ['Accept a fictional fault',10,'Acknowledge the simulated buzzer without removing the underlying fault.']]},
- 'protec-6400':{model:'6400',title:'Protec Algo-Tec 6400 · DCN',source:source6400,edition:'6400 Operating Manual · 93-310-10 Issue 5',code:'726491',fascia:'Legacy DCN · blue LCD, QWERTY and number pad',scope:'Legacy 6400 display/control node. Read active alarms and fault details, use the physical navigation keys and open fictional historical fire and fault records. Practise a single-zone walk test and compare simulated activations inside and outside the zone.',workflows:[
+ 'protec-6400':{model:'6400',title:'Protec Algo-Tec 6400 · DCN',source:source6400,edition:'6400 Operating Manual · 93-310-10 Issue 5',code:'726491',fascia:'Legacy DCN · blue LCD, QWERTY and number pad',scope:'Legacy 6400 display/control node. Trigger the practice detector or call point, manage alarms and review the fire history. Practise a single-zone walk test and compare simulated activations inside and outside the zone.',workflows:[
  ['Set the fictional date and time',18,'Explore the older DCN numerical date/time menus and edit the training-session clock only. Use Esc to discard a draft; no network or host clock is changed.'],
  ['Normal display recognition',7,'Read the fictional normal status screen.'],
  ['Scroll multiple active fire events',9,'Use left/right to compare two fictional device locations and zones.'],
  ['Open current fault details',12,'Highlight the fault count, open details and browse between two sample faults.'],
+ ['Exercise the smoke detector and call point',8,'Use the practice devices to raise an alarm. Accept quietens the buzzer. A new point brings the buzzer back.'],
+ ['Compare alarm controls',10,'Silence the simulated alarm, then compare Sound Alarms with Accept. The sample call point needs its own reset.'],
+ ['Clear the alarm and verify',11,'If a stimulus remains, the alarm returns after reset. Clear the cause, silence and reset. Review the activation in Display Events.'],
  ['Acknowledge a fictional event',12,'Accept the example buzzer indication while retaining the fault record.'],
  ['Open the display events submenu',22,'Use a FINDR-only practice code and the supported number-pad route.'],
  ['Browse past fire records',23,'Compare the most recent historic record with an earlier one.'],
@@ -80,7 +83,7 @@ function clockExit6400(s,save){
  const {clockMode,clockDraft,clockField,clockBuffer,...rest}=s;
  return {...rest,clock:save?clockDraft:s.clock,screen:'clock-menu',message:save?'Fictional session clock saved. No device or network updated.':'Draft discarded; demo clock unchanged.'};
 }
-export function initialState(id){if(!config[id])throw Error('Unknown Protec trainer');return {id,scene:'normal',access:false,entry:'',screen:'status',choice:0,index:0,loop:0,returnScreen:'options',ack:false,silenced:false,causeCleared:false,lamps:0,message:'',...(id==='protec-6400'?{clock:clockDefault6400,walkGlobalFixture:false,walkExpanded:false,walkDelay:5,walkZone:0,walkDraft:'',walkPending:0,walkSeconds:0,walkEvents:[],walkAlarm:null}:{})};}
+export function initialState(id){if(!config[id])throw Error('Unknown Protec trainer');return {id,scene:'normal',access:false,entry:'',screen:'status',choice:0,index:0,loop:0,returnScreen:'options',ack:false,silenced:false,causeCleared:false,lamps:0,message:'',...(id==='protec-6400'?{clock:clockDefault6400,walkGlobalFixture:false,walkExpanded:false,walkDelay:5,walkZone:0,walkDraft:'',walkPending:0,walkSeconds:0,walkEvents:[],walkAlarm:null,alarms:[],alarmHistory:[],alarmCount:0,manualSound:false}:{})};}
 const params=s=>config[s.id];
 // Separate FINDR-only display examples, never the physical diagnostic access route.
 // 3300 Installation Manual 93-530-70 Issue 0 pp32–36. All fixture values are invented.
@@ -93,7 +96,46 @@ const diagnostics3308=[
 ];
 const diagnostic=s=>s.id==='protec-3300'&&Number.isInteger(s.diagnosticPreview)?diagnostics3308[s.diagnosticPreview]:null;
 function sceneStatus(s){return s.scene==='normal'?'NORMAL':s.scene==='detector'||s.scene==='mcp'||s.scene==='fire-link-operated'||s.scene==='alarms-silenced'||s.scene==='remote-fire'?'FIRE':s.scene==='fault'||s.scene==='supply'||s.scene.endsWith('-fault')?'FAULT':s.scene==='test'?'TEST':(s.scene==='programmed-delay'||s.scene==='delay-overridden')?'STATUS':'DISABLEMENT';}
-const isFire=s=>!!s.walkAlarm||sceneStatus(s)==='FIRE';
+const isFire=s=>!!s.walkAlarm||!!s.alarms?.length||sceneStatus(s)==='FIRE';
+const fireRows=s=>s.alarms.length?s.alarms:activeFire;
+const pastFires=s=>[...s.alarmHistory,...historicFire];
+const panelSound=s=>!!(s.manualSound||s.walkSeconds||((s.alarms.length||s.walkAlarm)&&!s.silenced));
+const panelBuzzer=s=>!s.ack&&!!(s.manualSound||s.alarms.length||s.walkAlarm||isFault(s)||disabledRecord(s));
+// DCN Issue 5, sections 2.1–2.6. The sample display examples remain distinct
+// from the two local device inputs. Clearing the input does not drop its latch.
+function rememberFire(s,points){
+ const time=date6400(s.clock)+' '+time6400(s.clock);
+ const recent=points.map(p=>({...p,time}));
+ return {...s,alarmCount:s.alarmCount+points.length,alarmHistory:[...recent,...s.alarmHistory].slice(0,60)};
+}
+const dcnBenchOpen=s=>!s.walkZone&&s.scene!=='detector'&&!s.lamps&&s.screen==='status';
+function dcnPoint(s,key){
+ if(!dcnBenchOpen(s))return s;
+ const id=Number(key.at(-1)),p=activeFire[id];
+ if(!p)return s;
+ const point=s.alarms.find(row=>row.id===id);
+ if(key==='fixture-clear-'+id){
+   if(!point?.held)return s;
+   return {...s,alarms:s.alarms.map(row=>row.id===id?{...row,held:false}:row),
+     message:(id?'Call point restored.':'Smoke cleared.')+' Fire indication still latched.'};
+ }
+ if(point?.held)return s;
+ const entry={...p,id,held:true,time:date6400(s.clock)+' '+time6400(s.clock)};
+ const alarms=point?s.alarms.map(row=>row.id===id?entry:row):[...s.alarms,entry];
+ return rememberFire({...s,alarms,priorAck:s.alarms.length?s.priorAck:s.ack,index:0,manualSound:false,silenced:false,ack:false,
+   message:'Fire · '+p.place+'. Use Accept for the buzzer and Silence for the sounders.'},[entry]);
+}
+function dcnOutput(s,key){
+ if(key==='sound')return {...s,silenced:false,manualSound:!s.alarms.length,ack:false,message:'Fictional sounders active.'};
+ if(key==='silence')return {...s,silenced:!!s.alarms.length,manualSound:false,ack:true,message:'Fictional sounders silenced.'};
+ if(!s.alarms.length)return s;
+ if(!s.silenced)return {...s,message:'Silence the simulated sounders before reset.'};
+ const alarms=s.alarms.filter(p=>p.held);
+ const next={...s,screen:'status',entry:'',index:0,choice:0,access:false,alarms,silenced:false,ack:false};
+ if(alarms.length)return rememberFire({...next,message:'Alarm returned · '+alarms[0].place+' is still active.'},alarms);
+ return {...next,ack:!!s.priorAck,message:'No remaining fires. Check the event history.'};
+}
+
 const isFault=s=>sceneStatus(s)==='FAULT';
 const disabledRecord=s=>({
  disabled:{node:1,loop:1,address:9,zone:1,type:'Existing demo device disablement',place:'Demo store',time:'Demo current visit'},
@@ -112,7 +154,7 @@ const printerLabels={'current-faults':'LIST OF CURRENT FAULTS','current-disablem
 const printerRecords=(s)=>({
  'current-faults':isFault(s)?activeFault:[],
  'current-disablements':disabledRecord(s)?[disabledRecord(s)]:[],
- 'past-fires':historicFire,'past-faults':historicFault,
+ 'past-fires':pastFires(s),'past-faults':historicFault,
  'past-disablements':[{node:1,loop:1,address:9,zone:1,type:'Historic demo disablement',place:'Demo store',time:'Previous visit 10:32'}],
  'past-other':[{type:'Fictional historical status entry',place:'Demo panel',time:'Previous visit 11:02'}],
 }[s.printerReport]||[]);
@@ -139,15 +181,16 @@ function activateWalkPoint(s,zone){
  const point={...walkPoint(zone),time:date6400(s.clock)+' '+time6400(s.clock),inside};
  const next={...s,walkEvents:[point,...s.walkEvents].slice(0,20),message:'',walkSeconds:0};
  if(inside)return {...next,screen:'walk-fire',walkSeconds:s.walkDelay};
- return {...next,screen:'walk-alarm',walkAlarm:point,walkAck:s.ack,ack:false,silenced:false,causeCleared:false};
+ return rememberFire({...next,screen:'walk-alarm',walkAlarm:point,walkAck:s.ack,ack:false,silenced:false,causeCleared:false},[point]);
 }
 function walkAlarmPress(s,key){
+ if(key==='sound')return {...s,ack:false,silenced:false,message:'Fictional alarm sounders active.'};
  if(key==='fixture-walk-clear')return {...s,causeCleared:true,message:'Simulated detector has cleared. The alarm is still latched.'};
  if(key==='accept')return {...s,ack:true,message:'Local buzzer acknowledged. The fictional alarm remains.'};
  if(key==='silence')return {...s,ack:true,silenced:true,message:'Fictional alarm silenced. Check the detector before resetting.'};
  if(key!=='reset')return s;
  if(!s.silenced)return {...s,message:'Silence the fictional alarm before resetting.'};
- if(!s.causeCleared)return {...s,ack:false,silenced:false,message:'Fire returned. The fictional detector is still active.'};
+ if(!s.causeCleared)return rememberFire({...s,ack:false,silenced:false,message:'Fire returned. The fictional detector is still active.'},[s.walkAlarm]);
  return {...s,screen:'walk-menu',walkAlarm:null,ack:s.walkAck,silenced:false,causeCleared:false,message:'Alarm reset. Zone '+s.walkZone+' remains in test.'};
 }
 function selectWalkZone(s,k){
@@ -292,7 +335,7 @@ function press6400(s,k){
  }
  if(s.screen==='status'){
    if(k==='enter')return {...s,screen:'options',choice:0,message:''};
-   if(isFire(s)&&['left','right'].includes(k))return {...s,index:nav(s.index+(k==='right'?1:-1),activeFire.length)};
+   if(isFire(s)&&['left','right'].includes(k))return {...s,index:nav(s.index+(k==='right'?1:-1),fireRows(s).length)};
    return s;
  }
  if(['options','main','display','analogue-loops','text-loops','printer-loops'].includes(s.screen)||submenuItems(s)){
@@ -310,7 +353,7 @@ function press6400(s,k){
  if(['disable-report','text-report'].includes(s.screen)&&k==='enter')return select6400(s);
  if(['faults','past-fires','past-faults'].includes(s.screen)&&['left','right'].includes(k)){
    let current=s.screen==='faults', delta=(k==='right'?1:-1)*(current?1:-1);
-   return {...s,index:current?nav(s.index+delta,activeFault.length):constrain(s.index+delta,2)};
+   return {...s,index:current?nav(s.index+delta,activeFault.length):constrain(s.index+delta,s.screen==='past-fires'?pastFires(s).length:historicFault.length)};
  }
  return s;
 }
@@ -324,6 +367,9 @@ export function press(s,key){
  if(c.model==='3504'&&['preview-controller-off','preview-controller-operated'].includes(key))return {...s,controllerOperated:key==='preview-controller-operated'};
  if(c.model==='6400'){
    if(s.walkAlarm)return walkAlarmPress(s,key);
+   if(/^fixture-(trigger|clear)-[01]$/.test(key))return dcnPoint(s,key);
+   if(['sound','silence','reset'].includes(key)&&(s.alarms.length||s.manualSound||key==='sound'&&s.scene==='normal'&&dcnBenchOpen(s)))return dcnOutput(s,key);
+   if(s.manualSound&&!['accept','mute'].includes(key))return s;
    if(key==='fixture-walk-point')return activateWalkPoint(s,s.walkZone);
    if(key==='fixture-walk-other')return activateWalkPoint(s,walkOther(s));
    if(s.screen==='walk-fire'){
@@ -433,8 +479,10 @@ export function view(s){
    return {title,buzzer,...(c.model==='3504'?{controllerOperated:Boolean(s.controllerOperated)}:{}),lines:[title,s.lamps?'Row '+s.lamps:'Training only; inspect indicators'],indicators:conventionalIndicators(s),note:s.message||({'remote-fire':'Existing fictional remote fire indication; no local zone is shown and no equipment is connected.','alarms-disabled':'Existing fictional alarm disablement indication; no output setting is changed.','programmed-delay':'A preconfigured delay is indicated. No timer, configuration or activation is simulated.','fire-link-disabled':'Existing fictional link disablement indication; no link setting is changed.','fire-link-operated':'Pre-recorded fictional fire and fitted fire-link operated indication. It does not prove remote receipt. No output is operated.','alarms-silenced':'Pre-recorded accepted fire and alarms-silenced indication. The fire remains present. Mute Buzzer does not operate alarm outputs.','delay-overridden':'Pre-recorded delay-override example with Output Delay off; the lamp alone cannot distinguish an override from no configured delay. Nothing is configured or timed.'}[s.scene])||(s.scene==='mcp'&&c.model==='3504'?'This model shows a zone fire; the source of activation is a fictional scenario label.':'All values are fictional. Indicators do not establish actual equipment condition.')};
  }
  let lines=[],options=null,selected=s.choice,graph=null;
- const head='SYSTEM STATUS : '+status;
- if(s.screen==='status')lines=isFire(s)?[head,...eventLines(activeFire[s.index],'FIRE',s.index,2),'← → TO VIEW MORE','ENTER FOR OPTIONS']:[head,'DEMO SITE · '+date6400(s.clock)+' '+time6400(s.clock),isFault(s)?'2 FAULTS TO VIEW':disabledRecord(s)?'1 DISABLEMENT TO VIEW':'NO ACTIVE EVENTS','ENTER FOR OPTIONS'];
+ const head='SYSTEM STATUS : '+(isFire(s)?'FIRE':status);
+ if(s.manualSound)lines=['ALARMS ON','MANUAL SOUND ALARMS','SILENCE TO FINISH'];
+ else if(s.screen==='status')lines=isFire(s)?[head,...eventLines(fireRows(s)[s.index],'FIRE',s.index,fireRows(s).length),
+  ...(s.alarms.length?[s.silenced?'ALARMS SILENCED':'ALARMS ON']:[]),...(fireRows(s).length>1?['← → TO VIEW MORE']:[]),'ENTER FOR OPTIONS']:[head,'DEMO SITE · '+date6400(s.clock)+' '+time6400(s.clock),isFault(s)?'2 FAULTS TO VIEW':disabledRecord(s)?'1 DISABLEMENT TO VIEW':'NO ACTIVE EVENTS','ENTER FOR OPTIONS'];
  else if(s.screen==='options'){lines=[head];options=menuItems(s);}
  else if(s.screen==='code')lines=[head,'SECURITY CODE','X'.repeat(s.entry.length)||'·','ESC TO CANCEL'];
  else if(s.screen==='main'){lines=['MAIN MENU'];options=mainItems;}
@@ -445,7 +493,7 @@ export function view(s){
   lines=[s.clockMode==='date'?'DATE SET':'TIME SET','CURRENT '+(s.clockMode==='date'?'DATE IS '+date6400(s.clock):'TIME IS '+time6400(s.clock)+':00'),'ENTER THE '+label+' '+s.clockBuffer+'_',range,'DEMO ONLY · ESC TO CANCEL'];
  }
 
- else if(s.screen==='display'){lines=['DISPLAY EVENTS','FIRE ALARM COUNT = 2'];options=displayItems;}
+ else if(s.screen==='display'){lines=['DISPLAY EVENTS','FIRE ALARM COUNT = '+(2+s.alarmCount)];options=displayItems;}
  else if(s.screen==='printer-menu'){lines=['PRINTER MENU','LOCAL PREVIEW ONLY'];options=printerItems;}
  else if(s.screen==='printer-past'){lines=['PAST EVENTS','LOCAL PREVIEW ONLY'];options=printerPastItems;}
  else if(s.screen==='printer-loops'){lines=['SELECT LOOP','FICTIONAL REPORT PREVIEW'];options=s.printerMode==='serial'?[loopItems[0]+' · DEMO 6000 SERIES']:loopItems;}
@@ -488,12 +536,15 @@ export function view(s){
   const d=disabledRecord(s);
   lines=[head,'1 SAMPLE DISABLEMENT',d?.type||'No record',d?.node?'DEMO STORE · ZONE 1':d?.place||'','Existing fictional status only','ESC TO EXIT'];
  }
- else {const fire=s.screen==='past-fires',events=fire?historicFire:historicFault;lines=['HISTORIC '+(fire?'FIRE':'FAULT'),...eventLines(events[s.index],'LOG',s.index,2),'← OLDER · → NEWER · ESC'];}
+ else {const fire=s.screen==='past-fires',events=fire?pastFires(s):historicFault;lines=['HISTORIC '+(fire?'FIRE':'FAULT'),...eventLines(events[s.index],'LOG',s.index,events.length),'← OLDER · → NEWER · ESC'];}
  if(s.walkZone&&!s.screen.startsWith('walk-')&&s.screen!=='lamp-preview')lines.push('ZONE '+s.walkZone+' IN WALK TEST');
- if(isFault(s)&&['walk-menu','walk-fire','walk-alarm'].includes(s.screen))lines.push('2 FAULTS TO VIEW');
+ if(isFault(s)&&(s.alarms.length&&s.screen==='status'||['walk-menu','walk-fire','walk-alarm'].includes(s.screen)))lines.push('2 FAULTS TO VIEW');
  const lamps=s.screen==='lamp-preview';
  const indicators=[{id:'power',label:'Power',color:'green',active:true},{id:'fire',label:'Fire',color:'red',active:isFire(s)||s.screen==='walk-fire'},{id:'fault',label:'Fault',color:'amber',active:isFault(s)},{id:'disabled',label:'Disablement',color:'amber',active:Boolean(disabledRecord(s))},{id:'fire-link-disabled',label:'Fire Link Disabled',color:'amber',active:s.scene==='fire-link-disabled'}].map((i,j)=>({...i,active:lamps?s.lamps===1||s.lamps===2&&j<2||s.lamps===4&&j>=2:i.active}));
- return {title:lines[0].trim()||'Local lamp test',lines,options,selected,graph,indicators,note:s.message||(s.screen==='walk-menu'?'Option 1 selects a zone. Re-enter the active zone to end its test. The global option is for recognition only.':s.screen==='rvav-addresses'?'Recognition only. Enter cannot issue physical RVAV; device detection state remains unchanged.':graph?'Fictional sample values and simplified two-column graph only. No threshold or diagnosis is inferred. ← → browse; Esc returns.':'Fictional DCN. Report navigation only; unsupported system-control options are clearly marked.')};
+ if(s.alarms.length||s.walkAlarm||s.manualSound||s.walkSeconds)indicators.push(
+   {id:'alarms-on',label:'Alarms On',color:'red',active:panelSound(s)},
+   {id:'alarms-silenced',label:'Alarms Silenced',color:'amber',active:s.silenced});
+ return {title:lines[0].trim()||'Local lamp test',lines,options,selected,graph,indicators,soundersActive:panelSound(s),buzzerActive:panelBuzzer(s),note:s.message||(s.screen==='walk-menu'?'Option 1 selects a zone. Re-enter the active zone to end its test. The global option is for recognition only.':s.screen==='rvav-addresses'?'Recognition only. Enter cannot issue physical RVAV; device detection state remains unchanged.':graph?'Fictional sample values and simplified two-column graph only. No threshold or diagnosis is inferred. ← → browse; Esc returns.':'Fictional DCN. Report navigation only; unsupported system-control options are clearly marked.')};
 }
 
 // Issue 5 pp73–78,81–82,84: distinct three-key LCD repeat display.
@@ -588,7 +639,7 @@ const legacyRoutes6400=[
 ];
 export function legacyQuickGuides(state){
  const c=params(state);
- if(state.walkPending||state.walkSeconds||state.walkAlarm||state.walkDraft&&!state.walkZone)return [];
+ if(state.manualSound||state.walkPending||state.walkSeconds||state.walkAlarm||state.walkDraft&&!state.walkZone)return [];
  if(state.lamps||diagnostic(state)||state.screen==='clock-edit')return [];
  // Keep the end-test route available if the trainee leaves the menu with a test running.
  function endWalk(){
@@ -660,6 +711,30 @@ export const protecTrainers=Object.freeze(Object.entries(config).map(([id,c])=>(
  initialState:()=>initialState(id),press,view,
 })));
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+export function protecDeviceBench(s){
+ if(s.id!=='protec-6400')return '';
+ const testing=s.walkZone&&['walk-menu','walk-fire','walk-alarm'].includes(s.screen);
+ if(!testing&&!dcnBenchOpen(s))return '';
+ const inputs=testing?[walkPoint(s.walkZone),walkPoint(walkOther(s))]:activeFire;
+ const buttons=inputs.map((p,i)=>{
+  const point=s.alarms.find(row=>row.id===i);
+  const lit=testing?(i?!!s.walkAlarm:!!s.walkSeconds):!!point;
+  const held=testing?(i&&s.walkAlarm&&!s.causeCleared):point?.held;
+  const mcp=p.type==='MCP';
+  const state=testing?(i?lit?'Fire':'Outside test':lit?'Test fire':'On test'):held?'Active':lit?'Latched':'Normal';
+  const key=testing?(i?held?'fixture-walk-clear':'fixture-walk-other':'fixture-walk-point'):'fixture-'+(held?'clear-':'trigger-')+i;
+  const disabled=testing&&((!!s.walkAlarm&&!held)||(!i&&s.walkSeconds));
+  const action=disabled?'Waiting for reset':mcp?held?'Reset call point':'Press call point':held?'Clear smoke':'Apply smoke';
+  return `<button type="button" data-prx-key="${key}" data-lit="${lit}" ${disabled?'disabled':''}>
+    <span class="practice-photo"><img src="../devices/protec-${mcp?'6000-mcp':'6000plus-op'}.webp" alt="${mcp?'Call point':'Smoke detector'}"><i></i></span>
+    <small>N${p.node} L${p.loop} A${String(p.address).padStart(3,'0')} · Z${p.zone}</small>
+    <b>${action}</b><span>${state}</span></button>`;
+ }).join('');
+ return `<section class="prx-device-bench"><strong>Practice devices · ${testing?'Zone '+s.walkZone+' test':'DCN'}</strong>
+  <p role="status">Buzzer ${panelBuzzer(s)?'on':'off'} · Sounders ${panelSound(s)?'on':s.silenced?'silenced':'off'}</p>
+  <div>${buttons}</div>
+  <p>${esc(s.message||(testing?'Apply smoke in the test zone or compare the other zone.':'Activate a point. Accept quietens the buzzer. Silence stops the sounders.'))}</p></section>`;
+}
 const pin=(key,label,extra='')=>'<button type="button" class="prx-key '+extra+'" data-prx-key="'+esc(key)+'">'+esc(label)+'</button>';
 const controls=(s,c,keys)=>keys.map(([k,l])=>pin(k,l,k==='sound'?'prx-red':'')).join('');
 function lamp(i,mini=false){return '<span class="prx-lamp '+(mini?'prx-mini ':'')+(i.active?'is-on ':'')+(i.pattern==='flashing'?'is-flash ':'')+'" data-colour="'+esc(i.color)+'" aria-label="'+esc(i.label)+': '+(i.active?(i.pattern==='flashing'?'flashing':'on'):'off')+'" title="'+esc(i.label)+'"><i aria-hidden="true"></i>'+(mini?'':esc(i.label))+'</span>'}
@@ -679,7 +754,7 @@ function face6400(s,v){
 export function renderProtec(content,t){
  let state=initialState(t.id),timer;
  const c=config[t.id], docs=t.workflows.map(w=>'<li><strong>'+esc(w.label)+'</strong><p>'+esc(w.description)+'</p><a href="'+esc(w.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Manual p. '+w.pdfPage+'</a></li>').join('');
- content.innerHTML='<div class="nav"><a class="button" href="#builds">← All test builds</a><a class="button" href="../#pack/protec-fire">Open manual pack</a><a class="button" href="../#menus/'+esc(t.id)+'">Menu map →</a></div><p class="eyebrow">EXPERIMENTAL · FIRE · OFFLINE PRACTICE</p><h1>'+esc(t.title)+'</h1><p class="intro">'+esc(t.scope)+'</p><div class="prx-trainer"><section class="fqr-dock prx-guide" aria-label="Panel guidance">'+quickGuideButton+'<div class="fqr-coach" hidden><div aria-live="polite" aria-atomic="true"><small></small><strong></strong></div><button type="button" data-fqr-stop aria-label="End guide">×</button></div></section><div class="prx-panel" aria-label="Interactive fictional panel"></div><div class="prx-instructions"><p class="eyebrow">FINDR ONLY · FICTIONAL ACCESS</p><p>Practice code <kbd>'+esc(c.code)+'</kbd> (not a real panel code). '+(c.model==='6400'?'Use the display options, choose security code, then choose 5 → 3 for Walk Test. Only fictional devices are available.':c.model==='3308'?'Mute Buzzer works in general-user practice. Enter the fictional code on the number keys for the visual lamp check.':'Use the numbered fascia keys. The fictional code unlocks the visual lamp check and sample acknowledgement.')+'</p><p class="prx-feedback" role="status" aria-live="polite"></p></div><div class="demo"><p class="eyebrow">FINDR SCENARIOS · NO CONNECTION TO REAL EQUIPMENT</p><div class="prx-scenarios">'+examplesFor(t.id).map(k=>'<button type="button" data-prx-key="scenario:'+k+'">'+esc(({normal:'Normal',detector:c.model==='6400'?'Multiple active fires':'Detector fire',mcp:'Manual call point',fault:'Zone / device fault',supply:'Supply fault',test:'Test indication',disabled:'Existing disablement','fire-link-disabled':'Existing fire-link status','fault-link-disabled':'Existing fault-link status','alarm-fault':'Alarm circuit fault','system-fault':'System fault','aux-fault':'Auxiliary supply fault','fire-link-fault':'Fire link fault','repeat-fault':'Repeat panel fault','alarms-disabled':'Existing alarms disabled','programmed-delay':'Existing programmed delay','fire-link-operated':'Existing fire-link operated','alarms-silenced':'Existing alarms silenced','remote-fire':'Existing remote fire indication','delay-overridden':'Existing delay override record'})[k])+'</button>').join('')+'</div></div></div><section class="scope"><h2>Practice and evidence</h2><p>Experimental front-panel illustration. No hardware, actual codes or outputs; configuration and other unverified functions are not simulated. Always use current manufacturer instructions and authorised procedures on site.</p><ol class="source-list">'+docs+'</ol><p><a href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+esc(c.edition)+'</a></p></section>';
+ content.innerHTML='<div class="nav"><a class="button" href="#builds">← All test builds</a><a class="button" href="../#pack/protec-fire">Open manual pack</a><a class="button" href="../#menus/'+esc(t.id)+'">Menu map →</a></div><p class="eyebrow">EXPERIMENTAL · FIRE · OFFLINE PRACTICE</p><h1>'+esc(t.title)+'</h1><p class="intro">'+esc(t.scope)+'</p><div class="prx-trainer"><section class="fqr-dock prx-guide" aria-label="Panel guidance">'+quickGuideButton+'<div class="fqr-coach" hidden><div aria-live="polite" aria-atomic="true"><small></small><strong></strong></div><button type="button" data-fqr-stop aria-label="End guide">×</button></div></section><div class="prx-panel" aria-label="Interactive fictional panel"></div><div class="prx-instructions"><p class="eyebrow">FINDR ONLY · FICTIONAL ACCESS</p><p>Practice code <kbd>'+esc(c.code)+'</kbd> (not a real panel code). '+(c.model==='6400'?'Use the display options, choose security code, then choose 5 → 3 for Walk Test. Only fictional devices are available.':c.model==='3308'?'Mute Buzzer works in general-user practice. Enter the fictional code on the number keys for the visual lamp check.':'Use the numbered fascia keys. The fictional code unlocks the visual lamp check and sample acknowledgement.')+'</p><p class="prx-feedback" role="status" aria-live="polite"></p></div><div class="demo"><p class="eyebrow">FINDR SCENARIOS · NO CONNECTION TO REAL EQUIPMENT</p><div class="prx-scenarios">'+examplesFor(t.id).map(k=>'<button type="button" data-prx-key="scenario:'+k+'">'+esc(({normal:'Normal',detector:c.model==='6400'?'Recorded multiple fires':'Detector fire',mcp:'Manual call point',fault:'Zone / device fault',supply:'Supply fault',test:'Test indication',disabled:'Existing disablement','fire-link-disabled':'Existing fire-link status','fault-link-disabled':'Existing fault-link status','alarm-fault':'Alarm circuit fault','system-fault':'System fault','aux-fault':'Auxiliary supply fault','fire-link-fault':'Fire link fault','repeat-fault':'Repeat panel fault','alarms-disabled':'Existing alarms disabled','programmed-delay':'Existing programmed delay','fire-link-operated':'Existing fire-link operated','alarms-silenced':'Existing alarms silenced','remote-fire':'Existing remote fire indication','delay-overridden':'Existing delay override record'})[k])+'</button>').join('')+'</div></div></div><section class="scope"><h2>Practice and evidence</h2><p>Experimental front-panel illustration. No hardware, actual codes or outputs; configuration and other unverified functions are not simulated. Always use current manufacturer instructions and authorised procedures on site.</p><ol class="source-list">'+docs+'</ol><p><a href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+esc(c.edition)+'</a></p></section>';
  const panel=content.querySelector('.prx-panel'),feedback=content.querySelector('.prx-feedback');
  const dock=content.querySelector('.prx-guide'),coach=dock.querySelector('.fqr-coach'),opener=dock.querySelector('[data-quick-guides]');
  let guide=null,guideStep=0;
@@ -730,15 +805,13 @@ export function renderProtec(content,t){
    const extra=document.createElement('div');extra.className='demo prx-test-recognition';extra.hidden=true;
    extra.innerHTML=`<p class="eyebrow">FINDR · FICTIONAL DETECTORS</p><p class="prx-walk-info"></p>
     <div class="prx-scenarios">
-     <button type="button" data-prx-key="fixture-walk-point"></button>
-     <button type="button" data-prx-key="fixture-walk-other"></button>
-     <button type="button" data-prx-key="fixture-walk-clear">Clear detector stimulus</button>
      <button type="button" data-prx-key="fixture-walk-delay">Use 10 s example</button>
      <button type="button" data-prx-key="fixture-walk-expanded">Expanded site</button>
      <button type="button" data-prx-key="preview-walk-global">Optional Global label</button>
      <button type="button" data-prx-key="preview-walk-record">Recorded test fire</button>
     </div><details class="prx-walk-log"><summary>Session checks</summary><ol></ol></details>`;
-   panel.after(extra);
+   const bench=document.createElement('div');bench.className='prx-device-mount';
+   panel.after(bench,extra);
    const section=document.createElement('details');section.className='demo prx-repeat';
    section.innerHTML='<summary>Network LCD repeat display · separate hardware</summary><p>Archived Issue 5 network LCD (three keys), a separate local trainer. It has no RDN silence or reset controls. The original DCN and this example are independent.</p><div class="prx-repeat-face"></div><p class="prx-repeat-feedback" role="status"></p><div class="prx-repeat-fixtures"><span>Fictional repeat-display examples</span><div class="prx-scenarios">'+['normal','fire','fault','disabled'].map(k=>'<button type="button" data-repeat-key="repeat-scene:'+k+'">'+({normal:'Normal',fire:'Multiple fires',fault:'Faults',disabled:'Existing disablement'})[k]+'</button>').join('')+'</div><p>Example variant options (not device configuration)</p><div class="prx-scenarios"><button type="button" data-repeat-key="repeat-faults-option">Fault display</button><button type="button" data-repeat-key="repeat-disable-option">Disablement display</button></div></div>';
    content.querySelector('.prx-instructions').after(section);
@@ -764,6 +837,11 @@ export function renderProtec(content,t){
 
  function paint(focusKey){
    const v=view(state);panel.innerHTML=c.model==='3308'?face3300(state,v):c.model==='3504'?face3504(state,v):face6400(state,v);
+   if(c.model==='6400'){
+     const mount=content.querySelector('.prx-device-mount'),html=protecDeviceBench(state);
+     if(mount.lastView!==html){mount.innerHTML=html;mount.lastView=html;}
+     content.dispatchEvent(new CustomEvent('findr:panel-output',{bubbles:true,detail:{soundersActive:!!v.soundersActive,buzzerActive:!!v.buzzerActive}}));
+   }
    feedback.textContent=v.title+' · '+(state.ack&&!diagnostic(state)?'Example buzzer acknowledged. ':'')+v.note;
    if(c.model!=='6400'){
      const section=content.querySelector('.prx-successive'),safe=!state.lamps&&!diagnostic(state);
@@ -792,9 +870,6 @@ export function renderProtec(content,t){
       if(label)el.textContent=label;
       if(pressed!==undefined)el.setAttribute('aria-pressed',String(pressed));
      };
-     button('fixture-walk-point',active&&menu,'Trigger zone '+state.walkZone);
-     button('fixture-walk-other',active&&(menu||state.screen==='walk-fire'),'Trigger zone '+walkOther(state)+' · outside test');
-     button('fixture-walk-clear',!!state.walkAlarm&&!state.causeCleared);
      button('fixture-walk-delay',menu&&!active,state.walkDelay===5?'Use 10 s example':'Use 5 s example');
      button('fixture-walk-expanded',menu&&!active,null,state.walkExpanded);
      button('preview-walk-global',menu&&!active,null,state.walkGlobalFixture);

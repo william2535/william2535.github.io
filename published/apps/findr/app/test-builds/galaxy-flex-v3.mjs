@@ -39,7 +39,7 @@ const record=(time,event,details)=>({time,event,details});
 const initialState=(role='engineer')=>({
   role:roles.some(r=>r.id===role)?role:'engineer',screen:'menu',menu:'',cursor:display,
   digits:'',index:0,detail:0,day:0,notice:'',intermittent:true,seconds:9*3600,
-  selected:[],tested:[],review:false,walk:null,
+  selected:[],tested:[],held:[],review:false,walk:null,
   events:[record('08:46:32','1002 Intruder','Stores PIR'),record('08:34:02','1001 Closed','Front door')],
   diagnostics:[record('08:46:28','MIF 1002','Missed supervision'),record('08:44:10','SSC 1002','Signal variation'),record('08:40:09','NOL RF 01','Portal noise')],
 });
@@ -73,8 +73,10 @@ function log(s,event,details){
 }
 function startWalk(s,selected){
   const mode=s.cursor.startsWith('31.2.1.')?'Silent':'Audible';
-  const state=newPage(s,'walk',{selected,tested:[],review:false,walk:{mode,idle:0,last:null}});
-  return log(state,'Walk Test +',mode+' · '+selected.length+' zones');
+  const state=newPage(s,'walk',{selected,tested:[],review:false,walk:{mode,idle:0,last:null,openIndex:null}});
+  const start=log(state,'Walk Test +',mode+' · '+selected.length+' zones');
+  // An included zone already open at the start also counts (installer p. 57).
+  return openZones(start).reduce(trip,start);
 }
 function endWalk(s,idle=false){
   const result=s.tested.length+'/'+s.selected.length+' tested';
@@ -84,16 +86,27 @@ function endWalk(s,idle=false){
 }
 function tick(s){
   if(!s.walk)return s;
-  const next={...s,seconds:s.seconds+1,walk:{...s.walk,idle:s.walk.idle+1}};
+  const next={...s,seconds:s.seconds+1,walk:{...s.walk,idle:s.walk.idle+1,last:null}};
   return next.walk.idle>=1200?endWalk(next,true):next;
 }
 const strength=(s,z)=>z.id==='1002'?(s.intermittent?3:8):9;
+const openZones=s=>s.selected.filter(id=>s.held.includes(id));
+const zoneStatus=(s,z)=>s.held.includes(z.id)?'Open':'Closed';
+// The room controls model a sustained input, separate from the short
+// demonstration pulse. Neither action changes menu position or test scope.
+function detector(s,id){
+  const held=s.held.includes(id);
+  const next={...s,held:held?s.held.filter(x=>x!==id):[...s.held,id]};
+  if(!s.walk||!s.selected.includes(id))return next;
+  if(!held)return trip(next,id);
+  return {...next,walk:{...s.walk,last:null,openIndex:null},notice:''};
+}
 function trip(s,id){
   const z=zones.find(zone=>zone.id===id);
   const first=!s.tested.includes(id);
   const reading=z.rf?'RF '+(strength(s,z)-1)+' · Reduced gain':z.name;
   const next=first?log(s,z.id+' Walk Test',reading):s;
-  return {...next,walk:{...s.walk,idle:0,last:id},tested:first?[...s.tested,id]:s.tested,
+  return {...next,walk:{...s.walk,idle:0,last:s.held.includes(id)?null:id,openIndex:null},tested:first?[...s.tested,id]:s.tested,
     review:false,index:0,notice:first?'':'Already recorded once in this test.'};
 }
 const endScreen=id=>groups[id]?'menu':({'21':'zones','22':'events','61.4':'diagnostics-log'})[id]||
@@ -137,7 +150,7 @@ function readings(s){
     '23':[['Version','Flex V3 · DEMO'],['Radio portals','1 fitted'],['RIOs fitted','1 on board'],['Keypads','1 fitted']],
     '61.1.3':[['RIO 00 · 100%','13.7 V · DEMO']],
     '61.1.4':[['PSU 00 · 100%','13.7 V · Batt OK'],['PSU 00','Fuses OK']],
-    '61.1.7':zones.map(z=>[z.id+' '+z.name,'Closed']),
+    '61.1.7':zones.map(z=>[z.id+' '+z.name,zoneStatus(s,z)]),
     '61.1.9':[['RF 01 · 100%',s.detail===0?'Version · DEMO':s.detail===1?'V2 noise '+(weak?'HIGH':'LOW'):'Alpha noise LOW']],
     '61.1.12.1':radio.map(z=>[z.id+' '+z.name,'RF signal '+strength(s,z)]),
     '61.1.12.2':[['User 01 · Fob','RF signal 9']],
@@ -153,6 +166,8 @@ function readings(s){
 }
 function press(s,key){
   if(!controlAvailable(s,key))return s;
+  const input=zones.find(z=>key==='room-'+z.id);
+  if(input)return detector(s,input.id);
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role)return s.walk||s.screen==='select'||role.id===s.role?s:toMenu({...s,role:role.id},'');
   if(key==='demo-weak-rf'||key==='demo-restore-rf')return radioChange(s);
@@ -164,6 +179,10 @@ function press(s,key){
     if(key.startsWith('demo-trip-'))return trip(s,key.slice(10));
     if(key==='hash')return {...s,review:!s.review,index:0,notice:'',walk:{...s.walk,idle:0}};
     if(dir&&s.review&&s.tested.length)return {...s,index:move(s.index,s.tested.length,dir),walk:{...s.walk,idle:0}};
+    if(dir&&!s.review&&openZones(s).length>1){
+      const count=openZones(s).length;
+      return {...s,walk:{...s.walk,openIndex:move(s.walk.openIndex??(dir>0?-1:0),count,dir)},notice:''};
+    }
     return s;
   }
   if(key==='esc')return toMenu({...s,selected:[]},parent(s.cursor),s.cursor);
@@ -200,9 +219,10 @@ function press(s,key){
   return s;
 }
 function view(s){
+  const active=s.walk?openZones(s):[];
   const indicators=[{label:'Power',color:'green',active:true},
     {label:'Walk test',color:'yellow',active:!!s.walk},
-    {label:'Simulated horn',color:'yellow',active:s.walk?.mode==='Audible'&&!!s.walk.last&&!s.review}];
+    {label:'Simulated horn',color:'yellow',active:s.walk?.mode==='Audible'&&!!(active.length||s.walk.last)}];
   function lcd(title,top,bottom,note){
     return {screen:s.screen,title,lines:[top,bottom],lcd:top+'\n'+bottom,current:top,indicators,note:s.notice||note};
   }
@@ -219,8 +239,8 @@ function view(s){
     const z=zones[s.index];
     if(s.digits)return lcd('Display Zones','Zone '+s.digits.padEnd(4,'–'),'Enter address','Enter a fictional zone address from 1001 to 1003.');
     if(s.detail===2)return lcd('Daily resistance',z.id+' · Day −'+s.day,'+'+(1008+s.day%4)+' −'+(997-s.day%5)+' Ω','A / B browse 14 fictional days. # returns to the zone.');
-    const value=z.rf?'Hi 9 Lo '+(z.id==='1002'?3:8)+' RF01':'1002 Ω · 13.7 V';
-    return lcd('Display Zones',z.id+' CLOSED',s.detail?value:z.name,
+    const value=z.rf?'Hi 9 Lo '+(z.id==='1002'?3:8)+' RF01':(s.held.includes(z.id)?'Open':'1002 Ω')+' · 13.7 V';
+    return lcd('Display Zones',z.id+' '+zoneStatus(s,z).toUpperCase(),s.detail?value:z.name,
       z.rf?'# toggles recorded extremes and portal. Earlier lows remain after repair.':s.detail?'This voltage is at the RIO. # shows daily resistance extremes.':'A / B change zones. # shows circuit resistance and RIO voltage.');
   }
   if(s.screen==='events'||s.screen==='diagnostics-log'){
@@ -234,10 +254,11 @@ function view(s){
     return lcd('Selected zones',z.id+' '+z.name,(s.selected.includes(z.id)?'TEST':'—')+' · '+s.selected.length+' marked','A / B browse. # marks or removes a zone. Confirm with ent or cancel with esc.');
   }
   if(s.walk){
-    const id=s.review?s.tested[s.index]:s.walk.last;
+    const id=s.review?s.tested[s.index]:active[s.walk.openIndex??0]||s.walk.last;
     const z=zones.find(r=>r.id===id);
     const title=s.walk.mode+' · '+s.tested.length+'/'+s.selected.length+' tested';
     if(s.review)return lcd(title,z?z.id+' '+z.name:'None tested',z?'Tested '+(s.index+1)+'/'+s.tested.length:'Yet to trigger','A / B browse tested zones. # returns to the active walk test.');
+    if(active.length>1&&s.walk.openIndex===null)return lcd(title,active.length+' ZONES OPEN','A/B to view','Browse open zones with A / B. # reviews all tested zones.');
     return lcd(title,z?z.id+' '+z.type:'WALK TEST ACTIVE',z?z.name:'ESC to abort',
       'Trigger a fictional device below. # reviews the tested zones. esc ends the test and stores the results. No real outputs operate.');
   }
@@ -250,6 +271,34 @@ function view(s){
   }[s.cursor];
   return lcd(labels[s.cursor]+(list.length>1?' · '+(s.index+1)+'/'+list.length:''),top,bottom,info||
     (list.length>1?'A / B browse the fictional readings. esc returns.':'Fictional reading for this exercise. esc returns.'));
+}
+function roomIcon(z,active){
+  const drawing=z.rf?
+    '<rect x="15" y="3" width="30" height="39" rx="10" fill="#edece1"></rect><rect x="26" y="10" width="8" height="4" rx="2" fill="'+(active?'#da4324':'#758383')+'"></rect>'+
+    '<path d="M19 19Q30 16 41 19L39 35Q30 39 21 35Z" fill="#b5c4cb"></path><path d="M20 24H40M21 29H39M24 19L26 36M30 18V37M36 19L34 36" stroke="#deeaed"></path>'+
+    (active?'<path d="M10 12Q2 22 10 32M50 12Q58 22 50 32" stroke="#ffab62" stroke-width="3" fill="none"></path>':''):
+    '<path d="M12 43V4H48V43" stroke="#e1ebe9" stroke-width="4" fill="none"></path>'+
+    (active?'<path d="M16 7L33 12V44L16 41Z" fill="#e7d3b4"></path><circle cx="29" cy="29" r="2" fill="#544537"></circle>':
+      '<path d="M16 7H44V42H16Z" fill="#e7d3b4"></path><circle cx="39" cy="27" r="2" fill="#544537"></circle>');
+  return '<svg aria-hidden="true" viewBox="0 0 60 46">'+drawing+'</svg>';
+}
+function benchHTML(s){
+  const tile=z=>{
+    const held=s.held.includes(z.id),tested=s.tested.includes(z.id);
+    const test=s.walk?(!s.selected.includes(z.id)?'Outside test':tested?'✓ Tested':'To test'):z.rf?'RF 01':'Wired';
+    const action=z.rf?(held?'Step away':'Move in view'):(held?'Close door':'Open door');
+    return '<button type="button" class="rb-node" data-key="room-'+z.id+'" aria-pressed="'+held+'" data-tone="'+(held?'hold':'ok')+'">'+
+      '<small>'+z.id+' · '+test+'</small>'+roomIcon(z,held)+'<b>'+z.name+'</b><strong>'+zoneStatus(s,z)+'</strong><span>'+action+'</span></button>';
+  };
+  const tip=s.walk?'Hold two zones open and browse them with A / B. Use # for the test record.':
+    'Tap a device to hold it open. Check 21 Display Zones, then tap again to restore it.';
+  const reference=s.walk?'After esc, check 22 Display Log for each tested zone and its recorded result.':
+    s.role==='engineer'?'Compare the two PIRs on 61 → Latest → RF Strength → RF Zones. Earlier lows stay in 21 after a repair.':
+    s.role==='tester'?'Start 31 Walk Test with an open zone and check the result in 22 Display Log.':
+    'Enter 1001, 1002 or 1003 in Display Zones to find that device.';
+  return '<section class="rb-bench" aria-label="Flex training rooms"><div class="rb-head"><b>Detector circuit</b><span>'+s.held.length+' of 3 open</span></div>'+
+    '<p>'+tip+'</p><div class="rb-rooms">'+zones.map(tile).join('')+'</div>'+
+    '<section class="rb-detail" aria-label="Flex detector checks"><b>'+(s.walk?'Walk test record':'Keypad check')+'</b><p>'+reference+'</p></section></section>';
 }
 const route=id=>id.split('.').flatMap(n=>[...n,'ent']).join(' ');
 const guideTitles={
@@ -282,6 +331,6 @@ export const trainer={
     {mapNode:'flex-31',label:'Retest a single detector',description:'Choose 31 Walk Test → Activate → Audible or Silent → Selected Zones. Mark the stores PIR with #, confirm with ent, trigger the sample twice and review with #. Press esc to end.',pdfPage:56},
     {mapNode:'flex-22',label:'Confirm test results',description:'In 22 Display Log, find the test start and finish. Each tested zone appears once per session. Use # on the wireless entry to see the signal recorded in reduced gain mode.',pdfPage:57},
   ],
-  roles,controls,controlAvailable,initialState,press,view,guideRoutes,guideInitialState,
+  roles,controls,controlAvailable,initialState,press,view,guideRoutes,guideInitialState,benchHTML,
   roleLocked:s=>!!s.walk||s.screen==='select',tickActive:s=>!!s.walk,tick,
 };

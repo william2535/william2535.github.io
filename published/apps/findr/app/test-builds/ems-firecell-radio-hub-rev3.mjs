@@ -30,10 +30,17 @@ const cases={
 const radioCase=s=>s.job!=='battery';
 const target=s=>cases[s.job].target;
 const jobDevice=s=>byId(target(s));
-const sharedDown=s=>s.job==='shared'&&!s.sampled;
-const stale=(s,p)=>sharedDown(s)&&p.via==='r1';
-const fault=(s,p)=>s.sampled||p.id!==target(s)?'':s.job==='device'?'Signal Fault':s.job==='shared'?'No Signal/PSU':'Battery Fault';
-const batteries=(s,p)=>s.job==='battery'&&p.id==='d4'&&!s.repaired?['OK','Low']:['OK','OK'];
+// Keep the original call's progress at the top level for the scenario controls.
+// The diagram can add a separate call to each other address.
+const startJob=job=>({job,inspected:false,repaired:false,sampled:false,checked:0,verified:false});
+const work=(s,id)=>id===target(s)?s:s.extra[id];
+const update=(s,id,patch)=>id===target(s)?{...s,...patch}:
+ {...s,extra:{...s.extra,[id]:{...work(s,id),...patch}}};
+const outstanding=(s,id)=>work(s,id)?.sampled===false;
+const stale=(s,p)=>p.via&&outstanding(s,p.via);
+const fault=(s,p)=>!outstanding(s,p.id)?'':({device:'Signal Fault',shared:'No Signal/PSU',battery:'Battery Fault'})[work(s,p.id).job];
+const countFaults=s=>all.filter(p=>outstanding(s,p.id)).length;
+const batteries=(s,p)=>work(s,p.id)?.job==='battery'&&!work(s,p.id).repaired?['OK','Low']:['OK','OK'];
 const batteryText=(s,p)=>batteries(s,p).map((value,i)=>'P'+(i+1)+' '+value).join(' · ');
 const casesKeys=[['demo-device','West office'],['demo-shared','West wing'],['demo-battery','West exit']];
 const repairs=[['demo-repair-device','Restore office link'],['demo-repair-rcc','Restore RCC01 link'],['demo-repair-pack','Replace A004 packs']];
@@ -42,9 +49,9 @@ function initialState(job='device'){
  const scenario=Object.hasOwn(cases,job)?job:'device';
  const id=cases[scenario].target,problem=scenario!=='battery';
  return {
-  job:scenario,screen:'front',index:0,stack:[],selected:null,channel:0,direction:0,
+  screen:'front',index:0,stack:[],selected:null,channel:0,direction:0,
   values:problem?{...base,[id]:weak[id]}:{...base},global:problem?{...history,[id]:id==='d3'?10:8}:{...history},
-  pending:null,idle:0,inspected:false,repaired:false,sampled:false,checked:0,verified:false,feedback:''
+  pending:null,idle:0,feedback:'',focus:id,extra:{},...startJob(scenario)
  };
 }
 const root=['Device Status','Add New Device','Assign Device','Remove Device','Hub/RCC Options','Radio Channels','Advanced'];
@@ -74,9 +81,10 @@ function tick(s){
   const {id,left,repairedAtRequest}=s.pending;
   if(left>1)next={...next,pending:{...s.pending,left:left-1}};
   else{
-   const ok=id===target(s)&&repairedAtRequest&&radioCase(s);
-   const blocked=stale(s,byId(id))||id==='r1'&&s.job==='shared'&&!ok;
-   next={...next,pending:null,values:ok?{...s.values,[id]:base[id]}:s.values,sampled:s.sampled||ok,
+   const blocked=stale(s,byId(id))||work(s,id)?.job==='shared'&&!repairedAtRequest;
+   const ok=!blocked&&repairedAtRequest&&radioCase(work(s,id));
+   if(ok)next=update(next,id,{sampled:true});
+   next={...next,pending:null,values:ok?{...s.values,[id]:base[id]}:s.values,
     feedback:blocked?'No new response. The last reading remains on file.':'Request complete. Return to Signal Level to check both channels.'};
   }
  }
@@ -84,26 +92,28 @@ function tick(s){
  return next;
 }
 function observe(s){
- const selected=s.selected===target(s);
- if(s.job==='battery'){
-  const relevant=(s.screen==='pointBattery'&&selected)||(s.screen==='batteries'&&points[s.index].id===target(s));
-  return relevant?{...s,inspected:true,verified:s.sampled}:s;
- }
- if(!isSignal(s)||!selected)return s;
- if(!s.sampled)return {...s,inspected:true};
- const checked=s.checked|(1<<(s.channel*2+s.direction));
- return {...s,checked,verified:checked===15};
+ const id=s.screen==='batteries'?points[s.index].id:s.selected;
+ const job=work(s,id);
+ if(!job||stale(s,byId(id)))return s;
+ if(!radioCase(job))return ['pointBattery','batteries'].includes(s.screen)?
+  update(s,id,{inspected:true,verified:job.sampled}):s;
+ if(!isSignal(s))return s;
+ if(!job.sampled)return update(s,id,{inspected:true});
+ const checked=job.checked|(1<<(s.channel*2+s.direction));
+ return update(s,id,{checked,verified:checked===15});
 }
-function fix(s,k){
- if(s.repaired)return s;
- if(!s.inspected)return {...s,feedback:'Read the affected signal or battery display before choosing a repair.'};
- if(k!==repairKey[s.job])return {...s,feedback:'That change leaves the fault in place. Compare the office, west exit and RCC01 readings.'};
- const battery=s.job==='battery';
- return {...s,repaired:true,sampled:battery,checked:0,feedback:battery?'Both packs replaced. Check the battery report again.':'Fixture restored. Request a new sample on the repaired link, then check both directions on both channels.'};
+function fix(s,k,id=target(s)){
+ const job=work(s,id);
+ if(!job||job.repaired)return s;
+ if(stale(s,byId(id)))return {...s,feedback:'Restore the shared link before working on this point.'};
+ if(!job.inspected)return {...s,feedback:'Read the affected signal or battery display before choosing a repair.'};
+ if(k!==repairKey[job.job])return {...s,feedback:'That change leaves the fault in place. Compare the office, west exit and RCC01 readings.'};
+ const battery=job.job==='battery';
+ return {...update(s,id,{repaired:true,sampled:battery,checked:0}),feedback:battery?'Both packs replaced. Check the battery report again.':'Fixture restored. Request a new sample on the repaired link, then check both directions on both channels.'};
 }
 function request(s){
  if(s.pending)return {...s,feedback:'A request is still pending. Wait for that sample before asking for another.'};
- return {...push(s,'waiting'),pending:{id:s.selected,left:3,repairedAtRequest:s.repaired}};
+ return {...push(s,'waiting'),pending:{id:s.selected,left:3,repairedAtRequest:!!work(s,s.selected)?.repaired}};
 }
 const unavailable=s=>({...s,feedback:'Reference only. This exercise covers diagnosis and readback.'});
 function open(s){
@@ -131,6 +141,7 @@ function open(s){
 const advancedScreens={1:'assignment',2:'batteries',3:'signals',6:'path'};
 function press(s,k){
  if(k==='tick')return tick(s);
+ if(k.startsWith('net-'))return networkPress(s,k);
  if(casesKeys.some(([id])=>k===id))return initialState(k.slice(5));
  if(repairs.some(([id])=>k===id))return fix(s,k);
  if(!['push','back','prev','next'].includes(k))return s;
@@ -152,9 +163,9 @@ function bench(s){
 }
 function view(s){
  const p=byId(s.selected),i=s.index,rows=menuRows(s);
- const counts='TOT'+pad(all.length)+' A000 F'+pad(s.sampled?0:1);
+ const faults=countFaults(s),counts='TOT'+pad(all.length)+' A000 F'+pad(faults);
  const result=(title,lines=[],note='')=>({title,lines,screen:s.screen,...bench(s),note:s.feedback||note||'Turn to browse. Push to select. Back returns one level.',
-  indicators:[{label:'Power',active:true,color:'green'},{label:'Fault',active:!s.sampled,color:'amber'}]});
+  indicators:[{label:'Power',active:true,color:'green'},{label:'Fault',active:!!faults,color:'amber'}]});
  const picker=(title,detail='')=>result(title,[detail,(i+1)+' / '+rows.length].filter(Boolean));
  const reading=(p,details)=>result(address(p)+' · '+p.type,[p.text,details]);
  switch(s.screen){
@@ -167,7 +178,7 @@ function view(s){
   case 'deviceOptions':case 'unitOptions':return picker(p.type==='I/O'&&i===1?'I/O Status':rows[i],detail(p));
   case 'pointFault':case 'unitFault':return result('Fault Status',[detail(p),fault(s,p)||(stale(s,p)?'Last report · No device faults':'No device faults')]);
   case 'pointAlarm':return reading(p,p.type==='I/O'?'IN 0-0 · OUT 0-0':'No alarms');
-  case 'pointBattery':return reading(p,batteryText(s,p));
+  case 'pointBattery':return reading(p,(stale(s,p)?'Last report · ':'')+batteryText(s,p));
   case 'pointId':return reading(p,via(p).type+' · ID '+(45000+p.address));
   case 'unitVersion':case 'pointVersion':return reading(p,'Software · Rev 3 demo');
   case 'ident':return reading(p,'ID '+(45000+p.address));
@@ -177,20 +188,88 @@ function view(s){
    const pair=p.via?['D',via(p).type]:[p.type,'Hub'];
    if(s.direction)pair.reverse();
    const level=s.values[p.id][s.direction][s.channel];
-   const old=stale(s,p)||(s.job==='shared'&&p.id==='r1'&&!s.sampled);
+   const old=stale(s,p)||(!p.via&&outstanding(s,p.id));
    const sample=s.pending?.id===p.id?'Update requested':old?'Last report · Link unavailable':
-    p.id===target(s)&&s.sampled?'Refreshed snapshot':'Stored reading';
+    work(s,p.id)?.sampled&&radioCase(work(s,p.id))?'Refreshed snapshot':'Stored reading';
    return result('Ch'+(s.channel+1)+' '+pair.join(' → '),[pad(level)+' dB · '+address(p),sample],
     'Rotate to change channel. Push to reverse direction. Back returns to Signal Level.');
   }
   case 'waiting':return result(s.pending?.id===p.id?'Update requested':'Request finished',[detail(p),'Back · Return to signal menu'],'This training request takes three seconds. Reopen Signal Level to verify it.');
   case 'assignment':return picker(rows[i].type,byRcc(rows[i]).length+' assigned devices');
   case 'assigned':return picker(p.type+' · '+rows[i].type,detail(rows[i]));
-  case 'batteries':return picker(address(rows[i]),batteryText(s,rows[i]));
+  case 'batteries':return picker(address(rows[i]),(stale(s,rows[i])?'Last report · ':'')+batteryText(s,rows[i]));
   case 'signals':return picker(address(rows[i])+' · '+rows[i].type,'24 h · '+pad(s.global[rows[i].id])+' dB');
   case 'path':return picker(rows[i].type+' · '+address(rows[i]),'1 hop · Push for destination');
   case 'pathTarget':return result(p.type+' → Hub',['Direct · '+address(units[0])]);
  }
+}
+// Diagram actions operate on fictional fixtures. Only the rotary LCD can
+// inspect, request or verify a reading. Each link keeps its own snapshots.
+const images={
+ hub:'radio-hub-fcx-500-004',r1:'rcc-230v-fc-555-001',r2:'rcc-230v-fc-555-001',
+ d3:'optical-fcx-177-001',d4:'call-point-fc-200-002',d5:'dual-io-fc-610-001'
+};
+const heatIcon='<svg aria-hidden="true" viewBox="0 0 56 44"><g fill="#f1eee5" stroke="#8e938e" stroke-width="2"><rect x="3" y="6" width="50" height="10" rx="4"></rect><path d="M6 16h44L38 35H18z"></path><path d="M12 21h32M16 26h24M20 31h16"></path><circle cx="28" cy="35" r="3" fill="#cf513c"></circle></g></svg>';
+const apparatus=p=>images[p.id]?'<img src="../devices/ems-firecell-'+images[p.id]+'.webp" alt="">':heatIcon;
+function choices(s,p){
+ if(p.id==='hub'||s.pending||stale(s,p))return [];
+ const job=work(s,p.id);
+ if(job&&!job.verified)return job.inspected&&!job.repaired?[['fix',radioCase(job)?'Restore link':'Replace packs']]:[];
+ if(p.id===target(s))return [['repeat','Repeat fault']];
+ return p.via?[['device','Weaken link'],['battery','Lower pack 2']]:[['shared','Lose RCC link']];
+}
+function networkPress(s,key){
+ const p=all.find(x=>key==='net-focus-'+x.id);
+ if(p)return {...s,focus:p.id};
+ const selected=byId(s.focus),id=selected.id;
+ const action=choices(s,selected).find(([k])=>key==='net-'+k)?.[0];
+ if(!action)return s;
+ if(action==='fix')return fix(s,repairKey[work(s,id).job],id);
+ const job=action==='repeat'?s.job:action;
+ const sample=weak[id]||(selected.via?[[10,13],[12,9]]:[[9,10],[7,8]]);
+ const next=update(s,id,startJob(job));
+ return {...next,feedback:'New simulated fault at '+address(selected)+'. Inspect it on the hub.',
+  values:job==='battery'?s.values:{...s.values,[id]:sample}};
+}
+function networkStatus(s,p){
+ const job=work(s,p.id);
+ if(stale(s,p))return ['hold','Last report'];
+ if(s.pending?.id===p.id)return ['hold','Updating'];
+ if(!job)return ['ok',p.id==='hub'?'Online':'Normal'];
+ if(job.verified)return ['ok','Verified'];
+ if(job.sampled)return ['review','Recheck'];
+ if(job.repaired)return ['hold','Update due'];
+ return ['fault',job.inspected?'Inspected':'Fault'];
+}
+function nextStep(s,p){
+ const job=work(s,p.id);
+ if(p.id==='hub')return 'Two direct RCC links. Use Advanced → Dev RCC Listing to check the four assigned devices.';
+ if(stale(s,p))return 'Last report only. Restore '+via(p).type+' and refresh its reading before checking this device.';
+ if(s.pending?.id===p.id)return 'Request in progress. Check Signal Level when it finishes.';
+ if(!job||job.verified)return (job?'Recheck complete. ':'')+(s.pending?'Wait for the current request.':'Choose a simulated fault here or select another address.');
+ if(!job.inspected)return (p.via?'Device Status':'Hub/RCC Options → Hub/RCC Status')+' → A'+pad(p.address)+' → '+(radioCase(job)?'Signal Level':'Battery Level')+'. Inspect this report on the rotary display.';
+ if(!job.repaired)return (radioCase(job)?'Poor link. ':'Pack 2 is low. ')+(s.pending?'Wait for the current request.':'Use the simulated repair below.');
+ if(!job.sampled)return 'Request Manual Update for this address. The stored reading stays until the reply.';
+ if(!radioCase(job))return 'Reopen Battery Level or check this address in Global Batt Stat.';
+ return 'Reopen Signal Level. Turn to change channel and push to reverse direction.';
+}
+function benchHTML(s){
+ const p=byId(s.focus),job=work(s,p.id),faults=countFaults(s);
+ function node(unit){
+  const [tone,status]=networkStatus(s,unit);
+  return '<button type="button" class="rb-node" data-tone="'+tone+'" data-key="net-focus-'+unit.id+'" aria-pressed="'+(p===unit)+'">'+
+   apparatus(unit)+'<span><b>A'+pad(unit.address)+' · '+unit.type+'</b><small>'+unit.text+'</small><strong>'+status+'</strong></span></button>';
+ }
+ const branch=r=>'<div class="rb-branch">'+node(r)+'<div class="rb-leaves">'+byRcc(r).map(node).join('')+'</div></div>';
+ const route=p.via?via(p).type+' → Hub':p.id==='hub'?'Loop 1':byRcc(p).length+' assigned · Direct to hub';
+ const checks=job?.sampled&&radioCase(job)?'<div class="rb-checks">'+[0,1,2,3].map(i=>'<span data-tone="'+(job.checked&(1<<i)?'ok':'hold')+'">'+
+  (job.checked&(1<<i)?'✓ ':'○ ')+'Ch'+(1+(i>>1))+(i%2?' ←':' →')+'</span>').join('')+'</div>':'';
+ const actions=choices(s,p).map(([key,label])=>'<button type="button" data-key="net-'+key+'">'+label+'</button>').join('');
+ return '<section class="rb-bench" aria-label="FireCell training network"><div class="rb-head"><b>Radio network</b><span>'+faults+' active fault'+(faults===1?'':'s')+'</span></div>'+
+  '<p>Choose any unit. Add faults together and check each repair on the hub.</p>'+
+  '<div class="rb-root">'+node(units[0])+'</div><div class="rb-tree">'+units.slice(1).map(branch).join('')+'</div>'+
+  '<section class="rb-detail" aria-label="Selected FireCell unit"><b>'+detail(p)+'</b><small>'+route+'</small><p>'+nextStep(s,p)+'</p>'+
+  checks+(actions?'<div class="rb-actions">'+actions+'</div>':'')+'</section></section>';
 }
 const pointPath='push push push',rccPath='push prev prev prev push prev push next push',advPath='push prev push';
 const routes=[
@@ -230,6 +309,6 @@ export const trainer={
  ],
  controls:[{id:'prev',label:'↶ Turn'},{id:'push',label:'Push'},{id:'next',label:'Turn ↷'},{id:'back',label:'Back'},
   ...[...casesKeys,...repairs].map(([id,label])=>({id,label,demo:true}))],
- initialState,press,view,tick,tickActive,controlAvailable,guideRoutes,guideInitialState:front,
+ initialState,press,view,tick,tickActive,controlAvailable,guideRoutes,benchHTML,guideInitialState:front,
  guidePosition:s=>[s.selected,s.channel,s.direction,s.stack.map(({screen,index})=>[screen,index])]
 };

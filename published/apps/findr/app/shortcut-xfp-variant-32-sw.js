@@ -1,4 +1,4 @@
-importScripts('./shortcut-xfp-variant-32-precache.js?findr_release=0.47.101');
+importScripts('./shortcut-xfp-variant-32-precache.js?findr_release=0.47.102');
 
 const PREFIX = 'findr-shortcut-xfp-variant-32-';
 const CACHE = PREFIX + self.__BUILD;

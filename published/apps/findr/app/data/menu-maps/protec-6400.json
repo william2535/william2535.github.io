@@ -285,10 +285,10 @@
       "label": "Silence fire events",
       "kind": "command",
       "order": 12,
-      "summary": "External alarm-output control; recognised only.",
+      "summary": "Quiet the simulated sounders. An additional point can restart the response.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional DCN user",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -303,11 +303,16 @@
       "label": "Sound alarms",
       "kind": "command",
       "order": 13,
-      "summary": "Physical evacuation control; not simulated.",
+      "summary": "Compare a manual sounder exercise with resounding a silenced practice fire.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional DCN user",
       "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
+        },
         {
           "sourceId": "user",
           "pdfPage": 11,
@@ -321,10 +326,10 @@
       "label": "Reset fire events",
       "kind": "command",
       "order": 14,
-      "summary": "Fire reset control; not simulated.",
+      "summary": "After Silence, clear the sample detector or restore the call point. An active input returns to alarm after reset.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional DCN user",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -2139,7 +2144,8 @@
       "Pre-existing fictional fire-link and fault-link status recognition from pp43–44, distinct indication only",
       "Source-specific numerical date/time menu and local session clock",
       "Separate three-key Network LCD repeat display recognition, conditional read-only current reports and local visual check (pp73–78,81–82,84)",
-      "Single-zone walk test, timed test fire, outside-zone alarm, optional Global label and separate recorded example. RVAV remains read-only."
+      "Single-zone walk test, timed test fire, outside-zone alarm, optional Global label and separate recorded example. RVAV remains read-only.",
+      "Interactive detector and manual call point stimuli, local buzzer, simulated sounders, alarm reset and session history"
     ],
     "excludedAreas": [
       "Actual access codes and real hardware/programming operations",

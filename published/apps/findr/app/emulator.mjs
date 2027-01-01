@@ -1,23 +1,24 @@
+import {mountPhonePanel} from './panel-feedback.mjs?findr_release=0.47.102';
 import {keypadDirectory,register} from "./practice-labels.mjs";
 import {loadVerifiedKeypadMap} from './keypad-map-cache.mjs';
 import {newPracticeAccess,practiceAccessChoices,practiceAccessKey,practiceAccessScreen,reachablePracticeNodes} from './practice-access.mjs';
 import {createTonePreview} from './emulator-preview.mjs';
-import {checkedKeypad} from './main-menu-paths.mjs?findr_release=0.47.101';
+import {checkedKeypad} from './main-menu-paths.mjs?findr_release=0.47.102';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {caretakerStorageKey,caretakerSnapshot,setCaretakerStatus,paintCaretakerSnapshot,hkcCaretakerModel} from './hkc-practice-site.mjs';
 import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs';
 import {MENU_MAP_CATALOGUE} from './menu-map-registry.mjs?findr_release=0.47.101';
 import {helpBar} from './onsite.mjs';
 import {RELEASE_BASE_URL} from './deployment-config.mjs';
-import {APP_VERSION} from './version.mjs?findr_release=0.47.101';
+import {APP_VERSION} from './version.mjs?findr_release=0.47.102';
 import {customSeedLink,mountCustomEmulators} from './custom-emulators.mjs?findr_release=0.47.9-creator-tools';
-import {galaxySupply,changeGalaxySupply} from './emulator-galaxy-extra.mjs?findr_release=0.47.101';
+import {galaxySupply} from './emulator-galaxy-extra.mjs?findr_release=0.47.101';
 import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs?findr_release=0.47.101';
 import {shopStorageKey,shopSnapshot,setShopStatus,paintShopSnapshot,texecomShopModel} from './texecom-practice-site.mjs';
 import {outpostStorageKey,outpostSnapshot,setOutpostStatus,paintOutpostSnapshot,galaxyOutpostModel} from './galaxy-practice-site.mjs';
-import {texecomBusFault,TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDependency,changeTexecomDemoInventory,texecomDemoModel} from './texecom-demo-devices.mjs?findr_release=0.47.101';
+import {TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDependency,changeTexecomDemoInventory,texecomDemoModel} from './texecom-demo-devices.mjs?findr_release=0.47.101';
 import {workshopStorageKey,workshopSnapshot,setWorkshopStatus,paintWorkshopSnapshot,scantronicWorkshopModel} from './scantronic-practice-site.mjs';
-import {ionTransmitter,ionTransmission,SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeScantronicDemoInventory,scantronicDemoModel} from './scantronic-demo-devices.mjs?findr_release=0.47.101';
+import {ionTransmitter,SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeScantronicDemoInventory,scantronicDemoModel} from './scantronic-demo-devices.mjs?findr_release=0.47.102';
 import {rehearsalStorageKey,rehearsalSnapshot,setRehearsalStatus,paintRehearsalSnapshot,orisecRehearsalModel} from './orisec-practice-site.mjs';
 import {ORISEC_DEMO_PROFILE,orisecRows,orisecDemoInventory,orisecBlocked,changeOrisecDemoInventory,orisecDemoModel} from './orisec-demo-devices.mjs';
 import {loadingBayStorageKey,loadingBaySnapshot,setLoadingBayStatus,paintLoadingBaySnapshot,menvierLoadingBayModel} from './menvier-practice-site.mjs';
@@ -79,13 +80,13 @@ const demoInventorySpecs={
 };
 import {
   buildEmulatorModel, createEmulatorState, pressEmulatorKey, openEmulatorNode,
-  setEmulatorZone, setEmulatorRoot, restoreEmulatorState, emulatorView,
+  applyFieldCondition, setEmulatorZone, setEmulatorRoot, restoreEmulatorState, emulatorView,
   setEmulatorText, applyEmulatorEdit, leaveEmulator as pauseEmulator,
-} from './emulator-engine.mjs?findr_release=0.47.101';
+} from './emulator-engine.mjs?findr_release=0.47.102';
 import {keypadFace, lookFor, practiceKeyboardKey} from './practice.mjs';
-import {prepareMenuMap, searchMenuMaps, menuBreadcrumbs} from './menu-map-engine.mjs?findr_release=0.47.101';
+import {prepareMenuMap, searchMenuMaps, menuBreadcrumbs} from './menu-map-engine.mjs?findr_release=0.47.102';
 import {openQuickGuides} from './quick-guides.mjs';
-import {keypadQuickGuides,keypadAccessHint} from './keypad-quick-guides.mjs?findr_release=0.47.101';
+import {keypadQuickGuides,keypadAccessHint} from './keypad-quick-guides.mjs?findr_release=0.47.102';
 import {startHints, advanceHints} from './emulator-hints.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';
 
@@ -127,7 +128,7 @@ const experimentalLab = './test-builds/index.html';
 let experimentalCatalogue;
 function getExperimentalCatalogue() {
   if (!experimentalCatalogue) {
-    const registry = new URL('./test-builds/registry.mjs?findr_release=0.47.101', import.meta.url);
+    const registry = new URL('./test-builds/registry.mjs?findr_release=0.47.102', import.meta.url);
     registry.searchParams.set('findr_release', APP_VERSION);
     experimentalCatalogue = import(registry.href).then(({trainers}) => trainers.filter(trainer=>!isPublishedPanel(trainer.id))).catch(error => {
       experimentalCatalogue = undefined;
@@ -772,37 +773,90 @@ export function createEmulatorController({app, profiles, db, toast}) {
         const label={radio:'PIR',radioKeypad:'i-RK01',radioArming:'KEY-RAS'}[device];
         return state.armed||state.alarm||state.walk.running?[]:[['fit','Fit demo '+label]];
       }
-      return [['low','Weak signal'],['high','Strong signal']];
+      return state.runtimeState.radioLoss?.[id]?[['reconnect','Restore signal']]:[['low','Weak signal'],['high','Strong signal'],['disconnect','Lose signal']];
     }
     return [];
   }
   function diagnosticPanel(model,state,view){
-    const actions=diagnosticActions(model,state,view);
-    if(!actions.length)return '';
-    const title=model.id===TEXECOM_DEMO_PROFILE?'Network 1':model.id===GALAXY_DEMO_PROFILE?'RIO 100':'Radio transmitter';
-    return `<section class="emulator-feedback" data-demo-diagnostics aria-label="Simulated field conditions">
-      <span class="emulator-overline">DEMO · ${esc(title)}</span>
-      <div class="inline-actions">${actions.map(([id,label],i)=>button('demo-condition',esc(label),'secondary',`data-condition="${id}" data-emulator-focus="condition-${i}"`)).join('')}</div>
-    </section>`;
+    if(![TEXECOM_DEMO_PROFILE,GALAXY_DEMO_PROFILE,SCANTRONIC_DEMO_PROFILE].includes(model.id)||
+        practiceAccess.locked||isPracticeSite(model)||state.loggedOut||state.confirm||hint?.status==='active')return '';
+    const actions=diagnosticActions(model,state,view),id=view.node.id;
+    let title,status,warning,art,picker='',controls=[];
+    if(actions.length){
+      let image;
+      if(model.id===TEXECOM_DEMO_PROFILE){
+        image='texecom-premier-elite-lcdlp-keypad';
+        title='Network 1 · Keypad 2';
+        warning=!!state.runtimeState.network?.lost;
+        status=warning?'No response':'Online';
+      }else if(model.id===GALAXY_DEMO_PROFILE){
+        image='honeywell-galaxy-dimension';
+        const p=galaxySupply(state);
+        title='RIO 100 · '+p.size+' Ah';
+        warning=p.extra||p.weak;
+        status=(p.extra?'Extra load':'Normal load')+' · '+(p.weak?'weak battery':'good battery');
+      }else{
+        image='eaton-scantronic-i-on-series';
+        title={radio:'PIR 010',radioKeypad:'i-RK01',radioArming:'KEY-RAS'}[ionTransmitter(id)];
+        const lost=state.runtimeState.radioLoss?.[id];
+        const latest=state.runtimeState.strengths?.[id];
+        warning=lost||latest?.[0]===1;
+        status=actions[0][0]==='fit'?'Not fitted':lost?'Link down · no updates':latest===null?'Waiting for sample':warning?'Weak signal':'Linked';
+      }
+      art='<img src="./panels/'+image+'.webp" alt="">';
+      controls=actions.map(([action,label])=>['demo-condition',label,'data-condition="'+action+'"']);
+      // A real zone transition updates the receiver and the input record.
+      // The preset signal samples above only exercise the receiver.
+      if(model.id===SCANTRONIC_DEMO_PROFILE&&ionTransmitter(id)==='radio'&&
+          model.config.ionDevices.radio&&!state.runtimeState.radioLoss?.[id]&&state.zoneStates['010']==='secure'){
+        controls.unshift(['field-pulse','Walk past PIR','data-field-zone="010"']);
+      }
+    }else if(view.mode==='zones'||state.walk.running){
+      const address=state.walk.running?demoAddress(model,view):view.zone?.address;
+      if(!address||!Object.hasOwn(state.zoneStates,address))return '';
+      const zone=model.profile.zones.find(z=>z.address===address);
+      const pir=/PIR/i.test(zone?.name||state.zoneNames[address]);
+      const current=state.zoneStates[address],secure=current==='secure';
+      const lost=model.id===SCANTRONIC_DEMO_PROFILE&&address==='010'&&state.runtimeState.radioLoss?.['i-test-signal-strengths-detectors'];
+      title=address+' · '+state.zoneNames[address];
+      warning=!secure||lost;
+      status=lost?'No link · restore in Signal Strengths':({active:'Active',secure:'Secure',tamper:'Cover open'})[current];
+      if(state.walk.running){
+        status+=state.walk.hits.includes(address)?' · tested':state.walk.allowed.includes(address)?' · untested':' · outside test';
+        picker='<select data-field-pick data-emulator-focus="field-pick" aria-label="Walk test device">'+model.profile.zones.map(z=>'<option value="'+esc(z.address)+'" '+(address===z.address?'selected':'')+'>'+esc(z.address+' · '+state.zoneNames[z.address])+'</option>').join('')+'</select>';
+      }
+      art=model.id===TEXECOM_DEMO_PROFILE&&pir?'<img src="./devices/texecom-capture-'+(zone?.wireless?'wireless':'wired')+'-wall.webp" alt="">':
+        '<i class="field-sensor '+(pir?'pir ':'')+current+'" aria-hidden="true"></i>';
+      if(!lost){
+        const input='data-field-zone="'+esc(address)+'" ';
+        if(!secure)controls.push(['field-state',current==='tamper'?'Refit cover':pir?'Clear movement':'Close contact',input+'data-field-status="secure"']);
+        else {
+          controls.push(['field-state',pir?'Move in front':'Open contact',input+'data-field-status="active"']);
+          controls.push(['field-pulse',pir?'Walk past':'Open & close',input]);
+          controls.push(['field-state','Lift cover',input+'data-field-status="tamper"']);
+        }
+      }
+    }else return '';
+    const recent=state.events.filter(e=>e.simulated).slice(0,2).map(e=>esc(e.label)+(e.zone?' '+esc(e.zone):'')).join(' · ');
+    return '<section class="field-bench" data-demo-diagnostics aria-label="Simulated field conditions" data-indicator="'+(warning?'check':'normal')+'">'+
+      '<div class="field-caption"><strong>'+esc(title)+'</strong><span role="status">'+esc(status)+'</span></div>'+picker+
+      '<div class="field-taps">'+controls.map(([action,label,attrs],i)=>button(action,(i?'':art)+esc(label),'field-tap',attrs+' data-emulator-focus="condition-'+i+'"')).join('')+'</div>'+
+      '<small>Demo'+(recent?' · '+recent:' · Watch the keypad as you test the device')+'</small></section>';
   }
   function diagnosticAction(model,state,view,condition,focus){
     if(!diagnosticActions(model,state,view).some(([key])=>key===condition))return;
     clearHints();
-    if(model.id===TEXECOM_DEMO_PROFILE)return update(texecomBusFault(model,state,condition==='lose'),focus);
-    if(model.id===GALAXY_DEMO_PROFILE)return update(changeGalaxySupply(state,condition),focus);
+    if(condition!=='fit')return update(applyFieldCondition(model,state,condition),focus);
     const id=view.node.id,device=ionTransmitter(id);
-    if(condition==='fit'){
-      // A transmitter fitted from a signal report joins the normal inventory.
-      // Keep the current screen, prior zone data and other transmitters.
-      const inventory=changeScantronicDemoInventory(state.scantronicInventory,device,true);
-      const nextModel=scantronicDemoModel(model,inventory);
-      const next=openEmulatorNode(nextModel,restoreEmulatorState(nextModel,state),id);
-      next.scantronicInventory=inventory;
-      if(device==='radio')demoZones.set(model.id,'010');
-      next.feedback='Transmitter fitted to the demo. Compare weak and strong samples.';
-      models.set(model.id,nextModel);return update(next,focus);
-    }
-    update(ionTransmission(model,state,id,condition==='low'?1:8),focus);
+    // A transmitter fitted from a signal report joins the normal inventory.
+    // Keep the current screen, prior zone data and other transmitters.
+    const inventory=changeScantronicDemoInventory(state.scantronicInventory,device,true);
+    const nextModel=scantronicDemoModel(model,inventory);
+    const next=openEmulatorNode(nextModel,restoreEmulatorState(nextModel,state),id);
+    next.scantronicInventory=inventory;
+    if(device==='radio')demoZones.set(model.id,'010');
+    next.feedback='Transmitter fitted to the demo. Compare weak and strong samples.';
+    models.set(model.id,nextModel);return update(next,focus);
   }
   function intruderDemoInventoryPanel(model,state) {
     const spec=demoInventorySpecs[model.id];
@@ -913,6 +967,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
       ${helpBar(model.id,{quick:true,trainerScope:profile.scope,edition:profile.edition})}<div class="emulator-workspace"><div class="emulator-console"><section class="emulator-keypad-stage ${hint?'has-hints':''}"><div class="emulator-stage-top"><span>${esc(look.short)}</span><span class="emulator-live-label">SIMULATED PANEL</span><button type="button" class="emulator-focus-toggle" data-emulator-action="focus-keypad" data-emulator-focus="focus-keypad" aria-pressed="${compactKeypad}">${compactKeypad?'Show full view':'Focus keypad'}</button></div>${hintPanel(model,state)}${emulatorFace(profile,screen,state,false,locked?{}:view)}<div class="emulator-key-hint">${esc(locked?"Type four digits, then press "+profile.enterLabel+". "+profile.backLabel+" clears the entry.":keypadHint(profile,view))}</div><div class="emulator-feedback" role="status" aria-live="polite" aria-atomic="true">${esc(locked?practiceAccess.notice||'Choose a fictional role from Practice codes and use the actual keypad.':view.feedback || state.feedback || 'Use the keypad to explore. The display changes as you press its keys.')}</div>${diagnosticPanel(model,state,view)}<details class="emulator-keyboard-help" data-emulator-details="keyboard"${opened('keyboard')}><summary>Keyboard controls</summary><p>${esc(keyboardHelp(profile))}</p></details></section>${locked?'':reportPanel(state,view)+searchPanel(model)+historyPanel(model,state,view)}</div><aside class="emulator-sidebar">${locked?'':currentScreen(model,state,view)+(isPracticeSite(model)?'':intruderDemoInventoryPanel(model,state)+demoPanel(model,state,view))+evidence(model,view)}</aside></div>
       <p class="emulator-footer-note">${esc(look.recognition)}. This is a manual-based emulator with a fictional site. It does not connect to alarm hardware. Menus with incomplete key behaviour are identified inside the emulator.</p>
     </section>`;
+    mountPhonePanel(app,model.id,true);
     renderResults();
     markHintKey();
     restoreFocus(snapshot);
@@ -1103,11 +1158,14 @@ export function createEmulatorController({app, profiles, db, toast}) {
         const url=URL.createObjectURL(new Blob([report.text],{type:'text/plain;charset=utf-8'}));
         const link=document.createElement('a');link.href=url;link.download=`FINDR-${model.id}-demo-report.txt`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
       }
-      if (action === 'zone-state' || action === 'pulse-zone') {
-        const address=demoAddress(model,view);let next=state;
-        const pulse=action==='pulse-zone';
+      if (['zone-state','pulse-zone','field-state','field-pulse'].includes(action)) {
+        const field=action.startsWith('field-');
+        const address=field?target.dataset.fieldZone:demoAddress(model,view);
+        if(field&&(!target.closest('[data-demo-diagnostics]')||!Object.hasOwn(state.zoneStates,address)))return;
+        let next=state;
+        const pulse=action==='pulse-zone'||action==='field-pulse';
         if(pulse)next=setEmulatorZone(model,next,address,'secure');
-        next=setEmulatorZone(model,next,address,pulse?'active':target.dataset.state);
+        next=setEmulatorZone(model,next,address,pulse?'active':field?target.dataset.fieldStatus:target.dataset.state);
         const {chimeCount,feedback}=next;
         if(pulse){
           next=setEmulatorZone(model,next,address,'secure');
@@ -1136,6 +1194,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const model=currentModel();if(!model)return;
     
     if(target.matches('[data-emulator-hint-record]')){const targetId=hintTargetId;startHintRoute(targetId,target.value);return;}
+    if(target.matches('[data-field-pick]')){demoZones.set(model.id,target.value);paint('field-pick');return;}
     if(target.matches('[data-emulator-zone-select]')){demoZones.set(model.id,target.value);paint('zone-select');}
   });
 

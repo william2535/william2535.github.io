@@ -1,4 +1,4 @@
-import {ionReportIds} from "./scantronic-demo-devices.mjs?findr_release=0.47.101";
+import {ionReportIds} from "./scantronic-demo-devices.mjs?findr_release=0.47.102";
 // Standalone entry points. Keys come only from this file, never from a URL.
 // All starts are local, already-authorised practice contexts. The map owns
 // edition, model, role and page citations. The tests replay each named path.
@@ -651,6 +651,11 @@ export const labGuidePaths={
   'unit-wait':'push prev prev prev push prev push next push next next push'
  },
  'kentec-syncro-as':{
+  'test-zones':'menu down down right right right enter',
+  'restore-test':'menu down down right down right',
+  'disable-zones':'menu right right',
+  'restore-iso':'menu right up right',
+  'disable-point':'menu right down right',
   "by-loop": "menu down right right right",
   "contamination": "menu up up right",
   "event-log": "menu up right down down right",

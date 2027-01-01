@@ -1,7 +1,7 @@
-import {APP_VERSION} from './version.mjs?findr_release=0.47.101';
-import {verifiedPath,mainStatus,rememberSampleOrigin,labGuidePaths} from './main-menu-paths.mjs?findr_release=0.47.101';
+import {APP_VERSION} from './version.mjs?findr_release=0.47.102';
+import {verifiedPath,mainStatus,rememberSampleOrigin,labGuidePaths} from './main-menu-paths.mjs?findr_release=0.47.102';
 import {renderMapTrainingLinks} from './training-menu-map.mjs';
-import {prepareMenuMap,searchMenuMaps,menuBreadcrumbs,menuChildren,menuNodeKind,menuCodeLabel,menuReferenceText,menuSourceLink} from './menu-map-engine.mjs?findr_release=0.47.101';
+import {prepareMenuMap,searchMenuMaps,menuBreadcrumbs,menuChildren,menuNodeKind,menuCodeLabel,menuReferenceText,menuSourceLink} from './menu-map-engine.mjs?findr_release=0.47.102';
 import {MENU_MAP_CATALOGUE,menuMapFamily,menuMapType,menuEntryRoutes,menuSimulationLabel} from './menu-map-registry.mjs?findr_release=0.47.101';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

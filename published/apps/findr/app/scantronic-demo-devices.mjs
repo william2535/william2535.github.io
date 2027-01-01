@@ -98,6 +98,8 @@ function radioRecord(state,id){
   return stored&&Object.hasOwn(stored,id)?stored[id]:samples[id][1];
 }
 export function restoreIonSignals(model,state,saved){
+  for(const id of radioIds)if(model.config.ionDevices?.[ionTransmitter(id)]&&saved.runtimeState?.radioLoss?.[id]===true)
+    (state.runtimeState.radioLoss??={})[id]=true;
   const stored=saved.runtimeState?.strengths;
   if(!stored||typeof stored!=='object')return;
   for(const id of radioIds){
@@ -113,7 +115,7 @@ function receive(state,id,level){
 }
 export function ionTransmission(model,previous,id,level){
   const device=ionTransmitter(id);
-  if(!device||!model.config.ionDevices?.[device]||!Number.isInteger(level)||level<1||level>9)return previous;
+  if(!device||previous.runtimeState.radioLoss?.[id]||!model.config.ionDevices?.[device]||!Number.isInteger(level)||level<1||level>9)return previous;
   const state=structuredClone(previous);
   receive(state,id,level);
   state.feedback=samples[id][0]+' · demo signal received. Compare the latest reading with the minimum.';
@@ -190,7 +192,7 @@ export function ionSampleScreen(model,state,node,f){
       const reading=sample?sample[0]+' ('+sample[1]+')':'– (–)';
       const detector=node.id===strength+'detectors';
       return {lines:detector?['Signal '+reading,f.number?'Zone 010':state.zoneNames['010']]:[title,reading],
-        note:'Latest (minimum) · # clear this · D clear all'+(detector?' · ◀ / ▶ name or number':'')};
+        note:state.runtimeState.radioLoss?.[node.id]?'Demo link down · no new samples · # clears the stored record':'Latest (minimum) · # clear this · D clear all'+(detector?' · ◀ / ▶ name or number':'')};
     }
     const spare=node.id.endsWith('-spare-zones');
     return {lines:[title,spare?(state.zoneTypes[value]==='Not Used'?'10':'9')+' of 10 unused':value],

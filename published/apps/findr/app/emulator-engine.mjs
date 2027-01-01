@@ -1,6 +1,8 @@
 // A local, stateful panel emulator. It has no panel transport or live commands.
 // Documented menu structure and explicit behavior adapters are deliberately separate.
-import {galaxyWordKey,galaxyWordScreen} from './emulator-galaxy-extra.mjs?findr_release=0.47.101';
+import {texecomBusFault} from './texecom-demo-devices.mjs';
+import {ionTransmitter,ionTransmission} from './scantronic-demo-devices.mjs?findr_release=0.47.102';
+import {galaxyWordKey,galaxyWordScreen,changeGalaxySupply,galaxySupply} from './emulator-galaxy-extra.mjs?findr_release=0.47.101';
 import {orisecChimes} from './emulator-orisec-reports.mjs';
 import {getEmulatorConfig} from './emulator-config.mjs?findr_release=0.47.101';
 import {activateExtendedTest,handleExtendedTestKey,extendedTestScreen,updateExtendedWalk,doubleKnockPrompt} from './emulator-test-flow.mjs';
@@ -840,8 +842,53 @@ export function pressEmulatorKey(model,previous,key){
   state.feedback='This key has no documented action on this emulator screen.';return state;
 }
 
+// The field bench feeds the same history and hardware state as keypad
+// diagnostics. These labels describe demo activity, not firmware event codes.
+export function applyFieldCondition(model,previous,condition){
+  if(model.id!==previous.profileId||!model.config.runtime||previous.loggedOut||previous.confirm)return previous;
+  const id=frame(previous).id;
+  let state,label,detail,zone='';
+  if(model.id==='texecom-premier-elite'&&['lose','restore'].includes(condition)){
+    state=texecomBusFault(model,previous,condition==='lose');
+    if(state===previous)return previous;
+    label=condition==='lose'?'Keypad 2 lost':'Keypad 2 restored';
+    detail='Demo N1 R2';
+  }else if(model.id==='galaxy-dimension'&&['load','unload','weak','replace'].includes(condition)){
+    const p=galaxySupply(previous);
+    if((condition==='load'&&p.extra)||(condition==='unload'&&!p.extra)||(condition==='weak'&&p.weak)||(condition==='replace'&&!p.weak))return previous;
+    state=changeGalaxySupply(previous,condition);
+    label={load:'Load connected',unload:'Load removed',weak:'Weak battery fitted',replace:'Battery replaced'}[condition];
+    detail='Demo RIO 100';
+  }else if(model.id==='scantronic-ion'&&ionTransmitter(id)&&model.config.ionDevices?.[ionTransmitter(id)]){
+    const device=ionTransmitter(id),lost=previous.runtimeState.radioLoss?.[id]===true;
+    detail={radio:'Demo PIR',radioKeypad:'Demo i-RK01',radioArming:'Demo KEY-RAS'}[device];
+    if(device==='radio')zone='010';
+    if(condition==='disconnect'&&!lost){
+      state=clone(previous);
+      (state.runtimeState.radioLoss??={})[id]=true;
+      state.feedback=detail+' offline. The stored reading predates this loss.';
+      label='RF link lost';
+    }else if(condition==='reconnect'&&lost){
+      state=clone(previous);
+      delete state.runtimeState.radioLoss[id];
+      state=ionTransmission(model,state,id,8);
+      label='RF link restored';
+    }else if(!lost&&['low','high'].includes(condition)){
+      state=ionTransmission(model,previous,id,condition==='low'?1:8);
+      label=condition==='low'?'Weak RF sample':'Strong RF sample';
+    }else return previous;
+  }else return previous;
+  state.steps++;
+  addEvent(state,label,detail,zone);
+  return state;
+}
 export function setEmulatorZone(model,previous,address,status){
   if(!own(previous.zoneStates,address)||!['secure','active','tamper'].includes(status))return previous;
+  if(model.id==='scantronic-ion'&&address==='010'&&previous.runtimeState.radioLoss?.['i-test-signal-strengths-detectors']){
+    const state=clone(previous);delete state.chimeCount;
+    state.feedback='PIR 010 is offline. No input reached the panel. Restore the demo link before retesting.';
+    return state;
+  }
   const state=clone(previous),old=state.zoneStates[address];delete state.chimeCount;state.zoneStates[address]=status;
   if(old===status)return state;
   const previousHits=state.walk.hits.length,customWalk=updateExtendedWalk(state,address,old,status);

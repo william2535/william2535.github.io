@@ -93,3 +93,21 @@
 .gfe110-status,.gfe110-queue{font-size:clamp(.67rem,2.3cqi,.78rem)}
 .gfe110-status i{width:.6em}
 .gfe110-status span{min-height:1.65em}
+
+.syncro-operation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:.7rem 0 0}
+.syncro-operation button{font-size:clamp(.69rem,3.1cqi,.82rem);border-radius:1.55rem}
+.syncro-operation [data-key=reset]{color:#5c1920}
+.site102{padding:.85rem;margin:.75rem 0;border:1px solid #383a39;background:#080908;border-radius:14px;color:#efefee}
+.site102 strong{display:block;letter-spacing:.01em;font-size:1rem}
+.site102 p{font-size:.82rem;line-height:1.45;color:#c8cbc9;margin:.28rem 0 .55rem}
+.site102-rooms,.site102-heads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,134px),1fr));gap:6px;margin:.6rem 0}
+.site102-rooms button,.site102-heads button{font:650 .79rem/1.38 system-ui;min-width:0;text-align:left;justify-content:flex-start;border:1px solid #414443;white-space:normal;overflow-wrap:anywhere;padding:6px;background:#161819;border-radius:9px;color:#f4f4f4}
+.site102-rooms button[aria-pressed=true]{border-color:#f3d337;background:#302810;color:#ffe36b}
+.site102-heads button{position:relative;gap:7px;align-items:center;min-height:68px}
+.site102-heads img{display:block;border-radius:6px;object-fit:contain;background:#fff;width:38px;height:38px;flex:none}
+.site102-heads small{display:block;font-size:.73rem;line-height:1.25;color:#c1c9c5;font-weight:500}
+.site102-heads button[data-live=true]{border-color:#ec6259;background:#351514}
+.site102-heads button[data-live=true]::after{position:absolute;top:7px;left:6px;content:"";border-radius:50%;width:10px;height:10px;background:#ff4335;box-shadow:0 0 7px #ff4138,inset 0 0 1px #fff}
+.site102-heads button:disabled{opacity:.67}
+@container (max-width:350px){.site102{padding:.6rem}.site102-heads img{width:30px;height:30px}.site102-rooms,.site102-heads{grid-template-columns:repeat(2,minmax(0,1fr))}.site102-heads button{font-size:.73rem;gap:5px}}
+@container (min-width:455px){.syncro-operation{grid-template-columns:repeat(6,minmax(0,1fr))}.site102-rooms{grid-template-columns:repeat(3,minmax(0,1fr))}}

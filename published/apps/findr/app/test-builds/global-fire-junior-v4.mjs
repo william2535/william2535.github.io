@@ -26,7 +26,7 @@ function press(s,k){
   if(k==='demo-service'||k==='practice-role:service')return practice();
   const role=roles.find(x=>k==='practice-role:'+x.id);
   if(role)return init(role.id);
-  if(s.role==='service')return servicePress(s,k);
+  if(s.role==='service')return servicePress(s,k.startsWith('site-demo-input-')?k.slice(5):k);
   if(k==='demo-status'||k==='demo-trouble')return {...init(),sample:k==='demo-trouble'};
   if(k==='demo-mixed')return {...init(),mixed:true};
   if(s.role==='status'){
@@ -93,6 +93,16 @@ export const trainer={
     {label:'Open the Historic Log in a permission-limited user mode',description:'Use the training role labelled Historic Log permitted. It represents the permission the panel manual says is not granted by default.',pdfPage:18,sourceUrl:maintenance},
     {label:'Read sample entry number 2',description:'Open Review Historic Log then Display Historic Log. Select sample entry 2 and press Enter. Escape returns to the entry selector.',pdfPage:41},
   ],
+  benchHTML(s){
+    if(s.role!=='service')return '';
+    const cards=samplePoints.map(([a,z,type])=>{
+      const current=s.alarm?.[0]===a||s.pulse?.point[0]===a;
+      const action=current?s.alarm?'Latched':'Test fire':s.checked.includes(z)?'Tested':Object.hasOwn(s.tests,z)?'Trigger test':'Trigger fire';
+      const img=type==='MCP'?'apollo-intelligent-mcp-sa5900-908':type==='Heat'?'apollo-xp95-heat-a2s-55000-420':'apollo-xp95-optical-55000-620';
+      return `<button type="button" data-live="${current}" data-key="site-demo-input-${z}" ${visible(s,'demo-input-'+z)&&!current?'':'disabled'}><img alt="" src="../devices/${img}.webp"><span>Z${z} · A${a}<small>${type} · ${action}</small></span></button>`;
+    }).join('');
+    return `<section class="site102"><strong>Practice loop · 3 points</strong><p>${s.alarm?'Review Fire on the panel.':s.pulse?'LED active · '+s.pulse.remaining+' s · Sounders '+(s.pulse.sound?'on':'off'):!visible(s,'demo-input-02')?'Return to System On to trigger a point.':'Select a sample point and watch the queue.'}</p><div class="site102-heads">${cards}</div></section>`;
+  },
   initialState:role=>role==='service'?practice():init(role),press,view,
 };
 
@@ -146,7 +156,7 @@ function tick(s){
 function serviceView(s){
  const [a,z,type,value]=samplePoints[s.cursor],test=Object.hasOwn(s.tests,z),zones=Object.keys(s.tests).sort();
  const page=(title,lines,selectedRow=-1)=>({title,lines,selectedRow,note:s.msg||'↑ ↓ to change, Enter to select, Esc to return. Fictional signals only.',
-  testActive:!!zones.length,sound:!!s.pulse?.sound,alarm:!!s.alarm,queueIndicators:{fire:s.alarm?'pending':'inactive'}});
+  testActive:!!zones.length,sound:!!s.pulse?.sound,soundersActive:!!(s.pulse?.sound||s.alarm),alarm:!!s.alarm,queueIndicators:{fire:s.alarm?'pending':'inactive'}});
  switch(s.screen){
   case 'monitor':return page('7 Monitor & Test',['Device Counts / Test','Enter to open','Esc to System On']);
   case 'options':return page('7 Monitor & Test',serviceMenu.map(r=>r[0]),s.index);

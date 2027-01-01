@@ -299,3 +299,30 @@
 .virtual-callout-card p{margin:4px 0 0;line-height:1.5;font-size:13px;color:#bec4ca;max-width:76ch}
 .virtual-callout-card a{flex:none}
 @media(max-width:650px){.virtual-callout-card{display:grid}.virtual-callout-card a{width:100%}.virtual-callouts{padding:12px}}
+
+/* Interactive devices sit outside the panel fascia and follow its current test. */
+.emulator-keypad-stage .field-bench {
+  display:grid; gap:8px; padding:12px; margin:10px auto; border-radius:15px;
+  color:#f6fafb; background:#12202b; border:1px solid #36505c;
+  width:min(100%,490px); min-width:0; text-align:left; box-sizing:border-box;
+}
+.field-caption {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:5px; font-size:14px; overflow-wrap:anywhere}
+.field-caption span {font-size:13px; color:#a3f1cc}
+.field-caption span::before {content:"";display:inline-block;width:8px;height:8px;background:currentColor;border-radius:50%;margin-right:6px}
+.field-bench[data-indicator=check] .field-caption span {color:#ffcf7c}
+.field-bench small {font-size:12px;color:#c8d4db;overflow-wrap:anywhere}
+.field-taps {display:flex;flex-wrap:wrap;gap:6px}
+.field-bench button.field-tap {flex:1 1 72px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:5px 7px;background:#253949;color:white;border-radius:10px;border:1px solid #456277;font-size:13px;line-height:1.2;font-weight:600;white-space:normal;touch-action:manipulation}
+.field-bench button.field-tap:first-child {flex-basis:108px;background:#e5eff3;color:#152531}
+.field-bench button.field-tap:active {background:#ffc76a;color:#142130}
+.field-tap img {width:38px;height:38px;object-fit:contain;background:white;border-radius:6px}
+.field-sensor {display:flex;align-items:center;justify-content:center;gap:2px;min-width:32px;height:36px}
+.field-sensor::before,.field-sensor::after {content:"";display:block;width:12px;height:30px;background:linear-gradient(100deg,white,#c4d1db);border:1px solid #677995;border-radius:4px;box-shadow:1px 2px 2px #0002}
+.field-sensor::after {width:6px;height:22px}
+.field-sensor.active {gap:8px}
+.field-sensor.tamper::before {transform:rotate(-22deg)}
+.field-sensor.pir::before {width:22px;border-radius:7px;background:radial-gradient(circle at 50% 25%,#38816c 2px,transparent 3px),linear-gradient(white 42%,#b4cbd7 43%,#dee9ed 90%,white 91%)}
+.field-sensor.pir.active::before {background:radial-gradient(circle at 50% 25%,#d34428 2px,transparent 3px),linear-gradient(white 42%,#b4cbd7 43%,#dee9ed 90%,white 91%)}
+.field-sensor.pir::after {display:none}
+.field-bench select {width:100%;min-width:0;min-height:44px;font-size:16px}
+.field-taps:has(> :nth-child(4)) {display:grid;grid-template-columns:1fr 1fr}

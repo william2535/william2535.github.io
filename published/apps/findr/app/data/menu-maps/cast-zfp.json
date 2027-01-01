@@ -861,17 +861,27 @@
       "id": "al2-silence",
       "parentId": "al2-other",
       "label": "Silence Sounders",
-      "kind": "reference",
+      "kind": "command",
       "order": 43,
-      "simulationStatus": "reference-only",
-      "summary": "Alarm control label so it can be distinguished from an internal buzzer control.",
-      "access": "User reference",
+      "simulationStatus": "implemented",
+      "summary": "Silence the sounders in an active practice alarm. The fire indication stays red until reset.",
+      "access": "Fictional Level 2 or Level 3",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 2,
           "printedPage": "2"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 8,
+          "printedPage": "8"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
         }
       ]
     },
@@ -882,7 +892,7 @@
       "kind": "command",
       "order": 44,
       "simulationStatus": "implemented",
-      "summary": "In the Level 2 or Level 3 loop exercise a reset leaves a present fault latched. The repaired loop returns to normal on reset.",
+      "summary": "Remove the simulated cause and silence before reset. A remaining stimulus causes another alarm in this exercise. A repaired loop fault clears on reset, leaving other faults in place.",
       "access": "Fictional Level 2 or Level 3",
       "aliases": [
         "reset loop fault",
@@ -894,6 +904,21 @@
           "sourceId": "manual",
           "printedPage": "43",
           "pdfPage": 43
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 7,
+          "printedPage": "7"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
         }
       ]
     },
@@ -901,17 +926,22 @@
       "id": "al2-resound",
       "parentId": "al2-other",
       "label": "Resound Sounders",
-      "kind": "reference",
+      "kind": "command",
       "order": 45,
-      "simulationStatus": "reference-only",
-      "summary": "Alternate alarm control label.",
-      "access": "User reference",
+      "simulationStatus": "implemented",
+      "summary": "Restart the simulated sounders during a silenced fire.",
+      "access": "Fictional Level 2 or Level 3",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 2,
           "printedPage": "2"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
         }
       ]
     },
@@ -937,17 +967,32 @@
       "id": "al2-mute",
       "parentId": "al2-other",
       "label": "Mute",
-      "kind": "reference",
+      "kind": "command",
       "order": 47,
-      "simulationStatus": "reference-only",
-      "summary": "Internal audible indication control label.",
-      "access": "User reference",
+      "simulationStatus": "implemented",
+      "summary": "Mute the fictional panel buzzer independently of the sounders.",
+      "access": "Fictional Levels 1–3",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 2,
           "printedPage": "2"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 8,
+          "printedPage": "8"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
         }
       ]
     },
@@ -2247,7 +2292,8 @@
       "Exact Rev3 touchscreen current-event cards: first/latest fire zones and per-zone point list, multiple fault, disablement and test entries; unsupported historical menu labels remain reference-only",
       "AL1 temporary display lock recognition, optional AL2 supervisory readout, optional local paper previews from AL2 and AL3 logs",
       "Open and short circuit practice on one fictional loop, including repair and latched reset",
-      "Walk Test, remaining points, test alarms and Clear All Tests"
+      "Walk Test, remaining points, test alarms and Clear All Tests",
+      "Interactive detector and manual call point stimuli, local buzzer, simulated sounders, alarm reset and session history"
     ],
     "excludedAreas": [
       "Real credentials, live operating steps, site-specific output values and external PC configuration."

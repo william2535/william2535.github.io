@@ -47,6 +47,61 @@ const cableMarkers=[
   {address:'023',device:'Reception detector'},
 ];
 const cable=s=>[...cableMarkers,...(s.hasSpare?[2,1,3]:[2,1]).map(id=>fixtures.find(f=>f.id===id))];
+// DFU5030050 pp. 7–11, DFU5030000 pp. 40–41. The bench holds a physical
+// stimulus separately from the panel latch and the points already tested.
+const liveFire=s=>s.fires.length>0;
+const canOperate=s=>!s.observerOrigin&&s.level>=2;
+const buzzerOn=s=>!s.muted&&(liveFire(s)||s.scenario==='faults');
+const canUsePoints=s=>!s.observerOrigin&&(s.scenario==='none'||liveFire(s))&&
+  ['status','menu1','menu2','menu3','alarm','fire-detail','engineering','walk-test','walk-alarms','walk-results'].includes(s.screen);
+const pointLabel=f=>'L1 A'+f.address+' · Zone '+f.zone;
+const panelTime=s=>s.clock.time.slice(0,2)+':'+s.clock.time.slice(2,4);
+function logBench(s,kind,message){
+  const entry={kind,time:panelTime(s),message};
+  return {...s,sessionLog:[entry,...s.sessionLog].slice(0,80),fireCount:s.fireCount+Number(kind==='Fire'),benchNote:message};
+}
+function benchPoint(s,f,clearing=false,momentary=false){
+  const held=s.held.includes(f.id);
+  if(clearing!==held)return s;
+  if(clearing)return logBench({...s,held:s.held.filter(id=>id!==f.id)},'System',pointLabel(f)+' · Stimulus cleared');
+  const heldNext=momentary?s.held:[...s.held,f.id];
+  if(s.onTest.includes(f.zone)){
+    const tested=[...new Set([...s.tested,f.id])];
+    return logBench({...s,held:heldNext,tested,pulses:{...s.pulses,[f.id]:3}},'Test',pointLabel(f)+' · Test LED only');
+  }
+  const fire={id:f.id,kind:f.type,time:panelTime(s),zone:'Zone '+f.zone+' · '+zoneLabel(s,zones[f.zone-1]),
+    point:'Panel 1 · Loop 1 · Address '+f.address,zoneId:f.zone};
+  const fires=s.fires.some(r=>r.id===f.id)?s.fires:[...s.fires,fire];
+  return logBench(change(s,'alarm',{fires,held:heldNext,muted:false,quiet:false,scenario:'alarm',fireGroup:undefined}),
+    'Fire',pointLabel(f)+' · '+f.type);
+}
+function resetFire(s){
+  if(!canOperate(s))return s;
+  if(!s.quiet)return {...s,benchNote:'Sounders are still active. Silence before a simulated reset.'};
+  const fires=s.fires.filter(f=>s.held.includes(f.id));
+  if(fires.length)return logBench(change(s,'alarm',{fires,muted:false,quiet:false,fireGroup:undefined}),'Fire',
+    'Alarm returned · '+fires.map(r=>r.point).join(', '));
+  return logBench(change(s,s.onTest.length?'walk-test':'status',{fires:[],scenario:'none',quiet:false,muted:false,fireGroup:undefined}),
+    'System','Fire reset · '+(s.onTest.length?'Walk test continues':'No active fires'));
+}
+const castPhotos=['ca416','ca470-call-point','ca402'];
+const castActions=[['Apply smoke','Clear smoke'],['Press call point','Reset call point'],['Apply heat','Remove heat']];
+export function castDeviceBench(s){
+  if(!canUsePoints(s))return '';
+  const buttons=inventory(s).map(f=>{
+    const held=s.held.includes(f.id),alarm=s.fires.some(row=>row.id===f.id),test=s.onTest.includes(f.zone);
+    const led=alarm||s.pulses[f.id]>0;
+    const state=alarm?(held?'Fire · active':'Fire · latched'):test?(led?'Test LED on':held?'Test · active':s.tested.includes(f.id)?'Tested':'On test'):'Normal';
+    return `<button type="button" data-key="${held?'clear':'trigger'}-point-${f.id}" data-lit="${!!led}">
+      <span class="practice-photo"><img src="../devices/c-tec-${castPhotos[f.id-1]}.webp" alt="${f.type}"><i></i></span>
+      <small>${pointLabel(f)}</small><b>${castActions[f.id-1][Number(held)]}</b><span>${state}</span></button>`;
+  }).join('');
+  const note=liveFire(s)&&s.level===1?'Choose Level 2 or 3 practice for Silence and Reset.':s.benchNote||
+    (s.onTest.length?'Test points light briefly. Other zones can raise a simulated alarm.':'Activate a point below. Use Mute to quiet the panel buzzer.');
+  return `<section class="cast-device-bench"><strong>Practice devices · Loop 1</strong>
+    <p role="status">Buzzer ${buzzerOn(s)?'on':'off'} · Sounders ${liveFire(s)?s.quiet?'silenced':'on':'off'}</p>
+    <div>${buttons}</div><p>${note.replaceAll('&','&amp;').replaceAll('<','&lt;')}</p></section>`;
+}
 const loopKeys=['demo-loop-open','demo-loop-short'];
 const loopLocked=s=>!!s.loopFault?.latched;
 const scanActive=s=>s.screen==='break-scanning';
@@ -69,7 +124,10 @@ function loopEvent(s,update,kind,message){
   return {...before,...update,log};
 }
 function tick(s){
-  if(!scanActive(s))return s;
+  if(!scanActive(s)){
+    if(!Object.keys(s.pulses).length)return s;
+    return {...s,pulses:Object.fromEntries(Object.entries(s.pulses).filter(([,n])=>n>1).map(([id,n])=>[id,n-1]))};
+  }
   if(!s.scanStep)return {...s,scanStep:1};
   const found=loopLocked(s)&&!s.loopFault.repaired;
   return change(s,'break-result',{loopFault:found?{...s.loopFault,identified:true}:s.loopFault,scanStep:2});
@@ -93,12 +151,15 @@ const validClockDate=s=>{
   return d.getUTCDate()===day&&d.getUTCMonth()===month-1;
 };
 const validClockTime=s=>/^\d{6}$/.test(s)&&s.match(/../g).every((val,i)=>Number(val)<(i?60:24));
-const initialState=(level=1)=>({screen:'status',scenario:'none',cursor:0,clock:originalClock,presentation:settingsDefault(),level,role:'al'+level,from:'',selected:'',lamps:false,onTest:[],tested:[],testSessionStarted:false,observerOrigin:null,hasSpare:false,findNew:false,loopPicked:false,deviceOrigin:"engineering",deviceNotice:"",printerFitted:false,supervisoryExample:false});
+const initialState=(level=1)=>({fires:[],held:[],pulses:{},quiet:false,muted:false,sessionLog:[],fireCount:0,benchNote:'',screen:'status',scenario:'none',cursor:0,clock:originalClock,presentation:settingsDefault(),level,role:'al'+level,from:'',selected:'',lamps:false,onTest:[],tested:[],testSessionStarted:false,observerOrigin:null,hasSpare:false,findNew:false,loopPicked:false,deviceOrigin:"engineering",deviceNotice:"",printerFitted:false,supervisoryExample:false});
 const menuFor=level=>'menu'+level;
 const controlAvailable=(s,key)=>{
   if(scanActive(s))return false;
   if(s.screen==='clean-display')return key==='clean-expired';
-  if(key==='reset')return resetAvailable(s);
+  if(key==='reset')return liveFire(s)?canOperate(s):resetAvailable(s);
+  if(key==='mute')return !s.observerOrigin&&buzzerOn(s);
+  if(key==='silence'||key==='resound')return canOperate(s)&&liveFire(s)&&(key==='resound')===s.quiet;
+  if(liveFire(s)&&(loopKeys.includes(key)||key==='observe-test-session'))return false;
   if(key==='demo-repair-loop')return loopLocked(s)&&s.loopFault.identified&&!s.loopFault.repaired&&
     !s.observerOrigin&&s.screen==='break-result'&&s.level===3;
   if(loopKeys.includes(key)||key==='practice-engineer')return !s.observerOrigin&&!s.onTest.length&&
@@ -113,7 +174,7 @@ const controlAvailable=(s,key)=>{
   return key==='open-al2'?s.level===1:key==='exit-al2'?s.level===2:true;
 };
 const change=(s,screen,extra)=>({...s,screen,cursor:0,lamps:false,...extra});
-const rows=s=>loopLocked(s)?[{kind:s.loopFault.kind,time:'11:30',zone:'Loop 1 · '+(s.loopFault.repaired?'Repaired · Latched':'Fault active'),
+const rows=s=>liveFire(s)?s.fires:loopLocked(s)?[{kind:s.loopFault.kind,time:'11:30',zone:'Loop 1 · '+(s.loopFault.repaired?'Repaired · Latched':'Fault active'),
   point:s.loopFault.identified?'Last scan · '+s.loopFault.pair.join(' + '):'Panel 1 · Addressable loop'},
   ...(s.loopFault.withDeviceFaults?faultRows:[]) ]:
   recordedSets[s.recordedExample]||active[s.scenario]||[];
@@ -122,8 +183,8 @@ const firePoints=s=>fireGroups(s)[s.fireGroup??s.cursor]?.points||[];
 const currentEventRows=s=>s.screen==='alarm'?fireGroups(s):s.screen==='fire-detail'?firePoints(s):rows(s);
 const recordWindow=(rows,index)=>rows.slice(Math.max(0,Math.min(index,rows.length-2)),Math.max(0,Math.min(index,rows.length-2))+2);
 const indexedCard=(r,i,total,selected,id=null,theme='normal')=>({id,index:i,total,selected,theme,zone:r.zone,point:r.point||'',kind:r.kind,time:r.time||''});
-const logs=s=>s.screen==='alarm-log'?archive.filter(r=>r.kind==='Fire'):
-  [...(s.loopFault?.log||[]),
+const logs=s=>s.screen==='alarm-log'?[...s.sessionLog,...archive].filter(r=>r.kind==='Fire'):
+  [...s.sessionLog,...(s.loopFault?.log||[]),
     ...((s.loopFault?.withDeviceFaults??(s.scenario==='faults'))?faultRows.map(r=>({kind:'Fault',time:r.time,message:r.kind+' · '+r.zone})):[]),...archive];
 const logScreen=s=>['event-log','alarm-log'].includes(s);
 const select=(id,label,reference=false)=>({id,label,reference});
@@ -173,12 +234,21 @@ const options=s=>s.screen==='menu1'?al1:s.screen==='menu2'?[...al2,...(s.supervi
   s.screen==='address-spare'?[select('device-data','Show Device Data'),select('device-history','Read Data History'),select('edit-delete','Edit/Del Device')]:
   s.screen==='edit-delete'?[select('delete-spare','Remove demo detector')]:
   s.screen==='delete-spare'?[select('delete-no','Cancel · Keep demo detector'),select('delete-yes','Confirm removal in simulator')]:[];
-const startRole=(s,level,screen)=>change(initialState(level),screen,{scenario:s.scenario,loopFault:s.loopFault,hasSpare:s.hasSpare,clock:s.clock||originalClock,presentation:settingsFor(s),printerFitted:s.printerFitted,supervisoryExample:s.supervisoryExample,...(s.recordedExample?{recordedExample:s.recordedExample}:{})});
-const restrictedChoice=(s,key)=>(s.recordedExample==='multi-fire'&&['walk-test','clear-tests','commissioning','set-clock','panel-notes','edit-delete','find-loop-break'].includes(key))||
+const startRole=(s,level,screen)=>change(initialState(level),screen,{fires:s.fires,quiet:s.quiet,muted:s.muted,sessionLog:s.sessionLog,fireCount:s.fireCount,
+  ...(liveFire(s)?{held:s.held,screen:'alarm',onTest:s.onTest,tested:s.tested}:{}),scenario:s.scenario,loopFault:s.loopFault,hasSpare:s.hasSpare,clock:s.clock||originalClock,presentation:settingsFor(s),printerFitted:s.printerFitted,supervisoryExample:s.supervisoryExample,...(s.recordedExample?{recordedExample:s.recordedExample}:{})});
+const restrictedChoice=(s,key)=>((s.recordedExample==='multi-fire'||liveFire(s))&&['walk-test','clear-tests','commissioning','set-clock','panel-notes','edit-delete','find-loop-break'].includes(key))||
   (loopLocked(s)&&['commissioning','edit-delete','walk-test'].includes(key));
 function press(s,key){
   if(scanActive(s))return s;
   if(s.screen==='clean-display')return key==='clean-expired'?change(s,'menu1',{selected:'clean-display'}):s;
+  if(key==='mute')return controlAvailable(s,key)?logBench({...s,muted:true},'System','Panel buzzer muted'):s;
+  if(key==='silence'||key==='resound')return controlAvailable(s,key)?
+    logBench({...s,quiet:key==='silence'},'System',key==='silence'?'Sounders silenced':'Sounders restarted'):s;
+  if(liveFire(s)&&key==='reset')return resetFire(s);
+  if(/^(clear|trigger)-point-/.test(key)){
+    const point=inventory(s).find(f=>key==='trigger-point-'+f.id||key==='clear-point-'+f.id);
+    return point&&canUsePoints(s)?benchPoint(s,point,key.startsWith('clear-')):s;
+  }
   if(loopKeys.includes(key))return controlAvailable(s,key)?injectLoopFault(s,key):s;
   if(key==='practice-engineer')return controlAvailable(s,key)?startRole(s,3,'menu3'):s;
   if(key==='demo-repair-loop')return controlAvailable(s,key)?{...s,
@@ -215,7 +285,7 @@ function press(s,key){
     return s;
   }
   const role=roles.findIndex(r=>key==='practice-role:'+r.id)+1;
-  if(role)return role===s.level?s:startRole(s,role,menuFor(role));
+  if(role)return role===s.level||liveFire(s)&&s.onTest.length?s:startRole(s,role,menuFor(role));
   if(['demo-multi-fire','demo-multi-disable','demo-multi-test'].includes(key)){
     if(s.onTest.length||['text-keyboard','number-keyboard','set-clock','confirm-find','confirm-find-again','delete-spare'].includes(s.screen))return s;
     const recordedExample=key.slice(5),scenario={'multi-fire':'alarm','multi-disable':'disables','multi-test':'tests'}[recordedExample];
@@ -248,13 +318,14 @@ function press(s,key){
   if(key==='menu')return change(s,menuFor(s.level),{selected:'',from:''});
   if(key==='exit-al2'&&s.level===2)return startRole(s,1,'status');
   if(s.level===3&&key==='tests'&&s.onTest.length)return change(s,'walk-results');
-  if(s.level===3&&key==='alarm'&&s.tested.length)return change(s,'walk-alarms');
+  if(!liveFire(s)&&s.level===3&&key==='alarm'&&s.tested.length)return change(s,'walk-alarms');
   if(s.level===3&&s.screen==='walk-test'){
     const zone=zones.find(z=>key==='zone-'+z.id);
-    if(zone)return {...s,testSessionStarted:true,selected:key,onTest:s.onTest.includes(zone.id)?s.onTest.filter(id=>id!==zone.id):[...s.onTest,zone.id],
+    if(zone&&s.held.some(id=>fixtures.find(f=>f.id===id).zone===zone.id))return {...s,benchNote:'Clear the active point before changing this zone.'};
+    if(zone)return {...s,benchNote:'',pulses:{},testSessionStarted:true,selected:key,onTest:s.onTest.includes(zone.id)?s.onTest.filter(id=>id!==zone.id):[...s.onTest,zone.id],
       tested:s.tested.filter(id=>!fixtures.some(f=>f.id===id&&f.zone===zone.id))};
     const fixture=inventory(s).find(f=>key==='fixture-'+f.id&&s.onTest.includes(f.zone));
-    if(fixture&&!s.tested.includes(fixture.id))return {...s,selected:key,tested:[...s.tested,fixture.id]};
+    if(fixture&&!s.tested.includes(fixture.id))return benchPoint({...s,selected:key},fixture,false,true);
   }
   if(key==='lamp-expired'&&s.screen==='versions'&&s.lamps)return {...s,lamps:false};
   if(key===s.scenario&&Object.hasOwn(active,key))return change(s,key,{selected:'',from:''});
@@ -357,7 +428,8 @@ function press(s,key){
         deviceNotice:'Loop 1 shows 019 vacant. Fictional devices 017 and 018 remain fitted; the spare can be found again.'});
     }
     if(choice.reference)return {...s,selected:key};
-    if(key==='clear-tests')return s.onTest.length?change(s,'engineering',{onTest:[],tested:[],selected:'clear-tests'}):s;
+    if(key==='clear-tests'&&s.held.length)return {...s,benchNote:'Clear the active test devices first.'};
+    if(key==='clear-tests')return s.onTest.length?change(s,'engineering',{onTest:[],tested:[],pulses:{},benchNote:'Tests cleared',selected:'clear-tests'}):s;
     if(key==='set-clock')return change(s,key,{clockDraft:{...(s.clock||originalClock)},clockField:'time',clockReplace:true,clockMessage:''});
     if(key==='clean-display')return change(s,'clean-display',{selected:''});
     if(key==='lamp-test')return change(s,'versions',{lamps:true});
@@ -373,12 +445,13 @@ function press(s,key){
 }
 function view(s){
   const lamps=[
-    ['Power','green',true],['Fault','yellow',s.scenario==='faults',true],['Fire','red',s.scenario==='alarm',true],
+    ['Power','green',true],['Fault','yellow',s.scenario==='faults',true],['Fire','red',s.scenario==='alarm',!s.quiet],
     ['Disablement','yellow',s.scenario==='disables'],['Test','yellow',s.scenario==='tests'||s.onTest.length>0],
     ['Access','yellow',s.level>1],['Supply Fault','yellow',false],['System Fault','yellow',false],
     ['Sounder Fault','yellow',false],['Network Fault','yellow',false],['Delays Running','yellow',false],
   ].map(([label,color,on,flashing])=>({label,color,active:s.lamps||on,...(!s.lamps&&flashing&&on?{pattern:'flashing'}:{})}));
-  const render=(title,lines,extra)=>({title,lines,indicators:lamps,screen:s.screen,scenario:s.scenario,count:rows(s).length,canReset:resetAvailable(s),
+  const render=(title,lines,extra)=>({title,lines,indicators:lamps,screen:s.screen,scenario:s.scenario,count:rows(s).length,canReset:controlAvailable(s,'reset'),canMute:controlAvailable(s,'mute'),
+    canSilence:controlAvailable(s,'silence'),canResound:controlAvailable(s,'resound'),buzzerActive:buzzerOn(s),soundersActive:liveFire(s)&&!s.quiet,
     level:s.level,observerMode:!!s.observerOrigin,activeTestCount:s.onTest.length,activeAlarmCount:s.observerOrigin?0:s.tested.length,note:'Fictional training panel. No connection to real equipment.',...extra});
   if(s.screen==='clean-display')return render('Clean the Display',['Touchscreen locked · local practice','Real archived panel: approximately 100 seconds','FINDR preview: 4 seconds, then automatic return.'],{cleanDisplay:true,note:'Accelerated on-screen recognition only. No equipment controls, outputs or physical procedure.'});
   if(s.screen==='show-supervisory')return render('Show Supervisory',['Emergency lighting · recorded signal','Class change · recorded signal'],{note:'These two original fictional non-fire, non-fault events are visible only with the optional recorded fixture. No supervisory control or programming.'});
@@ -496,7 +569,8 @@ function view(s){
         s.screen==='text-keyboard'?[s.textDraft||'Empty draft']:
         s.screen==='number-keyboard'?[s.numberDraft||'–']:null,
       note:(s.screen==='number-keyboard'?s.numberError:['panel-notes','edit-zone-name','text-keyboard'].includes(s.screen)?s.editorNotice:'')||(s.screen==='lcd-dimming'?'The limit here applies only to this demo. Save or press Back to discard the draft.':s.screen==='commissioning'?s.dimNotice:'')|| (menu.some(o=>o.reference&&o.id===s.selected)?'Documented label, reference only. This trainer does not open access prompts or change settings.':s.screen==='menu2'&&s.selected==='set-clock'&&s.clockMessage?s.clockMessage:deviceNotes[s.screen])});
-  if(s.screen==='status'&&s.loopFault)return render(s.scenario==='faults'?'Fault present':'Normal',
+  if(s.screen==='status'&&liveFire(s))return render('Fire present',[s.fires.length+' points in alarm',s.quiet?'Sounders silenced':'Sounders active']);
+  if(s.screen==='status'&&s.loopFault&&(!s.onTest.length||loopLocked(s)))return render(s.scenario==='faults'?'Fault present':'Normal',
     ['Loop 1 · '+(loopLocked(s)?s.loopFault.kind:'Restored'),loopLocked(s)?
       s.loopFault.repaired?'Repair complete · Reset required':s.loopFault.resetAttempt?'Reset attempted · Fault persists':'Fault active':
       s.loopFault.withDeviceFaults?'Reset complete · Device faults remain':'Reset complete · No active faults'],{note:loopLocked(s)?'A loop fault stays latched until the fictional repair and an authorised reset.':'Check the Event Log for the original fault, repair and reset.'});
@@ -505,7 +579,7 @@ function view(s){
     ['CAST ZFP · Training panel',alignClock(clock.time,':')+'   '+alignClock(clock.date,'/')]);
   if(s.screen==='versions')return render('Firmware versions',['Application: sample only','Bootloader: sample only',s.lamps?'All simulated lamps on · silent visual check':'Lamp check complete · prior indicators restored'],
     {note:'On the real panel Lamps Test illuminates the LEDs for approximately two seconds and displays firmware versions. The exercise is silent, uses version placeholders, and leaves the sample event state unchanged.'});
-  if(s.screen==='counter')return render('Alarm Counter',['Alarms since 01/11/26: 3','Total Alarms: 92'],
+  if(s.screen==='counter')return render('Alarm Counter',['Alarms since 01/11/26: '+(3+s.fireCount),'Total Alarms: '+(92+s.fireCount)],
     {note:'The top number is since the counter was last cleared; the lower number is the installation total. Both are fictional. Clearing is not simulated.'});
   if(logScreen(s.screen)){
     const list=logs(s), r=list[s.cursor], shown=list.slice(s.cursor,s.cursor+2);
@@ -520,14 +594,14 @@ function view(s){
       const i=groups.indexOf(group),card=indexedCard(group.points[0],i,total,i===s.cursor,i===s.cursor?'fire-detail':'fire-zone-'+i,'fire');
       return {...card,tag:total===1?'First Zone':i===0?'First Zone':i===total-1?'Latest Zone':'Zone '+(i+1),pointCount:group.points.length};
     });
-    return render(total+' Zone'+(total===1?'':'s')+' in Alarm', [r.zone,r.kind+' · '+r.time],
-      {current:r.zone,entryAction:'fire-detail',eventCards:cards,note:'Recorded fire-zone summary. Tap a zone card to inspect its fictional point alarms.'});
+    return render(total+' Zone'+(total===1?'':'s')+' in Alarm'+(s.quiet?' · Silenced':''), [r.zone,r.kind+' · '+r.time],
+      {current:r.zone,entryAction:'fire-detail',eventCards:cards,note:liveFire(s)?'Select a zone to inspect active devices. Mute and Silence operate independently.':'Recorded fire-zone summary. Tap a zone card to inspect its fictional point alarms.'});
   }
   if(s.screen==='fire-detail'){
     const points=firePoints(s),r=points[s.cursor]||points[0];
     return render('Fire detail · '+(s.cursor+1)+' / '+points.length,[r.zone,r.point,r.kind+' · '+r.time],
       {current:r.zone,eventCards:recordWindow(points,s.cursor).map(p=>indexedCard(p,points.indexOf(p),points.length,p===r,null,'fire')),
-       note:'Recorded active points in this zone. Arrows browse the sample records; Back returns to the same zone card.'});
+       note:liveFire(s)?'Remove the simulated cause, silence the sounders and reset.':'Recorded active points in this zone. Arrows browse the sample records; Back returns to the same zone card.'});
   }
   const r=list[s.cursor],count=(s.cursor+1)+' / '+list.length;
   if(s.screen==='fault-detail')return render('Fault detail · '+count,[r.zone,r.point,r.kind+' · '+r.time],{current:r.zone});
@@ -542,7 +616,7 @@ function view(s){
 // fixture, without setting any scenario, role, output, or hardware state.
 function guideRoutes(s){
  const al1=s.level===1,al2=s.level===2,al3=s.level===3,fire=s.scenario==='alarm',multi=s.recordedExample==='multi-fire';
- if(s.observerOrigin||s.onTest.length||['clean-display','text-keyboard','number-keyboard','set-clock','confirm-find','confirm-find-again','delete-spare'].includes(s.screen))return [];
+ if(liveFire(s)||s.observerOrigin||s.onTest.length||['clean-display','text-keyboard','number-keyboard','set-clock','confirm-find','confirm-find-again','delete-spare'].includes(s.screen))return [];
  const logPath=al2?'menu display-log':al3?'menu engineering-event':null;
  return [
   al1?['Test the indicator lamps','menu lamp-test','lights LEDs display firmware versions','versions']:null,
@@ -584,11 +658,11 @@ function menuGuides(s){
 }
 export const trainer={
   id:'c-tec-cast-zfp',title:'C-TEC CAST ZFP',category:'Fire',menuMapId:'cast-zfp',fascia:'cast-zfp',
-  scope:'Standard cabinet with Z41/CA CAST touchscreen (DFU5030050 Rev 3). Practise three access levels, read-only reports and a fictional engineer walk test and device changes. Not Apollo ZFP or CAST XFP.',
+  scope:'Standard cabinet with Z41/CA CAST touchscreen (DFU5030050 Rev 3). Activate practice devices, investigate a fire and compare the buzzer with the sounders. Try a walk test or loop diagnosis in Engineer practice. Not Apollo ZFP or CAST XFP.',
   searchVariant:{code:'Z41/CA',excludes:['Z41']},
   image:'c-tec-zfp-cast.webp',packId:'c-tec-fire',
   source:{title:'C-TEC CAST ZFP User Manual & Log Book · DFU5030050 Rev 3',url:source},
-  roles,controlAvailable,guideRoutes,guideInitialState,guidePosition,menuGuides,tickActive:scanActive,tick,roleLocked:s=>!!s.observerOrigin||s.screen==='clean-display'||scanActive(s),
+  roles,controlAvailable,guideRoutes,guideInitialState,guidePosition,menuGuides,tickActive:s=>scanActive(s)||!!Object.keys(s.pulses).length,tick,roleLocked:s=>!!s.observerOrigin||s.screen==='clean-display'||scanActive(s)||liveFire(s)&&s.onTest.length>0,
   sources:[
     {title:'C-TEC CAST ZFP Engineer Manual · DFU5030000 Rev 5, AL3 map',url:'https://c-tec.com/download?wpdmdl=12958#page=3'},
     {title:'C-TEC Technical · Find New Devices (CAST ZFP)',url:'https://c-techelp.zendesk.com/hc/en-gb/articles/6082372831135-Find-new-device-function-on-a-ZFP-CAST-panel'},
@@ -604,7 +678,7 @@ export const trainer={
     {id:'practice-engineer',label:'Open engineer practice',demo:true},
     ...['faults','fault-detail','up','down','back','event-log','alarm-log','menu','lamp-test','counter','display-log','alarm','fire-detail','disables','tests'].map(id=>({id,label:id})),
     {id:'demo-fault',label:'Load two device faults',demo:true},{id:'demo-normal',label:'Load normal scenario',demo:true},
-    {id:'demo-fire',label:'Load a sample fire',demo:true},
+    {id:'demo-fire',label:'Load a recorded fire',demo:true},
     {id:'demo-printer-fitted',label:'Toggle fictional fitted printer',demo:true},
     {id:'demo-supervisory',label:'Toggle recorded supervisory events (AL2)',demo:true},
     {id:'demo-multi-fire',label:'Compare multi-zone fire records',demo:true},
@@ -614,8 +688,9 @@ export const trainer={
     {id:'exit-al2',label:'Exit AL2 demo',demo:true},
   ],
   workflows:[
+    {mapNode:'al2-silence',label:'Investigate a detector alarm',description:'Activate a practice device and open the zone. Compare Mute with Level 2 Silence. Clear the cause and reset, then review the event log.',pdfPage:10},
     {mapNode:'eng-loop-break',label:'Locate and repair a loop fault',description:'Load an open or short circuit. Choose Engineering Functions → Find Loop Break, select Loop 1 and tap GO! Compare the two red indicators with the cable order. Repair the fictional cable and reset. The event log retains the sequence.',pdfPage:42,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=42'},
-    {mapNode:'al2-reset',label:'Check why a fault remains latched',description:'Compare a reset before and after the simulated repair. The level 2 or 3 control acts only on this practice loop fault.',pdfPage:43,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=43'},
+    {mapNode:'al2-reset',label:'Check why a fault remains latched',description:'Compare a reset before and after the simulated repair. Reset clears the repaired loop fault and leaves independent device faults visible.',pdfPage:43,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=43'},
     {mapNode:'device-history',label:'Open one device’s sample history',description:'From Engineering Functions, open Device Manager, select Loop 1 and a fitted device, then Read Data History. The report only includes the chosen fictional point.',pdfPage:39,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=39'},
     {mapNode:'eng-contamination',label:'Filter the demo contamination report',description:'In Engineering Functions open Contamination Check, choose a sample threshold and Loop 1, and run the report against fixed example values.',pdfPage:39,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=39'},
     {mapNode:'eng-notes',label:'Edit demo panel notes',description:'Open Engineering Functions and Panel Notes; tap Comments to type on the demo keyboard. Save or back out to cancel.',pdfPage:43,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=43'},

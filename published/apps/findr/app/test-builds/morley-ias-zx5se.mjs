@@ -74,7 +74,20 @@ const scenario=[
  ['demo-disabled','Load disablement report'],['demo-clear-report','Clear sample report'],
  ['demo-office','Trigger office · Z3'],['demo-stores','Trigger stores · Z4'],['demo-stairs','Trigger stairs · Z6'],['demo-clear','Clear detector stimulus']
 ];
-const triggers={'demo-office':office,'demo-stores':stores,'demo-stairs':stairs};
+const triggers=Object.fromEntries([...schedule,spare].map(p=>['demo-'+p.id,p]));
+// Device taps use the same learned-versus-fitted checks as a walk test.
+function benchHTML(s){
+ const cards=[...schedule,...(rowFor(s,'spare')?[spare]:[])].map(p=>{
+  const fitted=rowFor(s,p.id),conflict=fitted&&s.fitted.some(q=>q!==fitted&&sameAddress(fitted,q));
+  const active=s.fire?.id===p.id||s.testPoint?.id===p.id&&s.pulse>0;
+  const key=active&&s.cause?'demo-clear':'demo-'+p.id;
+  const status=active?s.cause?'Clear input':s.fire?'Latched':'Testing':!fitted?'Not fitted':conflict?'Address clash':!sameAddress(p,fitted)?'Moved':
+    !sameTypeAt(s.learned,p)?'Not learned':s.walk?.tested.includes(p.id)?'Tested':inRange(s,p)?'Trigger test':'Trigger fire';
+  const img=p.type==='MCP'?'apollo-intelligent-mcp-sa5900-908':p.type==='Heat'?'apollo-xp95-heat-a2s-55000-420':'apollo-xp95-optical-55000-620';
+  return `<button type="button" data-live="${!!active}" data-key="device-${key}" ${controlAvailable(s,key)?'':'disabled'}><img alt="" src="../devices/${img}.webp"><span>${address(p)} · Z${p.zone}<small>${p.text} · ${status}</small></span></button>`;
+ }).join('');
+ return `<section class="site102"><strong>Mill Lane · Two loops</strong><p>${s.fitted.length} fitted · ${s.learned.length} learned · ${s.walk?s.walk.tested.length+' tested':'Practice inputs'}</p><div class="site102-heads">${cards}</div><p>Use a device to simulate an input, then check the panel. Images are illustrative.</p></section>`;
+}
 const accessLocked=s=>!!(s.walk||s.fire||s.visual);
 function controlAvailable(s,k){
  if(!k.startsWith('demo-'))return true;
@@ -82,7 +95,7 @@ function controlAvailable(s,k){
  if(s.fire||s.visual||s.closing)return false;
  if(triggers[k]){
   const p=triggers[k];
-  return !!s.walk&&!!rowFor(s,p.id)&&sameAddress(rowFor(s,p.id),p)&&sameTypeAt(s.learned,p)&&
+  return s.role!=='al1'&&(!!s.walk||s.screen==='status')&&!!rowFor(s,p.id)&&sameAddress(rowFor(s,p.id),p)&&sameTypeAt(s.learned,p)&&
    !s.fitted.some(q=>q.id!==p.id&&sameAddress(q,p))&&(!s.pulse||!inRange(s,p));
  }
  if(s.walk)return false;
@@ -124,7 +137,7 @@ function fixture(s,k){
   const tested=[...new Set([...s.walk.tested,p.id])];
   return append({...s,walk:{...s.walk,tested},testPoint:p,pulse:4,muted:false,note:''},'Test fire · '+label(p));
  }
- return append(freshMenu(s,'status',{pulse:0,testPoint:null,fire:p,cause:true,silenced:false,muted:false,visual:0}),'Fire outside test · '+label(p));
+ return append(freshMenu(s,'status',{pulse:0,testPoint:null,fire:p,cause:true,silenced:false,muted:false,visual:0}),(s.walk?'Fire outside test · ':'Fire · ')+label(p));
 }
 const closeVisual=s=>freshMenu(s,'test',{visual:0});
 const startVisual=(s,screen,seconds)=>freshMenu(s,screen,{visual:seconds});
@@ -180,6 +193,7 @@ function press(s,k){
   if(!roles.some(r=>r.id===role)||accessLocked(s)||role===s.role)return s;
   return freshMenu(s,'status',{role,unlocked:false});
  }
+ if(k.startsWith('device-demo-'))k=k.slice(7);
  if(k.startsWith('demo-'))return fixture(s,k);
  if(s.screen==='status'&&!s.fire&&(k==='left'||k==='right'))return cursor(s,k,openFaults(s).length);
  if(s.role==='al1')return k==='shift'?blocked(s,'Observer only. Select Operator or Engineer practice for menus.'):s;
@@ -286,8 +300,8 @@ function view(s){
    s.screen==='faults'&&s.log.some(e=>e.text.startsWith('No reply')||e.text.startsWith('Duplicate address'))?'Verified · No current faults. Compare the earlier events in the log.':
    'Remove the office detector or introduce a duplicate address to practise fault finding.'
  ];
- const result=(title,lines,note='')=>({screen:s.screen,title,lines,indicators,benchTitle,benchLines,note:s.note||note||
-  (s.fire?'Outside the test range. Clear the sample stimulus, silence and reset.':'Fictional two-loop panel. NO returns from each report.')});
+ const result=(title,lines,note='')=>({screen:s.screen,title,lines,indicators,benchTitle,benchLines,soundersActive:!!alarms,buzzerActive:indicators.some(i=>i.label==='Buzzer'&&i.active),note:s.note||note||
+  (s.fire?'Clear the sample input, silence and reset.':'Fictional two-loop panel. NO returns from each report.')});
  const scroll=(title,rows,empty='No records')=>result(title,rows.length?[rows[s.index%rows.length],s.index%rows.length+1+' / '+rows.length+' · < > browse']:[empty]);
  const activity=s.walk?'Walk test '+range(s):faults.length?faults.length+' fault(s)':'System normal';
  switch(s.screen){
@@ -363,7 +377,7 @@ export const trainer={
  fascia:'zx5se',image:'morley-ias-zx-series.webp',
  scope:'ZX5Se · Software 834 · Two fictional loops. Use SHIFT to start. Investigate a missing detector, compare loop counts and run a zone walk test. No connected equipment.',
  source:{title:'ZX User Manual 996-182-000-1 Rev 01',url:user},sources:authorisedSources,
- roles,roleLocked:accessLocked,controlAvailable,
+ roles,roleLocked:accessLocked,controlAvailable,benchHTML,
  controls:[
   ...['1','2','3','4','5','6','7','8','9','0'].map(id=>({id,label:id})),
   ...[['shift','Shift'],['left','←'],['right','→'],['enter','Enter'],['yes','Yes'],['no','No'],['mute','Mute buzzer'],['silence','Silence / resound'],['reset','System reset']].map(([id,label])=>({id,label})),
