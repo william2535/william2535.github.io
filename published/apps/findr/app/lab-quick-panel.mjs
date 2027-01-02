@@ -1,7 +1,7 @@
 // Bridge a completed guided circuit to the same volatile panel session
 // as the free board. The zone keeps ownership of alarms and test credit.
 import {accessSwitch} from './lab-cfp.mjs?findr_release=pair-5';
-import {panelConsole} from './lab-console.mjs?findr_release=pair-6';
+import {panelConsole} from './lab-console.mjs?findr_release=pair-7';
 import {resetHint} from './lab-reset-hint.mjs';
 import {programBoard,zoneCount} from './lab-program.mjs?findr_release=pair-6';
 
@@ -99,7 +99,7 @@ export function quickPanel(wrap,kit,id,z,update){
    const {animation,lidOpen,fullBoard}=state;
    // A head or cover moves independently of the cabinet. Keep the live
    // fascia in place as its fault lamps change, including the first frame.
-   const show=!state.wood&&(!animation||animation.kind==='head')&&!fullBoard&&!lidOpen;
+   const show=(!animation||animation.kind==='head')&&!fullBoard&&!lidOpen;
    const p=geo.board.devices[0];
    const zFace=48*(p.scale??.5),scale=geo.scale,w=p.w*scale,h=p.h*scale;
    if(sw8){

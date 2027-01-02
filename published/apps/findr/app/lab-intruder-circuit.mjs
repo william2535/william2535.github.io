@@ -27,9 +27,13 @@ export function circuit(kit){
  const devices=[null,null,'keypad'];
  const links=[[],[],[]],twists=[0,0,0];
  const walked=new Set(),checked=new Set();
+ let alarmMode=false,alarm=null,silenced=false;
  let first=null,stage='setup',leg=0,open=null,last=null;
  const wired=i=>links[i].length===(kit.pins[i].length||1);
- const reset=()=>{first=open=last=null;walked.clear();checked.clear()};
+ function endAlarm(){
+  alarm=null;alarmMode=silenced=false;
+ }
+ const reset=()=>{first=open=last=null;walked.clear();checked.clear();endAlarm()};
  const result=(ok,text)=>({ok,text});
  const pinName=p=>p.side==='p'?kit.pins[leg][p.i].label:deviceLabels(kit,leg)[p.i];
  function fit(i,type){
@@ -72,10 +76,28 @@ export function circuit(kit){
    if(leg<2)leg++;
    else if(links.every((_,i)=>wired(i)))stage='ready';
    else return false;
-  }else if(stage==='ready')stage='walk';
+  }else if(stage==='ready'&&alarm===null){alarmMode=false;stage='walk'}
   else if(stage==='walk'&&open===null&&walked.size===2){stage='tamper';last=null}
   else return false;
   first=null;return true;
+ }
+ // Keep a practice alarm separate from a silent walk. Keypad commands
+ // acknowledge the alarm on the same circuit the trainee just wired.
+ function alarmCommand(action,i){
+  if(stage!=='ready')return false;
+  if(action==='choose'&&alarm===null)alarmMode=!alarmMode;
+  else if(action==='activate'&&alarmMode&&alarm===null&&[0,1].includes(i))alarm=i;
+  else if(action==='silence'&&alarm!==null)silenced=true;
+  else if(action==='reset'&&silenced)endAlarm();
+  else return false;
+  return true;
+ }
+ function keypadWalk(running){
+  if(open!==null||alarm!==null||!['ready','walk','tamper','pass'].includes(stage))return false;
+  if(running){reset();stage='walk';return true}
+  // Exiting the panel menu after both hits must keep Check tampers available.
+  if(stage!=='walk'||walked.size===2)return false;
+  reset();stage='ready';return true;
  }
  // In the board overview, any section can be wired first.
  function selectWire(index){
@@ -105,12 +127,14 @@ export function circuit(kit){
   if(stage!=='walk'||open!==null||![0,1].includes(i))return false;
   walked.add(i);last=i;return true;
  }
- return {devices,links,twists,walked,checked,fit,pick,enrol,next,selectWire,back,test,toggleCover,wired,
+ return {devices,links,twists,walked,checked,keypadWalk,alarmCommand,
+  get alarmMode(){return alarmMode},get alarm(){return alarm},get silenced(){return silenced},
+  fit,pick,enrol,next,selectWire,back,test,toggleCover,wired,
   get stage(){return stage},get leg(){return leg},get first(){return first},
   get open(){return open},get last(){return last},
   get lcd(){
    if(open!==null)return 'tamper'+(open+1);
-   if(stage==='ready')return 'normal';
+   if(stage==='ready')return alarm===null?'normal':'zone'+(alarm+1);
    if(stage==='walk')return last===null?'walk':'zone'+(last+1);
    if(stage==='tamper')return 'tamper';
    return stage==='pass'?'pass':'off';

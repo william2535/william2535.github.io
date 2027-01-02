@@ -1,5 +1,5 @@
-import {twistControl} from './lab-core-ui.mjs?findr_release=pair-6';
-import {leads,coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-6';
+import {twistControl} from './lab-core-ui.mjs?findr_release=pair-7';
+import {leads,coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-7';
 // Use the real screw IDs even for repeated labels. Four positions at
 // once leave enough room for fingers on a narrow phone.
 export function lensPages(groups){
@@ -45,7 +45,7 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip,twist}){
  const markers=new Map();
  let owner,pages,page,run,ends=[],active,drag,guide;
  const twister=twist&&twistControl($('.plwork'),id=>{
-  twist.finishTwist(id);render({message:'Pair ready · Select a core'});
+  twist.finishTwist(id);render({message:'Both pairs ready · Select a core'});
  });
  const end=()=>ends.find(c=>c.id===active);
  const pinFor=id=>pages.flatMap(g=>g.pins).find(p=>p.id===id);
@@ -158,7 +158,7 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip,twist}){
   const verified=ends.filter(c=>hint(c)?.status==='correct').length;
   $('.plcable span').textContent=!cable?.stripped?'':wrong?wrong+' to check':
    guide?.ready&&verified?verified+' checked':ends.filter(c=>c.pin!=null).length+' / '+ends.length+' fitted';
-  highlight(pending?'Hold to twist the yellow and blue pair before wiring.':guide&&cable&&!cable.stripped?'Strip cable '+cable.number+' to expose its cores.':message);
+  highlight(pending?'Hold to twist red with black and yellow with blue.':guide&&cable&&!cable.stripped?'Strip cable '+cable.number+' to expose its cores.':message);
  }
  function instruction(c,h){
   if(!h)return guide?.route?.blocked?guide.message:'';

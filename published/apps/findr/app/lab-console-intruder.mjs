@@ -6,8 +6,8 @@ import {newPracticeAccess,practiceAccessChoices,practiceAccessKey,practiceAccess
 import {keypadFace,practiceKeyboardKey} from './practice.mjs';
 import {loadVerifiedKeypadMap} from './keypad-map-cache.mjs';
 import {prepareMenuMap} from './menu-map-engine.mjs';
-import {names} from './lab-intruder-circuit.mjs?findr_release=pair-6';
-import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-6';
+import {names} from './lab-intruder-circuit.mjs?findr_release=pair-7';
+import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-7';
 import {cleanText as clean} from './lab-program.mjs?findr_release=pair-6';
 
 const resetKeys={
@@ -47,7 +47,7 @@ function orisecInventory(model,state,count){
  state.runtimeState.recentZones=state.records.zone.map(z=>z.id);
 }
 
-export function intruderSession({profile,map,board,signal,emit,panel,keypadCount=0}){
+export function intruderSession({profile,map,board,signal,emit,panel,keypadCount=0,onWalkChange}){
  panel??=board.objects.find(o=>o.type==='panel'&&o.id===signal.zones[0]?.id)||board.objects.find(o=>o.type==='panel');
  // The PCB can read "1" where the actual menu selector expects "01" or
  // "001". Retain the physical number for tests, omission checks and storage.
@@ -74,6 +74,7 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
   omitEnabled:!!state.zoneOmitEnabled[address]
  });
  const configs=new Map([...physical.keys()].map(k=>[k,JSON.stringify(configFor(k))]));
+ const walkRunning=()=>!disposed&&!gate.locked&&state.walk.running;
  const level=()=>gate.locked?'Locked':model.rootById[state.rootId].role;
  function publish(){
   // Installer modes that retain a draft until logoff must not overwrite a
@@ -93,8 +94,9 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
  }
  // Pulse only the tested detector. Let the engine decide whether this
  // zone is in scope, needs a second activation or was already recorded.
+ const canWalk=zone=>!walkRunning()||state.walk.allowed.includes(addressFor(zone));
  function walk(zone){
-  if(disposed||gate.locked||!state.walk.running)return;
+  if(!walkRunning())return;
   const address=addressFor(zone);
   if(!state.walk.allowed.includes(address))return 'Zone '+zone+' is outside this walk test';
   state=setEmulatorZone(model,state,address,'active');
@@ -117,7 +119,7 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
  sync(signal);
  function press(key){
   if(disposed)return;
-  const prior=level();
+  const prior=level(),walking=walkRunning();
   if(gate.locked){
    const result=practiceAccessKey(gate,choices,key);
    gate=result.gate;
@@ -131,6 +133,10 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
    if(state.loggedOut)gate=newPracticeAccess();
   }
   if(prior!==level())emit('level');
+  // Notify Quick Wire when a real keypad command starts or stops a walk.
+  // Detector pulses use walk() and can complete a selected test on their
+  // own. Do not treat that final pulse as an instruction to leave the board.
+  if(walking!==walkRunning())onWalkChange?.(walkRunning());
  }
  function textField(){
   if(disposed||gate.locked||current.firing||state.editor?.kind!=='text')return null;
@@ -169,7 +175,7 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
   if(v.zone)v.zone.address=physical.get(v.zone.address)??v.zone.address;
   return v;
  }
- return {guide,level,press,sync,view,textField,input,apply,walk,
+ return {guide,level,press,sync,view,textField,input,apply,walk,walkRunning,canWalk,
   disabled:zone=>state.omittedZones[addressFor(zone)]===true||state.diagnosticOmissions[addressFor(zone)]===true,
   face:()=>{
    const lamps=current.issue?{...state,alarm:true,zoneStates:null}:state;
@@ -205,7 +211,7 @@ export function preload(){
   return r.json();
  }).catch(e=>{profiles=null;throw e});
 }
-export async function createConsole({root,id,board,kit,panel,signal,emit,css,extras=[]}){
+export async function createConsole({root,id,board,kit,panel,signal,emit,css,extras=[],onWalkChange}){
  const [map,data]=await Promise.all([
   loadVerifiedKeypadMap(id),preload(),
   ...[{css},...extras].flatMap(f=>[f.css('practice.css'),f.css('lab-console-intruder.css')])
@@ -213,7 +219,7 @@ export async function createConsole({root,id,board,kit,panel,signal,emit,css,ext
  const profile=data.profiles.find(p=>p.id===id);
  if(!profile)throw Error('Missing practice keypad profile.');
  const keypadCount=id==='orisec-cp'?Object.values(checkNetwork(board,kit,{alarm:true}).keypads||{}).filter(n=>n===panel.id).length:0;
- const session=intruderSession({profile,map,board,panel,signal,emit,keypadCount});
+ const session=intruderSession({profile,map,board,panel,signal,emit,keypadCount,onWalkChange});
  const hosts=[{root},...extras].map(({root})=>{
   const host=document.createElement('div');
   host.className='lab-keypad practice-page';
@@ -285,7 +291,8 @@ export async function createConsole({root,id,board,kit,panel,signal,emit,css,ext
   };
  }
  render();
- return {guide:session.guide,level:session.level,disabled:session.disabled,
+ return {guide:session.guide,level:session.level,disabled:session.disabled,walkRunning:session.walkRunning,canWalk:session.canWalk,
+  finishWalk(){if(session.walkRunning()){session.press('back');render()}},
   walk(zone){const message=session.walk(zone);if(message)render();return message},
   sync(next){session.sync(next);render()},
   dispose(){session.dispose();for(const host of hosts)host.remove()}

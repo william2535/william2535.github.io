@@ -1,5 +1,5 @@
-import {coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-6';
-import {seatEnd,undoEnd,assistedPick} from './lab-cores.mjs?findr_release=pair-6';
+import {coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-7';
+import {seatEnd,undoEnd,assistedPick} from './lab-cores.mjs?findr_release=pair-7';
 import {pairId,pointName} from './lab-zone.mjs?findr_release=pair-6';
 
 const at=(x,y)=>'left:'+x+'px;top:'+y+'px;';
@@ -106,7 +106,7 @@ export function coreControls(stage,s,circuit,geometry,draw,update,message){
   message(null);update();return true;
  }
  function preparePair(){
-  return {ok:false,title:'Twist the pair',text:'Hold to twist the yellow and blue cores first.'};
+  return {ok:false,title:'Twist both pairs',text:'Hold to twist red with black and yellow with blue.'};
  }
  function pick(leg,p){
   const z=circuit();
@@ -125,17 +125,17 @@ export function coreControls(stage,s,circuit,geometry,draw,update,message){
 export function twistControl(host,commit,preview=()=>{}){
  const button=document.createElement('button');
  button.type='button';button.className='ltwist';button.hidden=true;
- button.setAttribute('aria-label','Hold to twist the yellow and blue pair');
- button.innerHTML='<svg viewBox="0 0 54 22" aria-hidden="true"><path stroke="#ffcf36"/><path stroke="#35afff"/></svg><span>Hold to twist</span>';
- const [yellow,blue]=button.querySelectorAll('path'),label=button.lastChild;
+ button.setAttribute('aria-label','Hold to twist both pairs, red with black and yellow with blue');
+ button.innerHTML='<svg viewBox="0 0 54 32" aria-hidden="true"><path stroke="#ff5256"/><path stroke="#8793a7"/><path stroke="#ffcf36"/><path stroke="#35afff"/></svg><span>Hold to twist</span>';
+ const strands=button.querySelectorAll('path'),label=button.lastChild;
  let target=null,press,frame,reset,last;
  function paint(value){
   button.style.setProperty('--prepared',Math.round(100*value)+'%');
-  for(const [i,wire] of [yellow,blue].entries()){
+  for(const [i,wire] of strands.entries()){
    let d='';
    for(let x=1;x<=53;x++){
     const angle=Math.min(x,48*value)*Math.PI/8;
-    const y=11+(i?1:-1)*(x>48?4+(x-48)*.6:4)*Math.cos(angle);
+    const y=(i<2?8:24)+(i%2?1:-1)*(x>48?3.7+(x-48)*.4:3.7)*Math.cos(angle);
     d+=(x===1?'M':'L')+x+' '+y.toFixed(1);
    }
    wire.setAttribute('d',d);
@@ -152,7 +152,7 @@ export function twistControl(host,commit,preview=()=>{}){
    reset=setTimeout(()=>{label.textContent='Hold to twist'},850);
    return;
   }
-  paint(1);label.textContent='Pair ready';
+  paint(1);label.textContent='Pairs ready';
   commit(key);
  }
  function tick(){

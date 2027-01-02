@@ -1,7 +1,7 @@
 import {beginBoxes} from './lab-boxes.mjs';
 import {sizeBoard} from './lab-gestures.mjs';
 import {alarmFix} from './lab-alarm-layout.mjs';
-import {names,addr} from './lab-intruder-circuit.mjs?findr_release=pair-6';
+import {names,addr} from './lab-intruder-circuit.mjs?findr_release=pair-7';
 import {buildController,workModes} from './lab-install.mjs';
 
 // The same route, clip, strip and section controls as the fire exercise.
@@ -48,7 +48,7 @@ export function alarmInstaller(kit,circuit,geometry,refresh,move,animate){
  function material(wood){
   const z=circuit();
   if(state.active&&!wood){
-   state.paused={mode:state.mode,run:state.selectedRun};
+   state.paused={mode:state.mode,run:state.selectedRun,links:JSON.stringify(z.links)};
    state.mode='';state.cursor=null;
    if(z.stage==='setup')z.next();
   }
@@ -59,12 +59,16 @@ export function alarmInstaller(kit,circuit,geometry,refresh,move,animate){
    const missing=z.links.findIndex((_,i)=>!z.wired(i));
    if(missing>=0&&missing<z.leg)z.selectWire(missing);
   }
-  if(wood&&z.stage==='wire'){
+  if(wood&&z.stage!=='setup'){
    state.panel=state.keypad=true;
-   if(state.paused){
-    controller.stage(state.paused.mode);
-    state.selectedRun=state.paused.run;state.paused=null;
-   }else if(!state.job||!state.job.ready)start();
+   // Only resume first fix if the same unfinished job was paused.
+   // Changing display surfaces never creates a new installation.
+   const paused=state.paused;
+   state.paused=null;
+   if(z.stage==='wire'&&paused&&paused.links===JSON.stringify(z.links)){
+    controller.stage(paused.mode);
+    state.selectedRun=paused.run;
+   }
   }
  }
  function next(){

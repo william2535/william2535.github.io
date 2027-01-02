@@ -2,12 +2,12 @@ import {holdScale,rectBoard} from './lab-gestures.mjs';
 import {boxScene} from './lab-boxes.mjs';
 import {mountedRun,smooth} from './lab-sheath.mjs';
 import {alarmLayout} from './lab-alarm-layout.mjs';
-import {addAlarmCable,alarmOutlet,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-6';
-import {looseCore,isSeated} from './lab-cores.mjs?findr_release=pair-6';
+import {addAlarmCable,alarmOutlet,alarmPeer,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-7';
+import {looseCore,isSeated} from './lab-cores.mjs?findr_release=pair-7';
 import {view3D} from './lab-gl.mjs?findr_release=pair-4';
 import {placeLid} from './lab-cover.mjs';
 import {device,cover,devicePins,keypadPins,keypadWidth,actionPin,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-6';
-import {deviceLabels,leads,colours} from './lab-intruder-circuit.mjs?findr_release=pair-6';
+import {deviceLabels,leads,colours} from './lab-intruder-circuit.mjs?findr_release=pair-7';
 
 const world=(o,[x,y,z])=>{
  const a=o.angle||0,c=Math.cos(a),s=Math.sin(a);
@@ -22,16 +22,18 @@ function bezier(p,q,r,s,steps=26){
 const mid=(a,b)=>a.map((v,i)=>(v+b[i])*.5);
 const join=(path,section)=>path.push(...section.slice(1));
 // Leave each clamp and each aperture on its own centre. Only the free
-// span of a completed signal pair can be twisted together.
+// span of each completed pair can be twisted together.
 function bundle(path,peer,k,amount,radius){
  if(!peer||!amount)return path;
  const centre=path.map((p,i)=>mid(p,peer[i]));
  const cut=Math.min(8,Math.floor(centre.length*.22));
  const core=centre.slice(cut,-cut);
- const twist=twistPath(core,k,amount,radius);
+ const direction=i=>path[i].map((v,n)=>(v-peer[i][n])*(k%2?-1:1));
+ const twist=twistPath(core,k,amount,radius,[direction(cut),direction(path.length-cut-1)]);
+ if(twist===core)return path;
  const branch=(p,i)=>{
-  const w=smooth(Math.min(i,path.length-1-i),0,cut);
-  return p.map((v,n)=>v+(centre[i][n]-v)*w);
+  const w=smooth(Math.min(i,path.length-1-i),0,cut),end=i<cut?0:-1;
+  return p.map((v,n)=>v+(centre[i][n]-v+twist.at(end)[n]-core.at(end)[n])*w);
  };
  return [...path.slice(0,cut).map(branch),...twist,
   ...path.slice(-cut).map((p,i)=>branch(p,path.length-cut+i))];
@@ -106,7 +108,10 @@ export function makeSecurityScene(canvas,kit){
   const wood=rig?.wood,work=rig?.active;
   const add=(key,x,y,z=0,scale=1,more={})=>put(key,x,y,scale,{z,...more});
   const colors=i=>leads.slice(0,kit.pins[i].length);
-  const amount=(leg,k)=>!study&&(k===2||k===3)&&links[leg].includes(2)&&links[leg].includes(3)?z.twists?.[leg]||0:0;
+  const amount=(leg,k)=>{
+   const peer=alarmPeer(k);
+   return !study&&peer!=null&&links[leg].includes(k)&&links[leg].includes(peer)?z.twists?.[leg]||0:0;
+  };
   const slot=(obj,dp,k)=>world(obj,cableSlot(dp,k));
   // A flat route behind the two castings. Carry the bundle clear of the
   // back wall before turning, then enter the device normal to its plate.
@@ -178,7 +183,7 @@ export function makeSecurityScene(canvas,kit){
    const key='diagram/'+[i,k];
    gl.replaceMesh(key,m=>{
     const color=traced?colours[k]:muted?'#39404b':leads[k];
-    const path=bundle(route(k),twist&&route(5-k),k,twist,radius);
+    const path=bundle(route(k),twist&&route(alarmPeer(k)),k,twist,radius);
     if(pb){
      const panel=through([path[0]],entry(k),pb.scale);
      land(m,panelTail(panel,pb,i,k),color,radius);
@@ -250,7 +255,7 @@ export function makeSecurityScene(canvas,kit){
    const dz=mounting?1-smooth(install.t):a?.kind==='mount'?1-a.t:0;
    const obj={x,y,z:rise,scale:sc};
    if(!t)return obj;
-   const status=i===2?z.lcd:z.lcd==='off'?'off':z.stage==='walk'&&z.last===i?'zone1':'normal';
+   const status=i===2?z.lcd:z.lcd==='off'?'off':(z.stage==='walk'&&z.last===i||z.alarm===i)?'zone1':'normal';
    const props={z:rise+dz*65,angle:dz*.26};
    if(mounting||wood&&a?.kind==='mount'){
     // A small lateral approach keeps the seating motion visible head-on.
@@ -340,7 +345,8 @@ export function makeSecurityScene(canvas,kit){
     ghost=false;
     targets.push({i,obj:o,box,casting});
     if(i===leg&&rf&&!work&&!z.wired(i))anchors.push({action:'enrol',point:world(o,[0,0,28]),r:40});
-    if(i===2&&stage==='ready'&&!overview)anchors.push({action:'next',point:world(o,actionPin(id)),r:13});
+    if(i===2&&!placing&&!wiring&&!work&&!inspection)keypad=o;
+    if(i===2&&stage==='ready'&&!overview&&!z.alarmMode)anchors.push({action:'next',point:world(o,actionPin(id)),r:13});
     return o;
    });
    if(!placing){
@@ -374,7 +380,7 @@ export function makeSecurityScene(canvas,kit){
        const hole=n=>side?slot(obj,dp,n):world(pb,kit.cableEntry(i,n));
        const feed=n=>feeder(start(n,!!side),hole(n));
        const radius=side?1.05:Math.min(1.05,pb.scale*1.55);
-       const path=bundle(feed(k),twist&&feed(5-k),k,twist,radius);
+       const path=bundle(feed(k),twist&&feed(alarmPeer(k)),k,twist,radius);
        through(path,hole(k),obj.scale);
        let origin=path.at(-1);
        if(seated){
@@ -489,14 +495,13 @@ export function makeSecurityScene(canvas,kit){
     }
    }
    wires.forEach((wire,i)=>{
-    const twist=amount(leg,i),peer=twist&&wires[5-i],key='pair-wire/'+i;
+    const twist=amount(leg,i),peer=twist&&wires[alarmPeer(i)],key='pair-wire/'+i;
     gl.replaceMesh(key,m=>pairWire(m,wire,peer,twist),JSON.stringify([wire,peer,twist]));
     put(key,0,0,1,{finish:.19});
    });
-  }else if(!overview&&stage==='ready'){
-   keypad=fit(2,0,0,1);width=keypadWidth(id)+32;height=137;cy=-6;
-   if(kit.pins[2].length)for(const k of links[2])fullLead(null,keypad,2,k);
   }else if(!setup&&!wiring&&!overview){
+   // A newly closed cabinet is already testable. Keep both sensors
+   // beside the powered keypad before and during the walk test.
    const positions=portrait?[[ -53,72],[53,72],[0,-76]]:[[-126,0],[126,0],[0,0]];
    width=portrait?229:358;height=portrait?310:175;
    for(const [i,[x,y]] of positions.entries()){

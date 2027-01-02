@@ -1,16 +1,16 @@
 import {fixingMarks} from './lab-fitting.mjs?findr_release=pair-6';
 import {view3D} from './lab-gl.mjs';
 import {testView,testerLayer} from './lab-test-effects.mjs';
-import {freeModels} from './lab-free-models.mjs?findr_release=pair-6';
+import {freeModels} from './lab-free-models.mjs?findr_release=pair-7';
 import {outlets,direction,dims,used,findItem,touches} from './lab-free-board.mjs?findr_release=pair-6';
 import {addGalv,addGland,screwPoints} from './lab-galv.mjs';
 import {driverFrame,driverProgress,driverScale} from './lab-driver.mjs';
 import {addSheath,mountedRun,smooth} from './lab-sheath.mjs';
-import {addAlarmCable,alarmOutlet,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-6';
-import {leads} from './lab-intruder-circuit.mjs?findr_release=pair-6';
-import {looseCore,endId} from './lab-cores.mjs?findr_release=pair-6';
+import {addAlarmCable,alarmOutlet,alarmPeer,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-7';
+import {leads} from './lab-intruder-circuit.mjs?findr_release=pair-7';
+import {looseCore,endId} from './lab-cores.mjs?findr_release=pair-7';
 import {curve} from './lab-routing.mjs';
-import {snipsFrame} from './lab-snips.mjs?findr_release=pair-6';
+import {snipsFrame} from './lab-snips.mjs?findr_release=pair-7';
 
 const pair=['#ad6331','#1396e8'];
 const midpoint=(a,b)=>a.map((v,i)=>(v+b[i])/2);
@@ -19,7 +19,8 @@ const midpoint=(a,b)=>a.map((v,i)=>(v+b[i])/2);
 // only moves the free length, never pulls the bundle through the casing.
 export function practiceAlarmLead({o,origin,slot,line,count,amount=0,pin,peer,tipX,tipY,scale=1,runs=1}){
  const [x,y,z]=slot,panel=o.type==='panel',box=o.type==='box';
- const lane=line-(count-1)/2,twisted=amount>0,bank=twisted?2.5:line;
+ const mate=alarmPeer(line);
+ const lane=line-(count-1)/2,twisted=amount>0&&mate!=null,bank=twisted?(line+mate)/2:line;
  const radius=panel?.92*Math.min(scale,1):Math.min(1.05,14.7/(count*runs-1));
  const term=pin?.entry,together=twisted&&term&&peer;
  const [u,v]=together?midpoint(term,peer.entry):term||[tipX+(bank-line)*11,tipY+(bank-line)*2];
@@ -43,7 +44,7 @@ export function practiceAlarmLead({o,origin,slot,line,count,amount=0,pin,peer,ti
  function path(drag=false,closed=false){
   // Meet the helix on opposite sides of its axis so the two insulation
   // surfaces stay distinct, even at maximum magnification.
-  const inlet=x+(twisted?(line===2?1:-1)*radius*1.1:0);
+  const inlet=x+(twisted?(line%2?-1:1)*radius*1.1:0);
   const foot=[inlet,y,z-4];
   const arc=(a,p,q,r,n=12)=>a.push(...curve([a.at(-1),p,q,r],n).slice(1));
   const rear=[origin];
@@ -231,9 +232,10 @@ export function freeScene(canvas,kit,alarm){
      if(aperture){
       const core={run:r.id,line,side,owner:o.id,color};
       const id=endId(core),name='alarm-end/'+id;
-      const amount=colors.length>=4&&(line===2||line===3)?r.twist??0:0;
-      const slot=amount?midpoint(aperture,entry(5-line)):aperture;
-      const peer=amount?contact(5-line):null;
+      const mate=alarmPeer(line);
+      const amount=colors.length>=4&&mate!=null?r.twist??0:0;
+      const slot=amount?midpoint(aperture,entry(mate)):aperture;
+      const peer=amount?contact(mate):null;
       const scale=panel?o.w/kit.width:1;
       const lead=practiceAlarmLead({o,origin,slot,line,count:colors.length,amount,pin,peer,tipX,tipY,scale,runs:siblings.length});
       const dragging=loose.drag?.id===id;

@@ -1,6 +1,6 @@
 // Guidance only. checkNetwork decides what the trainer can actually test.
-import {inputBank} from './lab-free-network.mjs?findr_release=pair-6';
-import {deviceLabels,names} from './lab-intruder-circuit.mjs?findr_release=pair-6';
+import {inputBank} from './lab-free-network.mjs?findr_release=pair-7';
+import {deviceLabels,names} from './lab-intruder-circuit.mjs?findr_release=pair-7';
 
 const detector=o=>o?.type==='pir'||o?.type==='dt';
 const title=o=>names[o.type]+' '+o.id;

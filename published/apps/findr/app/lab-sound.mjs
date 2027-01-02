@@ -131,8 +131,9 @@ export function boardSound(wrap){
  const voices=new Set(),samples=new Map();
  let requested='',loop,ctx,last=-1,enabled=preference(),disposed=false;
  const wooden=()=>wrap.dataset.board==='wood';
+ const canSignal=()=>wooden()||wrap.dataset.quickConsole==='intruder';
  function unlock(event){
-  if(!event.isTrusted||!Audio||!enabled||disposed||(!wooden()&&event.target!==toggle))return;
+  if(!event.isTrusted||!Audio||!enabled||disposed||(!canSignal()&&event.target!==toggle))return;
   try{
    ctx??=new Audio({latencyHint:'interactive'});
    if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume()?.catch(()=>{});
@@ -140,7 +141,7 @@ export function boardSound(wrap){
   }catch{} // Restrictive browser audio policies must not interrupt fitting.
  }
  function updateSignal(){
-  const kind=enabled&&!disposed&&ctx&&wooden()&&!document.hidden?requested:'';
+  const kind=enabled&&!disposed&&ctx&&canSignal()&&!document.hidden?requested:'';
   if(loop?.kind===kind)return;
   if(loop){
    try{loop.source.stop();loop.source.disconnect()}catch{}

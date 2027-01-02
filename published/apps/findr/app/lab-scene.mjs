@@ -1,4 +1,4 @@
-import {isSeated,looseCore} from './lab-cores.mjs?findr_release=pair-6';
+import {isSeated,looseCore} from './lab-cores.mjs?findr_release=pair-7';
 import {holdScale,rectBoard} from './lab-gestures.mjs';
 import {boxScene} from './lab-boxes.mjs';
 import {placeLid} from './lab-cover.mjs';
@@ -100,13 +100,16 @@ export function makeScene(canvas,kit=cfpKit){
   const closed=open<.5;
   const full=state.wood||showAll||!['wire','eol','detail'].includes(mode);
   const example=preview||study;
-  const fixed=state.wood&&state.job;
+  const fixed=state.wood&&!state.resume&&state.job;
+  // A Quick Wire circuit on timber is the learner's current circuit.
+  // Use the same panel scale, points and connected sections as on black.
+  const projected=state.wood&&!fixed&&!example&&!placing;
   const draw=mode==='fix';
   // Share one layout from kit selection through the live exercise. A short
   // landscape viewport has more room beside the cabinet than below it.
   const diagram=!state.wood&&full;
   const verticalLayout=state.wood?!state.landscape:diagram||canvas.clientHeight>canvas.clientWidth*.68;
-  let board=fixed?.board||layout(kit,count,verticalLayout,mcp,diagram);
+  let board=fixed?.board||layout(kit,count,verticalLayout,mcp,diagram||projected);
   if(diagram&&canvas.clientWidth>canvas.clientHeight){
    const across=layout(kit,count,false,mcp,true);
    const fit=b=>Math.min(canvas.clientWidth/b.width,canvas.clientHeight/b.height);
@@ -259,7 +262,7 @@ export function makeScene(canvas,kit=cfpKit){
     if(!full&&j!==leg)continue;
     const start=j,end=j===count?0:j+1;
     const path=paths[j];
-    if(!path)continue;
+    if(!path||projected&&!zone.links[j].some(Boolean))continue;
     const active=section===j;
     // The drawn centreline ends on the case perimeter. Keep the jacket
     // intact through that entry and fan the pair out inside the enclosure.
@@ -269,7 +272,7 @@ export function makeScene(canvas,kit=cfpKit){
      mounted:true,depth,glands:!!galv,
      selected:state.hints&&full&&active&&tagsVisible,
      dim:state.hints&&full&&section>=0&&!active,
-     clips:full&&state.wood?(example?guides(path):state.mounts?.clips[j]):[],
+     clips:example?guides(path):fixed?state.mounts?.clips[j]:[],
      strip:!full||!fixed||example||fixed?.stripped[j]?1:animation?.kind==='strip'&&animation.i===j?smooth(animation.t,.24,.72):0
     });
     if(full&&fixed&&!fixed.stripped[j])continue;
@@ -284,7 +287,7 @@ export function makeScene(canvas,kit=cfpKit){
      }else if(ref){
       attach(ref[0],line,route[0],false,j);
       attach(ref[1],line,route.at(-1),true,j);
-     }else if(state.wood){
+     }else if(!projected){
       // Before termination show the prepared ends inside the two boxes.
       for(const reverse of [false,true]){
        const i=reverse?end:start;
@@ -327,7 +330,7 @@ export function makeScene(canvas,kit=cfpKit){
   if(full&&(preview||test||fitting||placing)){
    for(let i=1;i<=count;i++){
     const {x,y}=loc.get(i),anim=animation?.kind==='head'&&animation.i===i;
-    ghost=ghostAt(i)||!!(state.wood&&fitting&&!zone.heads.has(i)&&!anim);
+    ghost=ghostAt(i)||!!(fixed&&fitting&&!zone.heads.has(i)&&!anim);
     const off=!ghost&&(preview||placing)?state.covers.get(i)||0:0;
     if(off>=1)continue;
     if(preview||placing||ghost||zone.fitted(i)||anim){

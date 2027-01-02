@@ -27,7 +27,7 @@ export function panelSignal(board,power,panel){
 }
 
 async function engine(id,alarm){
- if(alarm)return import('./lab-console-intruder.mjs?findr_release=pair-6');
+ if(alarm)return import('./lab-console-intruder.mjs?findr_release=pair-7');
  if(id==='c-tec-cfp-standard'||id==='kentec-sigma-cp')return import('./lab-console-conventional.mjs?findr_release=pair-5');
  if(['gent-vigilon','gent-nano','xfp16','xfp32'].includes(id))return import('./lab-console-addressable.mjs?findr_release=pair-6');
  return import('./lab-console-bench.mjs?findr_release=pair-6');
@@ -155,7 +155,7 @@ function unitZoom(host,root){
  }};
 }
 
-export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice,program,inline=false,onRender,panelItems=p=>[p]}){
+export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice,program,inline=false,onRender,onWalkChange,panelItems=p=>[p]}){
  const dialog=document.createElement('dialog');
  dialog.className='pfconsole';dialog.setAttribute('aria-label','Panel controls');
  dialog.innerHTML=`<div class="pcbar">
@@ -313,7 +313,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
     const {createConsole}=await engine(id,alarm);
     if(disposed)return;
     const initial=panelSignal(board,power,panel);
-    const api=await createConsole({root,id,kit,board,panel,signal:initial,emit,css,onRender,extras});
+    const api=await createConsole({root,id,kit,board,panel,signal:initial,emit,css,onRender,onWalkChange,extras});
     if(disposed){api.dispose();return}
     entry.api=api;
     if(entry.cabinetOpen!=null)api.setCabinetOpen?.(entry.cabinetOpen);
@@ -360,6 +360,9 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
    if(entry!==current)entry.api?.setCabinetOpen?.(open);
   },
   internalAccess:panel=>sessions.get(panel)?.api?.pressInternalAccess?.(),
+  canWalk:(panel,zone)=>sessions.get(panel)?.api?.canWalk?.(zone),
+  finishWalk:panel=>sessions.get(panel)?.api?.finishWalk?.(),
+  walkRunning:panel=>sessions.get(panel)?.api?.walkRunning?.()??false,
   walk:(panel,zone)=>sessions.get(panel)?.api?.walk?.(zone),
   disabled:(panel,zone,id)=>sessions.get(panel)?.api?.disabled?.(zone,id),
   sounders:panel=>sessions.get(panel)?.api?.sounders?.(),

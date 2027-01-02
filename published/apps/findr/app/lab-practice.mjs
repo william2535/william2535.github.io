@@ -1,27 +1,27 @@
 import {upgradePanels} from './lab-panel-size.mjs?findr_release=pair-6';
-import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-6';
+import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-7';
 import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs?findr_release=pair-6';
-import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-6';
-import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-6';
+import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-7';
+import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-7';
 import {programBoard,addressable,nextAddress,beaconModel,dualSensor,addressLimit} from './lab-program.mjs?findr_release=pair-6';
-import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-6';
-import {terminalLens} from './lab-lens.mjs?findr_release=pair-6';
+import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-7';
+import {terminalLens} from './lab-lens.mjs?findr_release=pair-7';
 import {testMenu} from './lab-test-menu.mjs?findr_release=pair-6';
-import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-6';
+import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-7';
 import {boardControls} from './lab-surface.mjs?findr_release=pair-5';
 import {boardGestures,boardZoom,holdScale,cameraLock,fastTap} from './lab-gestures.mjs';
-import {boardTasks} from './lab-task.mjs?findr_release=pair-6';
-import {twistControl} from './lab-core-ui.mjs?findr_release=pair-6';
-import {boardSound} from './lab-sound.mjs?findr_release=pair-6';
+import {boardTasks} from './lab-task.mjs?findr_release=pair-7';
+import {twistControl} from './lab-core-ui.mjs?findr_release=pair-7';
+import {boardSound} from './lab-sound.mjs?findr_release=pair-7';
 import {placementSound} from './lab-preview.mjs';
 import {unproject,nearRun,halfway} from './lab-plan.mjs';
-import {freeScene} from './lab-free-scene.mjs?findr_release=pair-6';
+import {freeScene} from './lab-free-scene.mjs?findr_release=pair-7';
 import {portsFor} from './lab-galv.mjs';
 import {freeRoute} from './lab-free-route.mjs';
 import {boxNames,names,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant,snapped,pickGland,
  addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs?findr_release=pair-6';
 
-import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-6';
+import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-7';
 const icons={
  program:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  hand:'M8 12V5a1.5 1.5 0 0 1 3 0v6V3a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-5-1-7-4l-3-5a1.7 1.7 0 0 1 2.6-2L8 14Z',
@@ -229,7 +229,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   twistDraft=null;
   if(!needsTwist(findRun(s.board,id))||s.power||s.animation)return;
   commit(changeRun(s.board,id,{twist:1}));
-  fx.play('clip');refresh();tell('Pair ready · Wire yellow and blue');
+  fx.play('clip');refresh();tell('Both pairs ready · Connect the cores');
  }
  const twister=alarm?twistControl(stage,finishTwist,previewTwist):null;
  function tell(msg){
@@ -953,9 +953,9 @@ export function practiceBoard(owner,kit,alarm,leave){
    if(pin&&!core)bankIndex=Math.max(0,banks(pin.owner).findIndex(g=>g.includes(pin)));
    s.drag=null;
    if(core&&pin&&core.owner===pin.owner){
-    if((core.line===2||core.line===3)&&needsTwist(findRun(s.board,core.run))){
+    if(core.line<4&&needsTwist(findRun(s.board,core.run))){
      activeCable=core.run;s.selected=core.run;chosen=null;
-     tell('Hold to twist the yellow and blue cores first');
+     tell('Hold to twist red with black and yellow with blue');
     }else if(commit(connect(s.board,core,pin))){
      activeCable=core.run;chosen=null;s.selected=pin.owner;const advice=s.hints&&guidance().ends.get(core.id);
      tell(advice?.status==='wrong'?'Move '+pin.label+' → '+advice.label:'Fitted to '+pin.label);
@@ -1298,7 +1298,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   fit:'Move the preview, turn the box, then tap Place.',
   cable:'Drag from a blue entry to another. Tap the board to add bends.',
   clip:'Tap a straight section of cable to fit a clip.',
-  wire:`Select a cable, strip both ends${alarm?', hold to twist the yellow and blue pair':''} and drag each tip to a screw.`,
+  wire:`Select a cable, strip both ends${alarm?', hold to twist red with black and yellow with blue':''} and drag each tip to a screw.`,
   orbit:'Drag to spin. Lock the angle to slide. Pinch to zoom.'
  };
  wrap.addEventListener('click',e=>{

@@ -1,17 +1,17 @@
-import {quickPanel} from './lab-quick-panel.mjs?findr_release=pair-6';
-import {preparePanel} from './lab-console.mjs?findr_release=pair-6';
-import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-6';
+import {quickPanel} from './lab-quick-panel.mjs?findr_release=pair-7';
+import {preparePanel} from './lab-console.mjs?findr_release=pair-7';
+import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-7';
 import {boardControls,isWood,quickNext,quickPairControls} from './lab-surface.mjs?findr_release=pair-5';
-import {boardSound} from './lab-sound.mjs?findr_release=pair-6';
+import {boardSound} from './lab-sound.mjs?findr_release=pair-7';
 import {firePreview,confirmPlacement,placementSound} from './lab-preview.mjs';
-import {coreControls,busyMark,usedBy,lens} from './lab-core-ui.mjs?findr_release=pair-6';
-import {boardTasks,taskTitle} from './lab-task.mjs?findr_release=pair-6';
+import {coreControls,busyMark,usedBy,lens} from './lab-core-ui.mjs?findr_release=pair-7';
+import {boardTasks,taskTitle} from './lab-task.mjs?findr_release=pair-7';
 import {circuitView,cameraLock,quickLock,fastTap,deviceTaps,boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs?findr_release=pair-4';
 import {buildController,routeControls,boardLayer,workModes} from './lab-install.mjs';
 import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
 import {keyName,mcpName,mcpSource,keys,matchingKey} from './lab-mcp-info.mjs';
-import {makeScene,leads} from './lab-scene.mjs?findr_release=pair-6';
+import {makeScene,leads} from './lab-scene.mjs?findr_release=pair-7';
 import {alarmAt,poleFrame,smokeLayer} from './lab-smoke.mjs';
 import {trainingZone,linkEnds,pointTerminal,pointName,pairId,trainerKit} from './lab-zone.mjs?findr_release=pair-6';
 const icons={
@@ -170,33 +170,36 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  });
  stage.querySelectorAll('.lcamera:not(.lcover) button').forEach(fastTap);
  state.wood=isWood(wrap);
+ // The finish and the exercise are independent. Only a real, active
+ // installation has first-fix steps, prepared ends and mounted boxes.
+ const installing=()=>state.wood&&state.job&&!state.resume;
  function changeBoard(){
-  taps.cancel();
-  state.fullBoard=null;
+  taps.cancel();tasks.stop();
+  state.fullBoard=null;state.showAll=false;state.inspection='all';
   fx.cancel();state.proposed=null;
   cores.clear();
   state.wood=isWood(wrap);
   state.view=camera(state.mode);
-  if(state.animation&&state.resume){
+  const motion=state.animation;
+  if(['base','drive','strip','zoom'].includes(motion?.kind)){
    cancelAnimationFrame(raf);state.animation=null;
-  }
-  if(state.animation?.kind==='base'||state.animation?.kind==='drive'||state.animation?.kind==='strip'||state.animation?.kind==='zoom'){
-   cancelAnimationFrame(raf);state.animation=null;
+   if(motion.kind==='zoom')controller.finished('zoom',motion.i);
   }
   // A change of surface can pause first fix, even in the middle of
   // drawing a run. Keep the same circuit and all completed connections.
   if(!state.wood&&['boxes','bases','fix','clips','strip'].includes(state.mode)){
    state.resume={key:state.mode,run:state.selectedRun};
    controller.resumeWiring();
-  }else if(state.wood&&state.resume){
+  }else if(state.wood&&state.resume&&!state.quick&&['wire','terminate'].includes(state.mode)
+   &&!state.zone.first&&!state.zone.links.some((_,i)=>state.zone.done(i))){
+   // The learner can return to an unfinished physical installation.
+   // Once a section is wired, stay with the working circuit instead.
    state.afterFix={key:state.mode,leg:state.leg};
    controller.stage(state.resume.key);
    state.selectedRun=state.resume.run;
    state.resume=null;
-  }else if(state.wood&&state.quick&&!state.job&&!state.zone.linked&&['study','detail','wire','terminate'].includes(state.mode)){
+  }else if(state.wood&&state.quick&&state.mode==='study'&&!state.job&&!state.zone.linked){
    mode('setup',0);
-  }else if(state.wood&&!state.job&&state.mode==='terminate'&&!state.zone.linked){
-   controller.startInstall();
   }
   update();
  }
@@ -230,12 +233,12 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   state.lidOpen=value;
   wrap.dataset.lid=value===Number(lid.open)?lid.open?'open':'closed':lid.open?'opening':'closing';
   coverLabel();
-  if(geo&&['heads','test'].includes(state.mode)&&!state.wood&&(value===0||value===1))update();
+  if(geo&&['heads','test'].includes(state.mode)&&!installing()&&(value===0||value===1))update();
   else if(geo)paint();
  });
  // The lid's target changes immediately, even on the first frame where
  // the opening distance can still be zero. Wait for the final closing frame.
- const needsLid=()=>!state.wood&&(lid.open||state.lidOpen>0);
+ const needsLid=()=>!installing()&&(lid.open||state.lidOpen>0);
  wrap.dataset.lid='closed';
  function mode(key,leg=state.leg){
   taps.cancel();
@@ -278,7 +281,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   const pairLayout=pairTools.current(shown.mode==='wire'&&!shown.wood&&!shown.showAll&&shown.inspection!=='panel',
    canvas.clientHeight>canvas.clientWidth*.96);
   geo=renderer.render(pairLayout?{...shown,pairLayout}:shown);if(!geo)return;
-  if(state.mode==='test'&&(!state.wood||id==='c-tec-cfp-standard')){
+  if(state.mode==='test'){
    consoleFace??=quickPanel(wrap,kit,id,state.zone,update);
    consoleFace.position(geo,state);
   }else if(consoleFace){consoleFace.dispose();consoleFace=null}
@@ -297,7 +300,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(targets.contains(document.activeElement))focusHead=document.activeElement.dataset.head;
   // A close-up only draws the current cable. Keep the previous cable
   // marked at its occupied screws on the shared base as we move along.
-  const occupied=m==='wire'?usedBy(z,state.wood?state.job:null):new Map();
+  const occupied=m==='wire'?usedBy(z,installing()?state.job:null):new Map();
   const blocked=geo.targets.map(({id,x,y,r,p})=>{
    const n=occupied.get(id);
    if(n==null||n===leg)return '';
@@ -345,7 +348,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(showAll)return info('Your circuit so far',z.linked+' of '+z.links.length*2+' leads connected. Return to the close-up to carry on.');
   if(m==='test'&&needsLid())return info('Test paused',id==='c-tec-cfp-standard'?
    'Tap SW8 for Level 3. Refit the panel lid to continue.':'Refit the panel lid to continue.');
-  if(m==='heads'&&!state.wood&&z.heads.size===z.count)
+  if(m==='heads'&&!installing()&&z.heads.size===z.count)
    return needsLid()?info('Refit the panel lid','Close the cabinet before starting the test.'):
     info('Panel closed','Start the test and use the controls on the panel.',true);
   if(state.feedback){
@@ -451,16 +454,17 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   wrap.dataset.preview=pending?.type||'';
   const n=z.count,selected=state.selected,placed=state.devices.filter(Boolean).length;
   const install=setup||work||m==='study'?routeControls(state,btn):null;
+  if(m==='terminate'&&state.wood&&!installing())install.f.detail='Tap a numbered section to select its terminals.';
   coverLabel();
   $('[data-lab=pair]').hidden=showAll||!(state.wood
-   ?detail||state.job?.ready&&(m==='terminate'||m==='strip'||wire)
+   ?detail||wire||state.job?.ready&&(m==='terminate'||m==='strip')
    :wire||cap);
   const hasLid=!['boxes','bases'].includes(m)&&(setup||placing&&(state.panel||placed>0)||m==='study'||work||test||heads||showAll);
   wrap.classList.toggle('lfcover',hasLid||state.wood);
   $('.lcover').hidden=!hasLid||!!state.animation;
   detailButton.hidden=!(setup||placing&&state.panel);
   detailButton.textContent=inspection==='panel'?'Full view':'Panel view';
-  const steps=[['place','Place'],...(state.wood?[['boxes','Boxes'],['bases','Bases'],['fix','Route'],['clips','Clips'],['strip','Strip']]:[]),['wire','Wire'],...(!loop?[['eol','EOL']]:[]),['heads','Fit'],['test','Test']];
+  const steps=[['place','Place'],...(installing()||state.wood&&placing?[['boxes','Boxes'],['bases','Bases'],['fix','Route'],['clips','Clips'],['strip','Strip']]:[]),['wire','Wire'],...(!loop?[['eol','EOL']]:[]),['heads','Fit'],['test','Test']];
   const step=steps.findIndex(([key])=>key===(m==='terminate'?'wire':m));
   const installTitle=work?install.title:'';
   const stageName=placing?'Place the panel & devices':work?installTitle:wire||detail?subtitle(leg)+'  →  '+subtitle(loop&&leg===n?0:leg+1):cap?'Base '+n+' · End of line':heads?'Double tap a base to attach or remove a head/cover':test?loop?'Test the loop':'Test the zone':study?'Circuit overview':'Build your circuit';
@@ -508,7 +512,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   $('.lside').innerHTML=`<div class="ltitle">${taskTitle(caption,state.wood&&!showAll&&(work||wire||cap||detail),btn)}<b>${status}</b></div><div class="lcontrols">${controls}</div>
    <div class="lmessage ${f.ok===false?'lbad':z.fire?'lfire':z.removed?'lfault':f.ok?'lok':''}" role="status">${hints}<b>${f.title}</b><span${canGuide?' data-reset-line':''}>${resetFocus&&canGuide?'Use the panel controls to reset the alarm.':f.detail}</span></div>
    ${showAll?btn('overview','Back to terminals','lgo'):go}`;
-  const reset=state.quick&&wire&&!state.wood&&!state.job&&!z.linked
+  const reset=state.quick&&wire&&!state.job&&!z.linked
    ?btn('kit','Setup','lsub',false,'aria-label="Circuit setup"'):btn('restart','New circuit','lsub');
   $('.lfoot').innerHTML=`${setup||study?btn('guided',state.hints?'✓ Hints':'Hints','lsub',false,'aria-pressed="'+!!state.hints+'"'):wire||cap||heads?btn('undo',icon('undo')+' Undo','lsub',!z.canUndo&&!(wire&&state.wood&&state.job?.endHistory?.length)):reset}
    ${wire||cap?btn('hint',state.hints?'✓ Hints':'Hints','lsub',false,'aria-pressed="'+!!state.hints+'"')+btn('overview',showAll?'Close-up':loop?'Whole loop':'Whole zone','lsub'):study?btn('kit','Edit kit','lsub'):''}
@@ -627,7 +631,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   }else if(m==='detail'||m==='study')mode('setup',0);
   else if(m==='wire'&&z.done(j)){
    if(z.links.every((_,i)=>z.done(i)))mode(loop?'heads':'eol',z.count);
-   else if(!state.wood&&(state.quick||shortcut)){
+   else if(!installing()&&(state.quick||shortcut)){
     // A custom circuit can start anywhere. Continue after this section,
     // then wrap to any unfinished one without opening the section picker.
     const after=z.links.findIndex((_,i)=>i>j&&!z.done(i));
@@ -702,7 +706,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    if(state.view.pitch||state.view.yaw){state.view.pitch=state.view.yaw=0;paint()}
    return zoomQuick(stage.querySelector('canvas'),geo,tasks,z.first);
   }
-  if(state.wood&&m==='detail'&&(k==='pair'||k==='focus-task'))return geo.zoomPair?.();
+  if(state.wood&&(m==='detail'||m==='wire'&&!installing())&&(k==='pair'||k==='focus-task'))return geo.zoomPair?.();
   if((k==='pair'||k==='focus-task'&&['terminate','wire'].includes(m))&&state.wood&&state.job?.ready){
    if(m==='strip'){controller.command('next');update()}
    if(state.mode==='terminate'){controller.command('next');update()}

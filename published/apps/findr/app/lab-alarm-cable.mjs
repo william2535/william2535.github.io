@@ -1,5 +1,5 @@
 import {addSheath,saddle,smooth,stripJaw} from './lab-sheath.mjs';
-import {leads} from './lab-intruder-circuit.mjs?findr_release=pair-6';
+import {leads} from './lab-intruder-circuit.mjs?findr_release=pair-7';
 
 const standard=leads.slice(0,4);
 const white='#f1f2ef',silver='#b3c1cb',ink='#344654',dark='#1f2b39',copper='#e17d32';
@@ -130,10 +130,16 @@ export function alarmStripDetail(gl,put,t,colors=standard){
  }
 }
 
+// Cable order is independent of where the terminals sit on a particular
+// keypad. Red/black and yellow/blue each have their own helix. Additional
+// conductors on five- and six-core runs are dressed individually.
+const mates=[1,0,3,2];
+export const alarmPeer=line=>mates[line];
+
 // Sample by distance so the twist pitch is independent of route point
 // density. Parallel transport keeps both strands in phase through a bend.
-export function twistPath(path,line,amount,radius=1.05){
- if((line!==2&&line!==3)||path.length<2)return path;
+export function twistPath(path,line,amount,radius=1.05,ends){
+ if(alarmPeer(line)==null||path.length<2)return path;
  const sub=(a,b)=>a.map((v,i)=>v-b[i]);
  const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
  const unit=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)};
@@ -143,9 +149,8 @@ export function twistPath(path,line,amount,radius=1.05){
  if(length<2*radius)return path;
  const samples=Math.min(512,Math.max(8,Math.ceil(length/(1.65*radius))));
  const target=Math.min(1,Math.max(0,Number(amount)||0))*length;
- let j=1,normal;
- return Array.from({length:samples+1},(_,i)=>{
-  if(!i||i===samples)return i?path.at(-1):path[0];
+ let j=1,normal=ends?.[0];
+ const frames=Array.from({length:samples+1},(_,i)=>{
   const d=i*length/samples;
   while(j<path.length-1&&distances[j]<d)j++;
   const v=sub(path[j],path[j-1]),axis=unit(v);
@@ -154,8 +159,23 @@ export function twistPath(path,line,amount,radius=1.05){
    normal=Math.abs(axis[0])<.8?[1,0,0]:[0,1,0];
   const binormal=unit(cross(axis,normal));
   normal=cross(binormal,axis);
-  const angle=Math.min(d,target)*2*Math.PI/(18*radius);
-  const r=radius*1.1*(line===2?1:-1)*Math.min(1,d/(2*radius),(length-d)/(2*radius));
-  return path[j-1].map((x,k)=>x+v[k]*u+r*(Math.cos(angle)*normal[k]+Math.sin(angle)*binormal[k]));
+  return {d,point:path[j-1].map((x,k)=>x+v[k]*u),normal,binormal};
+ });
+ // At a split, turn the winding just enough to face the outgoing wires.
+ // Both strands keep their full diameter instead of meeting at the axis.
+ let turn=2*Math.PI/(18*radius);
+ if(ends&&target>0){
+  const last=frames.at(-1);
+  const project=a=>a.reduce((sum,x,i)=>sum+x*ends[1][i],0);
+  const phase=Math.atan2(project(last.binormal),project(last.normal));
+  const turns=Math.round((turn*target-phase)/(2*Math.PI));
+  turn=(phase+turns*2*Math.PI)/target;
+ }
+ return frames.map(({d,point,normal,binormal},i)=>{
+  if(!ends&&(!i||i===samples))return i?path.at(-1):path[0];
+  const angle=Math.min(d,target)*turn;
+  const taper=ends?1:Math.min(1,d/(2*radius),(length-d)/(2*radius));
+  const r=radius*1.1*(line%2?-1:1)*taper;
+  return point.map((x,k)=>x+r*(Math.cos(angle)*normal[k]+Math.sin(angle)*binormal[k]));
  });
 }

@@ -1,15 +1,15 @@
 // Quick Wire has a fixed exercise circuit. Use the same keypad session for
 // the projected face, programming menus, and the larger accessible dialog.
-import {panelConsole} from './lab-console.mjs?findr_release=pair-6';
-import {addr,names} from './lab-intruder-circuit.mjs?findr_release=pair-6';
-import {inputBank} from './lab-free-network.mjs?findr_release=pair-6';
+import {panelConsole} from './lab-console.mjs?findr_release=pair-7';
+import {addr,names} from './lab-intruder-circuit.mjs?findr_release=pair-7';
+import {inputBank} from './lab-free-network.mjs?findr_release=pair-7';
 import {newPracticeAccess,practiceAccessScreen} from './practice-access.mjs';
 
 const idle=practiceAccessScreen(newPracticeAccess()).lines[1];
 const retry=practiceAccessScreen({...newPracticeAccess(),notice:'error'}).lines[2];
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 
-export function quickIntruder(wrap,kit,z,key,begin){
+export function quickIntruder(wrap,kit,z,key,{begin,walkChanged,update}){
  const stage=wrap.querySelector('.lstage'),glass=wrap.querySelector('[data-sec=keypad]');
  const panel={id:1,type:'panel',zoneNames:{},inputConfig:{}};
  const devices=z.devices.map((type,i)=>({id:i+2,type}));
@@ -30,6 +30,12 @@ export function quickIntruder(wrap,kit,z,key,begin){
  wrap.dataset.quickConsole='intruder';
  const controls=panelConsole(wrap,{
   board,kit,power,id:kit.id,title:kit.name,alarm:true,inline:true,
+  command(action){if(z.alarmCommand(action))update()},
+  onWalkChange(running){
+   if(disposed||!z.keypadWalk(running))return;
+   if(running)host.closest('dialog[open]')?.close();
+   walkChanged(running);
+  },
   program(p,{zoneNames,inputConfig}){
    Object.assign(p.zoneNames,zoneNames);
    Object.assign(p.inputConfig,inputConfig);
@@ -52,7 +58,7 @@ export function quickIntruder(wrap,kit,z,key,begin){
   // Respect code entry, access levels and native menu screens. The Quick
   // Wire shortcut is active only at the untouched practice login prompt.
   const lcd=shadow.querySelector('.practice-lcd');
-  if(!lcd||!shadow.querySelector('.lab-keypad-guide')||lcd.querySelector('.qi-display')||
+  if(z.alarm!==null||!lcd||!shadow.querySelector('.lab-keypad-guide')||lcd.querySelector('.qi-display')||
      lcd.querySelector('.practice-lcd-lines span:nth-child(2)')?.textContent!==idle||
      lcd.querySelector('.practice-lcd-lines span:nth-child(3)')?.textContent===retry)return;
   const ready=z.stage==='ready',walk=z.stage==='walk',pass=z.stage==='pass';
@@ -89,7 +95,9 @@ export function quickIntruder(wrap,kit,z,key,begin){
  });
  let last='';
  function sync(){
-  const state=z.stage+'/'+z.last+'/'+z.open;
+  const state=[z.stage,z.last,z.open,z.alarm,z.silenced].join('/');
+  power.alarmId=devices[z.alarm]?.id??null;
+  power.silenced=z.silenced;
   if(state===last)return;
   last=state;
   zones.forEach((zone,i)=>zone.ok=z.open!==i);
@@ -97,7 +105,10 @@ export function quickIntruder(wrap,kit,z,key,begin){
   controls.sync();
  }
  function position(pad){
-  controls.position({objects:pad?[{...pad,id:panel.id}]:[],scale:1},panel.id,!!pad);
+  // On the wooden overview the physical keypad opens the full controls.
+  // Miniature individual keys must not intercept that single tap.
+  const overview=wrap.dataset.board==='wood';
+  controls.position({objects:pad?[{...pad,id:panel.id}]:[],scale:1},overview?null:panel.id,!!pad);
   glass.hidden=!pad;
   if(!pad)return;
   const {u,v,w,h,shear}=pad;
@@ -107,6 +118,11 @@ export function quickIntruder(wrap,kit,z,key,begin){
   glass.style.left=x+'px';glass.style.top=y+'px';
  }
  return {sync,position,open:()=>controls.open(panel),
+  shortcutReady:()=>!!shadow.querySelector('[data-walk-start]'),
+  finishWalk:()=>controls.finishWalk(panel.id),
+  canWalk:i=>controls.canWalk(panel.id,zones[i].zone),
+  nativeWalk:()=>controls.walkRunning(panel.id),
+  disabled:i=>controls.disabled(panel.id,zones[i].zone),
   movement:i=>controls.walk(panel.id,zones[i].zone),
   dispose(){
    disposed=true;observer.disconnect();controls.dispose();

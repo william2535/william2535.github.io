@@ -572,7 +572,7 @@ body:has(.wirelab){overflow:hidden}
 .wirelab.lbfull:not(.lbmenus)[data-board=black] .lwrap .lfoot:has(.lboard-toggle){
  display:flex;justify-content:center;min-height:0;padding:4px 9px
 }
-.wirelab.lbfull:not(.lbmenus)[data-board=black] .lfoot:has(.lboard-toggle)>:not(.lboard-toggle){display:none}
+.wirelab.lbfull:not(.lbmenus)[data-board=black] .lfoot:has(.lboard-toggle)>:not(.lboard-toggle,.itestgo){display:none}
 .wirelab.lbfull:not(.lbmenus)[data-board=black] .lfoot .lboard-toggle{min-height:36px;flex:1;max-width:340px}
 
 /* Keep placement and grid controls reachable with the tool drawer folded. */
@@ -1100,7 +1100,7 @@ body:has(.wirelab){overflow:hidden}
 }
 .wirelab .lstage>.ltwist{position:absolute;bottom:8px;left:8px;z-index:13}
 .wirelab .ltwist.ltwisting{border-color:#ffdc36;color:#fff}
-.wirelab .ltwist svg{width:47px;height:22px;fill:none;stroke:none;stroke-linecap:round;stroke-width:3.1}
+.wirelab .ltwist svg{width:47px;height:29px;fill:none;stroke:none;stroke-linecap:round;stroke-width:3.1}
 .wirelab .ltwist *{pointer-events:none}
 .wirelab .ltwist[hidden]{display:none!important}
 .wirelab .plwork>.ltwist{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);z-index:3}
@@ -1109,4 +1109,18 @@ body:has(.wirelab){overflow:hidden}
 @media(max-width:366px){
  .wirelab .lstage>.ltwist:not([hidden]){width:126px;gap:4px;font-size:12px;left:5px}
  .wirelab .lstage>.ltwist svg{width:30px}
+}
+
+/* The controls stay within the existing intruder footer on small phones. */
+.wirelab.ilab .lfoot .itestgo{min-height:36px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.wirelab.ilab .icabinet:has([data-sec=alarm-test]:not([hidden])){z-index:3}
+@media(max-width:450px){
+ .wirelab.ilab .lfoot:has(.itestgo){gap:4px;justify-content:space-between}
+ .wirelab.ilab .lfoot:has(.itestgo) :is(.lsub,.itestgo){padding-inline:5px;font-size:11px;gap:0}
+ .wirelab.ilab .lfoot:has(.itestgo) :is(.lsub svg,.lspacer){display:none}
+ .wirelab.ilab .icabinet:has([data-sec=alarm-test]:not([hidden])) button{padding-inline:7px;font-size:12px}
+ .wirelab.ilab:is([data-step=ready],[data-step=walk]) .lsteps h1{font-size:clamp(14px,4.5vw,19px)}
+}
+@media(max-width:365px){
+ .wirelab.ilab .lfoot:has(.itestgo) :is(.lsub,.itestgo){padding-inline:3px;font-size:10px}
 }
