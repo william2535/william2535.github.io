@@ -1,18 +1,18 @@
 /* The backing stays in screen space, independent of camera and zoom. */
 .ldir .linspect .lbviewport{display:block;position:relative;overflow:hidden;isolation:isolate}
-.wirelab .lstage .lbsky,.ldir .lbviewport .lbsky{
+.wirelab .lbsky,.ldir .lbviewport .lbsky{
  position:absolute;inset:0;z-index:-1;display:block;overflow:hidden;
  background:#000;pointer-events:none;user-select:none;contain:strict
 }
-.wirelab .lstage .lbsky i,.ldir .lbviewport .lbsky i{
+.wirelab .lbsky i,.ldir .lbviewport .lbsky i{
  position:absolute;display:block;width:2px;height:2px;border-radius:50%;
  background:#ffdc36;box-shadow:0 0 4px #ffbf1566;opacity:.7;
  animation:lb-float linear infinite
 }
-:is(.wirelab .lstage,.ldir .lbviewport) .lbsky i:nth-child(3n){
+:is(.wirelab,.ldir .lbviewport) .lbsky i:nth-child(3n){
  width:1.5px;height:1.5px;background:#d4a71c;box-shadow:none
 }
-:is(.wirelab .lstage,.ldir .lbviewport) .lbsky i:nth-child(5n+1){
+:is(.wirelab,.ldir .lbviewport) .lbsky i:nth-child(5n+1){
  width:3px;height:3px;background:#ffe66d;box-shadow:0 0 5px #ffc32899
 }
 @keyframes lb-float{
@@ -23,7 +23,7 @@
  100%{opacity:0;transform:translate(2px,-25px)}
 }
 @media(prefers-reduced-motion:reduce){
- .wirelab .lstage .lbsky i,.ldir .lbviewport .lbsky i{animation:none}
+ .wirelab .lbsky i,.ldir .lbviewport .lbsky i{animation:none}
 }
 /* Shared board toolbar. Keep the controls outside every pointer hit area. */
 :is(.wirelab,.ldir .linspect) .lbtools{

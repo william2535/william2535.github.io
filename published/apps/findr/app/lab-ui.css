@@ -3,7 +3,7 @@
 @import url('./lab-hint-lens.css');
 @import url('./lab-program.css');
 @import url('./lab-test-menu.css');
-@import url('./lab-surface.css');
+@import url('./lab-surface.css?findr_release=pair-5');
 body:has(.wirelab){overflow:hidden}
 .wirelab{--gold:#ffdc36;--quiet:#a9b4c0;--edge:#303942;--green:#62e6b0;position:fixed;inset:0;z-index:9998;isolation:isolate;
  height:100dvh;background:#080b0f;color:#f7f8fb;user-select:none;-webkit-user-select:none;
@@ -444,10 +444,10 @@ body:has(.wirelab){overflow:hidden}
 
 /* The transparent scene occludes the gold field, including behind every
    terminal. Keep the finest points small even on a high-density display. */
-.wirelab .lstage .lbsky i:nth-child(4n){
+.wirelab .lbsky i:nth-child(4n){
  width:1px;height:1px;background:#fff2b6;box-shadow:0 0 3px #ffd34280
 }
-.wirelab .lstage .lbsky i:nth-child(5n+1){
+.wirelab .lbsky i:nth-child(5n+1){
  width:2.5px;height:2.5px;background:#ffe888;box-shadow:0 0 3px #ffd029aa,0 0 8px #ffac223d
 }
 .wirelab .lhead .lmodes{font-size:13px;color:var(--gold);white-space:nowrap}
@@ -570,7 +570,7 @@ body:has(.wirelab){overflow:hidden}
 }
 /* Keep the return path on screen even when the rest of the menus fold away. */
 .wirelab.lbfull:not(.lbmenus)[data-board=black] .lwrap .lfoot:has(.lboard-toggle){
- display:flex;justify-content:center;min-height:0;padding:4px 9px;background:#000
+ display:flex;justify-content:center;min-height:0;padding:4px 9px
 }
 .wirelab.lbfull:not(.lbmenus)[data-board=black] .lfoot:has(.lboard-toggle)>:not(.lboard-toggle){display:none}
 .wirelab.lbfull:not(.lbmenus)[data-board=black] .lfoot .lboard-toggle{min-height:36px;flex:1;max-width:340px}
@@ -895,7 +895,7 @@ body:has(.wirelab){overflow:hidden}
  .wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place]) :is(.lfboard,.iboard,.lstage){min-height:0;flex:1}
  .wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place]) .lside{
   flex:none;height:var(--wire-height,auto);max-height:var(--wire-limit,55%);min-height:0;
-  padding:0 8px;gap:5px;border:0;box-shadow:inset 0 0 0 1px #2c353e;border-radius:13px;
+  padding:0 8px;gap:5px;border:0;border-radius:13px;
   overscroll-behavior:contain;scrollbar-width:thin;overflow-anchor:none
  }
  .wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place]) .lside>*{flex-shrink:0}
@@ -1018,24 +1018,78 @@ body:has(.wirelab){overflow:hidden}
 .wirelab[data-step=heads] .lcontrols:empty{display:none}
 
 
-/* The drawing reaches almost to the edge. Keep the footer and button hit
-   boxes in place and draw the fine edge above the opaque black backdrop. */
-.wirelab:not(.pfboard,.lbfull) .lstage{
- border:0;border-radius:12px;background:#000
+/* Use a single OLED surface. Keep the original target sizes and positions
+   even when the toolbar, drawing and drawer have no visible container. */
+.wirelab[data-board]:not(.pfboard){background:#000}
+.wirelab[data-board]:not(.pfboard) .lhead a[href="#home"]{letter-spacing:.015em}
+.wirelab[data-board]:not(.pfboard) :is(.lhead a,.lsteps h1,.llabel,.lfoot button,.lmessage){
+ text-shadow:0 0 3px #000,0 0 6px #000
 }
-.wirelab:not(.pfboard,.lbfull) .lstage::after{
- content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
- box-shadow:inset 0 0 0 1px #b0c8df20
-}
+.wirelab:not(.pfboard,.lbfull) .lstage{border:0;border-radius:12px}
 .wirelab:not(.pfboard,.lbfull) .lbody:has(>.lwiregrip){
  margin-inline:calc(-2.1vw + clamp(5px,1vw,16px))
 }
-@media(min-resolution:2dppx){
- .wirelab:not(.pfboard,.lbfull) .lstage::after{box-shadow:inset 0 0 0 .5px #b0c8df35}
-}
 @media(max-width:760px),(orientation:portrait){
  .wirelab:not(.pfboard,.lbfull) .lbody:has(>.lwiregrip){margin-inline:-5px}
- .wirelab[data-board]:not(.pfboard,[data-step=setup],[data-step=place]) .lside{
-  border-radius:10px;box-shadow:inset 0 0 0 1px #b0c8df14
- }
+}
+.wirelab[data-board]:not(.pfboard) :is(
+ .lhead,.lhead b,.lstage,.lside,.lfoot,.lmessage,.lpanel,.ltag,.lbusy,.lqnotice,
+ .lsub,.lsq,.lgo,.lkey,.lpieces button,.lbtools button,.lchoose a,.lfpick,.ipick,
+ .iwires button,.ilive button,.islots button,.lfslots button,.ltask,.icabinet button,
+ .lcamera button,.lglass,.lpairtools button svg,[data-camera-lock] svg,
+ [data-quick-next],[data-lab=reset-hints],.lsub.lboard-toggle
+),.wirelab #quick-pair-slider{
+ background:transparent;box-shadow:none;border-color:transparent
+}
+.wirelab[data-board]:not(.pfboard) :is(.lgo,[data-quick-next],.lkey.lon,[aria-pressed=true],.lfchoice,.ichoice){
+ color:var(--gold)
+}
+.wirelab[data-board]:not(.pfboard) :is(.lkey.lon,button.lfchoice,button.ichoice,
+ .lfpick[aria-pressed=true],.ipick[aria-pressed=true],.iwires [aria-pressed=true]){
+ box-shadow:inset 0 -1px #ffdc3685
+}
+.wirelab[data-board]:not(.pfboard) :is(.lgo,[data-quick-next]):disabled{
+ color:#9da4ad;box-shadow:none
+}
+/* Fine shadows keep floating text and icons legible on pale lids and wood
+   without painting a tinted tile over the hardware. */
+.wirelab[data-board]:not(.pfboard) .lstage :is(.ltag,.lbusy,.lqnotice,.ltask,.lcamera button,.icabinet button,.lsub){
+ text-shadow:0 1px 2px #000,0 0 3px #000,0 0 6px #000
+}
+.wirelab[data-board]:not(.pfboard) .lstage :is(.lcamera svg,.lglass svg,.lpairtools svg,
+ [data-camera-lock] svg,.lpairscale,.ltask svg,.lbusy svg){
+ filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px #000)
+}
+.wirelab[data-board]:not(.pfboard) :is(.lref,dialog.pfconsole,.lboardopts select){background:#000}
+.wirelab[data-board]:not(.pfboard) :is(.lfempty,.lfselected,.itarget.iempty,.itarget.iselected){
+ background:transparent;filter:drop-shadow(0 1px 2px #000)
+}
+.wirelab[data-board]:not(.pfboard) :is(.lhead,.lfoot,.lside,.lcamera) :is(button:enabled,a):active{
+ color:var(--gold);opacity:.74
+}
+@media(hover:hover){
+ .wirelab[data-board]:not(.pfboard) :is(.lhead,.lfoot,.lside,.lcamera) :is(button:enabled,a):hover{color:var(--gold)}
+}
+
+/* Protect labels, live controls and artwork during a hold, including in
+   the standalone trainer. Range sliders are controls, unlike name fields. */
+:is(.wirelab,.linspect),:is(.wirelab,.linspect)[data-board] :not(:read-write){
+ -webkit-touch-callout:none!important;-webkit-user-select:none!important;
+ user-select:none!important;-webkit-user-drag:none
+}
+.wirelab :read-write{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
+
+/* The target follows the switch projected on the open CFP circuit board. */
+.wirelab .lstage button.lsw8{
+ inset:auto;transform:translate(-50%,-50%);width:max(40px,var(--sw8-size));height:max(40px,var(--sw8-size));
+ border-radius:50%;background:transparent
+}
+.wirelab .lstage button.lsw8[hidden]{display:none}
+.wirelab button.lsw8::before{
+ content:"";width:var(--sw8-size);height:var(--sw8-size);box-sizing:border-box;
+ border:1px solid var(--gold);border-radius:50%;box-shadow:0 0 3px #000
+}
+.wirelab[data-cfp-level="3"] button.lsw8::before{border-color:var(--green)}
+.wirelab[data-cfp-level="3"] .lsteps .llabel::after{
+ content:" · Level 3";text-transform:none;letter-spacing:0;color:var(--green)
 }

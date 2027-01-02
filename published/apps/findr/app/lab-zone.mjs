@@ -80,6 +80,8 @@ export function trainingZone(count=3,kit=cfpKit,mcp=0){
   // An open call point cover is not a missing detector.
   get removed(){for(const i of missing)if(i!==mcp)return i;return 0},
   get operated(){return operated},
+  get mcpOpen(){return missing.has(mcp)},
+  get resetBlocked(){return operated||missing.has(mcp)},
   get cleared(){return tested.size===count&&(restored||(count===1&&mcp===1))&&!missing.size&&!fire},
   get canUndo(){return !!first||!!history.length},
   clear(){first=null},
@@ -142,10 +144,16 @@ export function trainingZone(count=3,kit=cfpKit,mcp=0){
    return true;
   },
   toggleCover(i){
-   if(!ready()||heads.size!==count||!heads.has(i)||fire)return false;
+   if(!ready()||heads.size!==count||!heads.has(i))return false;
    if(missing.delete(i)){
     if(i!==mcp)restored=true;
-   }else missing.add(i);
+   }else if(i===mcp){
+    // Lifting the face trips the live input without pressing the element.
+    // Preserve the first alarm and any key reset still due after a press.
+    missing.add(i);
+    fire ||= i;
+   }else if(!fire)missing.add(i);
+   else return false;
    return true;
   },
   undo(){
@@ -161,9 +169,9 @@ export function trainingZone(count=3,kit=cfpKit,mcp=0){
    if(heads.size!==count||!ready()||!Number.isInteger(i)||i<1||i>count)return false;
    // A key restores the element. The panel still needs a separate reset.
    if(action==='press'&&i===mcp&&!fire&&!missing.size){fire=i;operated=true;tested.add(i)}
-   else if(action==='key'&&i===mcp&&operated)operated=false;
+   else if(action==='key'&&i===mcp&&operated&&!missing.has(mcp))operated=false;
    else if(action==='smoke'&&i!==mcp&&!fire&&!missing.size){fire=i;tested.add(i)}
-   else if(action==='reset'&&fire&&!operated)fire=0;
+   else if(action==='reset'&&fire&&!operated&&!missing.has(mcp))fire=0;
    else if(action==='remove'&&i!==mcp&&!fire&&!missing.size)missing.add(i);
    else if(action==='refit'&&i!==mcp&&missing.delete(i))restored=true;
    else return false;

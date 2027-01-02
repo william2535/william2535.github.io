@@ -1,3 +1,5 @@
+import {guardLabTouches} from './lab-surface.mjs?findr_release=pair-5';
+
 // An independent emulator per fitted panel, for this power cycle only.
 // No navigation to the standalone app, saved practice log or demo site.
 export function panelSignal(board,power,panel){
@@ -26,7 +28,7 @@ export function panelSignal(board,power,panel){
 
 async function engine(id,alarm){
  if(alarm)return import('./lab-console-intruder.mjs');
- if(id==='c-tec-cfp-standard'||id==='kentec-sigma-cp')return import('./lab-console-conventional.mjs');
+ if(id==='c-tec-cfp-standard'||id==='kentec-sigma-cp')return import('./lab-console-conventional.mjs?findr_release=pair-5');
  if(['gent-vigilon','gent-nano','xfp16','xfp32'].includes(id))return import('./lab-console-addressable.mjs');
  return import('./lab-console-bench.mjs');
 }
@@ -37,6 +39,9 @@ function face(mount){
  const host=document.createElement('div');
  mount.append(host);
  const shadow=host.attachShadow({mode:'open'});
+ // Selection events can stay entirely inside the shadow tree. This listener
+ // lives with the face, including when it moves into the full controls dialog.
+ guardLabTouches(shadow);
  const style=document.createElement('style');
  style.textContent=`
   :host{display:block;isolation:isolate;color-scheme:dark;font:500 15px/1.4 system-ui,sans-serif;
@@ -45,7 +50,8 @@ function face(mount){
   *,*:before,*:after{box-sizing:border-box}
   button{cursor:pointer;touch-action:manipulation;font:inherit;color:inherit}
   button:disabled{cursor:default}
-  button,svg,span,div{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  :not(:read-write){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+  :read-write{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
   [hidden]{display:none!important}
   :host([data-mounted]) .lc-conventional :is(.cfp-face-controls,.cfp-zoom-note,.sigma-internal-panel,.lc-reading,.lc-time,.lc-delay){display:none!important}
   :host([data-mounted]) .lc-conventional :is(.cfp-viewport,.sigma-viewport){border-radius:0;overflow:hidden;scrollbar-width:none}
@@ -214,7 +220,9 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
  function returnToBoard(){
   if(!current)return;
   const entry=current;
-  current=null;entry.api?.mount?.();dock(entry);
+  current=null;
+  if(entry.cabinetOpen!=null)entry.api?.setCabinetOpen?.(entry.cabinetOpen);
+  entry.api?.mount?.();dock(entry);
  }
  let current=null,disposed=false;
  const status=()=>{
@@ -282,6 +290,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
     const api=await createConsole({root,id,kit,board,panel,signal:initial,emit,css,onRender});
     if(disposed){api.dispose();return}
     entry.api=api;
+    if(entry.cabinetOpen!=null)api.setCabinetOpen?.(entry.cabinetOpen);
     api.sync(panelSignal(board,power,panel));
     if(last)position(last.geo,last.hand,last.flat);
     if(entry===current){host.hidden=false;$('.pcwait').hidden=true;status()}
@@ -317,6 +326,13 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
  $('[data-console-back]').onclick=()=>dialog.close();
  dialog.addEventListener('click',e=>e.stopPropagation());
  return {ready,open,sync,position,zoomBy:factor=>sessions.get(last?.hand)?.zoom?.zoomBy(factor)??false,
+  cabinet(panel,open){
+   const entry=sessions.get(panel);
+   if(!entry||entry.cabinetOpen===open)return;
+   entry.cabinetOpen=open;
+   if(entry!==current)entry.api?.setCabinetOpen?.(open);
+  },
+  internalAccess:panel=>sessions.get(panel)?.api?.pressInternalAccess?.(),
   walk:(panel,zone)=>sessions.get(panel)?.api?.walk?.(zone),
   disabled:(panel,zone,id)=>sessions.get(panel)?.api?.disabled?.(zone,id),
   sounders:panel=>sessions.get(panel)?.api?.sounders?.(),

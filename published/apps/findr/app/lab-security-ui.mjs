@@ -1,10 +1,10 @@
 import {circuitView,deviceTaps} from './lab-gestures.mjs?findr_release=pair-4';
-import {labModes,zoomQuick} from './lab-modes.mjs';
+import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-5';
 import {boardSound} from './lab-sound.mjs';
 import {alarmPreview,confirmPlacement,placementSound} from './lab-preview.mjs';
 import {alarmInstaller} from './lab-alarm-install.mjs';
 import {routeControls,boardLayer,workModes} from './lab-install.mjs';
-import {boardControls,isWood,quickNext,quickPairControls} from './lab-surface.mjs?findr_release=pair-4';
+import {boardControls,isWood,quickNext,quickPairControls} from './lab-surface.mjs?findr_release=pair-5';
 import {coreControls,busyMark,lens} from './lab-core-ui.mjs';
 import {boardTasks,taskTitle} from './lab-task.mjs';
 import {cameraLock,quickLock,fastTap,boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs?findr_release=pair-4';
@@ -13,8 +13,8 @@ import {makeSecurityScene} from './lab-security-scene.mjs?findr_release=pair-4';
 import {actionLabel} from './lab-intruder-devices.mjs';
 import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
-import {quickIntruder} from './lab-quick-intruder.mjs?findr_release=pair-4';
-import {preparePanel} from './lab-console.mjs';
+import {quickIntruder} from './lab-quick-intruder.mjs?findr_release=pair-5';
+import {preparePanel} from './lab-console.mjs?findr_release=pair-5';
 
 const icons={
  mark:'M4 3v6m6-6v6M2 9h10v2a4 4 0 0 1-4 4v1a4 4 0 0 0 8 0V9a3 3 0 1 1 6 0v3',
@@ -43,7 +43,7 @@ export function mountIntruder(root,kit,family){
  const radio=i=>!kit.pins[i].length;
  const key=actionLabel(kit.id);
  root.innerHTML=`<section class="wirelab ilab" aria-label="Intruder Wiring Lab">
-  <header class="lhead"><a href="#home" aria-label="Back to FINDR">${svg('mark')}FINDR</a><b>Wiring Lab</b>
+  <header class="lhead"><a href="#home" aria-label="Back to FINDR">${svg('mark')}fINDR</a><b>Wiring Lab</b>
    <div class="lspacer"></div><small>TRAINING ONLY</small>
    ${button('docs',svg('book')+'<span>Reference</span>','lsub',false,'aria-label="Reference"')}
    <a href="#wiring-lab/panels" class="lsq" aria-label="All panels">${svg('close')}</a>

@@ -1,7 +1,7 @@
-import {quickPanel} from './lab-quick-panel.mjs?findr_release=pair-4';
-import {preparePanel} from './lab-console.mjs';
-import {labModes,zoomQuick} from './lab-modes.mjs';
-import {boardControls,isWood,quickNext,quickPairControls} from './lab-surface.mjs?findr_release=pair-4';
+import {quickPanel} from './lab-quick-panel.mjs?findr_release=pair-5';
+import {preparePanel} from './lab-console.mjs?findr_release=pair-5';
+import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-5';
+import {boardControls,isWood,quickNext,quickPairControls} from './lab-surface.mjs?findr_release=pair-5';
 import {boardSound} from './lab-sound.mjs';
 import {firePreview,confirmPlacement,placementSound} from './lab-preview.mjs';
 import {coreControls,busyMark,usedBy,lens} from './lab-core-ui.mjs';
@@ -13,7 +13,7 @@ import {coverMotion} from './lab-cover.mjs';
 import {keyName,mcpName,mcpSource,keys,matchingKey} from './lab-mcp-info.mjs';
 import {makeScene,leads} from './lab-scene.mjs?findr_release=pair-4';
 import {alarmAt,poleFrame,smokeLayer} from './lab-smoke.mjs';
-import {trainingZone,linkEnds,pointTerminal,pointName,pairId,trainerKit} from './lab-zone.mjs?findr_release=pair-4';
+import {trainingZone,linkEnds,pointTerminal,pointName,pairId,trainerKit} from './lab-zone.mjs?findr_release=pair-5';
 const icons={
  mark:'M4 3v6m6-6v6M2 9h10v2a4 4 0 0 1-4 4v1a4 4 0 0 0 8 0V9a3 3 0 1 1 6 0v3',
  fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',next:'M4 12h16m-7-7 7 7-7 7',
@@ -113,7 +113,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   state.selected=i;state.zone=newZone(a);state.inspection='all';state.feedback=null;
  }
  root.innerHTML=`<section class="wirelab" aria-label="Wiring Lab">
-  <header class="lhead"><a href="#home" aria-label="Back to FINDR">${icon('mark')}FINDR</a><b>Wiring Lab</b>
+  <header class="lhead"><a href="#home" aria-label="Back to FINDR">${icon('mark')}fINDR</a><b>Wiring Lab</b>
    <div class="lspacer"></div><small>TRAINING ONLY</small>
    ${btn('docs',icon('book')+'<span>Reference</span>','lsub',false,'aria-label="Drawing reference"')}
    ${tool('leave','close','Leave Wiring Lab')}</header>
@@ -142,7 +142,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  dialog.insertAdjacentHTML('beforeend',`<h3>Moving the board</h3>
   <p>${gestureHint()}. In Quick wire, close the padlock to hold the angle and slide with one finger. The lock stays on across sections and views until you tap it again. Pinch in to see your whole circuit. Spread your fingers to return to the current section. Drag from a screw to wire it. Slide the Wire Index all the way down to switch the layout or adjust the gap between devices. Fit view restores the original spacing. Double tap a base to attach or remove a head/cover. During Test, tap once to test a device or press Shift + Enter on a focused device to toggle its cover.</p>
   <h3>${mcpName(kit)}</h3>
-  <p>Manual call point · ${keyName(kit)}. Match the incoming and outgoing pair. The terminal view is simplified for practice. ${loop?'The address is preset.':'This example uses a resistor-equipped call point before the final diode base.'} Press the face to test, release the element with its key, then reset the simulation.</p>
+  <p>Manual call point · ${keyName(kit)}. Match the incoming and outgoing pair. The terminal view is simplified for practice. ${loop?'The address is preset.':'This example uses a resistor-equipped call point before the final diode base.'} Tap the face to test, release the element with its key, then reset the panel. In this exercise lifting the cover also triggers fire. Refit it before resetting.</p>
   ${mcpSource(kit)}`);
  const vapour=smokeLayer(stage,kit.gent);
  let geo,raf,disposed=false,blinkTimer,consoleFace,focusHead;
@@ -152,6 +152,9 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  lock.onclick=()=>{tasks.stop();gestures.toggleLock(wrap)};
  const flat=()=>flatStages.has(state.mode)&&(state.wood||!['wire','eol'].includes(state.mode))&&state.inspection!=='panel'&&!state.showAll&&!state.fullBoard;
  const fx=state.fx=boardSound(wrap);
+ // A latched alarm still allows the call point cover to move and any
+ // previously removed heads to be refitted. A press stays a single tap.
+ const canToggle=i=>!state.zone.fire||i===state.zone.mcp||state.zone.missing.has(i);
  const taps=deviceTaps(i=>{
   if(i&&state.mode==='test'&&!state.fullBoard)testDevice(i);
  },toggleDevice);
@@ -275,7 +278,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   const pairLayout=pairTools.current(shown.mode==='wire'&&!shown.wood&&!shown.showAll&&shown.inspection!=='panel',
    canvas.clientHeight>canvas.clientWidth*.96);
   geo=renderer.render(pairLayout?{...shown,pairLayout}:shown);if(!geo)return;
-  if(state.mode==='test'&&!state.wood){
+  if(state.mode==='test'&&(!state.wood||id==='c-tec-cfp-standard')){
    consoleFace??=quickPanel(wrap,kit,id,state.zone,update);
    consoleFace.position(geo,state);
   }else if(consoleFace){consoleFace.dispose();consoleFace=null}
@@ -314,7 +317,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    return `<button type="button" class="lpin ${selected||hinted?'lhot':''}" data-port="${id}" aria-label="${pointName(p,kit,z.mcp)}${p[0]!==z.mcp&&p[1].endsWith('2')&&!(loop&&!kit.gent&&p[1]==='com2')?' · second screw':''}" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;--lc:${tint||'transparent'}"></button>`;
   }).join('')+geo.tags.map(({i,x,y,tx,ty,r,w,h,ghost})=>{
    const call=i&&i===z.mcp,placing=m==='place',head=z.fitted(i);
-   const quick=i&&(m==='heads'||m==='test')&&!z.fire&&!state.animation;
+   const quick=i&&(m==='heads'||m==='test')&&canToggle(i)&&!state.animation;
    const eligible=quick||placing||m==='setup';
    const empty=placing&&(i?!state.devices[i-1]:!state.panel),selected=(placing||m==='setup')&&i===state.selected;
    const tag=ghost?(i?(state.preview.devices[i-1]==='mcp'?'MCP ':'SD ')+num(i)+(w>=45?' · Preview':''):kit.short+' · Preview'):!i?kit.short+(loop?' · L1':' · Z1'):empty?'Point '+i:call?'MCP '+num(i):'SD '+num(i);
@@ -325,7 +328,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    const part=(call?'call point cover ':'head ')+i;
    const label=placing||m==='setup'?i?'Select point '+i:'Select panel location':
     m==='heads'?(head?'Remove ':'Fit ')+part:
-    quick&&(!head||needsLid()||z.missing.size)?(head?'Remove ':'Refit ')+part:
+    quick&&(!head||needsLid()||z.missing.size||z.fire)?(head?'Remove ':'Refit ')+part:
     call?'Press call point '+i:'Test head '+i;
    const d=2*r;
    const button=eligible?`<button type="button" ${attr} aria-label="${label}" class="lheadbtn${selected?' lfselected':''}${ghost?' lghostslot':empty?' lfempty':''}" style="top:${y}px;left:${x}px;width:${placing||m==='setup'?w:d}px;height:${placing||m==='setup'?h:d}px">${empty&&!ghost?icon('plus'):''}</button>`:'';
@@ -340,7 +343,8 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  function feedback(){
   const {zone:z,mode:m,leg,focus,hints:guided,showAll}=state;
   if(showAll)return info('Your circuit so far',z.linked+' of '+z.links.length*2+' leads connected. Return to the close-up to carry on.');
-  if(m==='test'&&needsLid())return info('Test paused','Refit the panel lid to continue.');
+  if(m==='test'&&needsLid())return info('Test paused',id==='c-tec-cfp-standard'?
+   'Tap SW8 for Level 3. Refit the panel lid to continue.':'Refit the panel lid to continue.');
   if(m==='heads'&&!state.wood&&z.heads.size===z.count)
    return needsLid()?info('Refit the panel lid','Close the cabinet before starting the test.'):
     info('Panel closed','Start the test and use the controls on the panel.',true);
@@ -382,6 +386,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(m==='heads')return info('Fitting devices',z.heads.size+' of '+z.count+' fitted. Double tap again to take one off.');
   if(state.animation?.kind==='smoke'&&!z.fire)return info('Testing SD '+num(state.animation.i),'Applying smoke with the test pole.');
   if(state.animation?.kind==='key')return info('Resetting the call point',keyName(kit)+' · Releasing the element.');
+  if(z.mcpOpen)return info('Fire · MCP '+num(z.mcp),'Double tap the call point to refit its cover before resetting.');
   if(z.operated)return info('Fire · MCP '+num(z.mcp),'Choose the reset key for the '+mcpName(kit)+' call point.');
   if(z.fire&&z.fire===z.mcp)return info('Call point restored','The fire is still latched. Reset the panel to continue.');
   if(loop&&z.fire)return info('Fire · Loop 1','Optical detector '+num(z.fire)+' is in alarm.');
@@ -392,7 +397,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(z.fire)return info('Fire · Zone 1','The panel shows the zone. SD '+num(z.fire)+' is lit.');
   if(z.cleared)return info('Practice complete','All devices tested and head removal checked.',true);
   if(z.tested.size===z.count)return info(z.mcp?'All devices tested':'Smoke tests complete','Double tap a detector to remove its head and check the fault indication.',true);
-  return info(loop?'Normal · Loop 1':'Normal · Zone 1','Tap once to test. Double tap to remove or refit a head or cover.',true);
+  return info(loop?'Normal · Loop 1':'Normal · Zone 1',z.mcp?'Tap once to test. Double tap to remove or refit. Lifting the call point cover triggers fire.':'Tap once to test. Double tap to remove or refit a head.',true);
  }
  function diagramControls(){
   const {zone:z,selectedRun:run,focus,fullBoard,mode:m}=state;
@@ -465,14 +470,14 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   const f=work?install.f:feedback(),colourKeys=study||wire;
   const caption=setup||placing?kit.title:work?(install.caption||'CABLE SECTIONS'):test?'PANEL RESPONSE':cap?'COMPONENT':heads?'DEVICES FITTED':'WIRE INDEX';
   const paused=test&&needsLid();
-  const canGuide=test&&!state.wood&&!paused&&z.fire&&!z.operated;
+  const canGuide=test&&!state.wood&&!paused&&z.fire&&!z.resetBlocked;
   const hints=canGuide?btn('reset-hints',state.resetHints?'✓ Hints':'Hints','lsub',false,
    'aria-pressed="'+!!state.resetHints+'" title="Highlight the next panel control"'):'';
   const go=setup?next(state.wood?'Place devices':'Start wiring'):placing?confirmPlacement(btn,pending,next(state.wood?'First fix':'Start wiring',!state.panel||placed!==n||!!pending)):work?install.go:study?next('Back to circuit'):wire?next(z.links.every((_,i)=>z.done(i))?loop?'Next':'End of line':'Next section',!z.done(leg)):cap?next('Next',!z.eol):heads?next(needsLid()&&z.heads.size===n?'Refit panel lid':loop?'Test loop':'Test zone',z.heads.size!==n||needsLid()&&!lid.open):
    paused?btn('refit-lid',lid.open?'Refit panel lid':'Refitting…','lgo',!lid.open):
-   applying?btn('cancel-test','Cancel test','lsub'):z.operated?btn('reset',state.animation?.kind==='key'?'Restoring call point…':'Reset panel','lgo',true):z.fire?btn('reset',resetFocus?'Show circuit':z.fire===z.mcp?'Reset panel':'Reset simulation','lgo',false,canGuide?'aria-expanded="'+resetFocus+'"':''):'';
+   applying?btn('cancel-test','Cancel test','lsub'):z.resetBlocked?btn('reset',z.mcpOpen?'Refit call point cover':state.animation?.kind==='key'?'Restoring call point…':'Reset panel','lgo',true):z.fire?btn('reset',resetFocus?'Show circuit':z.fire===z.mcp?'Reset panel':'Reset simulation','lgo',false,canGuide?'aria-expanded="'+resetFocus+'"':''):'';
   const tray=$('.lftray');
-  const choosingKey=test&&!paused&&z.operated&&!state.animation;
+  const choosingKey=test&&!paused&&z.operated&&!z.mcpOpen&&!state.animation;
   // Restore the pictured reset keys if the learner operated a call point
   // with the controls folded away in the full-screen view.
   if(choosingKey&&wrap.matches('.lbfull:not(.lbmenus)'))wrap.querySelector('[data-surface=controls]')?.click();
@@ -586,7 +591,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  }
  function toggleDevice(i){
   const {zone:z,mode:m}=state;
-  if(disposed||state.fullBoard||state.animation||z.fire)return;
+  if(disposed||state.fullBoard||state.animation||!canToggle(i))return;
   if(i===0){
    if(m==='heads'||m==='test')lid.set(!lid.open,true);
    return;
@@ -669,7 +674,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(el.dataset.port&&e.detail===0)return pick(geo.targets.find(q=>q.id===el.dataset.port).p);
   if(el.dataset.head&&e.detail===0){
    const i=Number(el.dataset.head);
-   if(state.mode==='heads'||state.zone.missing.size||needsLid())return toggleDevice(i);
+   if(state.mode==='heads'||state.zone.fire||state.zone.missing.size||needsLid())return toggleDevice(i);
    return testDevice(i);
   }
   taps.cancel();
@@ -711,7 +716,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(k==='lid'){toggleCover();if(m==='heads'||m==='test')update();return}
   if(k==='refit-lid'){if(lid.open)lid.set(false,true);return update()}
   if(m==='test'&&needsLid()&&(k.startsWith('key-')||['reset','reset-hints'].includes(k)))return;
-  if(k.startsWith('key-')&&z.operated){
+  if(k.startsWith('key-')&&z.operated&&!z.mcpOpen){
    if(e.detail&&pressedKey!==el)return;
    pressedKey=null;
    const expected=matchingKey(kit);
@@ -788,7 +793,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    else state.view=camera(m);
   }
   if(k==='reset'||k==='reset-hints'){
-   if(m!=='test'||!z.fire||z.operated)return;
+   if(m!=='test'||!z.fire||z.resetBlocked)return;
    if(state.wood){
     z.simulate('reset',z.fire);state.inspection='all';
    }else{
@@ -820,7 +825,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   minZoom:()=>state.wood?.45:flat()?1:.4,maxZoom:()=>state.wood?boardZoom:14,
   begin(e,x,y){
    const id=Number(e.target.closest('[data-head]')?.dataset.head)||0;
-   if(!state.fullBoard&&!state.zone.fire&&!state.animation&&['heads','test'].includes(state.mode)&&!e.target.closest('button[data-board]')){
+   if(!state.fullBoard&&canToggle(id)&&!state.animation&&['heads','test'].includes(state.mode)&&!e.target.closest('button[data-board]')){
     // Mounted emulator keys own their events. Only the cabinet surface
     // and the field devices participate in cover gestures here.
     const panel=geo.tags.find(t=>t.i===0);

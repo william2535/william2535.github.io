@@ -2,7 +2,8 @@
 // selection or context menu event after the key's hold timer has started.
 // Leave pointer/touch and click events alone so held keys and panning work.
 export function preventPanelSelection(event){
- const el=event.target?.nodeType===3?event.target.parentElement:event.target;
+ const node=event.composedPath?.()[0]||event.target;
+ const el=node?.nodeType===3?node.parentElement:node;
  if(!event.cancelable||!el?.closest||el.isContentEditable||
     el.closest('input,textarea,select,option,[role="textbox"]'))return;
  const style=getComputedStyle(el);

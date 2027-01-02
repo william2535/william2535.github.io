@@ -63,10 +63,18 @@ export const isWood=wrap=>wrap.dataset?.board==='wood';
 
 // Gold motes live behind the transparent renderer. Only their transforms
 // and opacity animate, so a parked 3D view needs no extra draws.
-function sparks(canvas,inspector){
+function sparks(canvas,inspector,wrap){
  const sky=document.createElement('span');
  sky.className='lbsky';sky.setAttribute('aria-hidden','true');
- const points=[[5,11],[22,19],[45,5],[74,9],[89,22],[96,6],[13,34],[32,43],
+ // One screen-space field for Quick Wire, independent of the drawer height.
+ // Keep cabinet inspections and the separate Practice Board canvas-local.
+ const full=wrap.matches('.wirelab:not(.pfboard)');
+ const points=full?[
+  [46,5],[28,7],[77,9],[95,19],[61,16],[32,21],[6,24],
+  [76,28],[46,32],[19,36],[94,39],[61,42],[32,47],[10,47],
+  [81,52],[51,56],[22,59],[96,63],[67,66],[38,69],[7,72],
+  [86,76],[55,79],[25,82],[4,89],[71,89],[94,94],[42,95]
+ ]:[[5,11],[22,19],[45,5],[74,9],[89,22],[96,6],[13,34],[32,43],
   [64,29],[81,41],[95,55],[5,62],[22,75],[48,69],[71,54],[88,81],[61,92],
   [37,88],[8,94],[98,96],[57,49],[47,24],[28,58],[3,45],[80,70],[90,34]];
  for(const [i,[x,y]] of points.entries()){
@@ -80,7 +88,8 @@ function sparks(canvas,inspector){
   canvas.before(viewport);viewport.append(sky,canvas);
   return ()=>viewport.replaceWith(canvas);
  }
- canvas.before(sky);
+ if(full)wrap.prepend(sky);
+ else canvas.before(sky);
  return ()=>sky.remove();
 }
 
@@ -313,11 +322,26 @@ export function quickPairControls(wrap,change){
  return {current,reset};
 }
 
+// Suppress the browser's long-press actions, never a key's pointer sequence.
+// A mounted keypad can move into a dialog. Resolve its actual editable field
+// across the shadow boundary, not the host reported by event.target.
+export function guardLabTouches(root){
+ const types=['contextmenu','selectstart','dragstart'];
+ function guard(event){
+  const node=event.composedPath()[0];
+  const el=node.nodeType===3?node.parentElement:node;
+  if(event.cancelable&&!el?.matches?.(':read-write'))event.preventDefault();
+ }
+ for(const type of types)root.addEventListener(type,guard,true);
+ return ()=>{for(const type of types)root.removeEventListener(type,guard,true)};
+}
+
 export function boardControls(wrap){
+ const releaseTouches=guardLabTouches(wrap);
  const disposeDivider=wireDivider(wrap);
  const canvas=wrap.querySelector('canvas');
  const header=wrap.querySelector('.lhead');
- const removeSparks=sparks(canvas,!header);
+ const removeSparks=sparks(canvas,!header,wrap);
  const tools=document.createElement('span');
  tools.className='lbtools';
  tools.innerHTML=`
@@ -387,6 +411,7 @@ export function boardControls(wrap){
  };
  return ()=>{
   disposed=true;
+  releaseTouches();
   disposeDivider?.();
   doc.removeEventListener('fullscreenchange',changed);
   doc.removeEventListener('keydown',escape,true);

@@ -12,6 +12,7 @@ const ink = '#e6f2dc', dark = '#12191e', chip = '#232a30', tin = '#b9c7c7';
 const mask = '#0a714d', trace = '#258663', gold = '#d5ad58';
 const top = 21, print = top + 0.13;
 const zoneX = i => 11 + 17*i;
+export const accessSwitch = [41,72,top+7.15];
 const keys = [
   [-55,-10,'SW1','CODE ENTRY (1)'],[-55,12,'SW2','ESCAPE ACCESS'],
   [-55,34,'SW3','NEXT OPTION'],[-55,56,'SW4','LAMP TEST'],
@@ -267,7 +268,7 @@ function lamp(m,x,y,col='amber'){
 }
 
 function pcbControls(m){
-  for(const [x,y,code,caption] of [...keys,[41,72,'SW8','ACCESS LEVEL THREE']]){
+  for(const [x,y,code,caption] of [...keys,[accessSwitch[0],accessSwitch[1],'SW8','ACCESS LEVEL THREE']]){
     m.text(code,x-8.8,y,print,1.83,ink,0,6.2);
     m.text(caption,x,y+6.2,print,1.64,ink,0,20);
     m.box(x,y,top+.12,10,8.3,.16,ink);

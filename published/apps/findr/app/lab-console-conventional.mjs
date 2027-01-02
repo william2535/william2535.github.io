@@ -6,7 +6,8 @@ import {sounderFault} from './lab-sounder.mjs';
 import {cfpStandardFace} from './cfp-standard-face.mjs';
 import {sigmaCPFace} from './sigma-cp-face.mjs';
 
-const practiceCode='3142';
+const practiceCode='2143',accessHoldMs=1500;
+const accessGuide='Enter '+practiceCode+' and hold 3 for 1.5 seconds until Accessed lights steadily, or turn the access key.';
 const digits={KEY_1:'1',EXIT:'2',NEXT_OPTION:'3',TOGGLE:'4'};
 const zoneId=n=>'Z'+String(n).replace(/^Z/,'');
 const modes={d:'Disable zone',t:'Zone test',db:'Disable sounders',Ad:'Delay'};
@@ -101,17 +102,22 @@ export function conventionalSession(model,board,emit){
   else if(!cfp&&state.pendingNonLatch[id])state=advanceConventionalTime(model,state,20);
   if(state.lastAction.ok)notify(true);
  }
+ // The fourth digit can itself be the hold, or the learner can tap it
+ // first and hold 3 separately. A short hold leaves the code pending.
+ const canConfirm=()=>cfp&&(state.codeBuffer===practiceCode||state.codeBuffer+digits.NEXT_OPTION===practiceCode);
  function press(key,heldMs=0){
   const before=view();
   if(cfp&&before.accessLevel===1&&Object.hasOwn(digits,key)){
-   // Interpret the four numbered fascia keys here. No hardware or saved
-   // credentials are consulted by the Wiring Lab.
-   const entered=state.codeBuffer+digits[key],complete=entered.length===practiceCode.length;
-   const valid=entered===practiceCode;
-   state={...state,codeBuffer:complete?'':entered,codeAccess:valid,
-    lastAction:message(key,!complete||valid,valid?'Practice code accepted. Controls enabled.':
-     complete?'Practice code incorrect. Try again.':'FINDR code  '+'●'.repeat(entered.length)+'○'.repeat(4-entered.length))};
+   const valid=key==='NEXT_OPTION'&&canConfirm();
+   const enabled=valid&&Number.isFinite(heldMs)&&heldMs>=accessHoldMs;
+   const entered=(state.codeBuffer===practiceCode?'':state.codeBuffer)+digits[key];
+   const wrong=!valid&&entered.length===practiceCode.length;
+   state={...state,codeBuffer:wrong||enabled?'':valid?practiceCode:entered,codeAccess:enabled,
+    lastAction:message(key,!wrong,enabled?'Controls enabled. Accessed is lit.':
+     valid?'Hold 3 for 1.5 seconds until Accessed lights steadily.':
+     wrong?'Practice code incorrect. Try again.':'FINDR code  '+'●'.repeat(entered.length)+'○'.repeat(4-entered.length))};
   }else{
+   if(cfp&&state.codeBuffer)state.codeBuffer='';
    state=pressConventionalKey(model,state,key,{heldMs});
    if(!cfp&&key==='MODE'&&state.modeChooser&&state.lastAction.ok&&!state.writeEnabled){
     // No claim is made about the physical cycle order. Follow only the
@@ -126,7 +132,7 @@ export function conventionalSession(model,board,emit){
   if(!state.lastAction.ok)return;
   notify(key==='RESET');
  }
- return {view,sync,press,disabled,level,sounders,releaseDevice,heldZone:()=>heldZone,
+ return {view,sync,press,canConfirm,disabled,level,sounders,releaseDevice,heldZone:()=>heldZone,
   outputFaults:()=>outputFaults,
   release(key){state=releaseConventionalKey(model,state,key)},
   cover(open){state=setConventionalCover(model,state,open)},
@@ -155,10 +161,10 @@ export async function createConsole({root,id,kit,board,signal,emit,css,panel:cab
  const draw=sigma?sigmaCPFace:cfpStandardFace;
  const guide=sigma?
   'Level 2 · Turn the Enable Control key. Mode steps through practice targets. Select chooses a zone and Enter confirms. Level 3 · Open the cover and switch Write Enable on. Mode adds ten and Select adds one. Turn Write Enable off to exit.':
-  'Level 2 · Use the numbered keys for FINDR practice code '+practiceCode+' or turn the access key. Silence sounders before reset. Exit access mode or turn the key back to lock. Level 3 · Remove the cover and press SW8. Use Exit to leave.';
+  'Level 2 · '+accessGuide+' Silence sounders before reset. Exit access mode or turn the key back to lock. Level 3 · Remove the cover and press SW8. Use Exit to leave.';
  root.classList.add('lc-conventional');
  const viewport=()=>root.querySelector('.cfp-viewport,.sigma-viewport');
- let zoom='fit',hold=null,adjust=false;
+ let zoom='fit',hold=null,adjust=false,releasedKey=null;
  function render(centre=false){
   const v=panel.view(),engineering=v.engineering;
   const previous=viewport(),position=previous?.scrollLeft||0;
@@ -174,7 +180,7 @@ export async function createConsole({root,id,kit,board,signal,emit,css,panel:cab
   const text=!v.lastAction.key&&['input','initial'].includes(v.lastAction.kind)?
    (panel.heldZone()?'Release the device to finish this test.':
     v.status.fire?'Test input released. The alarm is latched.':v.status.fault?'Wiring faults stay active until the board is repaired.':
-    sigma?'Use the Enable Control key for level 2.':'Use keys 1–4 for the FINDR code or turn the access key.'):v.message;
+    sigma?'Use the Enable Control key for level 2.':accessGuide):v.message;
   root.innerHTML=draw(model,v,{zoom})+
    '<div class="lc-reading" role="status"><strong></strong><span></span></div>'+
    (panel.heldZone()?'<button class="lc-time" data-conventional-action="release" type="button">Release test device</button>':'')+
@@ -209,40 +215,87 @@ export async function createConsole({root,id,kit,board,signal,emit,css,panel:cab
  const bind=(type,handler)=>root.addEventListener(type,handler,{signal:controller.signal});
  const isLamp=(k,v)=>k==='LAMP_TEST'||(k==='TOGGLE'&&v.accessLevel===2&&!v.selection);
  function start(event){
+  releasedKey=null;
   const key=keyFrom(event),v=panel.view();
   const lamp=isLamp(key,v);
-  if(hold||(!lamp&&!(key==='NEXT_OPTION'&&v.accessLevel===2&&!v.selection)))return;
+  const access=key==='NEXT_OPTION'&&v.accessLevel===1&&panel.canConfirm();
+  if(hold||(!lamp&&!access&&!(key==='NEXT_OPTION'&&v.accessLevel===2&&!v.selection)))return;
   event.preventDefault();
-  hold={key,start:performance.now(),lamp,pointer:event.pointerId};
-  if(event.pointerId!=null)root.setPointerCapture(event.pointerId);
+  hold={key,start:performance.now(),lamp,pointer:event.pointerId,keyboard:event.key};
+  if(event.pointerId!=null&&event.isTrusted)root.setPointerCapture(event.pointerId);
   if(lamp){panel.press(key);render()}
   else{
    const reading=root.querySelector('.lc-reading');
    reading.classList.add('lc-holding');
-   reading.querySelector('span').textContent='Hold Next option for 3 seconds, then release.';
+   reading.querySelector('span').textContent=access?'Hold 3 for 1.5 seconds until Accessed lights steadily.':
+    'Hold Next option for 3 seconds, then release.';
+   if(access){
+    // Keep capture on the stable root when the fascia redraws under a held
+    // finger. A continued press must not enter the Level 2 selection menu.
+    const active=hold;
+    hold.timer=setTimeout(()=>{
+     if(hold!==active)return;
+     if(!root.getClientRects().length||!panel.canConfirm())return cancelHold();
+     active.confirmed=true;
+     panel.press(key,accessHoldMs);
+     render();
+    },accessHoldMs);
+   }
   }
  }
  function finish(event,cancel=false){
-  if(!hold||event.pointerId!==hold.pointer)return;
-  const {key,lamp,start}=hold;
+  if(!hold||event.pointerId!==hold.pointer||event.key!==hold.keyboard)return;
+  const {key,lamp,start,timer,confirmed}=hold;
+  clearTimeout(timer);
+  // Touch browsers can send a second native click to the replacement
+  // button under the finger after pointerup, even with pointer capture.
+  releasedKey=key;
   hold=null;
+  if(confirmed)return;
   if(lamp)panel.release(key);
   else if(!cancel)panel.press(key,performance.now()-start);
   render();
+ }
+ function cancelHold(){
+  if(hold)finish({pointerId:hold.pointer,key:hold.keyboard},true);
  }
  bind('pointerdown',e=>{if(e.isPrimary&&e.button===0)start(e)});
  bind('pointerup',e=>finish(e));
  for(const type of ['pointercancel','lostpointercapture'])bind(type,e=>finish(e,true));
  bind('contextmenu',e=>{if(hold||keyFrom(e))e.preventDefault()});
- bind('keydown',e=>{if(!e.repeat&&[' ','Enter'].includes(e.key))start(e)});
- bind('keyup',e=>{if([' ','Enter'].includes(e.key)&&hold){e.preventDefault();finish(e)}});
- bind('focusout',e=>{if(hold&&hold.pointer==null&&e.relatedTarget&&!root.contains(e.relatedTarget))finish(e,true)});
+ bind('keydown',e=>{
+  if(![' ','Enter'].includes(e.key))return;
+  if(e.repeat||hold)e.preventDefault();
+  else start(e);
+ });
+ bind('keyup',e=>{if(hold?.keyboard===e.key){e.preventDefault();finish(e)}});
+ bind('focusout',e=>{if(hold?.keyboard&&e.relatedTarget)cancelHold()});
+ window.addEventListener('blur',cancelHold,{signal:controller.signal});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelHold()},{signal:controller.signal});
  bind('input',e=>{if(e.target.matches('.lc-delay input'))root.querySelector('output').textContent=e.target.value});
  bind('change',e=>{if(e.target.matches('.lc-delay input')){panel.delay(+e.target.value);render()}});
+ // The mounted SW8 and the enlarged PCB operate the same control.
+ // Closing the cabinet changes what's exposed, without exiting engineering.
+ function setCabinetOpen(open){
+  if(sigma||typeof open!=='boolean')return false;
+  if(panel.view().coverOpen!==open){
+   cancelHold();adjust=false;panel.cover(open);render(true);
+  }
+  return true;
+ }
+ function pressInternalAccess(){
+  if(sigma||!panel.view().coverOpen)return false;
+  cancelHold();panel.press('ENGINEER');render();
+  return panel.view().accessLevel===3;
+ }
  bind('click',e=>{
   const button=e.target.closest('button[data-conventional-action]:enabled');
   if(!button||hold)return;
   const {conventionalAction:action,key,value,open}=button.dataset;
+  if(key===releasedKey&&e.isTrusted){
+   releasedKey=null;
+   e.preventDefault();e.stopPropagation();return;
+  }
   switch(action){
    case 'cover':adjust=false;panel.cover(open==='true');break;
    case 'face-zoom':zoom=value;break;
@@ -261,8 +314,9 @@ export async function createConsole({root,id,kit,board,signal,emit,css,panel:cab
   if(adjust&&action==='focus-delay')root.querySelector('input')?.focus();
  });
  panel.sync(signal);render();
- return {guide,level:panel.level,mount(){zoom='fit';render()},disabled:panel.disabled,sounders:panel.sounders,
+ return {guide,level:panel.level,setCabinetOpen,pressInternalAccess,
+  mount(){cancelHold();zoom='fit';render()},disabled:panel.disabled,sounders:panel.sounders,
   sync(nextSignal){panel.sync(nextSignal);render()},
-  dispose(){controller.abort();hold=null;root.replaceChildren();root.classList.remove('lc-conventional')}
+  dispose(){controller.abort();clearTimeout(hold?.timer);hold=null;root.replaceChildren();root.classList.remove('lc-conventional')}
  };
 }

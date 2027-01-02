@@ -1,4 +1,4 @@
-import './touch-input.mjs?findr_release=0.47.105';
+import './touch-input.mjs?findr_release=pair-5';
 import {fireRoute,renderFireTools,manualSuggestion} from './fire-tools.mjs';
 import {applyLocker} from './xp-locker.mjs?findr_release=relay-works';
 import {createLevelUpScreen} from './level-up-screen.mjs?findr_release=keep-wallet';
@@ -189,7 +189,7 @@ async function enterLab(id,variant){
  const epoch=++labEpoch;
  app.innerHTML='<p>Opening Wiring Lab…</p>';
  try{
-  const {enterFamily}=await import('./lab-directory.mjs?findr_release=pair-4');
+  const {enterFamily}=await import('./lab-directory.mjs?findr_release=pair-5');
   if(epoch===labEpoch)labCleanup=enterFamily(app,id,variant,wiringData.entries);
  }catch(e){
   console.error(e);

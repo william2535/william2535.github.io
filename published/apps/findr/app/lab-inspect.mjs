@@ -1,4 +1,4 @@
-import {boardControls,isWood} from './lab-surface.mjs';
+import {boardControls,isWood} from './lab-surface.mjs?findr_release=pair-5';
 import {boardGestures,gestureHint} from './lab-gestures.mjs';
 import {mx,mx2} from './lab-minerva-inspect.mjs';
 import {duonet,twinflex} from './lab-fike-inspect.mjs';
