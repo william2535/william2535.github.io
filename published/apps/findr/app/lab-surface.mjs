@@ -90,28 +90,23 @@ function wireDivider(wrap){
  const side=wrap.querySelector('.lbody > .lside');
  if(!side)return;
  const body=side.parentElement,grip=document.createElement('div');
- const key='findr.wiring.height.'+(wrap.classList.contains('ilab')?'intruder':'fire');
+ const family=wrap.classList.contains('ilab')?'intruder':'fire';
  side.id='quick-wire-controls';
  grip.className='lwiregrip';
  grip.tabIndex=0;
  grip.setAttribute('role','separator');
- grip.setAttribute('aria-label','Quick Wire menu height');
- grip.setAttribute('aria-orientation','horizontal');
  grip.setAttribute('aria-controls',side.id);
- grip.setAttribute('aria-valuemin','0');
- grip.title='Drag to resize wiring controls';
+ grip.innerHTML='<span aria-hidden="true"><svg viewBox="0 0 12 16"><path d="m2.5 6 3.5-3.5L9.5 6m-7 4 3.5 3.5L9.5 10"/></svg>Slide</span>';
  body.prepend(grip);
- const current=()=>side.getBoundingClientRect().height;
- let drag,limit=0,preferred=null;
- try{
-  const height=Number.parseFloat(localStorage.getItem(key));
-  if(Number.isFinite(height)&&height>=0)preferred=height;
- }catch{}
- function size(height){
-  if(height===null)side.style.removeProperty('--wire-height');
-  else side.style.setProperty('--wire-height',height+'px');
+ // Width and height are independent preferences. A phone rotation should
+ // never turn a short Wire Index into a narrow, unreadable sidebar.
+ let axis,drag,limit=0,preferred=null,key,minimum=0;
+ function current(){return side.getBoundingClientRect()[axis]}
+ function position(e){return axis==='height'?e.clientY:e.clientX}
+ function size(value){
+  if(value===null)body.style.removeProperty('--wire-'+axis);
+  else body.style.setProperty('--wire-'+axis,value+'px');
  }
- size(preferred);
  function cancel(){
   if(!drag)return;
   drag=null;
@@ -124,43 +119,64 @@ function wireDivider(wrap){
    side.inert=false;
    return;
   }
-  // The footer and the phone's safe insets are outside this flex row.
-  // Keep some board visible even when the browser chrome takes up space.
-  const room=body.clientHeight-grip.offsetHeight;
-  const maximum=Math.max(0,room-Math.min(150,Math.ceil(room/2)));
-  if(maximum!==limit){
-   limit=maximum;
-   side.style.setProperty('--wire-limit',limit+'px');
+  const stacked=getComputedStyle(body).flexDirection==='column'&&getComputedStyle(body).display==='flex';
+  const next=stacked?'height':'width';
+  if(axis!==next){
+   cancel();
+   axis=next;
+   minimum=stacked?0:240;
+   key='findr.wiring.'+axis+'.'+family;
+   preferred=null;
+   try{
+    const saved=Number.parseFloat(localStorage.getItem(key));
+    if(Number.isFinite(saved)&&saved>=minimum)preferred=saved;
+   }catch{}
+   size(preferred);
+   grip.setAttribute('aria-orientation',stacked?'horizontal':'vertical');
+   grip.setAttribute('aria-label','Quick Wire menu '+axis);
+   grip.setAttribute('aria-valuemin',String(minimum));
+   grip.title='Drag to resize the menu or tap to restore the default size';
   }
-  const h=current();
-  side.inert=h===0;
+  // The footer and safe insets are outside the available space.
+  const room=body.clientHeight-grip.offsetHeight;
+  limit=stacked?Math.max(0,room-Math.min(150,Math.ceil(room/2))):Math.max(minimum,Math.floor(body.clientWidth*.55));
+  body.style.setProperty('--wire-limit',limit+'px');
+  const value=current();
+  side.inert=value===0;
   grip.setAttribute('aria-valuemax',String(limit));
-  grip.setAttribute('aria-valuenow',String(Math.round(h)));
-  grip.setAttribute('aria-valuetext',h?Math.round(h)+' pixels':'Closed');
+  grip.setAttribute('aria-valuenow',String(Math.round(value)));
+  grip.setAttribute('aria-valuetext',value?Math.round(value)+' pixels':'Closed');
  }
  const observer=new ResizeObserver(measure);
  for(const el of [body,grip,side])observer.observe(el);
- const clamp=n=>Math.max(0,Math.min(limit,n));
- function save(height){
-  preferred=clamp(height);
+ const clamp=n=>Math.max(minimum,Math.min(limit,n));
+ function save(value){
+  preferred=value===null?null:clamp(value);
   size(preferred);
-  try{localStorage.setItem(key,String(preferred))}catch{}
+  if(preferred===null)side.scrollTop=0;
+  try{
+   if(preferred===null)localStorage.removeItem(key);
+   else localStorage.setItem(key,String(preferred));
+  }catch{}
  }
  grip.onpointerdown=e=>{
   if(drag||!e.isPrimary||e.button!==0)return;
   e.preventDefault();
   measure();
-  drag={id:e.pointerId,y:e.clientY,height:current()};
+  drag={id:e.pointerId,at:position(e),start:current()};
   grip.setPointerCapture(e.pointerId);
   grip.classList.add('lpulling');
  };
  grip.onpointermove=e=>{
-  if(e.pointerId===drag?.id)size(clamp(drag.height+drag.y-e.clientY));
+  if(e.pointerId!==drag?.id)return;
+  const distance=drag.at-position(e);
+  if(Math.abs(distance)>=3)drag.moved=true;
+  if(drag.moved)size(clamp(drag.start+distance));
  };
  grip.onpointerup=e=>{
   if(e.pointerId!==drag?.id)return;
-  if(e.clientY!==drag.y)save(drag.height+drag.y-e.clientY);
-  else size(preferred);
+  const distance=drag.at-position(e);
+  save(drag.moved||Math.abs(distance)>=3?drag.start+distance:null);
   drag=null;
   grip.classList.remove('lpulling');
  };
@@ -168,11 +184,13 @@ function wireDivider(wrap){
   if(e.pointerId===drag?.id)cancel();
  };
  grip.onkeydown=e=>{
-  if(drag||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+  const [grow,shrink]=axis==='height'?['ArrowUp','ArrowDown']:['ArrowLeft','ArrowRight'];
+  if(drag||![grow,shrink,'Home','End','Enter',' '].includes(e.key))return;
   e.preventDefault();
   e.stopPropagation();
+  if(e.key==='Enter'||e.key===' ')return save(null);
   const step=e.shiftKey?1:8;
-  save(e.key==='Home'?0:e.key==='End'?limit:current()+(e.key==='ArrowUp'?step:-step));
+  save(e.key==='Home'?minimum:e.key==='End'?limit:current()+(e.key===grow?step:-step));
  };
  return ()=>{observer.disconnect();grip.remove()};
 }

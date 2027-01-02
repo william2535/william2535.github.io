@@ -846,33 +846,57 @@ body:has(.wirelab){overflow:hidden}
 .wirelab [data-lab=reset-hints]{float:right;min-height:38px;padding:6px 12px;margin:0 0 2px 8px;border:1px solid #ffffff38;border-radius:10px;font-size:14px}
 .wirelab [data-lab=reset-hints][aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#292618}
 
-/* Quick Wire uses the existing gap as a divider. Keep the touch target
-   comfortably wider and taller than the visual handle. */
+/* The handle stays outside the scrolling controls in every Quick Wire view. */
 .wirelab .lwiregrip{display:none}
-@media(max-width:760px){
- .wirelab[data-board=black][data-step=wire]{
-  box-sizing:border-box;overflow:hidden;
-  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 4px)
+.wirelab[data-board=black]:not([data-step=setup],[data-step=place],.lbfull:not(.lbmenus)) .lbody:has(>.lwiregrip){
+ gap:0;overflow:clip
+}
+.wirelab[data-board=black] .lbody:has(>.lwiregrip) :is(.lfboard,.iboard){order:-1}
+.wirelab[data-board=black]:not([data-step=setup],[data-step=place],.lbfull:not(.lbmenus)) .lwiregrip{
+ display:flex;align-items:center;justify-content:center;align-self:center;position:relative;z-index:1;
+ width:min(160px,47%);height:22px;flex:none;touch-action:none;cursor:ns-resize;
+ -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent
+}
+.wirelab .lwiregrip::before{content:"";position:absolute;inset:-6px 0 -11px}
+.wirelab .lwiregrip span{
+ display:flex;align-items:center;justify-content:center;gap:4px;pointer-events:none;
+ font:550 11px/1 system-ui,sans-serif;color:#ffdc52;letter-spacing:.2px
+}
+.wirelab .lwiregrip span::before,.wirelab .lwiregrip span::after{
+ content:"";width:25px;height:3px;background:#b39c4b;border-radius:5px;margin:0 4px
+}
+.wirelab .lwiregrip svg{width:11px;height:15px;stroke-width:1.65}
+.wirelab .lwiregrip:is(:focus-visible,.lpulling) span{color:white}
+.wirelab .lwiregrip:is(:focus-visible,.lpulling) span::before,
+.wirelab .lwiregrip:is(:focus-visible,.lpulling) span::after{background:var(--gold)}
+.wirelab .lwiregrip:focus-visible{outline:1px solid var(--gold);outline-offset:-1px;border-radius:8px}
+@media(min-width:761px) and (orientation:landscape){
+ .wirelab[data-board=black]:not([data-step=setup],[data-step=place],.lbfull:not(.lbmenus)) .lbody:has(>.lwiregrip){
+  grid-template-columns:minmax(0,1fr) 24px min(var(--wire-width,clamp(295px,27vw,394px)),55%)
  }
- .wirelab[data-board=black][data-step=wire] .lwrap{min-height:0}
- .wirelab[data-board=black][data-step=wire] .lbody{gap:0;overflow:clip}
- .wirelab[data-board=black][data-step=wire] .lstage{min-height:0}
- .wirelab[data-board=black][data-step=wire] :is(.lfboard,.iboard){order:-1}
- .wirelab[data-board=black][data-step=wire]:not(.lbfull:not(.lbmenus)) .lwiregrip{
-  display:grid;place-items:center;align-self:center;position:relative;z-index:1;
-  width:min(112px,32%);height:16px;flex:none;touch-action:none;cursor:ns-resize;
-  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent
+ .wirelab[data-board=black]:not([data-step=setup],[data-step=place],.lbfull:not(.lbmenus)) .lwiregrip{
+  height:160px;width:24px;cursor:ew-resize
  }
- .wirelab .lwiregrip::before{content:"";position:absolute;inset:-6px 0 -16px}
- .wirelab .lwiregrip::after{content:"";width:42px;height:4px;border-radius:4px;background:#86919d}
- .wirelab .lwiregrip:is(:focus-visible,.lpulling)::after{background:var(--gold)}
- .wirelab .lwiregrip:focus-visible{outline:1px solid var(--gold);outline-offset:-1px;border-radius:7px}
- .wirelab[data-board=black][data-step=wire] .lside{
-  height:var(--wire-height,auto);max-height:var(--wire-limit,55%);min-height:0;
+ .wirelab .lwiregrip span{transform:rotate(-90deg)}
+ .wirelab .lwiregrip::before{inset:0 -7px 0 -5px}
+}
+@media(max-width:760px),(orientation:portrait){
+ .wirelab[data-board=black]:not([data-step=setup],[data-step=place]):has(.lwiregrip){
+  box-sizing:border-box;overflow:hidden;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 4px)
+ }
+ .wirelab[data-board=black]:not([data-step=setup],[data-step=place]) .lwrap{min-height:0}
+ .wirelab[data-board=black]:not([data-step=setup],[data-step=place]) .lbody{display:flex;flex-direction:column}
+ .wirelab[data-board=black]:not([data-step=setup],[data-step=place]) :is(.lfboard,.iboard,.lstage){min-height:0;flex:1}
+ .wirelab[data-board=black]:not([data-step=setup],[data-step=place]) .lside{
+  flex:none;height:var(--wire-height,auto);max-height:var(--wire-limit,55%);min-height:0;
   padding:0 8px;gap:5px;border:0;box-shadow:inset 0 0 0 1px #2c353e;border-radius:13px;
   overscroll-behavior:contain;scrollbar-width:thin;overflow-anchor:none
  }
- .wirelab[data-board=black][data-step=wire] .lside>*{flex-shrink:0}
+ .wirelab[data-board=black]:not([data-step=setup],[data-step=place]) .lside>*{flex-shrink:0}
+ .wirelab[data-board=black]:not([data-step=setup],[data-step=place],[data-step=wire]) .lside>:first-child{margin-top:7px}
+ .wirelab[data-board=black]:not([data-step=setup],[data-step=place],[data-step=wire]) .lside>:last-child{margin-bottom:7px}
+}
+@media(max-width:760px){
  .wirelab[data-board=black][data-step=wire] .ltitle{margin:6px 2px 0}
  .wirelab[data-board=black][data-step=wire] .ltitle .llabel{font-weight:600;letter-spacing:.8px}
  .wirelab[data-board=black][data-step=wire] .ltitle b{font-size:12px;font-weight:550}

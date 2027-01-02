@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="./app/">
+  <title>Quick Wire · FINDR</title>
+  <meta name="theme-color" content="#080b0f">
+  <link rel="stylesheet" href="./lab-ui.css?findr_release=slide-2">
+  <link rel="stylesheet" href="./lab-directory.css?findr_release=slide-2">
+  <style>
+    body { margin:0; background:#080b0f; color:white; font:16px system-ui,sans-serif }
+    .wirelab { box-sizing:border-box }
+    main > p { margin:2em }
+    a { color:#ffdc36 }
+  </style>
+</head>
+<body>
+  <main><p>Opening Quick Wire… <a href="./#wiring-lab">Open in FINDR</a></p></main>
+  <script type="module">
+    // This direct entry stays outside the offline app's scope. A previous
+    // release can finish updating while the exercise is already usable.
+    import {enterFamily} from './lab-directory.mjs?findr_release=slide-2';
+    const root=document.querySelector('main');
+    const dispose=enterFamily(root);
+    root.querySelector('[data-start=quick]')?.click();
+    root.querySelector('[data-step=study] .lfoot [data-lab=next]')?.click();
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.getRegistration(document.baseURI)
+       .then(reg=>reg?.update()).catch(()=>{});
+    }
+    addEventListener('hashchange',()=>{
+      if(location.hash){
+        dispose();
+        location.replace(new URL(location.hash,document.baseURI));
+      }
+    });
+  </script>
+</body>
+</html>
