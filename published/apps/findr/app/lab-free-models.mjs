@@ -3,16 +3,16 @@
 import {sounderCircuits,sounderPair,sounderFault,sounderPins,sounderBase,sounderFront,sounding,resistor} from './lab-sounder.mjs';
 import {placeLid} from './lab-cover.mjs';
 import {heatHead} from './lab-test-effects.mjs';
-import {mcpPinsFor,mcpBase,mcpFront,mcpTrim,placeTrim,mcpKey,placeKey} from './lab-mcp.mjs';
+import {mcpPinsFor,mcpBase,mcpFront,mcpTrim,placeTrim,mcpKey,placeKey} from './lab-mcp.mjs?findr_release=pair-6';
 import * as cfp from './lab-cfp.mjs';
 import * as sigma from './lab-sigma.mjs';
-import * as s4 from './lab-s4.mjs';
-import * as xp from './lab-xp95.mjs';
+import * as s4 from './lab-s4.mjs?findr_release=pair-6';
+import * as xp from './lab-xp95.mjs?findr_release=pair-6';
 import * as series from './lab-series65.mjs';
-import {pointTerminal} from './lab-zone.mjs';
+import {pointTerminal} from './lab-zone.mjs?findr_release=pair-6';
 import {layout} from './lab-first-fix.mjs';
-import {device,cover,devicePins,keypadPins,keypadWidth} from './lab-intruder-devices.mjs';
-import {deviceLabels} from './lab-intruder-circuit.mjs';
+import {device,cover,devicePins,keypadPins,keypadWidth,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-6';
+import {deviceLabels} from './lab-intruder-circuit.mjs?findr_release=pair-6';
 import {curve} from './lab-routing.mjs';
 
 // Once a panel is cached, gl.mesh skips its builder. Keep the complete pin
@@ -115,8 +115,7 @@ function fireScrews(kit,model){
  return pins.map(({point:[x,y,z],...pin})=>({...pin,point:[x,y,z],entry:[x,y+(kit.activeEol?-7.3:7.3),z+.2]}));
 }
 
-function fieldScrews(kit,call){
- const pins=call?mcpPinsFor(kit):kit.loop?kit.devicePins:series.seriesPins;
+function fieldScrews(kit,call,pins=call?mcpPinsFor(kit):kit.loop?kit.devicePins:series.seriesPins){
  return Object.entries(pins).map(([id,[x,y,z]])=>{
   const r=1-2.4/Math.hypot(x,y);
   const entry=call?[x,y+8,z-2.4]:[x*r,y*r,z-2];
@@ -142,10 +141,41 @@ export function freeModels(gl,kit,alarm){
  const smoke=kit.gent?118:100;
  const sizes={
   panel:{w:face.w,h:face.h},smoke:{w:smoke,h:smoke},mcp:{w:96,h:96},sounder:{w:100,h:100},
+  beacon:kit.gent?{w:118,h:118}:{w:115,h:115},
   pir:{w:66,h:110},dt:{w:66,h:110},keypad:{w:alarm?keypadWidth(kit.id):140,h:112},
   box:{w:70,h:70}
  };
  const dimensions=type=>({...sizes[type]});
+ const panelScale=item=>scale*(item.w||face.w)/bodySize.w;
+ // The gland centre is 10 mm off the wood. Leave a channel under the
+ // cabinet and between the steel box rim and each intruder backplate.
+ const cabinetZ=alarm?14:0,plateZ=alarm?30:22;
+ const fieldPins=type=>type==='keypad'?keypadPins(kit.id):devicePins[type];
+ function cableEntry(o,leg,line,count,runs=1){
+  if(!alarm)return;
+  if(o.type==='box')return [o.x+(line-(count-1)/2)*4,o.y+(leg-(runs-1)/2)*5,22];
+  if(o.type==='panel'){
+   const [x,y]=kit.cableEntry(leg,line,count,runs),s=panelScale(o);
+   return [o.x+x*s,o.y+y*s,cabinetZ];
+  }
+  const points=fieldPins(o.type);
+  if(!points?.length)return;
+  // Share the slot along its long axis. Stacking rows here would push
+  // a twisted pair into the lip of a loaded three-way box.
+  const [x,y]=runs===1?cableSlot(points,line,count):cableSlot(null,line+leg*count,count*runs);
+  return [o.x+x,o.y+y,plateZ];
+ }
+ // Project the live controls onto the front of the fitted lid. The
+ // backplate, standoffs and keypad must use the same mounting datum.
+ function facePlane(item){
+  const {x,y,w,h,type}=item;
+  if(type==='keypad')return {x,y,w,h,z:plateZ+24};
+  if(type!=='panel'||alarm)return;
+  const s=panelScale(item);
+  // XFP 32 has the wider overhanging face, independent of gland spacing.
+  const depth=kit.gent&&kit.id!=='gent-nano'?50.5:48;
+  return {x,y,w:kit.id==='xfp32'?376*s:w,h:kit.id==='xfp32'?235*s:h,z:depth*s};
+ }
  const pins=alarm?(alarmPins.get(kit)??[]):fireScrews(kit,cabinet);
  const register=registerPins(pins);
  mesh('panel',m=>cabinet.panel(m,alarm&&!pins.length?register:undefined));
@@ -157,19 +187,37 @@ export function freeModels(gl,kit,alarm){
  function draw(put,item,power,singlePanel,animation){
   const {type,ghost=false,lift=0}=item;
   const keying=animation?.kind==='key',call=type==='mcp';
+  const beacon=type==='smoke'&&kit.loop&&!!item.beacon;
+  const apolloBase=beacon&&!kit.gent;
+  const flash=beacon&&power?.flash!==false&&sounding(power,item.id);
   // Returning the operating element releases the call point. The
   // panel may still be latched until the user operates its own Reset.
   const lit=type==='sounder'?sounding(power,item.id):call&&power&&Object.hasOwn(power,'operated')?
    (keying?animation.t<.6:power.operated===item.id):
    !power?.booting&&power?.alarmId===item.id;
   if(type==='box')return [];
-  const panel=type==='panel',s=panel?scale*(item.w||face.w)/bodySize.w:1;
-  const x=item.x+14*lift,y=item.y-25*lift,z=(panel?0:22)+65*lift;
-  const open=item.cover??(item.open?1:0),{w,h}=panel&&item.w?item:sizes[type];
+  const panel=type==='panel',s=panel?panelScale(item):1;
+  const x=item.x+14*lift,y=item.y-25*lift,z=(panel?cabinetZ:plateZ)+65*lift+(apolloBase?xp.beaconLift:0);
+  const open=item.cover??(item.open?1:0),{w,h}=panel&&item.w?item:sizes[beacon?'beacon':type];
   const emit=(key,x,y,z,scale,props={})=>{
    put(prefix+key,x,y,z,scale,{...props,ghost});
    return {x,y,z,scale,...props};
   };
+  if(alarm){
+   const key=panel?'cabinet-post':'backplate-post';
+   const d=panel?cabinetZ:plateZ-21.5;
+   mesh(key,m=>{
+    m.ring(0,0,0,1.9,4.2,d,'#b0b9c2',0,2*Math.PI,20);
+    for(const u of [0,d-.69])m.ring(0,0,u,1.9,4.9,.69,'#7a858e',0,2*Math.PI,20);
+   });
+   if(panel){
+    for(const a of [-1,1])for(const b of [-1,1])emit(key,x+a*(w/2-10),y+b*(h/2-10),z-d,1);
+   }else{
+    // The two tapped lugs rotate with the casting.
+    const a=(item.turn||0)*Math.PI/2+(item.box==='u'?0:Math.PI/4);
+    for(const r of [-25.4,25.4])emit(key,x+r*Math.cos(a),y+r*Math.sin(a),z-d,1);
+   }
+  }
   let body=type,front=type+(lit?'-active':'-normal'),points,fire,faults;
   if(panel){
    points=pins;
@@ -183,7 +231,7 @@ export function freeModels(gl,kit,alarm){
    mesh(front,m=>cabinet.lid(m,state,zone));
   }else if(alarm){
    const pad=type==='keypad',labels=deviceLabels(kit,pad?2:0);
-   const positions=pad?keypadPins(kit.id):devicePins[type];
+   const positions=fieldPins(type);
    const panel=power?.keypads?.[item.id];
    const trip=pad&&power?.zones?.find(z=>z.devices.includes(power.alarmId)&&(panel===z.id||!power.keypads));
    const zone=trip?.zone,label=trip?.name||'';
@@ -209,15 +257,38 @@ export function freeModels(gl,kit,alarm){
    points=fieldScrews(kit,true);
   }else{
    const address=kit.loop&&!kit.gent&&Number.isInteger(item.address)&&item.address>0&&item.address<=126?item.address:0;
-   body+='-'+address;
-   mesh(body,m=>detector.base(m,address));
-   const heat=item.sensor==='heat';
-   if(heat)front+='-heat';
-   mesh(front,m=>heat?heatHead(m,kit.gent,lit):detector.head(m,lit));
-   points=fieldScrews(kit,false);
+   if(apolloBase){
+    // Share the expensive moulding and lens across all loop addresses.
+    body='beacon-base';
+    mesh(body,xp.beaconBase);
+    const av=Number.isInteger(item.beaconAddress)&&item.beaconAddress>0&&item.beaconAddress<=126?item.beaconAddress:0;
+    const card='beacon-card-'+address,dil='beacon-dil-'+av,lens='beacon-lens-'+flash;
+    mesh(card,m=>xp.addressCard(m,address));
+    mesh(dil,m=>xp.beaconSwitches(m,av));
+    mesh(lens,m=>xp.beaconLens(m,flash));
+    emit(card,x,y,z,s);emit(dil,x,y,z,s);
+    emit(lens,x,y,z,s,{finish:flash?.86:.08});
+   }else{
+    body+=beacon?'-strobe':'-'+address;
+    mesh(body,m=>beacon?s4.base(m):detector.base(m,address));
+   }
+   if(beacon&&kit.gent){
+    front='strobe-head';
+    mesh(front,m=>s4.strobeHead(m,kit.sen));
+   }else{
+    const heat=item.sensor==='heat';
+    if(heat)front+='-heat';
+    mesh(front,m=>heat?heatHead(m,kit.gent,lit):detector.head(m,lit));
+   }
+   points=fieldScrews(kit,false,apolloBase?xp.beaconPins:undefined);
   }
   const mount=emit(body,x,y,z,s);
   const lid=placeLid(emit,front,mount,w/s,h/s,open);
+  if(beacon&&kit.gent&&lid){
+   const lens='strobe-lens-'+(flash?'flash':lit?'alarm':'idle');
+   mesh(lens,m=>s4.strobeLens(m,lit,flash));
+   emit(lens,lid.x,lid.y,lid.z,lid.scale,{angle:lid.angle,tilt:lid.tilt,finish:flash?.94:.08});
+  }
   if(call&&lid){
    placeTrim(emit,lid,kit,keying?animation.t:0);
    if(keying){
@@ -258,5 +329,5 @@ export function freeModels(gl,kit,alarm){
    return {id,label,x,y,z,entry:world(entry)};
   });
  }
- return {dimensions,draw};
+ return {dimensions,draw,facePlane,cableEntry};
 }

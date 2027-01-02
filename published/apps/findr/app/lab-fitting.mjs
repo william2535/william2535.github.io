@@ -1,8 +1,8 @@
 // The physical box, base and head share one board position and device ID.
 // Changing a head therefore leaves the glands and the landed cores alone.
 import {screwPoints} from './lab-galv.mjs';
-import {findItem,mount,removeItem} from './lab-free-board.mjs';
-import {addressable,addressLimit,zoneCount,cleanText} from './lab-program.mjs';
+import {findItem,mount,removeItem} from './lab-free-board.mjs?findr_release=pair-6';
+import {addressable,addressLimit,zoneCount,cleanText,addresses,dualSensor,beaconModel} from './lab-program.mjs?findr_release=pair-6';
 
 function marks(board,old){
  if(!old||old.type==='panel')return board;
@@ -26,10 +26,18 @@ export function installFitting(board,part,grid){
  if(!next)return null;
  return old&&(old.x!==part.x||old.y!==part.y||old.turn!==part.turn||old.box!==part.box)?marks(next,old):next;
 }
-export function fitHead(board,id,sensor='smoke'){
+export function fitHead(board,id,sensor,kit){
  const o=findItem(board,id);
- if(o?.type!=='smoke'||o.head!==false||!['smoke','heat'].includes(sensor))return null;
- return {...board,objects:board.objects.map(p=>p===o?{...o,sensor,head:true,open:false}:p)};
+ if(o?.type!=='smoke'||o.head!==false)return null;
+ if(sensor===undefined)sensor=dualSensor(o)?'multi':'smoke';
+ const part={...o,sensor,head:true,open:false};
+ if(sensor==='multi'){
+  if(!dualSensor(o)&&!kit?.gent)return null;
+  part.beacon=kit?.gent?beaconModel(kit):o.beacon;
+ }else if(['smoke','heat'].includes(sensor)){
+  if(dualSensor(o))delete part.beacon;
+ }else return null;
+ return {...board,objects:board.objects.map(p=>p===o?part:p)};
 }
 export function nameFitting(board,o,kit,values,report){
  const patch={label:cleanText(values.label)};
@@ -38,9 +46,13 @@ export function nameFitting(board,o,kit,values,report){
   if(!Number.isInteger(zone)||zone<1||zone>zoneCount(kit))throw Error('Choose zone 1–'+zoneCount(kit)+'.');
   if(!Number.isInteger(address)||address<1||address>addressLimit)throw Error('Choose address 1–'+addressLimit+'.');
   const circuit=report.zones.find(z=>z.devices.includes(o.id));
-  if(address!==+o.address&&board.objects.some(p=>addressable(p)&&p!==o&&+p.address===address&&
-    (!circuit||circuit.devices.includes(p.id))))throw Error('That address is already in use.');
   Object.assign(patch,{address,zone});
+  if(o.beacon==='45681-330')patch.beaconAddress=Number(values.beaconAddress??o.beaconAddress);
+  const ids=addresses({...o,...patch});
+  if(ids.some(n=>!Number.isInteger(n)||n<1||n>addressLimit))throw Error('Use addresses 1–'+addressLimit+'.');
+  if(new Set(ids).size!==ids.length||board.objects.some(p=>addressable(p)&&p!==o&&
+   (!circuit||circuit.devices.includes(p.id))&&addresses(p).some(n=>ids.includes(n)&&!addresses(o).includes(n))))
+   throw Error('That address is already in use.');
  }
  return {...board,objects:board.objects.map(p=>p===o?{...o,...patch}:p)};
 }

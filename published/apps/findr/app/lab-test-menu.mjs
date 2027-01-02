@@ -1,4 +1,5 @@
 // The same three pictured keys and matching rule are used by the guided lab.
+import {beaconModel} from './lab-program.mjs?findr_release=pair-6';
 import {keys,matchingKey,mcpName} from './lab-mcp-info.mjs';
 
 const paths={
@@ -25,8 +26,8 @@ export function testMenu(wrap,kit,onAction){
   current=item.id;
   const call=item.type==='mcp',bare=!call&&item.head===false,heat=item.sensor==='heat';
   const art=call?'mcp-'+expected.id:kit.sen?'sen':kit.gent?'s4':kit.loop?'xp95':'series65';
-  const name=call?'Call point':bare?'Detector base':heat?'Heat detector':'Smoke detector';
-  const title=call?mcpName(kit):bare?(heat?'Heat head removed':'Smoke head removed'):'Device test';
+  const name=item.sensor==='multi'&&!bare?'Optical heat · sounder strobe':call?'Call point':bare?'Detector base':heat?'Heat detector':'Smoke detector';
+  const title=item.beacon?beaconModel(kit)+(bare?' · Head removed':''):call?mcpName(kit):bare?(heat?'Heat head removed':'Smoke head removed'):'Device test';
   const blocked=!!disabled||!!reason;
   const options=call?operated?'<b class="ptcaption">Choose the reset key</b><div class="ptkeys">'+keyCards()+'</div>':
    action('operate','Press call point',blocked):

@@ -1,6 +1,6 @@
 import {curve} from './lab-routing.mjs';
-import {pairId,pointName} from './lab-zone.mjs';
-import {deviceLabels} from './lab-intruder-circuit.mjs';
+import {pairId,pointName} from './lab-zone.mjs?findr_release=pair-6';
+import {deviceLabels} from './lab-intruder-circuit.mjs?findr_release=pair-6';
 
 export const endId=({run,line,side})=>[run,line,side].join('-');
 export const isSeated=(job,run,line,side)=>job?.ends?.get([run,line,side].join('-'));

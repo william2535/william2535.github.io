@@ -19,6 +19,14 @@ const dark='#0c141c',ink='#1f2935',silver='#abb8bd',gold='#d2ab59';
 const solder='#cad2ce',pcb='#12583f',trace='#278164',jade='#2e9a71';
 
 export const cableSlotY=-47;
+// Both loose and terminated cores use the same gap through the moulding.
+// Keypads can reverse the power pair or split six screws across two banks.
+export function cableSlot(points,line,count=points?.length){
+ const spread=points?.length===count&&count>0;
+ const x=spread?points[line][0]*Math.min(.7,15/Math.max(...points.map(p=>Math.abs(p[0])))):
+  (line-(count-1)/2)*Math.min(5,30/Math.max(1,count-1));
+ return [x,cableSlotY,0];
+}
 // Each section is [height, width, length, corner radius, colour, Y offset].
 function mould(m,x,y,sections,steps=4,cap=true){
  let last;
@@ -216,7 +224,7 @@ function radioModule(m){
  const antenna=[[-20,-18,7],[-20,-23,11],[-20,-36,11],[-20,-41,12],[19,-41,12],[19,-36,11]];
  m.tube(antenna,.54,'#525961',8);
 }
-export function device(m,type,id,labels,throughSlot=false){
+export function device(m,type,id,labels,throughSlot=!!labels?.length){
  const key=type==='keypad',points=key?keypadPins(id):devicePins[type];
  const face=key?keypads[id]:null;
  const names=labels??(key?face.pins:id==='ade-accenta-optima'?['+','−','NC','C']:['+','−','EOL','COM']);

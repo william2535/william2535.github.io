@@ -1,7 +1,7 @@
 // Recognition models. Tyco 17A-05-O, figs 1–2 (operator faces), Zettler
 // Product Catalogue 9.7 (chassis components). The internal detail is
 // illustrative, with depth compressed to match the Wiring Lab camera.
-import {hardware} from './lab-intruder-panel.mjs';
+import {hardware} from './lab-intruder-panel.mjs?findr_release=pair-6';
 
 const manual='https://www.acornfiresecurity.com/index.php?filename=mx-t2000-user-fire-alarm-system-operating-instructions.pdf&route=extension%2Fmodule%2Fdocument%2Fdownload#page=';
 const white='#f4f6f3',ink='#16202b',steel='#98a4ac',metal='#c9d2d5',dark='#465059';

@@ -1,8 +1,8 @@
 // Quick Wire has a fixed exercise circuit. Use the same keypad session for
 // the projected face, programming menus, and the larger accessible dialog.
-import {panelConsole} from './lab-console.mjs?findr_release=pair-5';
-import {addr,names} from './lab-intruder-circuit.mjs';
-import {inputBank} from './lab-free-network.mjs';
+import {panelConsole} from './lab-console.mjs?findr_release=pair-6';
+import {addr,names} from './lab-intruder-circuit.mjs?findr_release=pair-6';
+import {inputBank} from './lab-free-network.mjs?findr_release=pair-6';
 import {newPracticeAccess,practiceAccessScreen} from './practice-access.mjs';
 
 const idle=practiceAccessScreen(newPracticeAccess()).lines[1];

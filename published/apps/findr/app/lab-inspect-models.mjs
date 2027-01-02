@@ -1,7 +1,7 @@
 // Inspection-only cabinets. Fascias follow the two FINDR emulators. Major
 // components follow the illustrated guides linked below. The depth, small
 // parts and unlabelled terminal strips are for recognition only.
-import {hardware} from './lab-intruder-panel.mjs';
+import {hardware} from './lab-intruder-panel.mjs?findr_release=pair-6';
 
 const white='#f6f6f0',silver='#cfd3d2',metal='#879098',dark='#38444d',ink='#131d26';
 const cream='#efe9d2',paper='#f7f2e2',brown='#827c6e',red='#db332e',gold='#c99b53';

@@ -2,12 +2,12 @@ import {holdScale,rectBoard} from './lab-gestures.mjs';
 import {boxScene} from './lab-boxes.mjs';
 import {mountedRun,smooth} from './lab-sheath.mjs';
 import {alarmLayout} from './lab-alarm-layout.mjs';
-import {addAlarmCable,alarmOutlet} from './lab-alarm-cable.mjs';
-import {looseCore,isSeated} from './lab-cores.mjs';
+import {addAlarmCable,alarmOutlet,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-6';
+import {looseCore,isSeated} from './lab-cores.mjs?findr_release=pair-6';
 import {view3D} from './lab-gl.mjs?findr_release=pair-4';
 import {placeLid} from './lab-cover.mjs';
-import {device,cover,devicePins,keypadPins,keypadWidth,actionPin,cableSlotY} from './lab-intruder-devices.mjs?findr_release=pair-3';
-import {deviceLabels,leads,colours} from './lab-intruder-circuit.mjs';
+import {device,cover,devicePins,keypadPins,keypadWidth,actionPin,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-6';
+import {deviceLabels,leads,colours} from './lab-intruder-circuit.mjs?findr_release=pair-6';
 
 const world=(o,[x,y,z])=>{
  const a=o.angle||0,c=Math.cos(a),s=Math.sin(a);
@@ -19,12 +19,29 @@ function bezier(p,q,r,s,steps=26){
   return p.map((v,k)=>v*u**3+3*q[k]*t*u*u+3*r[k]*t*t*u+s[k]*t**3);
  });
 }
+const mid=(a,b)=>a.map((v,i)=>(v+b[i])*.5);
+const join=(path,section)=>path.push(...section.slice(1));
+// Leave each clamp and each aperture on its own centre. Only the free
+// span of a completed signal pair can be twisted together.
+function bundle(path,peer,k,amount,radius){
+ if(!peer||!amount)return path;
+ const centre=path.map((p,i)=>mid(p,peer[i]));
+ const cut=Math.min(8,Math.floor(centre.length*.22));
+ const core=centre.slice(cut,-cut);
+ const twist=twistPath(core,k,amount,radius);
+ const branch=(p,i)=>{
+  const w=smooth(Math.min(i,path.length-1-i),0,cut);
+  return p.map((v,n)=>v+(centre[i][n]-v)*w);
+ };
+ return [...path.slice(0,cut).map(branch),...twist,
+  ...path.slice(-cut).map((p,i)=>branch(p,path.length-cut+i))];
+}
 // The magnified panel is a bare strip. Run off its lower edge, then
 // behind the device and straight through the slot before fanning out.
 // Space the cores in terminal order, including reversed and split banks.
-function pairWire(m,a,b,i,slot,edge,rail){
+function stripPath({a,i,slot,edge,rail}){
  const [x,y,h]=a,[u,v,z]=slot;
- const start=[x,y+2,h],end=[b[0],b[1]-2,b[2]];
+ const start=[x,y+2,h];
  const rear=z-7-2.7*i;
  const path=[start,[x,edge+1.7,h+1]];
  const arc=(p,q,r)=>path.push(...bezier(path.at(-1),p,q,r,14).slice(1));
@@ -41,9 +58,15 @@ function pairWire(m,a,b,i,slot,edge,rail){
   arc([x,bend,h+1],[x,bend,rear],[x+turn,bend,rear]);
   arc([x+turn*2,bend,rear],[u,v,rear],[u,v,z-2]);
  }
+ return path;
+}
+function pairWire(m,wire,peer,amount){
+ const {a,b,i,slot}=wire,[u,v,z]=slot;
+ const path=bundle(stripPath(wire),peer&&stripPath(peer),i,amount,1.24);
+ const start=path[0],end=[b[0],b[1]-2,b[2]];
  path.push([u,v,z+5]);
  const lift=z+12+Math.abs(u-b[0])*.32;
- arc([u,v,lift],[b[0],v,lift],end);
+ join(path,bezier(path.at(-1),[u,v,lift],[b[0],v,lift],end,14));
  m.tube([a,start],.89,'#c78848',10);
  m.tube(path,1.24,leads[i],12);
  m.tube([end,b],.89,'#c78848',10);
@@ -83,63 +106,105 @@ export function makeSecurityScene(canvas,kit){
   const wood=rig?.wood,work=rig?.active;
   const add=(key,x,y,z=0,scale=1,more={})=>put(key,x,y,scale,{z,...more});
   const colors=i=>leads.slice(0,kit.pins[i].length);
-  // Feed the slack through the moulded cable slot and round the screw
-  // bank. The lead hangs from this shoulder while its bare end is dragged.
-  function freeOutlet(origin,obj,pins,k){
+  const amount=(leg,k)=>!study&&(k===2||k===3)&&links[leg].includes(2)&&links[leg].includes(3)?z.twists?.[leg]||0:0;
+  const slot=(obj,dp,k)=>world(obj,cableSlot(dp,k));
+  // A flat route behind the two castings. Carry the bundle clear of the
+  // back wall before turning, then enter the device normal to its plate.
+  function rear(a,b,k,i){
+   const [x,y,z]=a,[u,v,h]=b;
+   const depth=Math.min(z,h)-12-3.4*k-2*i;
+   const start=[x,y,z-3],end=[u,v,h-3];
+   const down=bezier(start,[x,y,depth],[x,y,depth],[x,y+10,depth],9);
+   const up=[u,v-10,depth],gap=(up[1]-down.at(-1)[1])*.45;
+   join(down,bezier(down.at(-1),[x,y+10+gap,depth],[u,v-10-gap,depth],up));
+   join(down,bezier(up,[u,v,depth],[u,v,depth],end,9));
+   return down;
+  }
+  function through(route,entry,scale){
+   const [x,y,z]=entry;
+   route.push([x,y,z+7*scale]);
+   return route;
+  }
+  function panelTail(path,pb,i,k){
+   const pin=kit.pins[i][k],side=Math.sign(pin.entry[0]-pin.x);
+   const entry=world(pb,pin.entry),s=pb.scale;
+   if(kit.pins[i].filter(p=>p===pin).length>1)entry[side?1:0]+=(k===1?-1:1)*s;
+   const [x,y]=path.at(-1),[u,v,h]=entry;
+   const lower=below.get(pin),right=u>pb.x;
+   const lift=pb.z+(33+.6*k+(lower?i*1.45:0))*s;
+   const offset=side?side*(8+1.7*k)*s:0;
+   const start=[x,y,lift];
+   join(path,bezier(path.at(-1),[x,y,pb.z+15*s],[x,y,lift-3*s],start,9));
+   if(lower){
+    // The i-on has two stacked banks. Go around the lower strip instead of
+    // obscuring either row of terminals.
+    const rail=pb.x+((right?lower.end:lower.start)+(right?1:-1)*(8+(2*i+k)*2.4))*s;
+    const gap=(2.5+(k%2)*1.85)*s;
+    const corner=[rail,v+gap+13*s,lift],bend=[u+Math.sign(rail-u)*5*s,v+gap,lift];
+    join(path,bezier(start,[x,y-6*s,lift],[rail,y-6*s,lift],corner,13));
+    const notch=[rail,v+gap,lift];
+    join(path,bezier(corner,notch,notch,bend,10));
+    join(path,bezier(bend,[u,v+gap,h+4*s],[u,v+2*s,h],entry,12));
+   }else{
+    const bend=[u+offset,v+(side?0:(8+k*1.8)*s),lift];
+    const notch=side?[bend[0],y,lift]:[x,bend[1],lift];
+    join(path,bezier(start,notch,notch,bend,14));
+    join(path,bezier(bend,[...bend.slice(0,2),h+3*s],
+     [u+side*4*s,v+(side?0:4*s),h+.6*s],entry,12));
+   }
+   return path;
+  }
+  function deviceTail(path,obj,dp,k){
+   const eye=path.at(-1),[x,y]=eye;
+   const point=world(obj,[dp[k][0],-39.1,14.5]);
+   const [u,v,h]=point;
+   join(path,bezier(eye,[x,y,h+2*obj.scale],[u,v-6*obj.scale,h+obj.scale],point,16));
+   return path;
+  }
+  function land(m,path,color,radius){
+   m.tube(path.slice(0,-2),radius,color,12);
+   m.tube(path.slice(-3),radius*.66,'#d48d4f',10);
+  }
+  function fullLead(pb,obj,i,k,traced=false,muted=false){
+   const dp=pinsFor(devices[i]),entry=j=>world(pb,kit.cableEntry(i,j));
+   // A close-up of just one end must retain the installed cores. Carry
+   // the other end out of frame behind the cabinet or keypad.
+   const route=j=>{
+    const a=pb&&entry(j),b=obj&&slot(obj,dp,j);
+    const offset=i<2?(i?72:-72):0;
+    return rear(a||[b[0]+offset,-height,-4],b||[a[0],height,-4],j,i);
+   };
+   const twist=amount(i,k),radius=Math.min(traced?2:muted?.81:1.32,1.42*(pb?.scale??1),1.6*(obj?.scale??1));
+   const key='diagram/'+[i,k];
+   gl.replaceMesh(key,m=>{
+    const color=traced?colours[k]:muted?'#39404b':leads[k];
+    const path=bundle(route(k),twist&&route(5-k),k,twist,radius);
+    if(pb){
+     const panel=through([path[0]],entry(k),pb.scale);
+     land(m,panelTail(panel,pb,i,k),color,radius);
+    }
+    if(obj){
+     through(path,slot(obj,dp,k),obj.scale);
+     land(m,deviceTail(path,obj,dp,k),color,radius);
+    }else m.tube(path,radius,color,12);
+   },JSON.stringify([pb,obj,devices[i],traced,!!muted,twist,height]));
+   put(key,0,0,1,{finish:.19});
+  }
+  // The jacket enters a wall box or the clear space under the cabinet.
+  // Do not lift a core until it reaches the punched hole in its own plate.
+  function feeder(from,entry){
+   const [x,y,z]=from,[u,v,h]=entry;
+   const end=[u,v,h-2];
+   return bezier(from,[x,y,z],[u,v,Math.min(z,h-4)],end,18);
+  }
+  function freeOutlet(path,pins,obj,k){
    const gap=k-(pins.length-1)/2,side=gap<0?-1:1;
    const span=Math.max(...pins.map(p=>Math.abs(p[0])))+8+Math.abs(gap)*2.6;
    const shoulder=world(obj,[side*span,-12,19+Math.abs(gap)*1.6]);
-   const key='slot/'+JSON.stringify([origin,shoulder,k]);
-   gl.mesh(key,m=>{
-    const [x,y,z]=origin,[rail,v,h]=shoulder;
-    const eye=obj.y-47*obj.scale;
-    const opening=[x,eye,obj.z+7];
-    const path=bezier(origin,[x,y,z+3],[x,eye,obj.z-3],opening);
-    path.push(...bezier(opening,[x,eye-4,h+1],[rail,eye-5,h+4],[rail,eye+11,h]).slice(1));
-    path.push([rail,v,h]);
-    m.tube(path,1.05,leads[k],9);
-   });
-   put(key,0,0,1,{finish:.16});
+   const [x,y]=path.at(-1),[rail,v,h]=shoulder;
+   join(path,bezier(path.at(-1),[x,y-4,h+1],[rail,y-5,h+4],[rail,y+11,h]));
+   path.push([rail,v,h]);
    return shoulder;
-  }
-  // The steel box feeds the backplate from behind. Bring the cores out
-  // of the cable slot, then approach the clamp from its open side.
-  function tail(from,pin,k,appliance=false,side=0,bypass){
-   const key='tail/'+JSON.stringify([from,pin,k,appliance,side,bypass]);
-   gl.mesh(key,m=>{
-    const [x,y,z]=from,[u,v,h]=pin;
-    let path;
-    if(appliance){
-     const eye=[x,v-8,h-9],behind=h-17;
-     path=bezier(from,[x,y,z+3],[x,v-8,behind],eye);
-     path.push(...bezier(eye,[x,v-8,h+4],[u,v-6,h+1],pin).slice(1));
-    }else{
-     const lift=Math.max(h+8,32)+k*.52+(bypass?.rise||0);
-     // Keep each bundle in front of the cabinet fittings. The two
-     // approaches cover horizontal and side-entry terminal banks.
-     const start=[x,y-4,lift];
-     path=bezier(from,[x,y,z+4],[x,y,lift],start);
-     if(bypass){
-      // A stacked bank (i-on) leaves only a narrow channel between
-      // the two strips. Dress the upper wires round the ends of the lower one.
-      const {rail,gap}=bypass,sign=Math.sign(rail-u);
-      const corner=[rail,v+gap+13,lift],bend=[u+sign*5,v+gap,lift];
-      path.push(...bezier(start,[x,y-29,lift],[rail,y-29,lift],corner).slice(1));
-      const notch=[rail,v+gap,lift];
-      path.push(...bezier(corner,notch,notch,bend).slice(1));
-      path.push(...bezier(bend,[u,v+gap,h+4],[u,v+2,h],pin).slice(1));
-     }else{
-      const bend=side?[u+side*(12+k*2.5),v,lift]:[u,v+12+k*2.5,lift];
-      const notch=side?[bend[0],y-10,lift]:[x,bend[1],lift];
-      path.push(...bezier(start,notch,notch,bend).slice(1));
-      path.push(...bezier(bend,[...bend.slice(0,2),h+3],
-       [u+side*4,v+(side?0:4),h+.6],pin).slice(1));
-     }
-    }
-    m.tube(path.slice(0,-3),1.06,leads[k],9);
-    m.tube(path.slice(-4),.7,'#d48d4f',8);
-   });
-   put(key,0,0,1,{finish:.18});
   }
   const items=[],ports=[],allPorts=[],loose=[],spares=[],targets=[],anchors=[];
   loose.drag=rig?.coreDrag;
@@ -173,21 +238,13 @@ export function makeSecurityScene(canvas,kit){
   }
   function cabinet(x=0,y=0,scale=1){
    const drop=animation?.kind==='mount'&&animation.i===-1?1-animation.t:0;
-   const body=put('board',x,y-drop*24,scale,{z:drop*78});
+   const body=put('board',x,y-drop*24,scale,{z:(wood?14:0)+drop*78});
    const place=(key,x,y,z,scale,props)=>put(key,x,y,scale,{z,...props});
    placeLid(place,'lid',body,kit.width,kit.height,ghost?0:lidOpen);
    return body;
   }
-  function lead(a,b,i){
-   const key='lead'+JSON.stringify([a,b,i]);
-   gl.mesh(key,m=>{
-    const delta=b[1]-a[1],lift=48+i*.5;
-    m.tube(bezier(a,[a[0],a[1]+delta*.42,lift],[b[0],b[1]-delta*.38,lift],b),1.18,leads[i],9);
-   });
-   put(key,0,0,1,{finish:.19});
-  }
-  function fit(i,x,y,sc,opened=false,rise=0,slot=false){
-   const t=devices[i],radio=!kit.pins[i].length,key=t+(radio?'-rf':slot?'-slot':'-back');
+  function fit(i,x,y,sc,opened=false,rise=0){
+   const t=devices[i],radio=!kit.pins[i].length,key=t+(radio?'-rf':'-slot');
    const a=animation?.i===i?animation:null;
    const mounting=install?.kind==='base'&&install.i===i+1;
    const dz=mounting?1-smooth(install.t):a?.kind==='mount'?1-a.t:0;
@@ -201,7 +258,7 @@ export function makeSecurityScene(canvas,kit){
     Object.assign(obj,{y},props);
    }
    if(!radio||i<2){
-    gl.mesh(key,m=>device(m,t,id,radio?[]:deviceLabels(kit,i),slot));
+    gl.mesh(key,m=>device(m,t,id,radio?[]:deviceLabels(kit,i),!radio));
     put(key,x,y,sc,props);
    }
    if(!opened||a?.kind==='cover'){
@@ -248,26 +305,17 @@ export function makeSecurityScene(canvas,kit){
     const obj=fit(i,x,row,sc,!!pins.length);
     if(!inspection)targets.push({i,obj,box:{w,h:112*sc}});
     if(!pins.length)continue;
-    const dp=pinsFor(devices[i]);
-    for(const [k,pin] of pins.entries()){
+    for(const k of pins.keys()){
      if(!study&&!links[i].includes(k))continue;
-     const a=world(pb,pin.entry),b=world(obj,[dp[k][0],-39.1,14.5]);
-     const side=Math.sign(pin.entry[0]-pin.x);
-     if(pins.indexOf(pin)!==pins.lastIndexOf(pin))a[0]+=k===1?-1.2:1.2;
      const muted=study&&study.section>=0&&(study.section!==i||study.core>=0&&study.core!==k);
      const traced=study?.section===i&&study.core===k;
-     const key='diagram/'+[portrait,i,k,!!muted,traced];
-     gl.mesh(key,m=>{
-      const rise=54*ps+i*3+k*.6,dy=b[1]-a[1];
-      const path=bezier(a,[a[0]+side*(18+4*k),a[1]+dy*.44,rise],[b[0],b[1]-dy*.4,rise],b);
-      m.tube(path,traced?2:muted?.81:1.45,traced?colours[k]:muted?'#39404b':leads[k],9);
-     });
-     put(key,0,0,1,{finish:.19});
+     fullLead(pb,obj,i,k,traced,muted);
     }
    }
   }else if(!wood&&inspection==='panel'){
    width=kit.width*1.14;height=kit.height*1.14;cy=-7;
    panel=cabinet();
+   for(const [i,pins] of kit.pins.entries())if(pins.length)for(const k of links[i])fullLead(panel,null,i,k);
    slab={width:kit.width+144,height:kit.height+144};
   }else if(wood){
    const board=rig.job?.board||alarmLayout(kit,portrait);
@@ -288,7 +336,7 @@ export function makeSecurityScene(canvas,kit){
     const casting=wired&&work&&!galv.list.find(p=>p.id===i+1)?.mounted&&
      !(install?.kind==='base'&&install.i===i+1);
     ghost=preview?.i===i||!!(casting&&rig.mode==='bases');
-    const o=(placing&&i===2&&!rig.keypad||casting)&&!ghost?{...box,z:0}:fit(i,x,y,scale,open,wired?22:0);
+    const o=(placing&&i===2&&!rig.keypad||casting)&&!ghost?{...box,z:0}:fit(i,x,y,scale,open,wired?22:!placing&&kit.pins[i].length?12:0);
     ghost=false;
     targets.push({i,obj:o,box,casting});
     if(i===leg&&rf&&!work&&!z.wired(i))anchors.push({action:'enrol',point:world(o,[0,0,28]),r:40});
@@ -317,33 +365,30 @@ export function makeSecurityScene(canvas,kit){
       return p;
      };
      const dp=pinsFor(devices[i]);
-     const outlet=(k,reverse)=>reverse?freeOutlet(start(k,true),objs[i],dp,k):start(k);
      for(const [k,color] of palette.entries()){
-      const pin=kit.pins[i][k];
-      const seated=side=>links[i].includes(k)||!!rig.job&&isSeated(rig.job,j,k,side);
-      const panelSeated=seated(0),deviceSeated=seated(1);
-      // Each end can be left free on the board while its partner is
-      // terminated. Only the free ends receive draggable copper tips.
-      if(rig.job?.stripped[j]){
-       for(const side of [0,1]){
-        if(side?deviceSeated:panelSeated)continue;
-        looseCore(gl,add,loose,{run:j,line:k,side,origin:outlet(k,!!side),color,
-         object:side?objs[i]:pb,count:palette.length,projected:false,alarm:true});
-       }
-      }
-      if(panelSeated&&lidOpen>.5){
-       const entry=world(pb,pin.entry),side=Math.sign(pin.entry[0]-pin.x);
-       if(kit.pins[i].filter(p=>p===pin).length>1)entry[side?1:0]+=k===1?-1:1;
-       const lower=below.get(pin),right=entry[0]>pb.x;
-       const bypass=lower&&{
-        rail:pb.x+(right?lower.end:lower.start)*pb.scale+(right?1:-1)*(9+(2*i+k)*2.75),
-        gap:2.5+(k%2)*1.85,
-        rise:i===2?Math.floor(k/2)*2.5:i*2.5
-       };
-       tail(start(k),entry,k,false,side,bypass);
-      }
-      if(deviceSeated&&(work||wiring||z.open===i)){
-       tail(start(k,true),world(objs[i],[dp[k][0],-39.1,14.5]),k,true);
+      const twist=amount(i,k);
+      for(const side of [0,1]){
+       const seated=links[i].includes(k)||!!rig.job&&isSeated(rig.job,j,k,side);
+       if(!seated&&!rig.job?.stripped[j])continue;
+       const obj=side?objs[i]:pb;
+       const hole=n=>side?slot(obj,dp,n):world(pb,kit.cableEntry(i,n));
+       const feed=n=>feeder(start(n,!!side),hole(n));
+       const radius=side?1.05:Math.min(1.05,pb.scale*1.55);
+       const path=bundle(feed(k),twist&&feed(5-k),k,twist,radius);
+       through(path,hole(k),obj.scale);
+       let origin=path.at(-1);
+       if(seated){
+        if(side)deviceTail(path,obj,dp,k);
+        else panelTail(path,pb,i,k);
+       }else if(side)origin=freeOutlet(path,dp,obj,k);
+       const key='wire/'+[i,k,side];
+       gl.replaceMesh(key,m=>{
+        if(seated)land(m,path,color,radius);
+        else m.tube(path,radius,color,10);
+       },JSON.stringify([path[0],obj,!!seated,twist,devices[i]]));
+       put(key,0,0,1,{finish:.18});
+       if(!seated)looseCore(gl,add,loose,{run:j,line:k,side,origin,color,
+        object:obj,count:palette.length,projected:false,alarm:true});
       }
      }
     }
@@ -412,10 +457,10 @@ export function makeSecurityScene(canvas,kit){
      px-=shift;dx+=shift;py=dy=0;
     }
    }
-   const deviceObj=fit(leg,dx,dy,1,true,rise,true);
+   const deviceObj=fit(leg,dx,dy,1,true,rise);
    const across=pairLayout?.vertical===false;
    const bottom=py+Math.max(...crops.map(c=>9*c.scale));
-   const spread=Math.min(.7,15/Math.max(...dp.map(p=>Math.abs(p[0]))));
+   const wires=[];
    for(const [j,crop] of crops.entries()){
     const {group,vertical,l,u,lo,hi,pitch,angle,clip,scale,xx,yy,zz,mid}=crop;
     const board=put('board',px+mid-xx,py-yy,scale,{angle,clip,z:18-zz});
@@ -433,38 +478,32 @@ export function makeSecurityScene(canvas,kit){
       const c=world(board,pin.entry);
       if(at.filter(p=>p.x===pin.x&&p.y===pin.y).length>1)c[0]+=i===1?-1.3:1.3;
       const end=world(deviceObj,[dp[i][0],-39.1,14.5]);
-      const slot=world(deviceObj,[dp[i][0]*spread,cableSlotY,0]),edge=py+9*scale;
+      const eye=slot(deviceObj,dp,i),edge=py+9*scale;
       // In side view nest the horizontal runs in order of the printed
       // screws, even on banks that share a COM or reverse the power pair.
       const axis=vertical?'y':'x';
       const rank=i-index+group.filter((p,j)=>p[axis]<pin[axis]||p===pin&&j<index).length;
       const rail=across?bottom+10+3.5*(pins.length-rank):null;
-      const key='pair-wire/'+i;
-      gl.replaceMesh(key,m=>pairWire(m,c,end,i,slot,edge,rail),
-       JSON.stringify([c,end,slot,edge,rail]));
-      put(key,0,0,1,{finish:.19});
+      wires[i]={a:c,b:end,slot:eye,i,edge,rail};
      }
     }
    }
+   wires.forEach((wire,i)=>{
+    const twist=amount(leg,i),peer=twist&&wires[5-i],key='pair-wire/'+i;
+    gl.replaceMesh(key,m=>pairWire(m,wire,peer,twist),JSON.stringify([wire,peer,twist]));
+    put(key,0,0,1,{finish:.19});
+   });
   }else if(!overview&&stage==='ready'){
    keypad=fit(2,0,0,1);width=keypadWidth(id)+32;height=137;cy=-6;
+   if(kit.pins[2].length)for(const k of links[2])fullLead(null,keypad,2,k);
   }else if(!setup&&!wiring&&!overview){
    const positions=portrait?[[ -53,72],[53,72],[0,-76]]:[[-126,0],[126,0],[0,0]];
    width=portrait?229:358;height=portrait?310:175;
    for(const [i,[x,y]] of positions.entries()){
     const obj=fit(i,x,y,i===2&&portrait?1.13:1,z.open===i);
     if(i===2)keypad=obj;
-    if(i<2){
-     targets.push({i,obj});
-     if(kit.pins[i].length){
-      for(const k of links[i]){
-       const p=pinsFor(devices[i])[k];
-       const end=z.open===i?world(obj,[p[0],-39.5,14.5]):[x+p[0]*.32,y-47,4];
-       const a=[x+(i?72:-72)+p[0]*.28,y-185,2];
-       lead(a,end,k);
-      }
-     }
-    }
+    if(i<2)targets.push({i,obj});
+    if(kit.pins[i].length)for(const k of links[i])fullLead(null,obj,i,k);
    }
   }else{
    const panelScale=Math.min(300/kit.width,260/kit.height);
@@ -481,23 +520,7 @@ export function makeSecurityScene(canvas,kit){
     targets.push({i,obj});
     if(i===leg&&rf&&!overview&&!z.wired(leg))anchors.push({action:'enrol',point:world(obj,[0,0,28]),r:40});
     if(!kit.pins[i].length||setup)continue;
-    for(const k of links[i]){
-     const a=kit.pins[i][k],d=pinsFor(devices[i])[k];
-     // Keep just two sets of lead meshes, regardless of animation length.
-     const start=lidOpen>.34?world(pb,a.entry):[sx+(i-1)*pw*.27+k*4,sy+ph/2-10,4];
-     const end=z.wired(i)?world(obj,[d[0]*.35,-50,4]):world(obj,[d[0],-39.5,14.5]);
-     if(portrait)lead(start,end,k);
-     else{
-      const key='run'+JSON.stringify([start,end,k]);
-      gl.mesh(key,m=>{
-       const rail=sx+pw/2+16+(k+5*i)*3;
-       const mid=[rail,(start[1]+end[1])/2-23,8];
-       const path=bezier(start,[start[0],start[1]+30,43],[rail,start[1]+63,46],mid);
-       const bundle=bezier(mid,[rail,y-109,4],[end[0],y-89,8],end);
-       m.tube(path.concat(bundle.slice(1)),1.25,leads[k],9);
-      });put(key);
-     }
-    }
+    for(const k of links[i])fullLead(pb,obj,i,k);
    }
    view.cx=cx;
   }

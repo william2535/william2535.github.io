@@ -1,6 +1,6 @@
 import {reframe,boardZoom} from './lab-gestures.mjs';
-import {snipsFrame} from './lab-snips.mjs';
-import {names} from './lab-intruder-circuit.mjs';
+import {snipsFrame} from './lab-snips.mjs?findr_release=pair-6';
+import {names} from './lab-intruder-circuit.mjs?findr_release=pair-6';
 
 
 const bound=(n,a,b)=>Math.max(a,Math.min(n,b));

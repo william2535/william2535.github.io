@@ -9,6 +9,7 @@ export function gd48(bank){
   const detector=i=>[6,4,i*2,1].map(n=>zones[0].pins[n]);
   return {
     name:'Honeywell Galaxy Dimension GD-48',width,height,zones:['1001','1002'],pins:[detector(0),detector(1),keypad],
+    entries:[[-164,24,65,16],[-35,24,116,16],[-184,-58,17,58]],
     source:'Galaxy Dimension Installer Manual · figs. 2-2 and 2-4, tables 2-7 and 4-2',
     url:'https://www.ukwatchsecurity.co.uk/engineer-manuals/Manuals/Galaxy%20Dimension%20Install%20Manual.pdf#page=14',
     note:'RIO 0 zones 1001 and 1002 use option 01 (1k double balanced). The exercise uses the 0V between 3 and 4 for power and the 0V between 1 and 2 for both returns. RS485 line 1 is preconfigured and terminated.',

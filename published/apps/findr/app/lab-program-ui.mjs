@@ -1,7 +1,7 @@
-import {inputZones} from './lab-free-network.mjs';
-import {findItem} from './lab-free-board.mjs';
-import {partName} from './lab-free-controls.mjs';
-import {zoneCount,zoneNumber,cleanText,compareLoop,addressLimit,programBoard} from './lab-program.mjs';
+import {inputZones} from './lab-free-network.mjs?findr_release=pair-6';
+import {findItem} from './lab-free-board.mjs?findr_release=pair-6';
+import {partName} from './lab-free-controls.mjs?findr_release=pair-6';
+import {zoneCount,zoneNumber,cleanText,compareLoop,addressLimit,programBoard} from './lab-program.mjs?findr_release=pair-6';
 
 export function availableZones(kit,panel,alarm,pins){
  return alarm?inputZones(kit,panel,pins):Array.from({length:zoneCount(kit)},(_,i)=>String(i+1));
@@ -72,7 +72,7 @@ export function openProgram(wrap,{board,kit,alarm,title,pins,report,active,power
   const warnings=changes.missing.map(o=>'<small>D'+esc(o.address)+' · '+esc(o.label||nameOf(o))+' missing</small>').join('');
   const cards=fields.map(o=>{
    const tag=o.head===false?'Head missing':changes.changed.includes(o)?'Changed':changes.added.includes(o)?'New':'Learnt';
-   const name=nameOf(o);
+   const name=nameOf(o)+(o.beacon?' · '+o.beacon:'')+(o.beaconAddress?' · Base D'+o.beaconAddress:'');
    if(review)return '<div class="pgresult"><b>D'+esc(o.address)+'</b><div>'+esc(o.label||name)+'<small>Zone '+esc(o.zone)+' · '+esc(names[o.zone]||name)+'</small></div><small>'+tag+'</small></div>';
    return '<section data-point="'+o.id+'"><h3>'+esc(name)+'<span>'+tag+'</span></h3>'+
     textField('data-field="label"',name+' text',o.label,'Device text')+

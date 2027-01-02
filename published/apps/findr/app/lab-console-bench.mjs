@@ -1,6 +1,6 @@
 import {mxproFascia,sentriFascia,sentriScreen} from './test-builds/panel-faces.mjs';
 import {withNativePracticeAccess,nativeAccessLines} from './test-builds/native-practice-access.mjs';
-import {names,findItem} from './lab-free-board.mjs';
+import {names,findItem} from './lab-free-board.mjs?findr_release=pair-6';
 const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const button=(id,label,title=label)=>'<button type="button" data-key="'+esc(id)+'" aria-label="'+esc(title)+'">'+esc(label)+'</button>';
 
@@ -66,7 +66,8 @@ export async function benchSession({id,board,signal,emit=()=>{},panel=board.obje
  const zone=o=>Number(o?.zone)||1;
  const zones=[...new Set([...Object.keys(zoneNames).map(Number),...points.map(zone)])].filter(n=>n>0).sort((a,b)=>a-b);
  const pointKey=o=>'device:1:'+o.address;
- const pointName=o=>state.labels?.[pointKey(o)]||o.label||(o.head===false?'Base':o.sensor==='heat'?'Heat':names[o.type])+' '+o.id;
+ let manual=false;
+ const pointName=o=>state.labels?.[pointKey(o)]||o.label||(o.head===false?'Base':o.sensor==='multi'?'Optical heat strobe':o.sensor==='heat'?'Heat':names[o.type])+' '+o.id;
  const zoneName=z=>state.labels?.['zone:'+z]||zoneNames[z]||'';
  const zoneText=z=>'Zone '+z+(zoneName(z)?' · '+zoneName(z):'');
  const code=o=>'L1 D'+(o.address||'?')+' · Z'+zone(o);
@@ -105,6 +106,7 @@ export async function benchSession({id,board,signal,emit=()=>{},panel=board.obje
   return changed;
  }
  function sync(next){
+  if(next.alarmId!=null&&manual){manual=false;emit('output',false)}
   if(next.alarmId!=null&&signal?.alarmId!==next.alarmId){
    const z=Number(next.alarmZone)||zone(findItem(board,next.alarmId)),test=testZones().includes(z);
    history.unshift((test?'Test':'Fire')+' · '+device(next.alarmId));
@@ -238,6 +240,11 @@ export async function benchSession({id,board,signal,emit=()=>{},panel=board.obje
    if(locked()){
     if(!state.findrNativeAccess)login();
     notice='Enter a FINDR practice code to enable the controls.';
+   }else if(!signal.alarmId&&signal.outputs?.some(c=>c.beacon&&c.ok)&&
+     (k==='board-resound'||k==='board-silence'&&(manual||!plus&&!sentri))){
+    manual=k==='board-resound'||!manual;
+    emit('output',manual);
+    notice=manual?'Sounders active':'Sounders silenced';
    }else if(!signal.alarmId)notice='No test alarm is active.';
    else if(k==='board-reset'){
     if(!signal.silenced)notice='Silence the test alarm before resetting.';
@@ -338,7 +345,7 @@ export async function benchSession({id,board,signal,emit=()=>{},panel=board.obje
    if(/^(Common )?Fire$/.test(lamp.label))lamp.active=fire;
    if(/^(Common )?Fault$/.test(lamp.label))lamp.active=!!faults.length;
    if(lamp.label==='Sounder silenced')lamp.active=!!signal.silenced;
-   if(lamp.label==='Sounder')lamp.active=fire&&!signal.silenced;
+   if(lamp.label==='Sounder')lamp.active=manual||fire&&!signal.silenced;
   }
   return {raw,v,plus,sentri,locked:locked(),note:notice||v.note||'',mod};
  }

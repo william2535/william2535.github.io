@@ -11,6 +11,23 @@ function preference(){
  return true;
 }
 
+// Original, low-level training signals. Close the phase at each loop
+// boundary and soften the tone changes so a held alarm never clicks.
+export function signalBuffer(ctx,kind){
+ const sweep=kind==='intruder',duration=sweep?.5:1;
+ const data=ctx.createBuffer(1,Math.round(ctx.sampleRate*duration),ctx.sampleRate);
+ const wave=data.getChannelData(0);
+ let phase=0;
+ for(let i=0;i<wave.length;i++){
+  const u=i/wave.length;
+  const hz=sweep?1080-380*Math.cos(u*Math.PI*2):u<.5?800:970;
+  const fade=sweep?1:Math.min(1,Math.abs(u-.5)*160,Math.min(u,1-u)*160);
+  wave[i]=fade*(.052*Math.sin(phase)+.012*Math.sin(phase*2)+.006*Math.sin(phase*3));
+  phase+=2*Math.PI*hz*duration/wave.length;
+ }
+ return data;
+}
+
 function effect(ctx,name){
  const rate=ctx.sampleRate;
  const buffer=ctx.createBuffer(1,Math.ceil(rate*.25),rate);
@@ -112,14 +129,34 @@ for(const start of [0,.5]){
 export function boardSound(wrap){
  const Audio=window.AudioContext||window.webkitAudioContext;
  const voices=new Set(),samples=new Map();
- let ctx,last=-1,enabled=preference(),disposed=false;
+ let requested='',loop,ctx,last=-1,enabled=preference(),disposed=false;
  const wooden=()=>wrap.dataset.board==='wood';
  function unlock(event){
   if(!event.isTrusted||!Audio||!enabled||disposed||(!wooden()&&event.target!==toggle))return;
   try{
    ctx??=new Audio({latencyHint:'interactive'});
    if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume()?.catch(()=>{});
+   updateSignal();
   }catch{} // Restrictive browser audio policies must not interrupt fitting.
+ }
+ function updateSignal(){
+  const kind=enabled&&!disposed&&ctx&&wooden()&&!document.hidden?requested:'';
+  if(loop?.kind===kind)return;
+  if(loop){
+   try{loop.source.stop();loop.source.disconnect()}catch{}
+   loop=null;
+  }
+  if(!kind)return;
+  try{
+   if(!samples.has(kind))samples.set(kind,signalBuffer(ctx,kind));
+   const source=ctx.createBufferSource();
+   source.buffer=samples.get(kind);source.loop=true;
+   source.connect(ctx.destination);source.start();
+   loop={source,kind};
+  }catch{}
+ }
+ function signal(kind=''){
+  requested=kind;updateSignal();
  }
  function play(name){
   if(disposed||!ctx||!enabled||!wooden())return;
@@ -165,18 +202,21 @@ export function boardSound(wrap){
   try{localStorage.setItem(key,enabled?'on':'off')}catch{}
   label();
   if(enabled){unlock(event);play('clip')}else cancel();
+  updateSignal();
  };
  label();
  if(Audio)wrap.querySelector('dialog.lref header')?.after(toggle);
  const events=['pointerdown','touchend','keydown','click'];
  for(const type of events)wrap.addEventListener(type,unlock,true);
+ document.addEventListener('visibilitychange',updateSignal);
  function dispose(){
-  disposed=true;
+  disposed=true;signal();
+  document.removeEventListener('visibilitychange',updateSignal);
   cancel();
   for(const type of events)wrap.removeEventListener(type,unlock,true);
   toggle.remove();
   samples.clear();
   ctx?.close()?.catch(()=>{});
  }
- return {play,frame,cancel,dispose};
+ return {play,frame,cancel,signal,dispose};
 }

@@ -1,18 +1,85 @@
-import {fixingMarks} from './lab-fitting.mjs';
+import {fixingMarks} from './lab-fitting.mjs?findr_release=pair-6';
 import {view3D} from './lab-gl.mjs';
 import {testView,testerLayer} from './lab-test-effects.mjs';
-import {freeModels} from './lab-free-models.mjs';
-import {outlets,direction,dims,used,findItem,touches} from './lab-free-board.mjs';
+import {freeModels} from './lab-free-models.mjs?findr_release=pair-6';
+import {outlets,direction,dims,used,findItem,touches} from './lab-free-board.mjs?findr_release=pair-6';
 import {addGalv,addGland,screwPoints} from './lab-galv.mjs';
 import {driverFrame,driverProgress,driverScale} from './lab-driver.mjs';
 import {addSheath,mountedRun,smooth} from './lab-sheath.mjs';
-import {addAlarmCable,alarmOutlet} from './lab-alarm-cable.mjs';
-import {leads} from './lab-intruder-circuit.mjs';
-import {looseCore,endId} from './lab-cores.mjs';
+import {addAlarmCable,alarmOutlet,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-6';
+import {leads} from './lab-intruder-circuit.mjs?findr_release=pair-6';
+import {looseCore,endId} from './lab-cores.mjs?findr_release=pair-6';
 import {curve} from './lab-routing.mjs';
-import {snipsFrame} from './lab-snips.mjs';
+import {snipsFrame} from './lab-snips.mjs?findr_release=pair-6';
 
 const pair=['#ad6331','#1396e8'];
+const midpoint=(a,b)=>a.map((v,i)=>(v+b[i])/2);
+// A fixed route from the end of the sheath to a visible shoulder. Both
+// loose and landed leads emerge through the same opening. Dragging a tip
+// only moves the free length, never pulls the bundle through the casing.
+export function practiceAlarmLead({o,origin,slot,line,count,amount=0,pin,peer,tipX,tipY,scale=1,runs=1}){
+ const [x,y,z]=slot,panel=o.type==='panel',box=o.type==='box';
+ const lane=line-(count-1)/2,twisted=amount>0,bank=twisted?2.5:line;
+ const radius=panel?.92*Math.min(scale,1):Math.min(1.05,14.7/(count*runs-1));
+ const term=pin?.entry,together=twisted&&term&&peer;
+ const [u,v]=together?midpoint(term,peer.entry):term||[tipX+(bank-line)*11,tipY+(bank-line)*2];
+ const loose=!term;
+ const level=panel?z+Math.max(39*scale,29)+bank*1.41:z+21+Math.abs(bank-1.5)*1.65;
+ // Bring the loose ends round the sides of the screw bank. This also
+ // keeps a clear view of the PCB when the camera looks straight at it.
+ const side=bank<2?-1:1;
+ const rail=o.x+side*(o.w/2+3+Math.abs(bank-1.5)*2.7);
+ const shoulder=panel?[x+(u-x)*.7,y+(v-y)*.7+(loose?0:6),level]:
+  box?[x,y+11,level]:loose?[rail,o.y+21,level]:[u,y-.7,level];
+ const tip=[tipX+lane*1.1,tipY+7,level-4];
+ const entry=loose?[tipX,tipY,level-3]:term;
+ // Approach side-entry and bottom banks normal to their clamp face.
+ const dx=loose?0:Math.sign(entry[0]-pin.x),dy=loose?-1:Math.sign(entry[1]-pin.y);
+ const reach=loose?0:panel?3.3*scale:2.5;
+ const stop=[entry[0]+dx*reach,entry[1]+dy*reach,entry[2]+(loose?0:.7)];
+ const copper=loose?[stop,tip]:[stop,entry,[entry[0]-dx*1.4,entry[1]-dy*1.4,entry[2]-.28]];
+ // Build the curves lazily, once per changed lead rather than once per
+ // frame. The supporting posts keep the rear feed clear of the wood.
+ function path(drag=false,closed=false){
+  // Meet the helix on opposite sides of its axis so the two insulation
+  // surfaces stay distinct, even at maximum magnification.
+  const inlet=x+(twisted?(line===2?1:-1)*radius*1.1:0);
+  const foot=[inlet,y,z-4];
+  const arc=(a,p,q,r,n=12)=>a.push(...curve([a.at(-1),p,q,r],n).slice(1));
+  const rear=[origin];
+  if(panel||box){
+   const floor=panel?6:12;
+   arc(rear,[origin[0],origin[1],floor],[inlet,y,floor-2],foot);
+  }else{
+   // Rise inside the steel box before turning over its rim. A turned
+   // U-box has a threaded lug at twelve o'clock, so skirt it to one side.
+   const channel=o.box==='u'&&o.turn%2?(inlet<o.x?-10:10):(inlet-o.x)*.52;
+   const rail=o.x+channel;
+   arc(rear,[o.x,o.y,11],[rail,o.y,19],[rail,o.y-8,z-4]);
+   arc(rear,[rail,o.y-28,z-4],[inlet,y+9,z-5],[inlet,y+4,z-4]);
+   arc(rear,[inlet,y+1,z-4],[inlet,y,z-4.8],foot,6);
+  }
+  const face=[[x,y,z-4],[x,y,z+7]];
+  // Keep the feed in the gap under a closed enclosure. The free portion
+  // is concealed by the cover and should have no pickable targets.
+  if(closed)return rear.concat((twisted?twistPath(face,line,amount,radius):face).slice(1));
+  if(!panel&&!box&&loose){
+   arc(face,[x,y-3,level+1],[rail,y-11,level+3],[rail,y+8,level]);
+   face.push(shoulder);
+  }else{
+   arc(face,[x,y,level],[shoulder[0],panel?y:shoulder[1]-2.5,level],shoulder);
+  }
+  const wire=rear.concat((twisted?twistPath(face,line,amount,radius):face).slice(1));
+  if(!drag){
+   if(twisted)wire.pop(); // fan from the final turn, before the common end point
+   const [a,b,c]=wire.at(-1);
+   const d=loose?Math.min(24,Math.abs(b-stop[1])*.64):panel?11*scale:3;
+   arc(wire,[a,b+(loose?d:panel?0:2.5),c+(panel||loose?1:0)],[stop[0]+dx*d,stop[1]+dy*d,stop[2]+(loose?3:1.7)],stop);
+  }
+  return wire;
+ }
+ return {path,shoulder,tip,copper,radius};
+}
 // Only adjust the temporary render camera when the work would otherwise
 // leave the stage. Interpolate about the fitting, preserving yaw and pitch.
 export function fittingView(canvas,view,box,t){
@@ -43,9 +110,22 @@ function detectorLead(m,origin,pin,device,line,color){
  const dx=u/r,dy=v/r,side=Math.sign(u)||1;
  const at=(d,z)=>[pin.x-dx*d,pin.y-dy*d,pin.z+z];
  const [a,b]=origin,h=pin.z+4+line*2.6;
- const entry=[x+side*(line?20:17),y+v*.25,h];
- const start=curve([origin,[a,b,h-6],[entry[0]-side*7,entry[1]-7*dy,h],entry],14);
- const end=curve([entry,[entry[0]+side*7,entry[1]+7*dy,h],at(12,1.5),at(7,-1.1)],14);
+ let start,end;
+ if(device.beacon==='45681-330'){
+  // The isolated base has a solid sounder in its centre. Take the pair
+  // behind it, then rise through each sector cut-out into the inner block.
+  const inner=Math.abs(u)<10,ax=x+side*(inner?26:23),ay=y+(inner?14:19);
+  const foot=[ax,ay,20],top=[ax,ay,46];
+  start=curve([origin,[a,b,13],[ax,ay,11],foot],12);
+  start.push(top);
+  const crest=[ax-side*3,ay-2,h];
+  end=curve([top,[ax,ay,h-3],[ax-side*.5,ay-2,h],crest],8);
+  end.push(...curve([crest,[ax-side*10,ay-2,h],at(inner?13:10,2.5),at(7,-1.1)],12).slice(1));
+ }else{
+  const entry=[x+side*(line?20:17),y+v*.25,h];
+  start=curve([origin,[a,b,h-6],[entry[0]-side*7,entry[1]-7*dy,h],entry],14);
+  end=curve([entry,[entry[0]+side*7,entry[1]+7*dy,h],at(12,1.5),at(7,-1.1)],14);
+ }
  const lead=[...start,...end.slice(1)];
  m.tube(lead,1.53,color,14);
  // A narrow reflection follows the insulation over the bend. The exposed
@@ -131,16 +211,44 @@ export function freeScene(canvas,kit,alarm){
     const key=side?r.b:r.a,port=ends.get(key);
     if(!port)continue;
     const o=findItem(b,port.owner),panel=o.type==='panel';
-    if(!exposed.has(o.id))continue;
+    const closed=!exposed.has(o.id);
+    if(closed&&!alarm)continue;
     const siblings=locations.get(o.id);
-    const lane=siblings.indexOf(key)-(siblings.length-1)/2;
+    const leg=siblings.indexOf(key),lane=leg-(siblings.length-1)/2;
+    const contact=line=>pins.find(q=>q.owner===o.id&&q.id===r.ends[side+':'+line]);
+    const entry=line=>models.cableEntry(o,leg,line,colors.length,siblings.length);
     for(const [line,color] of colors.entries()){
      const [x,y]=path.at(side?-1:0),[dx,dy]=direction[port.dir];
      const offset=(line?4.3:-4.3)*(side?-1:1);
      const origin=alarm?alarmOutlet(path,line,colors,!!side):
       [x+dx*2+dy*offset,y+dy*2-dx*offset];
      origin[2]=10;
-     const pin=pins.find(q=>q.owner===o.id&&q.id===r.ends[side+':'+line]);
+     const pin=contact(line);
+     const spacing=alarm?11:15;
+     const tipX=(panel?port.x:o.x+lane*(colors.length*spacing+8))+(line-(colors.length-1)/2)*spacing;
+     const tipY=(panel?port.y+40:o.y+o.h/2+14)+line*2+(panel?lane*8:0);
+     const aperture=alarm&&entry(line);
+     if(aperture){
+      const core={run:r.id,line,side,owner:o.id,color};
+      const id=endId(core),name='alarm-end/'+id;
+      const amount=colors.length>=4&&(line===2||line===3)?r.twist??0:0;
+      const slot=amount?midpoint(aperture,entry(5-line)):aperture;
+      const peer=amount?contact(5-line):null;
+      const scale=panel?o.w/kit.width:1;
+      const lead=practiceAlarmLead({o,origin,slot,line,count:colors.length,amount,pin,peer,tipX,tipY,scale,runs:siblings.length});
+      const dragging=loose.drag?.id===id;
+      const signature=JSON.stringify([origin,slot,lead.shoulder,lead.copper,lead.radius,amount,color,dragging,closed,o.box,o.turn,scale]);
+      gl.replaceMesh(name,m=>{
+       m.tube(lead.path(dragging,closed),lead.radius,color,12);
+       if(!dragging&&!closed)m.tube(lead.copper,lead.radius*.65,'#e49652',10);
+      },signature);
+      put(name,0,0,0,1,{finish:.16});
+      if(closed)continue;
+      if(pin)landed.push({...core,id,label:pin.label});
+      else loose.push({...core,id,origin:lead.shoulder,tip:lead.tip});
+      continue;
+     }
+     if(closed)continue;
      if(pin){
       const core={run:r.id,line,side};
       landed.push({...core,id:endId(core),owner:o.id,color,label:pin.label});
@@ -158,10 +266,7 @@ export function freeScene(canvas,kit,alarm){
       put(id,0,0,0,1,{finish:.15});
       continue;
      }
-     const spacing=alarm?11:15;
-     looseCore(gl,put,loose,{run:r.id,line,side,color,origin,alarm,panel,object:{...o,z:panel?0:22},count:r.count,
-      tipX:(panel?port.x:o.x+lane*(colors.length*spacing+8))+(line-(colors.length-1)/2)*spacing,
-      tipY:(panel?port.y+40:o.y+o.h/2+14)+line*2+(panel?lane*8:0)});
+     looseCore(gl,put,loose,{run:r.id,line,side,color,origin,alarm,panel,object:{...o,z:panel?0:22},count:r.count,tipX,tipY});
     }
    }
   }
@@ -180,6 +285,18 @@ export function freeScene(canvas,kit,alarm){
   const geo={scale,project,runs,landed,allPins,ports:ports.map(pos),pins:pins.map(pos),loose:loose.map(c=>{
    const [u,v]=project(c.tip);return {...c,u,v,owner:ends.get(c.side?b.runs.find(r=>r.id===c.run).b:b.runs.find(r=>r.id===c.run).a).owner};
   }),objects:seen.map(pos),effect:''};
+  if(power){
+   // Use the actual render camera, including temporary views during
+   // a smoke, heat, press or reset test. Both renderers are orthographic.
+   const {yaw,pitch}=cam;
+   const axes=[Math.cos(yaw),Math.sin(yaw)*Math.sin(pitch),0,Math.cos(pitch)];
+   geo.facing=axes[0]*axes[3]>0;
+   geo.animating=!!a;
+   for(const item of geo.objects){
+    const plane=models.facePlane(item);
+    if(plane)item.face={...pos(plane),axes};
+   }
+  }
   if(driver){
    const [x,y,z]=driver.centre;
    const rim=Array.from({length:40},(_,i)=>{
@@ -199,6 +316,6 @@ export function freeScene(canvas,kit,alarm){
   }
   return geo;
  }
- return {render,dimensions:models.dimensions,dispose(){chamber?.();gl.dispose()}};
+ return {render,dimensions:models.dimensions,facePlane:models.facePlane,dispose(){chamber?.();gl.dispose()}};
 }
 function strippingActive(a){return a?.kind==='strip'}

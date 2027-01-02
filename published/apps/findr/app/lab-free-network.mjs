@@ -1,9 +1,9 @@
 // Sandbox checks use the same terminal roles as the guided exercises.
 // Only the field connections modelled by each kit are in scope.
-import {supervisedLoop,addressLimit,cleanText} from './lab-program.mjs';
-import {panelContacts} from './lab-free-models.mjs';
-import {addr} from './lab-intruder-circuit.mjs';
-import {names} from './lab-free-board.mjs';
+import {supervisedLoop,addressLimit,cleanText,addresses as loopAddresses,beaconModel,dualSensor} from './lab-program.mjs?findr_release=pair-6';
+import {panelContacts} from './lab-free-models.mjs?findr_release=pair-6';
+import {addr} from './lab-intruder-circuit.mjs?findr_release=pair-6';
+import {names} from './lab-free-board.mjs?findr_release=pair-6';
 
 const end=(r,side)=>Number((side?r.b:r.a).split(':')[0]);
 const pin=(r,side,line)=>r.stripped?r.ends[side+':'+line]:undefined;
@@ -21,7 +21,7 @@ export function loopPair(o,kit,out){
  }else pair[0]=out?['out','in']:['in','out'];
  return pair;
 }
-function loops(board,kit,panels,fault){
+function loops(board,kit,panels,fault,outputs){
  const zone='Loop 1',objects=new Map(board.objects.map(o=>[o.id,o]));
  const next=new Map(),prev=new Map(),seen=new Set(),bad=new Set();
  const fail=(o,code,message)=>{
@@ -79,8 +79,8 @@ function loops(board,kit,panels,fault){
    seen.add(p.id);devices.push(p.id);
    if(p.type==='smoke'&&p.head===false)fault(p.id,zone,'head','Base '+p.id+' · Head missing');
    else fitted.push(p.id);
-   if(p.address!=null){
-    const address=Number(p.address);
+   if(p.beacon&&p.beacon!==beaconModel(kit))fail(p,'model','Incompatible sounder beacon');
+   if(p.address!=null||p.beacon)for(const address of loopAddresses(p)){
     if(!Number.isInteger(address)||address<1||address>addressLimit)fail(p,'address','Invalid address');
     else if(addresses.has(address))fail(p,'address','Duplicate address '+address);
     addresses.add(address);
@@ -91,7 +91,16 @@ function loops(board,kit,panels,fault){
   if(p!==panel||!devices.length){
    fail(panel,'return',p&&p!==panel?'Return to another panel':'Loop return open');ok=false;
   }
-  return supervisedLoop(panel,devices.map(id=>objects.get(id)),ok,fitted,fault);
+  const fields=devices.map(id=>objects.get(id));
+  const circuit=supervisedLoop(panel,fields,ok,fitted,fault);
+  // A removed S-Quad/SenTRI head takes its sounder with it. Apollo's
+  // loop-powered base remains present even with the detector lifted.
+  for(const o of fields.filter(o=>o.beacon)){
+   const learned=!panel.learned||panel.learned.some(p=>p.id===o.id&&p.beacon===o.beacon&&p.beaconAddress===o.beaconAddress);
+   const enabled=dualSensor(o)?circuit.testable.includes(o.id):ok&&learned;
+   outputs.push({id:panel.id,zone:'Loop 1',devices:[o.id],beacon:true,ok:enabled});
+  }
+  return circuit;
  });
  for(const o of board.objects){
   if(['smoke','mcp'].includes(o.type)&&!seen.has(o.id)&&!bad.has(o.id))fail(o,'missing','Off loop');
@@ -225,7 +234,7 @@ export function checkNetwork(board,kit,{alarm=false,pins=[]}={}){
   fault(null,'Panel','panel','No panel fitted');
   return {ok:false,faults,zones:[]};
  }
- const keypads={};
- const zones=alarm?alarms(board,kit,panels,pins,fault,keypads):loops(board,kit,panels,fault);
- return {ok:!faults.length,faults,zones,...(alarm?{keypads}:{})};
+ const keypads={},outputs=[];
+ const zones=alarm?alarms(board,kit,panels,pins,fault,keypads):loops(board,kit,panels,fault,outputs);
+ return {ok:!faults.length,faults,zones,...(alarm?{keypads}:outputs.length?{outputs}:{})};
 }

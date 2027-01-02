@@ -1,6 +1,6 @@
-import {startLab} from './lab-start.mjs';
+import {startLab} from './lab-start.mjs?findr_release=pair-6';
 import {isWood} from './lab-surface.mjs';
-import {practiceBoard} from './lab-practice.mjs?findr_release=pair-5';
+import {practiceBoard} from './lab-practice.mjs?findr_release=pair-6';
 
 // Keep the worked circuit intact if the learner visits the free board.
 export function labModes(wrap,kit,alarm,startQuick){

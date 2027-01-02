@@ -6,9 +6,9 @@ import {newPracticeAccess,practiceAccessChoices,practiceAccessKey,practiceAccess
 import {keypadFace,practiceKeyboardKey} from './practice.mjs';
 import {loadVerifiedKeypadMap} from './keypad-map-cache.mjs';
 import {prepareMenuMap} from './menu-map-engine.mjs';
-import {names} from './lab-intruder-circuit.mjs';
-import {checkNetwork} from './lab-free-network.mjs';
-import {cleanText as clean} from './lab-program.mjs';
+import {names} from './lab-intruder-circuit.mjs?findr_release=pair-6';
+import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-6';
+import {cleanText as clean} from './lab-program.mjs?findr_release=pair-6';
 
 const resetKeys={
  'ade-accenta-optima':['back','RESET'],
@@ -205,24 +205,31 @@ export function preload(){
   return r.json();
  }).catch(e=>{profiles=null;throw e});
 }
-export async function createConsole({root,id,board,kit,panel,signal,emit,css}){
+export async function createConsole({root,id,board,kit,panel,signal,emit,css,extras=[]}){
  const [map,data]=await Promise.all([
-  loadVerifiedKeypadMap(id),preload(),css('practice.css'),css('lab-console-intruder.css')
+  loadVerifiedKeypadMap(id),preload(),
+  ...[{css},...extras].flatMap(f=>[f.css('practice.css'),f.css('lab-console-intruder.css')])
  ]);
  const profile=data.profiles.find(p=>p.id===id);
  if(!profile)throw Error('Missing practice keypad profile.');
  const keypadCount=id==='orisec-cp'?Object.values(checkNetwork(board,kit,{alarm:true}).keypads||{}).filter(n=>n===panel.id).length:0;
  const session=intruderSession({profile,map,board,panel,signal,emit,keypadCount});
- const host=document.createElement('div');
- host.className='lab-keypad practice-page';
- host.tabIndex=0;
- host.setAttribute('role','group');
- host.setAttribute('aria-label','Practice keypad');
- root.append(host);
+ const hosts=[{root},...extras].map(({root})=>{
+  const host=document.createElement('div');
+  host.className='lab-keypad practice-page';
+  host.tabIndex=0;
+  host.setAttribute('role','group');
+  host.setAttribute('aria-label','Practice keypad');
+  root.append(host);
+  return host;
+ });
  function render(){
+  const markup=session.face(),v=session.view(),field=session.textField();
+  for(const host of hosts)paint(host,markup,v,field);
+ }
+ function paint(host,markup,v,field){
   const previous=host.querySelector(':focus')?.dataset.key,editing=!!host.querySelector('.lab-keypad-edit');
-  host.innerHTML=session.face();
-  const v=session.view(),field=session.textField();
+  host.innerHTML=markup;
   if(session.level()==='Locked'){
    // Keep the same practice access reference in reach in the hand view.
    // The larger console already presents its own guide outside this face.
@@ -241,7 +248,7 @@ export async function createConsole({root,id,board,kit,panel,signal,emit,css}){
    text.oninput=()=>{
     session.input(text.value);
     const lines=session.view().screen.lines;
-    host.querySelectorAll('.practice-lcd-lines span').forEach((span,i)=>span.textContent=lines[i]||'');
+    for(const pad of hosts)pad.querySelectorAll('.practice-lcd-lines span').forEach((span,i)=>span.textContent=lines[i]||'');
    };
    entry.onsubmit=e=>{e.preventDefault();session.apply();render()};
    host.prepend(entry);
@@ -258,27 +265,29 @@ export async function createConsole({root,id,board,kit,panel,signal,emit,css}){
   host.append(note);
   if(previous)host.querySelector('[data-key="'+previous+'"]')?.focus({preventScroll:true});
  }
- host.onclick=event=>{
-  const button=event.target.closest('button[data-key]');
-  if(!button)return;
-  session.press(button.dataset.key);
-  render();
- };
- host.onkeydown=event=>{
-  if(event.altKey||event.ctrlKey||event.metaKey||event.target.closest('form'))return;
-  if(event.key==='Enter'&&event.target.matches('button'))return;
-  const key=practiceKeyboardKey(profile,event.key);
-  if(!key)return;
-  event.stopPropagation();event.preventDefault();
-  if(event.repeat)return;
-  if(/^\d$/.test(key))host.focus({preventScroll:true});
-  session.press(key);
-  render();
- };
+ for(const host of hosts){
+  host.onclick=event=>{
+   const button=event.target.closest('button[data-key]');
+   if(!button)return;
+   session.press(button.dataset.key);
+   render();
+  };
+  host.onkeydown=event=>{
+   if(event.altKey||event.ctrlKey||event.metaKey||event.target.closest('form'))return;
+   if(event.key==='Enter'&&event.target.matches('button'))return;
+   const key=practiceKeyboardKey(profile,event.key);
+   if(!key)return;
+   event.stopPropagation();event.preventDefault();
+   if(event.repeat)return;
+   if(/^\d$/.test(key))host.focus({preventScroll:true});
+   session.press(key);
+   render();
+  };
+ }
  render();
  return {guide:session.guide,level:session.level,disabled:session.disabled,
   walk(zone){const message=session.walk(zone);if(message)render();return message},
   sync(next){session.sync(next);render()},
-  dispose(){session.dispose();host.remove()}
+  dispose(){session.dispose();for(const host of hosts)host.remove()}
  };
 }

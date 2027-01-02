@@ -1,26 +1,27 @@
-import {upgradePanels} from './lab-panel-size.mjs';
-import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs';
-import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs';
-import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs';
-import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs';
-import {programBoard,addressable,nextAddress} from './lab-program.mjs';
-import {openProgram,availableZones} from './lab-program-ui.mjs';
-import {terminalLens} from './lab-lens.mjs';
-import {testMenu} from './lab-test-menu.mjs';
-import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-5';
+import {upgradePanels} from './lab-panel-size.mjs?findr_release=pair-6';
+import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-6';
+import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs?findr_release=pair-6';
+import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-6';
+import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-6';
+import {programBoard,addressable,nextAddress,beaconModel,dualSensor,addressLimit} from './lab-program.mjs?findr_release=pair-6';
+import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-6';
+import {terminalLens} from './lab-lens.mjs?findr_release=pair-6';
+import {testMenu} from './lab-test-menu.mjs?findr_release=pair-6';
+import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-6';
 import {boardControls} from './lab-surface.mjs?findr_release=pair-5';
 import {boardGestures,boardZoom,holdScale,cameraLock,fastTap} from './lab-gestures.mjs';
-import {boardTasks} from './lab-task.mjs';
-import {boardSound} from './lab-sound.mjs';
+import {boardTasks} from './lab-task.mjs?findr_release=pair-6';
+import {twistControl} from './lab-core-ui.mjs?findr_release=pair-6';
+import {boardSound} from './lab-sound.mjs?findr_release=pair-6';
 import {placementSound} from './lab-preview.mjs';
 import {unproject,nearRun,halfway} from './lab-plan.mjs';
-import {freeScene} from './lab-free-scene.mjs';
+import {freeScene} from './lab-free-scene.mjs?findr_release=pair-6';
 import {portsFor} from './lab-galv.mjs';
 import {freeRoute} from './lab-free-route.mjs';
 import {boxNames,names,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant,snapped,pickGland,
- addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs';
+ addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs?findr_release=pair-6';
 
-import {bare,partName,baseIcon,sounderIcon,inspect,powerPanel,eolTargets,eolMenu} from './lab-free-controls.mjs';
+import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-6';
 const icons={
  program:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  hand:'M8 12V5a1.5 1.5 0 0 1 3 0v6V3a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-5-1-7-4l-3-5a1.7 1.7 0 0 1 2.6-2L8 14Z',
@@ -159,7 +160,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  const elements=alarm?['panel','box','pir','dt','keypad']:['panel','box','smoke','mcp'];
  const conventional=!alarm&&!kit.loop;
  if(conventional)elements.push('sounder');
- const tiles=alarm?elements:['panel','box','base','smoke','heat','mcp',...(conventional?['sounder']:[])];
+ const tiles=alarm?elements:['panel','box','base',...(kit.loop?['beacon']:[]),'smoke','heat','mcp',...(conventional?['sounder']:[])];
  const art={panel:kit.xfp?'xfp':id,smoke:kit.sen?'sen':kit.gent?'s4':kit.loop?'xp95':'series65',
   mcp:kit.gent?'mcp-gent':kit.loop?'mcp-apollo':'mcp-zone',keypad:'pad-'+id,pir:'pir',dt:'dt'};
  const wrap=document.createElement('section');
@@ -176,7 +177,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  <div class="lcamera pfactions">
   ${btn('place',icon('check')+'<span>Place</span>','','pfgo')}
   ${key('grid','Grid and snapping')}${btn('lock','','Lock angle to slide with one finger','pfkey')}
-  ${key('hand','Use panel on board')}<span class="pflevel" hidden></span>
+  ${key('hand',alarm?'Use keypad on board':'Use panel on board')}<span class="pflevel" hidden></span>
  </div>
  <div class="lcamera pfstart">${btn('power',icon('power')+'<span>Power on</span>','','pfswitch')}${btn('show-panel',icon('zoom')+'Panel','Zoom to powered panel','pfpanel')}${btn('eol','EOL','End of line','pfterm')}${btn('zones',icon('program')+'Zones','Zones and programming','pfzones')}</div>
  <div class="pfmessage" role="status" hidden></div>
@@ -189,15 +190,14 @@ export function practiceBoard(owner,kit,alarm,leave){
  <div class="pffoot"><span class="pfstats"></span>${btn('hints','Hints')}${btn('example','Worked example')}</div></aside></div></div>
  <dialog class="lref"><header><b>Practice board</b>${btn('shut',icon('close'),'Close options','pfkey')}</header>
  <p>Tap Box to choose the entries. Drag the preview into position and tap Place at the top left. Turn on the grid to snap fittings, cable bends and clips into line.</p>
- <p>Fit a back box first. Select the fitted box, fit a Base, then choose a smoke or heat head. Tap a fitting for wiring, naming and programming options. Drag a fitted part to move it. Lift off keeps the back box and cable runs in place so you can fit a different device.</p>
+ <p>Fit a back box first. Select the fitted box, fit a Base, then choose a smoke or heat head. ${kit.loop?(kit.gent?'Choose Beacon for an S4-700 base with the '+beaconModel(kit)+' optical heat sounder strobe head.':'Choose Beacon for an Apollo 45681-330 base. Wire the inner terminal blocks and use separate addresses for the base and detector.'):''} Tap a fitting for wiring, naming and programming options. Drag a fitted part to move it. Lift off keeps the back box and cable runs in place so you can fit a different device.</p>
  <p>In Cable, drag between glands or tap bends along the way. Select a cable and tap Tidy run to simplify its route. Tap any cable in Clips to add or remove a fixing. In Wire, select a cable, strip the ends, then drag each core to a terminal. Tap an end of the cable in the toolbar to see its terminals. Select a fitted core and tap Disconnect to free it. Unwire frees this cable at the selected device only. Ticks appear once the circuit passes its checks. Turn on Hints for terminal guidance. On loop panels, Path shows every leg back to the panel.</p>
- <p>Double-tap to focus and lock the view. Tap the padlock or zoom out to release focus. With the padlock open, drag to spin and tilt. Close it to hold the angle and slide the board with one finger. This setting stays on across views until you tap the padlock again. With power on, tap a detector to test it. Tap the hand to work on the live panel. Drag on empty space, or anywhere in View. Pinch to zoom and slide with two fingers. Tap Fit whole board to return to the front. On desktop, use the wheel and Shift + drag.</p>
+ <p>Double-tap to focus and lock the view. Tap the padlock or zoom out to release focus. With the padlock open, drag to spin and tilt. Close it to hold the angle and slide the board with one finger. This setting stays on across views until you tap the padlock again. With power on, tap a detector to test it. Tap the hand to work on the live ${alarm?'keypad':'panel'}. Drag on empty space, or anywhere in View. Pinch to zoom and slide with two fingers. Tap Fit whole board to return to the front. On desktop, use the wheel and Shift + drag.</p>
  <p>On a phone, drag or tap the small bar between Undo and Zoom to hide or restore the tools.</p>
- <p>${alarm?'':'Choose Base for an empty detector base. Use Fit head or Remove head to change it without disturbing the wiring. '}${conventional?'Tap EOL to fit or remove a component at a detector or call point. ':''}In Wire, tap the magnifying glass above a panel to see the terminals and cable cores together. Select a core and tap a screw, or drag it there. Power on starts a simulation with a virtual supply and checks the circuits you built. Unused zones are assumed healthy. Tap the powered cabinet or the hand to use its keys. Full controls opens the larger view. Practice access lists the training codes and access method. Use Test device to trigger an alarm and the panel to silence and reset it. Power off to edit.</p>
+ <p>${alarm?'':'Choose Base for an empty detector base. Use Fit head or Remove head to change it without disturbing the wiring. '}${conventional?'Tap EOL at the last base, call point or sounder. Tap two screws or drag between them. Choose a new pair to move the component, or tap Remove EOL. ':''}In Wire, tap the magnifying glass above a panel to see the terminals and cable cores together. Select a core and tap a screw, or drag it there. Power on starts a simulation with a virtual supply and checks the circuits you built. Unused zones are assumed healthy. Tap the ${alarm?'connected keypad':'powered cabinet'} or the hand to use its keys. ${alarm?'Full keypad':'Full controls'} opens the larger view. Practice access lists the training codes and access method. Use Test device to trigger an alarm and the ${alarm?'keypad':'panel'} to silence and reset it. Power off to edit.</p>
  <p>Tap Zones to name ${alarm?'the inputs you wire. Zone text follows the panel terminals, even when you replace a detector.':kit.loop?'your zones. Under Loop 1, set addresses, device text and zones. Auto-learn checks the loop and shows changes before you save. Learn again when devices change.':'each wired circuit. Use a separate terminal pair and end of line for each radial.'} You can also open Zones &amp; programming after power-up.</p>
  <p>Training simulation only. It cannot verify a real installation.</p>
  ${btn('quick','Quick wire')}${btn('empty','Clear board')}</dialog>
- <dialog class="pfeoldialog" aria-label="End of line"></dialog>
  <dialog class="pfboxmenu" aria-label="Back box type">
   <header><b>Back box</b>${btn('cancel-box',icon('close'),'Cancel box selection','pfkey')}</header>
   <div></div>
@@ -214,11 +214,24 @@ export function practiceBoard(owner,kit,alarm,leave){
  const s={tool:'fit',hints:false,grid:false,board:freshBoard(),view:centre(),selected:null,preview:null,
   animation:null,route:null,drag:null};
  const history=[],redo=[];
- const eolDialog=$('.pfeoldialog');
- let hand=null,previousTap,pendingTap;
- let readEol,bootTimer,alarmTone,editState,consoles;
+ let hand=null,handZoom=false,previousTap,pendingTap;
+ let eol,bootTimer,flashTimer,editState,consoles;
  let geo,first,chosen,activeCable,busyFrame,disposed=false,notice,box=alarm?'stop':'through',turn=alarm?0:1,cores=alarm?4:2;
  const tasks=boardTasks(stage,()=>s.view,draw);
+ let twistDraft;
+ const needsTwist=r=>alarm&&r?.stripped&&r.count>=4&&r.twist!==1&&
+  !Object.keys(r.ends).some(k=>/:[23]$/.test(k));
+ function previewTwist(id,amount){
+  twistDraft=amount?{id,amount}:null;
+  if(!disposed)draw();
+ }
+ function finishTwist(id){
+  twistDraft=null;
+  if(!needsTwist(findRun(s.board,id))||s.power||s.animation)return;
+  commit(changeRun(s.board,id,{twist:1}));
+  fx.play('clip');refresh();tell('Pair ready · Wire yellow and blue');
+ }
+ const twister=alarm?twistControl(stage,finishTwist,previewTwist):null;
  function tell(msg){
   const toast=$('.pfmessage');
   clearTimeout(notice);toast.textContent=msg;toast.hidden=!msg;
@@ -246,7 +259,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   if(programming)editState.board=next;else s.board=next;
   save(next);return true;
  }
- function resetDraft(){s.preview=s.route=chosen=first=s.drag=null}
+ function resetDraft(){s.preview=s.route=chosen=first=s.drag=eol=null}
  function record(o,patch){
   commit({...s.board,objects:s.board.objects.map(p=>p===o?{...p,...patch}:p)});
  }
@@ -285,13 +298,14 @@ export function practiceBoard(owner,kit,alarm,leave){
   if(disposed)return;
   const {width,height}=dims(s.board);
   holdScale(s.view,canvas,width,height,maxZoom(),.4);
-  geo=scene.render(s,s.tool==='wire'?selectedRun():null);
+  const snapshot=twistDraft?{...s,board:changeRun(s.board,twistDraft.id,{twist:twistDraft.amount})}:s;
+  geo=scene.render(snapshot,s.tool==='wire'?selectedRun():null);
   if(!geo)return;
   wrap.toggleAttribute('data-focused',!!s.view.focusLock);
   cameraLock(el('lock'),s.view,owner);
   const {objects,scale,pins,loose,runs,project}=geo;
-  consoles?.position(geo,hand,!s.animation&&!s.view.yaw&&!s.view.pitch);
-  lens.position(!s.animation&&s.tool==='wire'&&!s.drag&&facing()?geo:null,canvas);
+  consoles?.position(geo,hand,geo.facing,handZoom);
+  lens.position(!s.animation&&s.tool==='wire'&&!eol&&!s.drag&&facing()?geo:null,canvas);
   if(s.animation||s.tool==='orbit'||!facing()){layer.innerHTML=geo.effect;return}
   let html='';
   const badge=(cls,x,y,attr,extra='',text='')=>'<i class="pfmark '+cls+'" '+attr+' style="'+pos(x,y)+';'+extra+'">'+text+'</i>';
@@ -301,7 +315,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   const tilt=yaw||pitch?'transform:translate(-50%,-50%) matrix('+[Math.cos(yaw),Math.sin(yaw)*Math.sin(pitch),0,Math.cos(pitch),0,0].join(',')+');':'';
   for(const p of objects){
    const active=p.id===s.selected&&!s.preview;
-   html+=badge('pfpart'+(active?' pfsel':''),p.u,p.v,'data-object="'+p.id+'"',size(p.w*scale,p.h*scale)+tilt);
+   html+=badge('pfpart'+(active&&!p.face?' pfsel':''),p.u,p.v,'data-object="'+p.id+'"',size(p.w*scale,p.h*scale)+tilt);
    if(!s.power&&(s.hints||p.label&&active))html+=badge('pfname',p.u,p.v-p.h*scale/2-10,'','',safeLabel(p.label||partName(p)+' '+p.id));
   }
   // Project the guides from the timber face, so they track the visible
@@ -333,7 +347,22 @@ export function practiceBoard(owner,kit,alarm,leave){
    const [x,y]=halfway(path);
    html+=badge('pfrun',x,y,'data-run="'+r.id+'"','',String(i+1));
   });
-  if(s.tool==='wire'){
+  if(eol){
+   const screws=pins.filter(p=>p.owner===s.selected);
+   const from=screws.find(p=>p.id===(eol.drag?.id||eol.first));
+   const target=eol.drag&&eolPin(eol.drag.x,eol.drag.y);
+   if(eol.drag&&from)html+='<svg class="pfhintlead"><path d="M'+from.u+' '+from.v+' L'+(target?.u??eol.drag.x)+' '+(target?.v??eol.drag.y)+'"/></svg>';
+   const fitted=selected().eol;
+   for(const p of screws){
+    const on=p===target||p===from,goal=s.hints&&!eol.error(p.id,from?.id);
+    const seated=!from&&(p.id===fitted?.a||p.id===fitted?.b);
+    const style=on?' pfhot pfeolpick':goal||seated?' pfgoal':'';
+    const pin=p.owner+':'+p.id,label=p.label+(p.id.endsWith('2')&&selected().type==='smoke'?' · 2':'');
+    html+='<button type="button" class="pfmark pfpin pfshow'+style+'" data-pin="'+pin+'" aria-label="'+label+
+     '" aria-pressed="'+(p===from)+'" style="'+pos(p.u,p.v)+';'+size(clamp(scale*8,7,38))+'"></button>';
+    if(p===target)html+=badge('pfname pfread',p.u,p.v-30,'','',p.label);
+   }
+  }else if(s.tool==='wire'){
    const active=s.drag||chosen;
    const hint=guided&&!guided.route.blocked?cue(guided):null;
    const goal=hint?.stripped&&pins.find(p=>p.owner===hint.owner&&p.id===hint.pin);
@@ -396,7 +425,9 @@ export function practiceBoard(owner,kit,alarm,leave){
  function update(){
   const b=s.board,p=s.preview,o=selected(),r=run(),tool=s.tool;
   const on=!!s.power;
-  const guide=!on&&(tool==='wire'||s.hints&&tool==='cable')?guidance():null;
+  const pending=alarm&&tool==='wire'&&!on&&!s.animation&&selectedRun();
+  twister?.show(needsTwist(pending)?pending.id:null);
+  const guide=!on&&!eol&&(tool==='wire'||s.hints&&tool==='cable')?guidance():null;
   const hint=s.hints&&guide&&tool==='wire'?cue(guide):null;
   guideCard($('.pfguide'),s.hints?guide:null,hint,tool);
   el('power').hidden=!on&&!b.objects.some(o=>o.type==='panel');
@@ -404,7 +435,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   shade('power',on);
   el('zones').hidden=on||el('power').hidden||!!p||!!s.route;
   el('eol').hidden=on||!conventional||!['wire','fit'].includes(tool)||!!p||!eolTargets(b).length;
-  shade('eol',!!o?.eol);
+  shade('eol',!!eol);
   $('.pftop select').disabled=el('bigger').disabled=on;
   el('smaller').disabled=on||b.size<=.75;
   $('.pftest').hidden=!on;
@@ -412,6 +443,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   el('hand').hidden=!on;
   shade('hand',!!hand);
   if(on){
+   updateOutputs();
    placeButton.hidden=true;
    el('undo').disabled=el('redo').disabled=true;
    const {mode,html}=powerPanel(s.power,b,alarm,btn);
@@ -428,25 +460,25 @@ export function practiceBoard(owner,kit,alarm,leave){
   $('output').textContent=pct(b.size);
   $('.pftop select').value=b.landscape?'landscape':'portrait';
 
-  el('undo').disabled=!history.length&&!s.route&&!p;
+  el('undo').disabled=!history.length&&!s.route&&!p&&!eol?.first;
   el('redo').disabled=!redo.length||!!s.route||!!p;
   $('.pfstats').textContent=b.objects.length+' fitted · '+b.runs.length+(b.runs.length===1?' run':' runs');
   let tray='',line='';
   const label=(t,sub='')=>'<div class="pfinfo"><b>'+t+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>';
   const cancel=key('cancel','Cancel');
   if(tool==='fit'){
-   const tile=bare(p)?'base':p?.sensor==='heat'?'heat':p?.type;
-   tray=tiles.map(k=>btn('pick-'+k,(k==='base'?baseIcon:k==='sounder'?sounderIcon:k==='box'?'<span class="pfbox"></span>':'<img alt="" src="./lab-'+art[k==='heat'?'smoke':k]+'.webp">')+(k==='base'?'Base':k==='heat'?'Heat':k==='sounder'?'Sounder':names[k])+(k==='box'?icon('down'):''),'',tile===k?'pfactive':'')).join('');
+   const tile=p?.beacon?'beacon':bare(p)?'base':p?.sensor==='heat'?'heat':p?.type;
+   tray=tiles.map(k=>k==='beacon'?btn('pick-beacon',beaconIcon+'Beacon','Sounder beacon '+(kit.gent?'kit':'base')+' · '+beaconModel(kit),tile===k?'pfactive':''):btn('pick-'+k,(k==='base'?baseIcon:k==='sounder'?sounderIcon:k==='box'?'<span class="pfbox"></span>':'<img alt="" src="./lab-'+art[k==='heat'?'smoke':k]+'.webp">')+(k==='base'?'Base':k==='heat'?'Heat':k==='sounder'?'Sounder':names[k])+(k==='box'?icon('down'):''),'',tile===k?'pfactive':'')).join('');
    if(p){
     const warning=trouble(b,p);
     const old=findItem(b,p.id);
-    line=label(p.type==='box'?boxNames[p.box]:partName(p),p.type==='panel'?title:p.type==='box'?'Back box':boxNames[p.box]);
+    line=label(p.type==='box'?boxNames[p.box]:partName(p),p.type==='panel'?title:p.type==='box'?'Back box':p.beacon?beaconModel(kit):boxNames[p.box]);
     if(p.type!=='panel'&&!(bare(p)&&old?.type==='box'))line+=btn('turn',icon('turn')+(p.turn*90)+'°','Rotate box clockwise');
     line+=cancel;
     placeButton.disabled=!!warning;
     placeButton.querySelector('span').textContent=warning||(bare(p)&&old?.type==='box'?'Fit base':old?.type===p.type?'Confirm':'Place');
    }else if(o){
-    line=label(o.type==='box'?boxNames[o.box]:partName(o),o.type==='panel'?title:o.type==='box'?'Back box':boxNames[o.box]);
+    line=label(o.type==='box'?boxNames[o.box]:partName(o),o.type==='panel'?title:o.type==='box'?'Back box':o.beacon?beaconModel(kit):boxNames[o.box]);
     if(o.type!=='panel')line+=key('turn','Rotate box clockwise');
     if(o.type==='smoke')line+=btn('head',bare(o)?'Fit head':'Remove head','','pfhead');
     else if(o.type!=='box')line+=btn('cover',o.open?'Refit cover':'Remove cover');
@@ -464,7 +496,14 @@ export function practiceBoard(owner,kit,alarm,leave){
    tray=label('Saddle clips','Tap a run to add or remove')+icon('clip');
    line=label(b.runs.reduce((n,r)=>n+r.clips.length,0)+' clips fitted',r?'Cable '+(1+b.runs.indexOf(r)):'');
   }
-  if(tool==='wire'){
+  if(eol){
+   const pin=geo.pins.find(p=>p.owner===o.id&&p.id===eol.first);
+   const lead=eol.kind==='active'?(pin?'Black (−) next':'Pink (+) first'):eol.pair;
+   tray=label(eol.name+(o.eol?' · Fitted':''),pin?'Tap a second screw or tap again to clear':'Tap two screws or drag between them')+cancel;
+   line=label(partName(o)+' '+o.id+(pin?' · '+pin.label:''),lead);
+   if(o.eol)line+=btn('remove-eol','Remove EOL');
+   if(eolTargets(b).length>1)line+=btn('all-eol','Devices','Choose another device on the board');
+  }else if(tool==='wire'){
    const target=selectedRun();
    if(target){
     activeCable=target.id;
@@ -541,8 +580,15 @@ export function practiceBoard(owner,kit,alarm,leave){
   }
   step(at);
  }
+ // The S4-700 accepts the combined head on a previously wired base.
+ // Retain the loop address, all landed cores and the original fixing.
+ function fitStrobe(o){
+  if(!kit.gent||!bare(o))return;
+  if(commit(fitHead(s.board,o.id,'multi',kit)))animate('head',o.id);
+ }
  function pick(type,point){
-  const baseOnly=type==='base',heat=type==='heat';
+  const beacon=type==='beacon'&&beaconModel(kit);
+  const baseOnly=type==='base'||!!beacon,heat=type==='heat';
   if(baseOnly&&(s.preview||selected()?.type!=='box'))return tell('Place a back box first, then select it to fit the base.');
   if(heat||type==='smoke')return tell('Fit a base first, then choose a detector head.');
   if(baseOnly||heat)type='smoke';
@@ -561,10 +607,16 @@ export function practiceBoard(owner,kit,alarm,leave){
   if(type==='smoke'){
    s.preview.head=!baseOnly;
    if(heat)s.preview.sensor='heat';else delete s.preview.sensor;
+   if(beacon){
+    Object.assign(s.preview,scene.dimensions('beacon'),{beacon});
+    if(kit.gent)s.preview.sensor='multi';
+    else s.preview.beaconAddress=nextAddress([...b.objects,s.preview]);
+   }
   }
  }
  function place(){
   const p=placement(),old=findItem(s.board,p.id);
+  if(kit.loop&&addressable(p)&&(p.address>addressLimit||p.beaconAddress>addressLimit))return tell('No spare loop address');
   let next=installFitting(s.board,p,s.grid);
   if(next&&conventional&&old?.type==='box'&&p.type==='sounder'){
    const wired=autoSounderFitted(next,kit,p.id);
@@ -584,7 +636,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   // the touch ray with the whole part and prefer the nearest visible hit.
   const [c,d]=world(x,y,11);
   const hitDepth=p=>{
-   let low=0,high=p.type==='box'?22:bare(p)||p.open&&!s.power?35:p.type==='smoke'?72:50;
+   let low=0,high=p.type==='box'?22:p.beacon&&!kit.gent?(bare(p)?60:92):bare(p)||p.open&&!s.power?35:p.type==='smoke'?72:50;
    for(const [offset,step,size] of [[a-p.x,c-a,p.w],[b-p.y,d-b,p.h]]){
     const radius=Math.max(16/geo.scale,size/2+8);
     if(Math.abs(step)<1e-7){
@@ -623,6 +675,7 @@ export function practiceBoard(owner,kit,alarm,leave){
    const tip=tail&&geo.project([...tail,4]);
    return {fresh,drawing:fresh||!!tip&&Math.hypot(tip[0]-x,tip[1]-y)<24};
   }
+  if(eol){tasks.stop();return {item,screw:eolPin(x,y)}}
   if(s.tool==='wire')return {item,core:closest(geo.loose,x,y,18)};
   return {item};
  }
@@ -634,6 +687,9 @@ export function practiceBoard(owner,kit,alarm,leave){
  }
  function drag(g,x,y,samples){
   previousTap=null;clearTimeout(pendingTap);
+  if(eol&&g.screw){
+   eol.drag={id:g.screw.id,x,y};draw();return true;
+  }
   if(s.view.focusLock&&!g.core&&!g.offset&&!g.drawing){g.inspect=true;return true}
   if(hand){hand=null;shade('hand',false)}
   if(g.offset)movePart(g,x,y);
@@ -646,6 +702,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   draw();return true;
  }
  function cancel(g){
+  if(eol)eol.drag=null;
   if(g.part)s.preview=g.draft;
   if(g.fresh)resetDraft();else s.route?.cancelStroke();
   s.drag=null;
@@ -662,10 +719,19 @@ export function practiceBoard(owner,kit,alarm,leave){
   function include(u,v){
    l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,v);b=Math.max(b,v);
   }
-  for(const pin of geo.pins)if(pin.owner===o.id)include(pin.u,pin.v);
-  for(const port of geo.ports)if(port.owner===o.id&&used(s.board,port.key))include(port.u,port.v);
-  for(const core of geo.loose)if(core.owner===o.id){
-   include(core.u,core.v);include(...project(core.origin));
+  if(eol){
+   // On a short phone, prioritise the terminal bank and the component.
+   // At larger sizes leave the whole fitting in view for context.
+   if(c.height<390){
+    if(o.type==='smoke')t=y-4*scale;
+    else{l=x-35*scale;r=x+35*scale;t=y-38*scale;b=y+29*scale}
+   }
+  }else{
+   for(const pin of geo.pins)if(pin.owner===o.id)include(pin.u,pin.v);
+   for(const port of geo.ports)if(port.owner===o.id&&used(s.board,port.key))include(port.u,port.v);
+   for(const core of geo.loose)if(core.owner===o.id){
+    include(core.u,core.v);include(...project(core.origin));
+   }
   }
   const width=r-l,height=b-t;
   // On short phones there is often more room between the buttons than
@@ -701,10 +767,20 @@ export function practiceBoard(owner,kit,alarm,leave){
   const [x,y]=geo.project([o.x,o.y,10]);
   tasks.zoomTo({x,y,width:o.w*geo.scale,height:o.h*geo.scale,fit:o.type==='panel'?.81:.72,maxZoom:maxZoom()});
  }
- function usePanel(o){
+ function panelItems(panel){
+  if(!alarm)return [panel];
+  return s.board.objects.filter(item=>item.type==='keypad'&&s.power.keypads?.[item.id]===panel.id);
+ }
+ function usePanel(o,item,enlarge=false){
   if(!o||!s.power)return;
+  const items=panelItems(o);
+  const target=item||items.find(p=>p.id===s.selected)||items[0];
   tell('');hand=o.id;
-  focusPart(o);
+  // An explicit keypad shortcut also works on a board with no remote
+  // keypad fitted. It must never focus the intruder cabinet in its place.
+  handZoom=enlarge||!target;
+  if(target)focusPart(target);
+  else{s.view.focusLock='keypad';refresh()}
  }
  function editFitting(o){
   if(disposed||s.power||s.animation||s.preview||s.route||selected()!==o||$('dialog[open]'))return;
@@ -735,7 +811,8 @@ export function practiceBoard(owner,kit,alarm,leave){
      refresh();focusOutput(o,run);return zoomSelection();
     }
     s.tool='fit';
-    if(action==='base'){pick('base');return place()}
+    if(action==='beacon'&&bare(o))return fitStrobe(o);
+    if(action==='base'||action==='beacon'){pick(action);if(s.preview)place();return}
     if(action==='smoke'||action==='heat'){
      if(commit(fitHead(s.board,o.id,action)))return animate('head',o.id);
     }
@@ -744,9 +821,53 @@ export function practiceBoard(owner,kit,alarm,leave){
    }
   });
  }
+ // Keep a partial EOL in the tool, never in saved wiring. The second
+ // tap and a drag both finish against the current projected screws.
+ function focusEol(device){
+  eol=eolPart(s.board,device,kit);
+  s.tool='wire';focusPart(device);
+ }
+ function eolPin(x,y){
+  return closest(geo.pins.filter(p=>p.owner===s.selected),x,y,clamp(geo.scale*8,8,22));
+ }
+ function finishEol(g,item,x,y){
+  eol.drag=null;tell('');
+  const device=selected();
+  if(!g.moved&&!g.screw&&eolTargets(s.board).includes(item))return focusEol(item);
+  const pin=g.moved?eolPin(x,y):g.screw;
+  const a=g.moved?g.screw?.id:eol.first,b=pin?.id;
+  if(!b||g.moved&&a===b)return draw();
+  if(a===b){eol.first=null;return refresh()}
+  const error=a&&eol.error(a)||eol.error(b,a);
+  if(error){tell(error);return draw()}
+  if(!a){eol.first=b;return refresh()}
+  const {kind,name}=eol;
+  record(device,{eol:{kind,a,b}});
+  eol=null;fx.play('clip');refresh();tell(name+' fitted');
+ }
+ // Pointer gestures are handled by the board. Keyboard and assistive
+ // clicks on the projected screw buttons share the same two-tap path.
+ layer.addEventListener('click',event=>{
+  const pin=event.target.dataset.pin;
+  if(!eol||!pin||event.detail)return;
+  const screw=geo.pins.find(p=>p.owner+':'+p.id===pin);
+  if(!screw)return;
+  tasks.stop();finishEol({screw});
+  (eol?layer.querySelector('[data-pin="'+pin+'"]'):el('eol'))?.focus({preventScroll:true});
+ });
  function finish(g,x,y,now){
   if(g.inspect)return;
   const item=g.item&&findItem(s.board,g.item.id);
+  if(eol)return finishEol(g,item,x,y);
+  // An intruder cabinet is a fitting to inspect. Only the connected
+  // keypad is a control surface, on both single and double taps.
+  if(s.power&&!g.moved&&item?.type===(alarm?'keypad':'panel')){
+   clearTimeout(pendingTap);previousTap=null;
+   if(s.power.booting)return;
+   if(!alarm)return usePanel(item);
+   const panel=findItem(s.board,s.power.keypads?.[item.id]);
+   return panel?usePanel(panel,item):tell('Check the keypad connection');
+  }
   if(!g.moved&&s.tool==='wire'&&!chosen){
    // Opening the core palette on tap one can shift the fitting under the
    // finger. Resolve a second tap there before picking the newly exposed tip.
@@ -767,18 +888,12 @@ export function practiceBoard(owner,kit,alarm,leave){
    clearTimeout(pendingTap);
    if(last&&now-last.time<360&&last.id===item.id&&Math.hypot(last.x-x,last.y-y)<26){
     previousTap=null;
-    if(s.power&&item.type==='panel')return usePanel(item);
     hand=null;
     return focusPart(item);
    }
   }else previousTap=null;
   if(s.power){
    if(s.power.booting)return;
-   if(item?.type==='panel')return usePanel(item);
-   if(item?.type==='keypad'){
-    const panel=findItem(s.board,s.power.keypads?.[item.id]);
-    return panel?usePanel(panel):tell('Check the keypad connection');
-   }
    if(hand){hand=null;shade('hand',false)}
    if(item){
     s.selected=item.id;
@@ -788,7 +903,7 @@ export function practiceBoard(owner,kit,alarm,leave){
       previousTap=null;
       if(s.power&&!disposed&&!s.animation&&s.selected===item.id)showTests(item.id);
      },285);
-    }else if(alarm&&!s.power.alarmId)testDevice(s.power.tests.findIndex(t=>t.id===item.id));
+    }else if(alarm&&item.type!=='panel'&&!s.power.alarmId)testDevice(s.power.tests.findIndex(t=>t.id===item.id));
    }
    draw();return;
   }
@@ -807,7 +922,7 @@ export function practiceBoard(owner,kit,alarm,leave){
    if(g.part&&(g.draft||g.moved)){
     const target=geo.objects.find(o=>o.type==='box'&&o.id!==g.part.id&&Math.hypot(o.x-u,o.y-v)<48);
     if(!findItem(s.board,g.part.id)&&isDevice(g.part.type)&&target){
-     s.selected=target.id;pick(bare(g.part)?'base':g.part.sensor==='heat'?'heat':g.part.type);
+     s.selected=target.id;pick(g.part.beacon?'beacon':bare(g.part)?'base':g.part.sensor==='heat'?'heat':g.part.type);
     }else movePart(g,x,y);
    }else s.selected=g.item?.id;
   }else if(s.tool==='cable'){
@@ -838,7 +953,10 @@ export function practiceBoard(owner,kit,alarm,leave){
    if(pin&&!core)bankIndex=Math.max(0,banks(pin.owner).findIndex(g=>g.includes(pin)));
    s.drag=null;
    if(core&&pin&&core.owner===pin.owner){
-    if(commit(connect(s.board,core,pin))){
+    if((core.line===2||core.line===3)&&needsTwist(findRun(s.board,core.run))){
+     activeCable=core.run;s.selected=core.run;chosen=null;
+     tell('Hold to twist the yellow and blue cores first');
+    }else if(commit(connect(s.board,core,pin))){
      activeCable=core.run;chosen=null;s.selected=pin.owner;const advice=s.hints&&guidance().ends.get(core.id);
      tell(advice?.status==='wrong'?'Move '+pin.label+' → '+advice.label:'Fitted to '+pin.label);
     }
@@ -881,6 +999,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   return groups;
  }
  const lens=terminalLens(wrap,stage,{
+  twist:alarm?{needsTwist,finishTwist}:null,
   icon:icon('zoom'),
   start(id){
    tasks.stop();tell('');
@@ -895,6 +1014,7 @@ export function practiceBoard(owner,kit,alarm,leave){
      .sort((a,b)=>a.side-b.side||a.line-b.line)};
   },
   apply(core,pin,index){
+   if(pin&&(core.line===2||core.line===3)&&needsTwist(findRun(s.board,core.run)))return false;
    if(!commit(pin?connect(s.board,core,pin):releaseCore(s.board,core)))return false;
    chosen=null;s.selected=core.owner;activeCable=core.run;bankIndex=index;
    fx.play('clip');refresh();return true;
@@ -979,7 +1099,7 @@ export function practiceBoard(owner,kit,alarm,leave){
     consoles.dispose();
     s.selected=panel.id;
     if(hand)hand=panel.id;
-    consoles=panelConsole(wrap,{board:s.board,kit,id,alarm,power:p,title,command:panelCommand,notice:tell,program:nativeProgram});
+    consoles=panelConsole(wrap,{board:s.board,kit,id,alarm,panelItems,power:p,title,command:panelCommand,notice:tell,program:nativeProgram});
     const session=consoles;
     session.ready.then(()=>{
      if(session===consoles&&!disposed){p.booting=false;refresh()}
@@ -1010,14 +1130,14 @@ export function practiceBoard(owner,kit,alarm,leave){
   const panel=s.board.objects.find(o=>o.type==='panel');
   if(!panel)return tell('Fit a panel first');
   if(wrap.matches('.lbfull:not(.lbmenus)'))$('[data-surface=controls]')?.click();
-  drawer.expand();tell('');
+  eol=null;drawer.expand();tell('');
   editState={board:s.board,tool:s.tool,selected:s.selected,view:s.view,chosen};
   chosen=null;
   // A training head can be lifted during a test without editing the saved installation.
   s.board={...s.board,objects:s.board.objects.map(o=>({...o}))};
   s.power=inspect(s.board,kit,alarm,geo.allPins);
   s.power.operated=null;
-  consoles=panelConsole(wrap,{board:s.board,kit,id,alarm,power:s.power,title,command:panelCommand,notice:tell,program:nativeProgram});
+  consoles=panelConsole(wrap,{board:s.board,kit,id,alarm,panelItems,power:s.power,title,command:panelCommand,notice:tell,program:nativeProgram});
   s.tool='test';s.selected=panel.id;s.view=centre();
   el('empty').disabled=true;
   fx.play('clip');refresh();
@@ -1031,7 +1151,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   });
  }
  function powerOff(repair){
-  clearTimeout(bootTimer);clearInterval(alarmTone);fx.cancel();
+  clearTimeout(bootTimer);clearTimeout(flashTimer);flashTimer=null;fx.signal();fx.cancel();
   clearTimeout(pendingTap);previousTap=null;hand=null;s.board=editState.board;
   consoles.dispose();consoles=null;s.power=null;
   const {tool,view,selected:previous,chosen:core}=editState;
@@ -1077,7 +1197,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   if(index<0||p.alarmId)return;
   tell('');
   const call=o.type==='mcp',kind=call?'press':action;
-  const correct=call?action==='operate':(o.sensor||'smoke')===action;
+  const correct=call?action==='operate':dualSensor(o)||(o.sensor||'smoke')===action;
   animate(kind,id,()=>{
    if(!correct)tell('No response · Try the other test');
   },0,()=>{
@@ -1098,13 +1218,28 @@ export function practiceBoard(owner,kit,alarm,leave){
   s.selected=p.alarmId;
   consoles.sync();
   if(consoles.sounders(device.panel)===false){p.silenced=true;consoles.sync()}
-  else soundAlarm();
+  else if(!alarm&&!s.power.outputs?.some(c=>c.id===device.panel&&c.ok&&c.devices.length))fx.play('buzzer');
   drawer.expand();refresh();
  }
- function soundAlarm(){
-  clearInterval(alarmTone);
-  const beep=()=>{if(!document.hidden)fx.play('buzzer')};
-  beep();alarmTone=setInterval(beep,850);
+ function updateOutputs(){
+  const p=s.power;
+  const active=p.outputs?.filter(c=>c.ok&&c.devices.some(id=>sounding(p,id)))||[];
+  const siren=alarm&&!p.booting&&p.alarmId!=null&&!p.silenced;
+  fx.signal(siren?'intruder':active.length?'fire':'');
+  if(!active.some(c=>c.beacon)||matchMedia('(prefers-reduced-motion: reduce)').matches){
+   clearTimeout(flashTimer);flashTimer=null;p.flash=true;return;
+  }
+  // Only redraw the two edges of the flash. Leave the live panel, test
+  // picker, drag position and focus untouched throughout the alarm.
+  if(flashTimer==null){
+   p.flash=true;
+   const flash=()=>{
+    if(disposed||s.power!==p)return;
+    p.flash=!p.flash;draw();
+    flashTimer=setTimeout(flash,p.flash?200:800);
+   };
+   flashTimer=setTimeout(flash,200);
+  }
  }
  function panelCommand(action,panelId,active){
   const p=s.power;
@@ -1112,36 +1247,34 @@ export function practiceBoard(owner,kit,alarm,leave){
    const manual=new Set(p.manualOutputs||[]);
    if(active)manual.add(panelId);else manual.delete(panelId);
    p.manualOutputs=[...manual];
-   if(manual.size||p.alarmId&&!p.silenced)soundAlarm();
-   else{clearInterval(alarmTone);fx.cancel()}
    refresh();return;
   }
   if(!p?.alarmId)return;
-  clearInterval(alarmTone);fx.cancel();
+  fx.cancel();
   if(action==='reset'&&p.operated){
    // An operated call point is still an active input. Re-latch after reset.
    p.alarmId=null;consoles.sync();p.alarmId=p.operated;p.silenced=false;
-   consoles.sync();soundAlarm();refresh();tell('Restore the call point with its key first');return;
+   consoles.sync();refresh();tell('Restore the call point with its key first');return;
   }
   p.silenced=action==='silence';
   if(action==='reset'){p.alarmId=null;s.selected=hand??p.faults[p.index]?.id}
-  if(action==='resound')soundAlarm();
   consoles.sync();refresh();
  }
  function currentPanel(){
   const p=s.power,issue=p.faults[p.index];
   const target=p.tests.find(t=>t.id===p.alarmId);
   const area=p.zones.find(z=>z.zone===issue?.zone&&(z.id===issue?.id||z.devices.includes(issue?.id)));
-  const focus=selected()?.type==='panel'?s.selected:p.tests[p.test]?.panel;
+  const focus=selected()?.type==='panel'?s.selected:p.keypads?.[s.selected]??p.tests[p.test]?.panel;
   return findItem(s.board,target?.panel??area?.id??focus)||s.board.objects.find(o=>o.type==='panel');
  }
  function liveAction(k){
   const p=s.power;
   if(p.booting&&k!=='show-panel')return;
   const issue=p.faults[p.index];
-  if(k==='controls')return consoles.open(currentPanel());
+  if(k==='controls')return consoles.open(findItem(s.board,hand)||currentPanel());
   if(k==='hand'&&hand){hand=null;s.view=centre();refresh();return}
-  if(k==='show-panel'||k==='hand'||k==='operate')return usePanel(currentPanel());
+  if(alarm&&k==='show-panel'){hand=null;return focusPart(currentPanel())}
+  if(k==='show-panel'||k==='hand'||k==='operate')return usePanel(currentPanel(),null,k==='hand');
   if(k==='restore-call')return showTests(p.operated);
   if(k==='test'){
    // A remote test from the tray should return to the same keypad or
@@ -1165,7 +1298,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   fit:'Move the preview, turn the box, then tap Place.',
   cable:'Drag from a blue entry to another. Tap the board to add bends.',
   clip:'Tap a straight section of cable to fit a clip.',
-  wire:'Select a cable, strip both ends and drag each tip to a screw.',
+  wire:`Select a cable, strip both ends${alarm?', hold to twist the yellow and blue pair':''} and drag each tip to a screw.`,
   orbit:'Drag to spin. Lock the angle to slide. Pinch to zoom.'
  };
  wrap.addEventListener('click',e=>{
@@ -1210,23 +1343,25 @@ export function practiceBoard(owner,kit,alarm,leave){
    }
    update();draw();return zoomSelection();
   }
-  if(k==='zoom'||k==='zoom-item'){tell('');return zoomSelection()}
+  if(k==='zoom'||k==='zoom-item'){tell('');return eol?focusPart(o):zoomSelection()}
   if(k==='head'&&o?.type==='smoke'){
-   if(bare(o))commit(fitHead(b,o.id,o.sensor||'smoke'));
+   if(bare(o))commit(fitHead(b,o.id,o.sensor||'smoke',kit));
    else record(o,{head:false,open:false});
    return animate('head',o.id);
   }
   if(k==='eol'){
-   readEol=eolMenu(eolDialog,b,kit,chosen?.owner??o?.id,btn);return;
+   if(eol){eol=null;tell('');return refresh()}
+   const targets=eolTargets(b);
+   const device=targets.find(t=>t.id===(chosen?.owner??o?.id))||
+    (run()&&targets.findLast(t=>touches(run(),t.id)))||targets.at(-1);
+   if(!device)return;
+   resetDraft();drawer.expand();return focusEol(device);
   }
-  if(k==='cancel-eol')return eolDialog.close();
-  if(k==='fit-eol'||k==='remove-eol'){
-   const {device,eol}=readEol();
-   eolDialog.close();readEol=null;
-   record(device,{eol:k==='fit-eol'?eol:null});
-   s.selected=device.id;chosen=null;
-   s.tool='wire';s.view=centre();refresh();zoomSelection();
-   return;
+  if(k==='all-eol'&&eol){
+   s.view=centre();eol.first=null;refresh();return tell('Tap a base, call point or sounder');
+  }
+  if(k==='remove-eol'&&eol&&o?.eol){
+   record(o,{eol:null});eol=null;refresh();return tell('End of line removed');
   }
   if(k==='front')s.view.yaw=s.view.pitch=0;
   if(k==='empty'){
@@ -1264,6 +1399,7 @@ export function practiceBoard(owner,kit,alarm,leave){
    if(chosen){s.selected=chosen.owner;activeCable=chosen.run}
   }
   if(k==='undo'||k==='redo'){
+   if(k==='undo'&&eol?.first){eol.first=null;tell('');return refresh()}
    if(s.route){if(!s.route.undo())resetDraft()}
    else if(s.preview)resetDraft();
    else{
@@ -1286,8 +1422,13 @@ export function practiceBoard(owner,kit,alarm,leave){
    el('pick-box').focus({preventScroll:true});
    return;
   }
+  if(k==='pick-beacon'&&!s.preview&&bare(o)){
+   if(kit.gent)return fitStrobe(o);
+   return tell(o.beacon?'Base fitted · Choose a smoke or heat head':'Lift off the standard base before fitting a beacon base');
+  }
   if(['pick-smoke','pick-heat'].includes(k)&&!s.preview&&bare(o)){
-   if(commit(fitHead(b,o.id,k==='pick-heat'?'heat':'smoke')))return animate('head',o.id);
+   const sensor=k==='pick-heat'?'heat':'smoke';
+   if(commit(fitHead(b,o.id,sensor,kit)))return animate('head',o.id);
   }
   if(k.startsWith('pick-'))pick(k.slice(5));
   if(k==='turn'){
@@ -1329,7 +1470,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  if(geo&&!s.board.objects.length)pick('panel',[0,-dims(s.board).height*.23]);
  refresh();
  return ()=>{
-  disposed=true;consoles?.dispose();clearTimeout(bootTimer);clearInterval(alarmTone);clearTimeout(notice);cancelAnimationFrame(busyFrame);watcher.disconnect();
-  clearTimeout(pendingTap);deviceMenu?.dispose();lens.dispose();drawer.dispose();gestures.dispose();tasks.dispose();fx.dispose();scene.dispose();surface();wrap.remove();
+  disposed=true;consoles?.dispose();clearTimeout(bootTimer);clearTimeout(flashTimer);clearTimeout(notice);cancelAnimationFrame(busyFrame);watcher.disconnect();
+  clearTimeout(pendingTap);deviceMenu?.dispose();twister?.dispose();lens.dispose();drawer.dispose();gestures.dispose();tasks.dispose();fx.dispose();scene.dispose();surface();wrap.remove();
  };
 }

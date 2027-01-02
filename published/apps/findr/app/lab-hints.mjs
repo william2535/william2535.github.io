@@ -1,19 +1,20 @@
 // Hints and the powered cabinet read the same installation. Never infer
 // electrical success from the number of ends that happen to be attached.
-import {endId} from './lab-cores.mjs';
-import {findItem} from './lab-free-board.mjs';
-import {inspect,partName} from './lab-free-controls.mjs';
-import {pointTerminal} from './lab-zone.mjs';
-import {loopPath} from './lab-hint-loop.mjs';
-import {intruderPath} from './lab-hint-intruder.mjs';
-import {radialPath} from './lab-hint-radial.mjs';
-export {autoSounder,autoSounderFitted} from './lab-hint-radial.mjs';
+import {coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-6';
+import {endId} from './lab-cores.mjs?findr_release=pair-6';
+import {findItem} from './lab-free-board.mjs?findr_release=pair-6';
+import {inspect,partName} from './lab-free-controls.mjs?findr_release=pair-6';
+import {pointTerminal} from './lab-zone.mjs?findr_release=pair-6';
+import {loopPath} from './lab-hint-loop.mjs?findr_release=pair-6';
+import {intruderPath} from './lab-hint-intruder.mjs?findr_release=pair-6';
+import {radialPath} from './lab-hint-radial.mjs?findr_release=pair-6';
+export {autoSounder,autoSounderFitted} from './lab-hint-radial.mjs?findr_release=pair-6';
 
 export function wireGuide(board,kit,alarm,pins=[]){
  const report=inspect(board,kit,alarm,pins);
  const ends=new Map(),steps=[],labels=new Map(pins.map(p=>[p.owner+':'+p.id,p.label]));
  const numbers=new Map(board.runs.map((run,i)=>[run.id,i+1]));
- const colours=alarm?['Red','Black','Yellow','Green','Blue','White']:['Brown','Blue'];
+ const colours=alarm?coreNames:['Brown','Blue'];
  function advise(run,side,line,targets,role,sounder=false){
   const owner=Number((side?run.b:run.a).split(':')[0]);
   const o=findItem(board,owner);

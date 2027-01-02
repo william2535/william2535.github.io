@@ -1,12 +1,12 @@
-import {zoneNumber} from './lab-program.mjs';
-import {findItem,names} from './lab-free-board.mjs';
+import {zoneNumber} from './lab-program.mjs?findr_release=pair-6';
+import {findItem,names} from './lab-free-board.mjs?findr_release=pair-6';
 import {sounding} from './lab-sounder.mjs';
 export {sounding};
 import {checkPower} from './lab-free-power.mjs';
-import {checkNetwork} from './lab-free-network.mjs';
+import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-6';
 
 export const bare=o=>o?.type==='smoke'&&o.head===false;
-export const partName=o=>o.type==='sounder'?'Sounder':bare(o)?'Base':o.type==='smoke'&&o.sensor==='heat'?'Heat':names[o.type];
+export const partName=o=>o.beacon?(bare(o)?'Sounder beacon base':o.sensor==='multi'?'Optical heat + strobe':(o.sensor==='heat'?'Heat':'Smoke')+' + beacon'):o.type==='sounder'?'Sounder':bare(o)?'Base':o.type==='smoke'&&o.sensor==='heat'?'Heat':names[o.type];
 // Shallow red shell, slotted baffle and recessed horn match the mounted unit.
 export const sounderIcon=`<svg class="pfbase" viewBox="0 0 64 64" aria-hidden="true">
  <defs>
@@ -26,6 +26,16 @@ export const sounderIcon=`<svg class="pfbase" viewBox="0 0 64 64" aria-hidden="t
   <circle r="4.8" fill="#420810"/>
   <path d="M-24 -10A26 26 0 0 1 12 -23" stroke="#ffb7a0" stroke-width="1.5" fill="none"/>
  </g>
+</svg>`;
+export const beaconIcon=`<svg class="pfbase" viewBox="0 0 64 64" aria-hidden="true">
+ <defs><linearGradient id="pf-beacon-shell"><stop stop-color="#787e87"/><stop offset=".23" stop-color="#fbfcff"/><stop offset=".75" stop-color="#dfdfda"/><stop offset="1" stop-color="#93969b"/></linearGradient>
+ <linearGradient id="pf-beacon-glass"><stop stop-color="#7b0b09"/><stop offset=".35" stop-color="#ff8173"/><stop offset=".6" stop-color="#ff3020"/><stop offset="1" stop-color="#810508"/></linearGradient></defs>
+ <path d="M3 23h58v19c-3 18-55 18-58 0Z" fill="url(#pf-beacon-shell)"/>
+ <path d="M3 28q29 24 58 0v7q-29 25-58 0Z" fill="url(#pf-beacon-glass)"/>
+ <path d="M5 39q27 22 54 0" stroke="#777d83" stroke-width="3" stroke-dasharray="2 1.7"/>
+ <ellipse cx="32" cy="23" rx="29" ry="14" fill="#f9f8f2"/><ellipse cx="32" cy="23" rx="23" ry="10" fill="#b5b6b4"/>
+ <ellipse cx="32" cy="23" rx="10" ry="5" fill="#505356" stroke="#ebece6" stroke-width="3"/>
+ <path d="M13 23h6m26 0h6M24 29h16" stroke="#92713d" stroke-width="3"/>
 </svg>`;
 export const baseIcon='<svg class="pfbase" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#dddeda" stroke="#848c91"/><circle cx="24" cy="24" r="17" fill="#8b9295" stroke="#fcfdfc" stroke-width="3"/><circle cx="24" cy="24" r="9" fill="#656c6f" stroke="#c2c8ca"/><path d="M12 26h9m6-4h9" stroke="#eff0ef" stroke-width="4" stroke-linecap="round"/>'+[32,137,226,314].map(a=>'<g transform="rotate('+a+' 24 24)"><rect x="17" y="3" width="14" height="7" rx="2" fill="#aaaeb0" stroke="#616872"/><path d="M19 6.5h4m-2-2v4m4-2h4m-2-2v4" stroke="#262b2e" stroke-width="1.7"/></g>').join('')+'</svg>';
 export function inspect(board,kit,alarm,pins){
@@ -74,7 +84,7 @@ export function powerPanel(p,board,alarm,button){
   }
  }
  if(p.outputs?.length){
-  const ids=board.objects.filter(o=>o.type==='sounder').map(o=>o.id);
+  const ids=board.objects.filter(o=>o.type==='sounder'||o.beacon).map(o=>o.id);
   const active=ids.filter(id=>sounding(p,id)).length;
   const ready=p.outputs.filter(c=>c.ok).reduce((n,c)=>n+c.devices.length,0);
   if(ids.length)html+='<p>Sounders · '+(active?active+' of '+ids.length+' sounding':ready+' of '+ids.length+' connected')+'</p>';
@@ -84,37 +94,29 @@ export function powerPanel(p,board,alarm,button){
  return {mode,html};
 }
 export const eolTargets=b=>b.objects.filter(o=>['smoke','mcp','sounder'].includes(o.type));
-export function eolMenu(dialog,board,kit,focus,button){
- const choices=eolTargets(board),target=choices.find(o=>o.id===focus)||choices.at(-1);
- dialog.innerHTML='<header><b>End of line</b>'+button('cancel-eol','×','Cancel end of line','pfkey')+'</header>'+
-  '<label>Device<select name="device">'+choices.map(o=>option(o.id,part(o)+(o.eol?' · EOL':''),o===target)).join('')+'</select></label>'+
-  '<label>Component<select name="kind"></select></label>'+
-  '<div class="pfleads"></div><p></p><footer>'+button('remove-eol','Remove')+button('fit-eol','Fit EOL','','pfgo')+'</footer>';
- const field=k=>dialog.querySelector('[name="'+k+'"]');
- const current=()=>findItem(board,+field('device').value);
- function show(reset){
-  const device=current(),old=device.eol;
-  const output=device.type==='sounder';
-  if(reset){
-   field('kind').innerHTML=output?option('resistor','Sounder · EOL resistor'):
-    option('capacitor','Capacitor')+option('active','LCMU · Active');
-   field('kind').value=output?'resistor':old?.kind||(kit.activeEol?'active':'capacitor');
+// Use the screw IDs from the projected model. The two L2 screws share
+// a rail on a base, while the call point and sounder have separate IN/OUT.
+export function eolPart(board,device,kit){
+ const base=device.type==='smoke',output=device.type==='sounder';
+ const kind=output?'resistor':kit.activeEol?'active':'capacitor';
+ const name=output?'EOL resistor':kit.activeEol?'LCMU':'Capacitor';
+ const positive=base?['out','out2']:['out'],negative=base?['com','com2']:['com2'];
+ const occupied=new Set();
+ for(const run of board.runs){
+  if(!run.stripped)continue;
+  for(const [key,id] of Object.entries(run.ends)){
+   if((key.startsWith('0:')?run.a:run.b).startsWith(device.id+':'))occupied.add(id);
   }
-  const active=field('kind').value==='active';
-  const pins=device.type!=='smoke'?{in:'+ IN',com:'− IN',out:'+ OUT',com2:'− OUT'}:
-   {in:'L1 IN',in2:'L1 IN · 2',out:'L1 OUT',out2:'L1 OUT · 2',com:'L2',com2:'L2 · 2'};
-  const lead=(name,title,defaultPin)=>'<label>'+title+'<select name="'+name+'">'+
-   Object.entries(pins).map(([key,label])=>option(key,label,key===(old?.[name]||defaultPin))).join('')+'</select></label>';
-  dialog.querySelector('.pfleads').innerHTML=lead('a',active?'Pink +':'Lead 1','out')+lead('b',active?'Black −':'Lead 2','com2');
-  dialog.querySelector('p').textContent=output?'Fit one EOL resistor on the final sounder in this exercise.':(kit.activeEol?'Sigma CP · LCMU':'CFP · Capacitor')+' on the final device in this exercise.';
-  dialog.querySelector('[data-free=remove-eol]').hidden=!old;
-  dialog.querySelector('[data-free=fit-eol]').textContent=old?'Update EOL':'Fit EOL';
  }
- dialog.onchange=e=>{
-  if(e.target.name==='kind'||e.target.name==='device')show(e.target.name==='device');
-  dialog.querySelector('[data-free=fit-eol]').disabled=field('a').value===field('b').value;
- };
- show(true);
- dialog.showModal();
- return ()=>({device:current(),eol:{kind:field('kind').value,a:field('a').value,b:field('b').value}});
+ const pair=base?'L1 OUT and L2':'+ OUT and − OUT';
+ function error(id,first){
+  if(occupied.has(id))return 'Screw in use · Choose a free screw';
+  if(kind==='active'){
+   if(!first&&!positive.includes(id))return 'Start with pink (+) on '+(base?'L1 OUT':'+ OUT');
+   if(first&&!negative.includes(id))return 'Connect black (−) to '+(base?'L2':'− OUT');
+  }
+  if(!positive.includes(id)&&!negative.includes(id)||first&&positive.includes(first)===positive.includes(id))
+   return 'Use '+pair+' on the last device';
+ }
+ return {kind,name,pair,error};
 }

@@ -56,7 +56,7 @@ function leafSpring(m,theta,direction) {
   }
 }
 
-function contactStrip(m,keys,start,finish,stud) {
+function contactStrip(m,keys,start,finish,stud,pins=loopPins) {
   const a=start*rad,b=finish*rad,n=Math.ceil((finish-start)/3);
   for(const [z,r,R,h,c] of [[7,37.72,46.59,2.57,lip],[9.58,38,46.31,.37,insert],
     [9.96,38.08,46.23,.97,steel],[10.94,38.18,46.13,.27,'#c4c7c4'],[11.23,38.14,38.6,.16,glint]]) {
@@ -67,7 +67,7 @@ function contactStrip(m,keys,start,finish,stud) {
     m.lathe(x,y,[[2.71,11.23],[2.6,11.77],[2.02,12.25],[.81,12.49],[0,12.55]],steel,18);
   }
   keys.forEach((key,i)=>{
-    const [x,y,z]=loopPins[key], angle=atan2(y,x)+PI/2;
+    const [x,y,z]=pins[key], angle=atan2(y,x)+PI/2;
     m.box(x,y,11.2,7.83,7.92,.48,insert,angle);
     m.box(x,y,11.69,7.55,7.7,.68,steel,angle);
     m.box(x,y,12.38,7.32,7.53,.23,glint,angle);
@@ -77,7 +77,7 @@ function contactStrip(m,keys,start,finish,stud) {
   });
 }
 
-function addressCard(m,address) {
+export function addressCard(m,address) {
   // A blank card by default. An optional fixture address can be shown on
   // the exposed tab and on the two staggered rows in 39215-005, page 2.
   const number=Number.isInteger(address)&&address>=1&&address<=126?address:0;
@@ -223,4 +223,153 @@ export function head(m,active=false) {
     }
   }
   lens(m,active);
+}
+
+// 45681-330, 39214-301 issue 4, figs 1 and 3. The isolating model has
+// two inner loop blocks. The bridged outer contacts on the shell remain
+// visible but do not provide loop targets. Millimetres from the detector
+// seat datum (18 mm above the mounting face). Positions are estimates.
+export const beaconLift=18;
+export const beaconPins={
+  in:[6.5,30.7,14.6],com:[14.5,27.9,14.6],
+  out:[-6.5,30.7,14.6],com2:[-14.5,27.9,14.6],
+  screen:[0,43,15],
+  rPlus:[-30.5,-30.55,15],rPlus2:[-21,-37.43,15],
+  rMinus:[39.04,-18.21,15],rMinus2:[42.1,-8.16,15]
+};
+
+function isolatorBlock(m,side) {
+  const keys=side>0?['in','com']:['out','com2'];
+  const angle=-side*Math.atan(.35),x=side*10.5,y=29.3;
+  const green='#126c59',rim='#34a47e';
+  m.box(x,y,1.4,18.3,10.7,10.3,green,angle);
+  m.box(x,y,11.71,18.21,10.51,2.34,rim,angle);
+  for(const k of keys){
+    const [X,Y,Z]=beaconPins[k];
+    const entry=[X+5.34*sin(angle),Y-5.34*cos(angle)];
+    m.box(...entry,6.19,6.2,.23,5.28,'#102827',angle);
+    m.box(...entry,10.16,5.84,.26,1.15,'#dca55a',angle);
+    m.ring(X,Y,14.04,3.28,3.89,.23,green,0,tau,22);
+    m.cyl(X,Y,14.05,3.23,.2,insert,3.23,22);
+    m.screw(X,Y,Z,2.95,angle-.55);
+  }
+  // Adjacent silk markings stay visible once the wires are landed.
+  m.box(side*12.54,35.06,11.17,18.17,4.58,2.98,ivory,angle);
+  m.text('L1 '+(side>0?'IN':'OUT'),side*16.08,33.8,14.24,2.49,ink,angle,9.46);
+  m.text('L2',side*7.47,36.8,14.24,2.67,ink,angle,5.64);
+}
+
+// The eight-way DIL belongs to the sounder. The detector's XPERT card
+// remains independent. The short bank is shown at group disabled, 0000.
+export function beaconSwitches(m,address){
+  for(const count of [8,4]){
+    const a=(count===8?-152:-179)*rad;
+    const at=(x,y,z)=>[x*cos(a)-y*sin(a),x*sin(a)+y*cos(a),z];
+    const width=count*2.54+1.25;
+    m.box(...at(32.24,0,1.64),8.18,width,5.27,insert,a);
+    m.box(...at(32.24,0,6.93),7.72,width-.5,.54,'#232733',a);
+    for(let i=0;i<count;i++){
+      const y=(i-(count-1)/2)*2.54;
+      const bit=count===8&&(i===7||(address&(1<<i)));
+      m.box(...at(32.1,y,7.49),4.56,1.84,.13,'#11151c',a);
+      m.box(...at(bit?30.86:33.36,y,7.62),1.83,1.45,.68,ivory,a);
+      m.text(i+1,...at(35.1,y,7.53),1.42,ivory,a+PI/2,1.85);
+    }
+  }
+}
+
+export function beaconBase(m){
+  // White flanged foot and pierced carrier. Both back entries remain
+  // open through the carrier, with an annulus around the audio chamber.
+  m.lathe(0,0,[[37,-18],[56.4,-18],[57.5,-17.1],[57.5,-15.5],[57,-14.8],
+    [54.1,-13.67],[52.5,-12.48],[51.77,-9.46],[51.73,-8.6],[37,-8.6],[37,-18]],plastic,112);
+  m.ring(0,0,-13.1,48.4,51.39,5.4,shadow,0,tau,96);
+  m.ring(0,0,-9.93,36.9,48.6,16.88,lip,0,tau,96);
+  m.ring(0,0,6.97,37,47.26,.41,'#828886',0,tau,96);
+  m.cyl(0,0,-18,22.44,14.67,lip,22.44,72);
+  for(const [a,b] of [[-180,21],[47,133],[159,180]]){
+    const n=Math.ceil((b-a)/4);
+    m.ring(0,0,-18,22.4,37.04,17.95,plastic,a*rad,b*rad,n);
+    m.ring(0,0,-.03,22.14,37.17,1.66,'#156849',a*rad,b*rad,n);
+  }
+  for(const a of [-162,-8,7,58,87,138,173]){
+    m.ring(0,0,1.64,35.1,35.43,.05,'#58976a',a*rad,(a+8)*rad,5);
+    m.cyl(...polar(34.16,a*rad,1.64),.87,.27,'#d2b07b',.75,12);
+  }
+  for(const side of [-1,1]){
+    const a=side>0?0:PI;
+    m.ring(side*29.78,0,1.65,2.59,4.57,1.61,lip,0,tau,22);
+    m.cyl(side*29.78,0,1.67,2.52,.13,insert,2.52,22);
+    m.screw(side*29.78,0,3.32,2.42,a+.25);
+    isolatorBlock(m,side);
+  }
+  // Electronics and piezo housing beneath the XPERT card.
+  m.lathe(0,0,[[0,-1],[23.83,-1],[23.82,3.41],[23.38,4.06],[0,4.06]],'#353139',80);
+  m.ring(0,0,3.98,22.98,23.69,.22,glint,0,tau,80);
+  m.cyl(22.44,-25.48,1.65,3.88,5.91,insert,3.88,28);
+  m.cyl(22.44,-25.48,7.56,3.68,.33,steel,3.44,28);
+  m.screw(22.44,-25.48,8.26,2.86,.3);
+  for(const a of [-68,-59,-2,7,17,76,109]){
+    m.box(...polar(28.8,a*rad,1.67),4.55,1.51,.79,glint,a*rad);
+    m.box(...polar(28.8,a*rad,2.48),3.1,1.6,.87,'#a28367',a*rad);
+  }
+  m.cyl(0,30.1,1.67,1.84,1.24,insert,1.8,16);
+  m.cyl(0,30.1,2.91,1.45,.85,'#dcb466',1.1,16);
+  // Separate rigid earthing and indicator strips, sprung head contacts.
+  contactStrip(m,['rPlus','rPlus2'],-142,-111,-127,beaconPins);
+  contactStrip(m,['rMinus','rMinus2'],-32,-4,-18,beaconPins);
+  contactStrip(m,['screen'],83,97,undefined,beaconPins);
+  const links={a:[-41.42,11.11,15],b:[-37.49,20.79,15],c:[12.11,41.18,15],d:[23.1,36.12,15]};
+  for(const [start,end,keys] of [[143,172,['a','b']],[49,80,['c','d']]]){
+    contactStrip(m,keys,start,end,undefined,links);
+    const [[x,y],[X,Y]]=keys.map(key=>links[key]);
+    const cx=(x+X)*.38,cy=(y+Y)*.38;
+    m.tube([[x,y,12],[cx-2,cy,11],[cx,cy,9],[cx+2,cy,8],[X,Y,12]],1.33,start>100?'#252331':'#b91f25',10);
+  }
+  for(const [a,s] of [[131,-1],[105,1],[35,-1],[-107,1],[-52,-1]])leafSpring(m,a,s);
+  for(const [label,angle] of [['R+',-126],['R−',-17]]){
+    const a=angle*rad;
+    m.box(...polar(34.26,a,2.44),5.7,7.82,5.27,ivory,a);
+    m.text(label,...polar(34.26,a,7.81),3.55,ink,a+PI/2,6.59);
+  }
+  m.box(0,36.8,1.66,5.96,5.08,10.19,ivory);
+  m.box(0,35.62,11.87,.46,1.72,.1,ink);
+  for(let i=0;i<3;i++)m.box(0,36.6+i*.86,11.87,4.9-i*1.39,.46,.1,ink);
+  // Interrupt the rim below the projecting address flag.
+  m.lathe(0,0,[[46.72,3.22],[49.88,3.22],[49.87,8.79],[48.32,8.8],
+    [48.28,19.33],[47.66,19.89],[46.82,19.89],[46.36,18.99],[46.72,3.22]],'#c0c9ce',96,-1.31,4.45);
+  m.ring(0,0,19.71,46.86,47.7,.25,ivory,-1.31,4.45,96);
+}
+
+// Facets on the clear fluted band are modelled individually. The pulse
+// is a separate emitter, so a change of phase cannot light the detector
+// telltale, rebuild its address or move any of the terminal targets.
+export function beaconLens(m,flash){
+  const rim=flash?'#ff4430':'#dce3e7',body=flash?'#ed1914':'#878e93';
+  const inset=flash?'#ac080c':'#42474c',shine=flash?'#ffceb0':'#f3f8ff';
+  m.lathe(0,0,[[47.38,-9.72],[51.31,-9.72],[51.76,-9.13],[51.56,-7.9],
+    [50.41,-7.44],[50.4,4.12],[51.22,4.71],[51.23,6.59],[50.48,7.03],
+    [49.36,7.04],[48.61,6.32],[47.33,3.28]],rim,112);
+  m.ring(0,0,-7.52,50.21,50.56,11.55,inset,0,tau,112);
+  for(let i=0;i<156;i++){
+    const a=tau*i/156,b=tau*(i+.45)/156,c=tau*(i+.84)/156;
+    const slice=(u,v,r,s,tone)=>m.quad(polar(r,u,-7.5),polar(s,v,-7.5),polar(s,v,4.1),polar(r,u,4.1),tone);
+    slice(a,b,50.55,51.17,body);
+    slice(b,c,51.17,50.55,i%3?rim:shine);
+  }
+  for(let i=0;i<12;i++){
+    const a=tau*i/12;
+    m.ring(0,0,-2.84,51.12,51.44,6.54,body,a-.071,a+.071,4);
+    m.ring(0,0,-1.86,51.33,51.67,4.41,flash?'#fff1d6':rim,a-.042,a+.042,4);
+    m.ring(0,0,-.43,51.65,51.83,1.6,shine,a-.029,a+.029,3);
+    if(i%2===0)m.box(...polar(51.34,a+.24,-13.12),1.66,1.43,5.26,rim,a+.24);
+  }
+  m.ring(0,0,5.92,51.05,51.51,.6,shine,0,tau,108);
+  if(flash){
+    // Bounce light onto the white back flange. This remains visible in
+    // the end-on wiring view where the head conceals most of the band.
+    m.lathe(0,0,[[52,-10.56],[52.76,-12.19],[53.25,-12.54]],'#ff3728',112);
+    m.lathe(0,0,[[53.25,-12.54],[54.4,-13.45],[55.19,-13.81]],'#ff654f',112);
+    m.lathe(0,0,[[55.19,-13.81],[56.43,-14.36],[57.09,-14.71]],'#ffad96',112);
+  }
 }

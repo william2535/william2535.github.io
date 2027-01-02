@@ -1,12 +1,12 @@
-import {isSeated,looseCore} from './lab-cores.mjs';
+import {isSeated,looseCore} from './lab-cores.mjs?findr_release=pair-6';
 import {holdScale,rectBoard} from './lab-gestures.mjs';
 import {boxScene} from './lab-boxes.mjs';
 import {placeLid} from './lab-cover.mjs';
-import {mcpPinsFor,mcpBase,mcpFront,mcpKey,placeKey,mcpTrim,placeTrim} from './lab-mcp.mjs?findr_release=pair-3';
+import {mcpPinsFor,mcpBase,mcpFront,mcpKey,placeKey,mcpTrim,placeTrim} from './lab-mcp.mjs?findr_release=pair-6';
 import * as cfp from './lab-cfp.mjs';
 import * as sigma from './lab-sigma.mjs';
-import * as s4 from './lab-s4.mjs';
-import * as xp from './lab-xp95.mjs';
+import * as s4 from './lab-s4.mjs?findr_release=pair-6';
+import * as xp from './lab-xp95.mjs?findr_release=pair-6';
 import * as series from './lab-series65.mjs';
 import {curve} from './lab-routing.mjs';
 import {layout} from './lab-first-fix.mjs';
@@ -16,7 +16,7 @@ import {frontLead,rearLead,rearSpan,quickPairPath} from './lab-dress.mjs?findr_r
 import {view3D} from './lab-gl.mjs?findr_release=pair-4';
 import {canvas3D} from './lab-canvas.mjs?findr_release=pair-4';
 import {tester,projectCup,smokeLayer} from './lab-smoke.mjs';
-import {pairId,cfpKit,linkEnds} from './lab-zone.mjs';
+import {pairId,cfpKit,linkEnds} from './lab-zone.mjs?findr_release=pair-6';
 // This exercise uses the brown and blue detector pair. Keep fire LEDs independent.
 export const leads=[
  {name:'Brown',mesh:'#ac6535',index:'#ce8b57'},

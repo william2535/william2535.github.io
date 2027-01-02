@@ -1,9 +1,9 @@
 // Trace the physical cable path independently of the terminal checker.
 // An unstripped cable, a backwards drawing stroke or a bad termination
 // must not make the rest of the route disappear from the hints.
-import {loopPair} from './lab-free-network.mjs';
-import {partName} from './lab-free-controls.mjs';
-import {pointTerminal} from './lab-zone.mjs';
+import {loopPair} from './lab-free-network.mjs?findr_release=pair-6';
+import {partName} from './lab-free-controls.mjs?findr_release=pair-6';
+import {pointTerminal} from './lab-zone.mjs?findr_release=pair-6';
 
 const name=o=>partName(o)+' '+o.id;
 const reverse=steps=>steps.slice().reverse().map(({a,b,run,side})=>({a:b,b:a,run,side:1-side}));

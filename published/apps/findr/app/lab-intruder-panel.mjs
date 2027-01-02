@@ -1,9 +1,12 @@
 // Millimetres in the Wiring Lab camera frame. Each manufacturer's connection
 // layout drives BOTH the 3D screws and the interactive lead endpoints. Depth,
 // unlabelled board detail and cable runs are illustrative. No supply wiring.
-import {elite48} from './lab-intruder-elite.mjs';
-import {gd48} from './lab-intruder-galaxy.mjs';
-import {cp50} from './lab-intruder-orisec.mjs';
+import {elite48} from './lab-intruder-elite.mjs?findr_release=pair-6';
+import {gd48} from './lab-intruder-galaxy.mjs?findr_release=pair-6';
+import {cp50} from './lab-intruder-orisec.mjs?findr_release=pair-6';
+
+const lip=.85;
+const fillet=(w,h)=>Math.min(w,h)*.42;
 
 export function bank(x,y,labels,title='',side=0,pitch=5){
   // side 0 = bottom edge. -1 = left edge. 1 = right edge. Order is
@@ -20,7 +23,23 @@ export function bank(x,y,labels,title='',side=0,pitch=5){
 
 export function makePanel(design){
   const {panel,lid,...profile}=design(bank);
-  return {...profile,panel:(m,register)=>panel(hardware(m,register)),lid:(m,status)=>lid(hardware(m),status)};
+  // Training coordinates in the cabinet frame. Share the aperture and
+  // conductor positions with both the guided and free board renderers.
+  const {entries}=profile;
+  function cableEntry(leg,line,count=profile.pins[leg]?.length||4,totalRuns=entries.length){
+    const n=entries.length,index=leg%n,[x,y,w,h]=entries[index];
+    const rows=Math.ceil((totalRuns-index)/n);
+    const width=Math.max(w,h),height=Math.min(w,h);
+    const row=(Math.floor(leg/n)-(rows-1)/2)*Math.min(3.8,(height-6)/Math.max(1,rows-1));
+    // An additional run in the same grommet has less room beside the
+    // curved edge. Leave clearance for the sleeve at both ends of its row.
+    const radius=fillet(w,h),dy=Math.max(0,Math.abs(row)-height/2+radius);
+    const reach=Math.sqrt(Math.max(0,(radius-lip-1.56)**2-dy**2));
+    const span=Math.min(width-5,width-2*radius+2*reach);
+    const lane=(line-(count-1)/2)*Math.min(4.8,span/Math.max(1,count-1));
+    return w>=h?[x+lane,y+row,0]:[x+row,y+lane,0];
+  }
+  return {...profile,cableEntry,panel:(m,register)=>panel(hardware(m,register,entries)),lid:(m,status)=>lid(hardware(m),status)};
 }
 export const panels={
   'texecom-premier-elite':makePanel(elite48),
@@ -31,7 +50,7 @@ export const panels={
 const shell='#e9edeb',fold='#c5d0d2',steel='#98a6aa',silver='#cfd5d6',black='#0a131a';
 const gold='#d3b064',white='#f4f7f4',green='#096346',silk='#edf5da',dark='#202a34';
 
-export function hardware(m,register){
+export function hardware(m,register,entries=[]){
   const {box,cyl,ring,text,tube,screw}=m;
   function rounded(x,y,z,w,h,d,r,col){
     const u=w/2-r,v=h/2-r;
@@ -44,9 +63,61 @@ export function hardware(m,register){
       }
     }
   }
+  const opening=(x,y)=>entries.some(([u,v,w,h])=>Math.abs(x-u)<w/2&&Math.abs(y-v)<h/2);
+  // Slice the central sheet around the cable entries on both skins.
+  // Each window has a continuous rolled lip and a visible inner wall.
+  function plate(w,h,z,d,r,col){
+    if(!entries.length)return rounded(0,0,z,w,h,d,r,col);
+    const side=w/2-r;
+    for(const s of [-1,1]){
+      box(s*(side+r/2),0,z,r,h-2*r,d,col);
+      for(const t of [-1,1]){
+        const a=(s>0?(t>0?0:3):(t>0?1:2))*Math.PI/2;
+        ring(s*side,t*(h/2-r),z,.001,r,d,col,a,a+Math.PI/2,8);
+      }
+    }
+    const bands=[...new Set([-h/2,h/2,...entries.flatMap(([,y,,b])=>[y-b/2,y+b/2])])].sort((a,b)=>a-b);
+    for(let i=1;i<bands.length;i++){
+      const a=bands[i-1],b=bands[i],y=(a+b)/2;
+      const edges=[-side,side,...entries.filter(([,v,,d])=>Math.abs(y-v)<d/2)
+        .flatMap(([x,,w])=>[x-w/2,x+w/2])].sort((a,b)=>a-b);
+      for(let j=0;j<edges.length;j+=2){
+        const l=edges[j],u=edges[j+1];
+        if(u>l)box((l+u)/2,y,z,u-l,b-a,d,col);
+      }
+    }
+    if(!m.quad)return; // pin-only inventory
+    for(const [x,y,w,h] of entries){
+      function loop(radius,inset,t){
+        const points=[];
+        for(let i=0;i<4;i++){
+          const u=x+(i===0||i===3?1:-1)*(w/2-radius-inset);
+          const v=y+(i<2?1:-1)*(h/2-radius-inset);
+          for(let j=0;j<=8;j++){
+            const a=(i+j/8)*Math.PI/2;
+            points.push([u+radius*Math.cos(a),v+radius*Math.sin(a),t]);
+          }
+        }
+        return points;
+      }
+      function band(a,b,c){
+        a.forEach((p,i)=>{
+          const j=(i+1)%a.length;
+          m.quad(p,a[j],b[j],b[i],c);
+        });
+      }
+      const radius=fillet(w,h);
+      const inside=loop(radius-lip,lip,z+.2),outside=loop(radius-lip,lip,z+d-.2);
+      band(loop(.01,0,z+d),loop(radius,.1,z+d),col);
+      band(loop(radius,.1,z+d),outside,steel);
+      band(outside,inside,dark);
+      band(inside,loop(radius,.1,z),steel);
+      band(loop(radius,.1,z),loop(.01,0,z),col);
+    }
+  }
   function cabinet(w,h,lip=14,tone=shell){
-    rounded(0,0,0,w,h,3,3,fold);
-    box(0,0,3,w-4,h-4,1,tone);
+    plate(w,h,0,3,3,fold);
+    plate(w-4,h-4,3,1,3,tone);
     for(const side of [-1,1]){
       box(side*(w/2-1.1),0,3,2.2,h-4,38,fold);
       box(side*(w/2-2),0,39,4,h-5,2,tone);
@@ -67,11 +138,13 @@ export function hardware(m,register){
     }
   }
   function knockout(x,y,r=9){
+    if(opening(x,y))return;
     cyl(x,y,4,r,.28,steel,r,24);
     cyl(x,y,4.3,r-.75,.68,shell,r-1.2,24);
     box(x,y+r-1,4.75,3,2,.3,fold);
   }
   function slot(x,y,w,h){
+    if(opening(x,y))return;
     const r=Math.min(w,h)*.47;
     rounded(x,y,4.8,w,h,.45,r,steel);
     rounded(x,y,5.25,w-1.5,h-1.5,.15,r-.75,'#3c4953');
@@ -217,6 +290,6 @@ export function hardware(m,register){
     }
     tube(path,r,col,8);
   }
-  return {m,rounded,cabinet,cover,knockout,fixing,slot,board,terminals,track,smd,ic,header,
+  return {m,rounded,plate,cabinet,cover,knockout,fixing,slot,board,terminals,track,smd,ic,header,
     capacitor,fuse,barcode,smps,battery,cable};
 }

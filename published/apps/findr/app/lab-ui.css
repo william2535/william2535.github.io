@@ -1,4 +1,4 @@
-@import url('./lab-fitting.css');
+@import url('./lab-fitting.css?findr_release=pair-6');
 @import url('./lab-hints.css');
 @import url('./lab-hint-lens.css');
 @import url('./lab-program.css');
@@ -623,7 +623,9 @@ body:has(.wirelab){overflow:hidden}
 .pfboard .pfstart .lsub svg{width:17px;height:17px}
 .pfboard .pfstart .pfswitch[aria-pressed=true]{background:#c6f7d7;border-color:#c6f7d7;color:#123522}
 .pfboard .pfstart .pfterm[aria-pressed=true]{background:#332e18;border-color:#ffdb49;color:#ffdb49}
-.pfboard :is(.pfstart,.pfdesk,.pfeoldialog) [hidden]{display:none}
+.pfboard button.pfpin{min-height:0;pointer-events:auto;touch-action:none}
+.pfboard .pfmark.pfeolpick{outline:2px solid var(--gold);box-shadow:0 0 0 5px #191708}
+.pfboard :is(.pfstart,.pfdesk) [hidden]{display:none}
 .pfboard .pfmessage{top:auto;bottom:53px;max-width:calc(100% - 24px)}
 .pfboard .pfdesk .pftray [data-free=pick-base]{flex:1;flex-direction:column;padding:5px 0;min-width:0;min-height:57px;font-size:11px;gap:4px}
 .pfboard .pftray .pfbase{width:36px;height:36px;stroke:none;fill:none;filter:drop-shadow(0 2px 2px #0006)}
@@ -634,28 +636,19 @@ body:has(.wirelab){overflow:hidden}
 .pfboard[data-power=fault] .pfdesk,.pfboard[data-power=starting] .pfdesk{--lamp:#ffca55}
 .pfboard[data-power=alarm] .pfdesk{--lamp:#ff7275}
 .pfboard .pftest{display:grid;gap:10px;padding:6px;min-width:0}
-.pfboard .pftest header,.pfboard .pfeoldialog header,.pfboard .pftest section,.pfboard .pfeoldialog footer,.pfboard .pfleads{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.pfboard .pftest header,.pfboard .pftest section{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .pfboard .pftest header{font-size:16px;color:var(--lamp)}
 .pfboard .pftest header i{width:9px;height:9px;flex:none;border-radius:50%;background:var(--lamp);box-shadow:0 0 10px var(--lamp)}
 .pfboard .pftest header span{margin-left:auto;color:#ccd4df;font-size:12px}
 .pfboard .pftest section{min-width:0}
 .pfboard .pftest section .lsub{flex:1;font-size:12px;padding-inline:4px}
 .pfboard .pftest section select{max-width:62%;flex:1 1 60%;font-size:13px}
-.pfboard .pftest p,.pfboard .pfeoldialog p{color:#c7d1dc;font-size:13px;line-height:1.4;margin:0}
+.pfboard .pftest p{color:#c7d1dc;font-size:13px;line-height:1.4;margin:0}
 .pfboard .pftest p b{color:white;margin-right:6px}
 .pfboard .pfboot{height:3px;border-radius:3px;background:#28333d;overflow:hidden}
 .pfboard .pfboot i{display:block;height:100%;background:var(--lamp);transform-origin:left}
 @media(prefers-reduced-motion:no-preference){.pfboard .pfboot i{animation:pfpowerup 1.2s linear}}
 @keyframes pfpowerup{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.pfboard dialog.pfeoldialog{margin:auto;padding:16px;background:#111820;color:#f6f8fc;border:1px solid #414c58;width:min(342px,94vw);border-radius:19px;max-height:90dvh;overflow:auto;box-shadow:0 15px 70px #0008}
-.pfboard .pfeoldialog::backdrop{background:#01040888}
-.pfboard .pfeoldialog header{font-size:18px}
-.pfboard .pfeoldialog header button{font-size:20px}
-.pfboard .pfeoldialog label{display:grid;gap:5px;min-width:0;flex:1;color:#bbc7d5;font-size:12px;margin-top:11px}
-.pfboard .pfeoldialog select{width:100%;font-size:15px;min-height:42px}
-.pfboard .pfeoldialog p{margin:14px 0}
-.pfboard .pfeoldialog footer button{min-height:43px}
-.pfboard .pfeoldialog footer .pfgo{color:#171306;background:var(--gold);font-weight:750;flex:1}
 @media(max-width:355px){.pfboard .pfdesk .pftray [data-free=pick-mcp]{font-size:10px}.pfboard .pfline .pfhead,.pfboard .pfline .pftake{font-size:11px;padding-inline:4px}}
 
 /* The face has its own styles so each emulator retains its physical controls. */
@@ -795,6 +788,8 @@ body:has(.wirelab){overflow:hidden}
 :is(.pfboard,.wirelab[data-quick-console]) .pcdeck:has(.pcunit:not([hidden])){z-index:1}
 :is(.pfboard,.wirelab[data-quick-console]) .lstage:has(.pcunit:not([hidden])) .pfmessage{z-index:2}
 :is(.pfboard,.wirelab[data-quick-console]) .pcdeck [hidden]{display:none!important}
+.pfboard .pcdeck .pcunit{z-index:1;background:#000}
+.pfboard .pcdeck .pchand{z-index:2}
 .pfboard .pflevel{color:var(--gold);font:700 12px system-ui;white-space:nowrap;border-radius:8px;background:#111820ef;padding:5px 7px;box-shadow:0 1px 4px #0005}
 .pfboard .pfactions:has(.pflevel:not([hidden])){z-index:4}
 .pfboard .pfactions:has(.pflevel:not([hidden])) .pflevel{position:absolute;top:49px;left:45px;max-width:116px;overflow:hidden;text-overflow:ellipsis}
@@ -1092,4 +1087,26 @@ body:has(.wirelab){overflow:hidden}
 .wirelab[data-cfp-level="3"] button.lsw8::before{border-color:var(--green)}
 .wirelab[data-cfp-level="3"] .lsteps .llabel::after{
  content:" · Level 3";text-transform:none;letter-spacing:0;color:var(--green)
+}
+
+/* The press target stays outside the canvas gesture layer and drawer. */
+.wirelab .ltwist:not([hidden]){
+ --prepared:0%;display:flex;align-items:center;justify-content:center;gap:7px;
+ width:158px;height:44px;box-sizing:border-box;border:1px solid #9d8126;border-radius:13px;
+ padding:0 8px;color:#ffdf53;background:linear-gradient(to right,#544415 var(--prepared),#080802 var(--prepared));
+ font:700 13px/1.05 system-ui;letter-spacing:-.2px;white-space:nowrap;
+ box-shadow:0 2px 8px #0006,inset 0 1px 0 #ffffff13;cursor:pointer;touch-action:none;
+ -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.wirelab .lstage>.ltwist{position:absolute;bottom:8px;left:8px;z-index:13}
+.wirelab .ltwist.ltwisting{border-color:#ffdc36;color:#fff}
+.wirelab .ltwist svg{width:47px;height:22px;fill:none;stroke:none;stroke-linecap:round;stroke-width:3.1}
+.wirelab .ltwist *{pointer-events:none}
+.wirelab .ltwist[hidden]{display:none!important}
+.wirelab .plwork>.ltwist{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);z-index:3}
+.pfboard .lstage>.ltwist:not([hidden]){bottom:53px}
+.wirelab:has(.pflens[open]) .lstage>.ltwist{display:none}
+@media(max-width:366px){
+ .wirelab .lstage>.ltwist:not([hidden]){width:126px;gap:4px;font-size:12px;left:5px}
+ .wirelab .lstage>.ltwist svg{width:30px}
 }

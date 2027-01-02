@@ -219,16 +219,20 @@ function opticalLens(m,active) {
   m.cyl(-.68,-.72,63.79,1.06,.09,active?'#fffcc9':'#f1f0ec',.86,14);
 }
 
-function optical(m,active,sen) {
+function optical(m,active,sen,strobe=false) {
   const body='#f3f1ec',vent='#14171a';
   m.lathe(0,0,[[0,24.21],[56.72,24.21],[56.72,14.2],[57.46,14.2],[57.93,14.84],
     [58.5,20.85],[58.33,21.53],[58.26,22.03]],lip,84);
   m.lathe(0,0,[[58.12,22.03],[58.48,22.26],[58.47,24.68],[58.17,25.96],
     [57.13,27.81],[55.29,29.83],[52.47,31.38],[50.36,31.57],[44.24,31.61]],body,84);
   m.lathe(0,0,[[44.29,31.15],[44.03,38.19],[43.23,39.07],[42.11,39.31]],vent,80);
-  for(let i=0;i<88;i++){
-    const a=tau*i/88;
-    m.box(...polar(44.18,a,31.61),.91,1.26,6.77,'#303336',a);
+  const speech=strobe&&!sen,n=speech?72:88;
+  for(let i=0;i<n;i++){
+    const a=tau*i/n;
+    if(speech){
+      m.box(...polar(45.19,a,31.61),2.96,2.22,6.77,body,a);
+      m.box(...polar(46.74,a,31.76),.31,1.61,6.43,high,a);
+    }else m.box(...polar(44.18,a,31.61),.91,1.26,6.77,'#303336',a);
   }
   m.lathe(0,0,[[45.16,37.35],[45.64,37.89],[45.38,38.76],[42.62,40.66],
     [41.36,41.11],[40.14,40.64],[40.14,39.09]],body,80);
@@ -240,8 +244,37 @@ function optical(m,active,sen) {
   const a=135*deg;
   m.box(...polar(49.78,a,34.12),9.16,4.56,4.13,body,a+PI/2);
   m.text(sen?'SMS':'GENT',...polar(49.78,a,38.32),2.72,'#344957',a-PI/2,8.72);
-  opticalLens(m,active);
+  if(!strobe)opticalLens(m,active);
 }
 
 export function head(m,active=false){optical(m,active,false)}
 export function senHead(m,active=false){optical(m,active,true)}
+
+// S4-711-ST-VO and SEN-770-ST. Same 117 × 63.8 mm envelope, with the
+// sounder and flasher in the removable head (4188-779 and 4188-897).
+// The prismatic optic moves with the head. Its flash is independent of
+// the red indicator for the device that initiated the alarm.
+export function strobeHead(m,sen){optical(m,false,sen,true)}
+
+export function strobeLens(m,active,flash){
+  const crystal=flash?'#fffbe3':'#dce4e7',bright=flash?'#fffefa':'#f8f7f0';
+  const shade=flash?'#ffda88':'#778492',rim=flash?'#ffeaaa':'#b1bdc3';
+  m.lathe(0,0,[[22,51.51],[19.15,54.73],[18.2,55.06],[16.58,55.24],
+    [14.95,60.03],[14.32,60.41],[0,60.41]],crystal,88);
+  for(let i=0;i<24;i++){
+    const a=i*tau/24,b=a+tau/48,c=a+tau/24;
+    const edge=(u,r,z)=>polar(r,u,z);
+    m.quad(edge(a,16.54,55.12),edge(b,17.19,55.12),edge(b,15.03,59.9),edge(a,14.69,59.9),i%2?bright:crystal);
+    m.quad(edge(b,17.19,55.12),edge(c,16.54,55.12),edge(c,14.69,59.9),edge(b,15.03,59.9),i%3?rim:shade);
+  }
+  m.ring(0,0,59.42,14.12,15.19,.7,bright,0,tau,88);
+  for(let i=0;i<9;i++){
+    const r=14.85-i*1.27,z=60.03+i*.31;
+    const tone=!flash&&active&&i>4?'#f02919':i%3===0?shade:rim;
+    m.lathe(0,0,[[r,z],[r-.49,z+.78],[r-1.28,z+.32]],tone,72);
+    m.lathe(0,0,[[r-.4,z+.65],[r-.49,z+.8],[r-.65,z+.71]],bright,72);
+  }
+  m.lathe(0,0,[[3.72,62.73],[3.44,63.35],[2.6,63.63],[0,63.65]],flash?bright:active?'#ed2216':'#67563c',40);
+  m.cyl(0,0,63.61,2.16,.1,flash?crystal:active?'#ffb45e':'#e6c369',1.93,24);
+  m.cyl(-.63,-.59,63.72,.92,.08,bright,.75,16);
+}

@@ -1,6 +1,6 @@
 // The display shares scale and lighting with the fire trainers. Each reference
 // applies to the selected PCB. Undimensioned details are illustrative.
-import {panels,makePanel} from './lab-intruder-panel.mjs';
+import {panels,makePanel} from './lab-intruder-panel.mjs?findr_release=pair-6';
 
 function scantronic(bank){
  const width=240,height=360;
@@ -10,6 +10,7 @@ function scantronic(bank){
  const out=bank(-77,-38,'NO1 C1 NC1 NO2 C2 NC2 OP3 OP4','OUTPUTS');
  const detector=i=>[aux.pins[2+i],aux.pins[i],zones.pins[2*i],zones.pins[1]];
  return {name:'Scantronic i-on40H+',width,height,zones:['0','1'],
+  entries:[[-27,9,34,12],[15,9,34,12],[57,9,34,12]],
   source:'Eaton i-on30R+ / 40H+ Installation Instructions · figs. 2, 9, 10 and 24',
   url:'https://manuals.plus/m/3b77d1ff90de3be22977303a3df5ab14c428ae952177fcf1c0d9d0b5e1cf03d9.pdf#page=31',
   note:'The first two onboard inputs are Z0 and Z1. Each uses the middle return, marked C here. FSL is set to 2k2 end of line and 4k7 alarm. The keypad uses the four bus terminals.',
@@ -25,6 +26,7 @@ function menvier(bank){
  const aux=bank(-156,113,'0V 0V 12V 12V','AUX',-1);
  const detector=i=>[aux.pins[2+i],aux.pins[i],zones[i].pins[0],zones[i].pins[3]];
  return {name:'Menvier M800',width,height,
+  entries:[[-185,-3,14,22],[-185,51,14,22],[-185,-57,14,22]],
   source:'Cooper Security M800 Installation Instructions · figs. 1, 2, 5 and 7',
   url:'https://www.ukwatchsecurity.co.uk/engineer-manuals/Manuals/Menvier%20M800%20Installation%20Instructions.pdf#page=5',
   note:'The M800 exercise uses FSL with the first Z and last T of each circuit. The detector has 2k2 end of line and 4k7 across alarm. Connect all five Network 1 terminals A to E to the MKP3.',
@@ -44,6 +46,7 @@ function accenta(bank){
  const detector=i=>[20,21,2*i,2*i+1].map(n=>j2.pins[n]);
  const keypad=[2,3,0,4,5,1].map(n=>net.pins[n]);
  return {name:'Honeywell Accenta G4 Mini',width,height,nc:true,
+  entries:[[-55,-6,18,18],[-25,-6,18,18],[-85,-6,18,18]],
   source:'Accenta / Optima Engineer’s Manual · figs. 4 and 6, Tamper Network',
   url:'https://allelec.co.uk/wp-content/uploads/Honeywell-Accenta-G4-user-manual.pdf#page=8',
   note:'Each detector uses a normally closed alarm pair. The common detector tamper circuit is prewired in series. The 8EP417A LCD keypad has a separate tamper pair on J5. The panel reports a common tamper.',
@@ -57,6 +60,7 @@ function risco(bank){
  const strip=bank(-113,-22,'RED BLK YEL GRN Z1 COM Z2 Z3 COM Z4 Z5 COM Z6 Z7 COM Z8 AUX COM + − TMP NC C NO U2 U2 U3 U3 U4 U4 − +','',0,6.4);
  const detector=i=>[16,17,4+i*2,5].map(n=>strip.pins[n]);
  return {name:'RISCO LightSYS 2',width,height,
+  entries:[[-70,6,22,22],[-30,6,22,22],[-110,6,22,22]],
   source:'LightSYS 2 Installer Manual 5IN2048 G · figs. 2-5 and 2-6',
   url:'https://www.lsc.com.au/Documents/LightSYS2%20Installer%20Manual%20EN.pdf#page=30',
   note:'Double EOL with two 2k2 resistors per detector. Z1 and Z2 share the COM between them. Use AUX and the adjacent COM for power. The four leftmost terminals are the colour-coded bus.',
@@ -69,6 +73,7 @@ function enforcer(bank){
  const io=bank(40,44,'D1− D2+ D3 D4 PGM STB BELL Z33 COM +12V Z34','',0,5.6);
  const detector=i=>[9,8,i?10:7,8].map(n=>io.pins[n]);
  return {name:'Pyronix Enforcer V11',width,height,zones:['33','34'],
+  entries:[[1,1,13,13],[16,1,13,13],[-14,1,13,13]],
   source:'Pyronix Enforcer V11 Installation Guide · pp. 8, 10 and 12',
   url:'https://cdn.dynamictech.uk/Images/Products/alarms/enforcer-v11-installation-guide.pdf#page=10',
   note:'The backplate I/O board provides wired inputs 33 and 34. COM is shared by both inputs and the detector supply. Double EOL uses 2k2 and 4k7. The additional keypad uses D1−, D2+, D3 and D4.',
@@ -82,6 +87,7 @@ function quantum(bank){
  const width=260,height=170;
  const block=bank(-25,60,'Z1 Z1 T1 T1 + −','ZONE 1        AUX');
  return {name:'HKC Quantum 70',width,height,
+  entries:[[-25,77.5,34,7]],
   source:'HKC Quantum 70 Installation Manual 310118_1 · pp. 3, 5, 42 and 43',
   url:'https://gard.ie/wp-content/uploads/2024/08/Quantum-70-Installation-Manual.pdf#page=43',
   note:'One conventional wired input. Zone 1 uses dual EOL with two 4k7 resistors and the tamper link fitted. The second detector and the RF-RKP are radio devices. Enrolment is simulated.',
@@ -107,9 +113,9 @@ function populate(h,x,y,w,d,n=4){
  }
 }
 function mould(h,w,d,r=12){
- const {m,rounded}=h;
- rounded(0,0,0,w,d,4,r,chrome);
- rounded(0,0,4,w-4,d-4,.65,r,shell);
+ const {m,plate}=h;
+ plate(w,d,0,4,r,chrome);
+ plate(w-4,d-4,4,.65,r,shell);
  for(const s of [-1,1]){
   m.box(s*(w-3)/2,0,4,3,d-2*r,37,shell);
   m.box(0,s*(d-3)/2,4,w-2*r,3,37,shell);

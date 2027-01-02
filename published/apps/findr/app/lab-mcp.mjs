@@ -1,5 +1,5 @@
 import {curve} from './lab-routing.mjs';
-import {pointTerminal} from './lab-zone.mjs';
+import {pointTerminal} from './lab-zone.mjs?findr_release=pair-6';
 
 // Simplified four-way training strip. Each lead lands in its own clamp.
 const pins=order=>Object.fromEntries(order.map((k,i)=>[k,[(i-1.5)*13.6,-22,19]]));

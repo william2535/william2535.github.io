@@ -1,19 +1,19 @@
-import {quickPanel} from './lab-quick-panel.mjs?findr_release=pair-5';
-import {preparePanel} from './lab-console.mjs?findr_release=pair-5';
-import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-5';
+import {quickPanel} from './lab-quick-panel.mjs?findr_release=pair-6';
+import {preparePanel} from './lab-console.mjs?findr_release=pair-6';
+import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-6';
 import {boardControls,isWood,quickNext,quickPairControls} from './lab-surface.mjs?findr_release=pair-5';
-import {boardSound} from './lab-sound.mjs';
+import {boardSound} from './lab-sound.mjs?findr_release=pair-6';
 import {firePreview,confirmPlacement,placementSound} from './lab-preview.mjs';
-import {coreControls,busyMark,usedBy,lens} from './lab-core-ui.mjs';
-import {boardTasks,taskTitle} from './lab-task.mjs';
+import {coreControls,busyMark,usedBy,lens} from './lab-core-ui.mjs?findr_release=pair-6';
+import {boardTasks,taskTitle} from './lab-task.mjs?findr_release=pair-6';
 import {circuitView,cameraLock,quickLock,fastTap,deviceTaps,boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs?findr_release=pair-4';
 import {buildController,routeControls,boardLayer,workModes} from './lab-install.mjs';
 import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
 import {keyName,mcpName,mcpSource,keys,matchingKey} from './lab-mcp-info.mjs';
-import {makeScene,leads} from './lab-scene.mjs?findr_release=pair-4';
+import {makeScene,leads} from './lab-scene.mjs?findr_release=pair-6';
 import {alarmAt,poleFrame,smokeLayer} from './lab-smoke.mjs';
-import {trainingZone,linkEnds,pointTerminal,pointName,pairId,trainerKit} from './lab-zone.mjs?findr_release=pair-5';
+import {trainingZone,linkEnds,pointTerminal,pointName,pairId,trainerKit} from './lab-zone.mjs?findr_release=pair-6';
 const icons={
  mark:'M4 3v6m6-6v6M2 9h10v2a4 4 0 0 1-4 4v1a4 4 0 0 0 8 0V9a3 3 0 1 1 6 0v3',
  fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',next:'M4 12h16m-7-7 7 7-7 7',

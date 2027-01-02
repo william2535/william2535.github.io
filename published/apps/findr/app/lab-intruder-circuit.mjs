@@ -5,8 +5,19 @@ export const detectors=[
  {id:'dt',label:'DT',detail:'Dual technology'}
 ];
 export const names={pir:'PIR',dt:'DT',keypad:'Keypad'};
-export const colours=['#ed5953','#909eaf','#ffe155','#54d5a9','#64bfff','#eff1fa'];
-export const leads=['#d93033','#262838','#f5c423','#17b677','#268ee0','#edeee2'];
+// Each row is one physical core in cable order. Keep its insulation,
+// brighter trace and spoken name together. Terminal IDs stay unchanged.
+const cores=[
+ {name:'Red',lead:'#d93033',trace:'#ed5953'},
+ {name:'Black',lead:'#262838',trace:'#909eaf'},
+ {name:'Yellow',lead:'#f5c423',trace:'#ffe155'},
+ {name:'Blue',lead:'#268ee0',trace:'#64bfff'},
+ {name:'Green',lead:'#17b677',trace:'#54d5a9'},
+ {name:'White',lead:'#edeee2',trace:'#eff1fa'}
+];
+export const coreNames=cores.map(c=>c.name);
+export const colours=cores.map(c=>c.trace);
+export const leads=cores.map(c=>c.lead);
 export const addr=(kit,i)=>kit.zones?.[i]??String(i+1);
 export function deviceLabels(kit,i){
  if(i===2)return kit.pins[i].map(p=>p.to||p.label);
@@ -14,7 +25,7 @@ export function deviceLabels(kit,i){
 }
 export function circuit(kit){
  const devices=[null,null,'keypad'];
- const links=[[],[],[]];
+ const links=[[],[],[]],twists=[0,0,0];
  const walked=new Set(),checked=new Set();
  let first=null,stage='setup',leg=0,open=null,last=null;
  const wired=i=>links[i].length===(kit.pins[i].length||1);
@@ -25,7 +36,7 @@ export function circuit(kit){
   if(stage!=='setup'||![0,1].includes(i)||!detectors.some(d=>d.id===type))return false;
   if(devices[i]!==type){
    devices[i]=type;
-   links[i].length=0;
+   links[i].length=0;twists[i]=0;
   }
   return true;
  }
@@ -94,7 +105,7 @@ export function circuit(kit){
   if(stage!=='walk'||open!==null||![0,1].includes(i))return false;
   walked.add(i);last=i;return true;
  }
- return {devices,links,walked,checked,fit,pick,enrol,next,selectWire,back,test,toggleCover,wired,
+ return {devices,links,twists,walked,checked,fit,pick,enrol,next,selectWire,back,test,toggleCover,wired,
   get stage(){return stage},get leg(){return leg},get first(){return first},
   get open(){return open},get last(){return last},
   get lcd(){

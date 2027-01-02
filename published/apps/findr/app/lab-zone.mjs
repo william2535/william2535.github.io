@@ -5,10 +5,10 @@ import {nano} from './lab-nano.mjs';
 export const cfpKit={title:'C-TEC CFP Standard',short:'CFP',model:'8-zone panel',activeEol:false};
 const sigmaKit={title:'Kentec Sigma CP',short:'Sigma CP',model:'K11080M2 · 8 zones',activeEol:true};
 import {mxpro4,mxpro5} from './lab-advanced.mjs';
-import {loopPins} from './lab-xp95.mjs';
+import {loopPins} from './lab-xp95.mjs?findr_release=pair-6';
 import {xfp16,xfp32} from './lab-xfp-panel.mjs';
 import {vigilon,vigilonPlus,sentriOne} from './lab-gent.mjs';
-import {loopPins as s4Pins,senPins} from './lab-s4.mjs';
+import {loopPins as s4Pins,senPins} from './lab-s4.mjs?findr_release=pair-6';
 const loopKits=new Map();
 for(const [id,o] of Object.entries({mxpro4,mxpro5,xfp16,xfp32,'gent-nano':nano,'gent-vigilon':vigilon,'gent-vigilon-plus':vigilonPlus,'gent-sentri-one':sentriOne})){
  const gent=id.startsWith('gent-'),sen=id==='gent-sentri-one',xfp=id.startsWith('xfp');

@@ -9,6 +9,7 @@ export function cp50(bank){
   const detector=i=>[aux.pins[i],aux.pins[i+2],zones.pins[i*2],zones.pins[1]];
   return {
     name:'Orisec CP-50',width,height,pins:[detector(0),detector(1),net.pins],
+    entries:[[6,6,24,24],[58,6,24,24],[-46,6,24,24]],
     source:'Orisec CP-25, CP-50 & CP-100 Installation Manual · pp. 11, 14, 18–19 and 23',
     url:'https://www.ukwatchsecurity.co.uk/engineer-manuals/Manuals/Orisec%20CP%2025-50-100%20Install%20Manual.pdf#page=14',
     note:'Small metal case. Zones 1 and 2 share the C screw between them. Double EOL with 2k2 end of line and 4k7 across alarm. The keypad uses the Network block.',

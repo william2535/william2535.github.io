@@ -15,7 +15,7 @@ function practiceLoop(rows,xfp,nano){
   if(o?.type!=='mcp'&&o?.type!=='smoke')continue;
   const call=o.type==='mcp',heat=o.sensor==='heat';
   const zone=Number(o.zone)||1;
-  const label=o.label||(call?'Call point ':heat?'Heat ':'Smoke ')+id;
+  const label=o.label||(o.sensor==='multi'?'Optical heat strobe ':call?'Call point ':heat?'Heat ':'Smoke ')+id;
   let address=Number(o.address);
   // Never make a duplicate look like another commissioned address.
   if(used.has(address))continue;
@@ -27,8 +27,16 @@ function practiceLoop(rows,xfp,nano){
   const point=xfp?{id:'1:'+address,address,loop:1,zone,location:label,input:true,benchDevice:true,
    type:call?'Manual call point':heat?'Heat detector':'Optical detector'}:
    {id:(nano?'D':'L1D')+address,address,loop:1,zone:'Z'+zone,label,type:call?'mcp':'sensor',
-    sector:'S1',model:call?'MCP':heat?'S4 Heat':'S4 Optical',sounder:false,safeAddress:true};
+    sector:'S1',model:o.beacon||(call?'MCP':heat?'S4 Heat':'S4 Optical'),sounder:!!o.beacon,safeAddress:true};
   points.set(id,point);
+  // A detector and the isolating Apollo base occupy two addresses.
+  // The output participates in a native scan but is never a test input.
+  if(xfp&&o.beacon==='45681-330'&&o.beaconAddress&&!used.has(+o.beaconAddress)){
+   const address=+o.beaconAddress;
+   used.add(address);
+   points.set('base:'+id,{id:'1:'+address,address,loop:1,zone,group:1,input:false,
+    benchDevice:true,type:'Sounder beacon base',location:'Base · '+label});
+  }
  }
  return points;
 }
@@ -59,7 +67,11 @@ export function addressableSession({id,board,signal,data,emit=()=>{},panel=board
  const source={...data,fixture,scenarios:[{id:'normal',title:'Practice board'}]};
  const model=xfp?buildXfpModel(source,{variant:id.slice(-2)}):nano?buildNanoModel(source):buildGentModel(withVigilonBenchAllocation(source));
  let state=xfp?createXfpState(model):nano?createNanoState(model):createGentState(model,{access:1});
- let alarm=null,faultIndex=0,walkTime=0;
+ let alarm=null,faultIndex=0,walkTime=0,manual=false;
+ function updateManual(){
+  const active=!xfp&&alarm==null&&!!state.sounders&&!!signal.outputs?.some(c=>c.ok&&c.beacon);
+  if(manual!==active){manual=active;emit('output',active)}
+ }
  function record(text){
   state.history.unshift({text,sequence:++state.eventSequence});
   if(state.history.length>150)state.history.length=150;
@@ -141,9 +153,10 @@ export function addressableSession({id,board,signal,data,emit=()=>{},panel=board
   return v;
  }
  function sync(next){
-  syncFaults(next);
+  signal=next;syncFaults(next);
   const before=alarm;
   alarm=next.alarmId??null;
+  if(alarm!=null&&manual){manual=false;emit('output',false)}
   const point=points.get(alarm);
   if(!point){
    if(before!=null){
@@ -198,6 +211,7 @@ export function addressableSession({id,board,signal,data,emit=()=>{},panel=board
  function saveXfp(before,learn,erase){
   const devices=[];
   for(const [id,point] of points){
+   if(!point.input)continue;
    const d=state.devices.find(d=>d.id===point.id);
    if(!d)continue;
    const prev=before.devices.find(d=>d.id===point.id);
@@ -215,7 +229,7 @@ export function addressableSession({id,board,signal,data,emit=()=>{},panel=board
    if((find||learn||assign)&&alarm!=null){
     state.message='Reset the active fire before programming.';return;
    }
-   if((find||learn)&&(!(loop?.connected??loop?.ok)||!points.size||e.loop===2||points.size!==rows.length||
+   if((find||learn)&&(!(loop?.connected??loop?.ok)||!points.size||e.loop===2||points.size!==rows.length+rows.filter(o=>o.beaconAddress).length||
     state.connected.length!==points.size)){
     state.message='Check the Loop 1 return, heads and addresses before learning.';
     // Leave the confirmation stage so Escape can still cancel the operation.
@@ -223,7 +237,7 @@ export function addressableSession({id,board,signal,data,emit=()=>{},panel=board
    }
    if(key==='COVER')state=setXfpInput(model,state,{type:'cover',open:!state.coverOpen});
    else if(key==='NVM')state=setXfpInput(model,state,{type:'nvm',enabled:!state.nvmUnlocked});
-   else if(key==='SILENCE_RESOUND'){
+   else if(key==='SILENCE_RESOUND'&&!signal.outputs?.length){
     // Only the board's simulated alarm output is available. It belongs to
     // sounder group 1, but must not be counted as a learned loop device.
     const output={id:'board-output',group:1,input:false};
@@ -257,6 +271,7 @@ export function addressableSession({id,board,signal,data,emit=()=>{},panel=board
    if(state.lastEvent?.type==='nvm-saved')saveLabels(before.savedConfiguration.labels);
    if(state.lastEvent?.type==='bench-loop-allocated')emit('program',{devices:[],learn:true});
   }
+  updateManual();
   if(level()!==previous)emit('level');
   if(alarm==null||!state.lastAction?.ok||state.accessLevel<2)return;
   if(key==='RESET'&&!state.fireLatched&&!state.fireEvents?.length)emit('reset');
@@ -276,6 +291,7 @@ export function addressableSession({id,board,signal,data,emit=()=>{},panel=board
   state=(nano?tickNano:tickGent)(model,state,ms);
   if(testing&&!state.fireEvents.length)emit('reset');
   else if(alarm!=null&&state.sounders!==sounding)emit(state.sounders?'resound':'silence');
+  updateManual();
   if(level()!==old)emit('level');
  }
  sync(signal);

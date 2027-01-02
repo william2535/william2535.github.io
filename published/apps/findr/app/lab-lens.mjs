@@ -1,3 +1,5 @@
+import {twistControl} from './lab-core-ui.mjs?findr_release=pair-6';
+import {leads,coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-6';
 // Use the real screw IDs even for repeated labels. Four positions at
 // once leave enough room for fingers on a narrow phone.
 export function lensPages(groups){
@@ -20,11 +22,10 @@ const centre=el=>{
  const r=el.getBoundingClientRect();
  return [r.left+r.width/2,r.top+r.height/2];
 };
-const colourNames={'#ad6331':'Brown','#1396e8':'Blue','#d93033':'Red','#262838':'Black',
- '#f5c423':'Yellow','#17b677':'Green','#268ee0':'Blue','#edeee2':'White'};
+const colourNames={'#ad6331':'Brown','#1396e8':'Blue',...Object.fromEntries(leads.map((colour,i)=>[colour,coreNames[i]]))};
 const coreName=c=>colourNames[c.color]||'Core '+(c.line+1);
 
-export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
+export function terminalLens(wrap,stage,{icon,start,read,apply,strip,twist}){
  const dock=document.createElement('div');
  dock.className='lcamera pflenses';
  stage.append(dock);
@@ -43,6 +44,9 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
  const jumper=$('nav select'),cables=$('.plcable select'),note=$('.plnote span'),reveal=$('[data-lens-reveal]');
  const markers=new Map();
  let owner,pages,page,run,ends=[],active,drag,guide;
+ const twister=twist&&twistControl($('.plwork'),id=>{
+  twist.finishTwist(id);render({message:'Pair ready · Select a core'});
+ });
  const end=()=>ends.find(c=>c.id===active);
  const pinFor=id=>pages.flatMap(g=>g.pins).find(p=>p.id===id);
  const pageOf=id=>id==null?-1:pages.findIndex(g=>g.pins.some(p=>p.id===id));
@@ -136,7 +140,10 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
     '<strong>'+esc(caption(p))+'</strong><span><i style="--turn:'+(i*59+14)+'deg"></i><b></b></span>'+
     '<em>'+on.map(c=>'<i style="background:'+c.color+'"></i>').join('')+'</em></button>';
   }).join('');
-  cores.innerHTML=!cable?'<small>Route a cable to this panel first.</small>':!cable.stripped?
+  const pending=twist?.needsTwist(cable);
+  twister?.show(pending?run:null);
+  if(pending){active=null;ends=[]}
+  cores.innerHTML=pending?'':!cable?'<small>Route a cable to this panel first.</small>':!cable.stripped?
    '<button type="button" data-lens-strip>Strip ends</button>':ends.map(c=>{
     const label=c.pin==null?'Loose':caption(pinFor(c.pin)??{label:String(c.pin)});
     const name=coreName(c),status=hint(c)?.status;
@@ -151,7 +158,7 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
   const verified=ends.filter(c=>hint(c)?.status==='correct').length;
   $('.plcable span').textContent=!cable?.stripped?'':wrong?wrong+' to check':
    guide?.ready&&verified?verified+' checked':ends.filter(c=>c.pin!=null).length+' / '+ends.length+' fitted';
-  highlight(guide&&cable&&!cable.stripped?'Strip cable '+cable.number+' to expose its cores.':message);
+  highlight(pending?'Hold to twist the yellow and blue pair before wiring.':guide&&cable&&!cable.stripped?'Strip cable '+cable.number+' to expose its cores.':message);
  }
  function instruction(c,h){
   if(!h)return guide?.route?.blocked?guide.message:'';
@@ -287,8 +294,8 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
   }
  }
  cores.onpointerup=cores.onpointercancel=cores.onlostpointercapture=stop;
- dialog.onclose=()=>{drag=null};
+ dialog.onclose=()=>{drag=null;twister?.show(null)};
  const watcher=new ResizeObserver(drawLeads);
  watcher.observe($('.plwork'));
- return {position,dispose(){watcher.disconnect();if(dialog.open)dialog.close();dialog.remove();dock.remove()}};
+ return {position,dispose(){twister?.dispose();watcher.disconnect();if(dialog.open)dialog.close();dialog.remove();dock.remove()}};
 }

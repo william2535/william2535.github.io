@@ -1,7 +1,7 @@
 // Recognition views only. The back boxes and fronts follow Fike's assembly
 // drawings. Depths are compressed for the lab camera. Small components
 // are illustrative and have no electrical behaviour.
-import {hardware} from './lab-intruder-panel.mjs';
+import {hardware} from './lab-intruder-panel.mjs?findr_release=pair-6';
 
 const white='#f6f7ef', ivory='#e5e6df', edge='#bac1bf', plate='#9aa9ad', chrome='#cbd3d6';
 const black='#0b1016', dark='#222b35', key='#394451', ink='#122229', silk='#e1ebdd';

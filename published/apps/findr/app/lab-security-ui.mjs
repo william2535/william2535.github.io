@@ -1,20 +1,20 @@
 import {circuitView,deviceTaps} from './lab-gestures.mjs?findr_release=pair-4';
-import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-5';
-import {boardSound} from './lab-sound.mjs';
+import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-6';
+import {boardSound} from './lab-sound.mjs?findr_release=pair-6';
 import {alarmPreview,confirmPlacement,placementSound} from './lab-preview.mjs';
-import {alarmInstaller} from './lab-alarm-install.mjs';
+import {alarmInstaller} from './lab-alarm-install.mjs?findr_release=pair-6';
 import {routeControls,boardLayer,workModes} from './lab-install.mjs';
 import {boardControls,isWood,quickNext,quickPairControls} from './lab-surface.mjs?findr_release=pair-5';
-import {coreControls,busyMark,lens} from './lab-core-ui.mjs';
-import {boardTasks,taskTitle} from './lab-task.mjs';
+import {twistControl,coreControls,busyMark,lens} from './lab-core-ui.mjs?findr_release=pair-6';
+import {boardTasks,taskTitle} from './lab-task.mjs?findr_release=pair-6';
 import {cameraLock,quickLock,fastTap,boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs?findr_release=pair-4';
-import {circuit,addr,deviceLabels,detectors,names,colours} from './lab-intruder-circuit.mjs?findr_release=pair-4';
-import {makeSecurityScene} from './lab-security-scene.mjs?findr_release=pair-4';
-import {actionLabel} from './lab-intruder-devices.mjs';
+import {circuit,addr,deviceLabels,detectors,names,colours,coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-6';
+import {makeSecurityScene} from './lab-security-scene.mjs?findr_release=pair-6';
+import {actionLabel} from './lab-intruder-devices.mjs?findr_release=pair-6';
 import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
-import {quickIntruder} from './lab-quick-intruder.mjs?findr_release=pair-5';
-import {preparePanel} from './lab-console.mjs?findr_release=pair-5';
+import {quickIntruder} from './lab-quick-intruder.mjs?findr_release=pair-6';
+import {preparePanel} from './lab-console.mjs?findr_release=pair-6';
 
 const icons={
  mark:'M4 3v6m6-6v6M2 9h10v2a4 4 0 0 1-4 4v1a4 4 0 0 0 8 0V9a3 3 0 1 1 6 0v3',
@@ -30,7 +30,6 @@ const tool=(k,label)=>button(k,svg(k),'lsq',false,'aria-label="'+label+'" title=
 const pressed=b=>'aria-pressed="'+b+'"';
 const pos=(x,y,w,h)=>'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const coreNames=['Red','Black','Yellow','Green','Blue','White'];
 const camera=stage=>({dx:0,dy:0,zoom:1,pitch:stage==='setup'?.37:(stage==='wire'||workModes.includes(stage))?0:.23,yaw:stage==='setup'?-.12:0});
 
 export function mountIntruder(root,kit,family){
@@ -69,8 +68,8 @@ export function mountIntruder(root,kit,family){
    <a href="${kit.url}" target="_blank" rel="noopener">${kit.source} ↗</a>
    <h3>About this exercise</h3>
    <p>${gestureHint()}. In Quick wire, close the padlock to hold the angle and slide with one finger. The lock stays on across sections and views until you tap it again. Drag from a screw to wire it. Slide the Wire Index all the way down to switch the layout or adjust the gap between devices. Fit view restores the original spacing.</p>
-   <p>Pick a detector for each position. Use the labelled screw terminals in the close-up. Tap one end then the other, or drag a lead across. Switch on Hints to reveal the connections and select a conductor to highlight its screws.</p>
-   <p>The PIR senses infrared movement. The DT exercise checks infrared and microwave together. Refit the panel lid in Quick Wire, then use the keypad or Start walk test. The magnifier opens the full keypad and practice codes. Tap a detector once to walk past it. In Quick Wire, double tap a detector to remove or refit its cover, or use Shift + Enter when it has focus. After the walk test, check both covers this way. Double tap the cabinet in Panel view to remove or refit its lid.</p>
+   <p>Pick a detector for each position. Use the labelled screw terminals in the close-up. Hold to twist the yellow and blue pair before connecting them. Tap one end then the other, or drag a lead across. Switch on Hints to reveal the connections and select a conductor to highlight its screws.</p>
+   <p>The PIR senses infrared movement. The DT exercise checks infrared and microwave together. Refit the panel lid in Quick Wire, then use the keypad or Start walk test. Tap the keypad display to enlarge it and see the practice codes. Tap a detector once to walk past it. In Quick Wire, double tap a detector to remove or refit its cover, or use Shift + Enter when it has focus. After the walk test, check both covers this way. Double tap the cabinet in Panel view to remove or refit its lid.</p>
    <p>Isolated practice only. Cabinet detail, detector connections, keypad backplates, cable colours and test displays are illustrative. Resistors and device addresses are preset. Power installation and commissioning are outside this exercise.</p>
    <a href="#wiring-lab/${kit.id}/drawings">Drawings and emulator controls →</a>
   </dialog>
@@ -88,6 +87,16 @@ export function mountIntruder(root,kit,family){
  const installer=alarmInstaller(kit,()=>z,()=>geo,update,restore,installMotion);
  const {state:rig,controller}=installer;
  const fx=rig.fx=boardSound(wrap);
+ const twister=twistControl(stage,leg=>{
+  z.twists[leg]=1;fx.play('clip');
+  const message={ok:true,text:'Pair ready · Wire yellow and blue'};
+  if(rig.active)rig.feedback=message;else feedback=message;
+  update();
+ },(leg,amount)=>{
+  z.twists[leg]=amount;
+  if(rig.wood)draw();
+ });
+ rig.twistNeeded=(leg,i)=>kit.pins[leg]?.length>=4&&(i===2||i===3)&&z.twists[leg]<1;
  const cores=coreControls(stage,rig,()=>z,()=>geo,draw,update,result=>{
   if(rig.active)rig.feedback=result;else feedback=result;
  });
@@ -133,7 +142,10 @@ export function mountIntruder(root,kit,family){
  const lid=coverMotion(value=>{
   lidOpen=value;
   if(refitting&&!lid.open&&value===0){
-   refitting=false;restore();update();return;
+   refitting=false;
+   // Replacing the lid during inspection should leave the cabinet in view.
+   if(!inspection)restore();
+   update();return;
   }
   cabinetControls();
   draw();
@@ -197,10 +209,11 @@ export function mountIntruder(root,kit,family){
   const items=geo.targets.map(({i,x,y,tag,size,w,h})=>{
    const setup=placing(),panel=i<0,empty=setup&&(rig.wood?!installed(i):!z.devices[i]),walk=z.stage==='walk';
    const test=!panel&&i<2&&(walk||z.stage==='tamper'||z.stage==='pass');
-   const clickable=setup&&(rig.wood||i<2)||test&&(z.open===null||z.open===i);
+   const pad=rig.wood&&keypad&&i===2&&!inspection;
+   const clickable=pad||setup&&(rig.wood||i<2)||test&&(z.open===null||z.open===i);
    const done=z.open!==i&&(walk?z.walked:z.checked).has(i);
    const desc=panel?'Panel':i===2?'Keypad':deviceName(i);
-   const id=panel?'cabinet':(setup?'slot':'test')+i;
+   const id=panel?'cabinet':pad?'pad-face':(setup?'slot':'test')+i;
    const style=pos(x,y,w||67*size,h||104*size);
    const tagStyle='left:'+tag.x+'px;top:'+tag.y+'px';
    if(diagram()||wide){
@@ -213,7 +226,7 @@ export function mountIntruder(root,kit,family){
    const ghost=setup&&i===rig.preview?.i;
    const choice=setup&&i===(rig.wood?chosen:selected);
    const tone=ghost?'lghosttag':z.open===i?'lfault':done?'lok':choice?'ichoice':'';
-   const title=setup?'Select '+desc:z.open===i?'Refit cover on '+desc:
+   const title=pad?'Open keypad controls':setup?'Select '+desc:z.open===i?'Refit cover on '+desc:
     walk?'Walk past '+desc+'. Shift + Enter to remove cover':'Remove cover on '+desc;
    const overlay=clickable?button(id,empty&&!ghost?svg('plus'):'','itarget'+(choice?' iselected':'')+(ghost?' lghostslot':empty?' iempty':''),false,'aria-label="'+title+'" style="'+style+'"'):'';
    const name=ghost?(panel?kit.short||'Panel':names[rig.preview.type])+(panel||w>=36?' · Preview':''):rig.wood&&i>=0&&i<2?'Z'+addr(kit,i)+(z.devices[i]?' · '+names[z.devices[i]]:''):desc;
@@ -256,6 +269,9 @@ export function mountIntruder(root,kit,family){
  function update(){
   const {leg,stage:s,links}=z;
   const work=rig.active,setup=placing(),wiring=s==='wire'&&!work,wireless=radio(leg);
+  const run=rig.selectedRun,working=work&&['strip','terminate'].includes(rig.mode)&&rig.job?.stripped[run];
+  const section=working?rig.job.board.legs[run].device:leg;
+  twister.show(!inspection&&!diagram()&&!overview&&!rig.animation&&(wiring||working)&&rig.twistNeeded(section,2)?section:null);
   if(!setup)rig.proposed=null;
   const pending=rig.preview=inspection?null:alarmPreview(rig,z,chosen,selected,rig.proposed);
   wrap.dataset.preview=pending?.type||'';
@@ -263,7 +279,7 @@ export function mountIntruder(root,kit,family){
   $('[data-sec=pair]').hidden=rig.wood
    ?!(rig.job?.ready&&(rig.mode==='terminate'||rig.mode==='strip'||wiring&&!wireless&&!overview))
    :!wiring||wireless||overview||!!inspection;
-  const testing=!rig.wood&&!setup&&!work&&!wiring&&!study;
+  const testing=!setup&&!work&&!wiring&&!study;
   if(!testing){keypad?.dispose();keypad=null;refitting=false}
   else{
    keypad??=quickIntruder(wrap,kit,z,key,()=>handle('next'));
@@ -456,15 +472,18 @@ export function mountIntruder(root,kit,family){
   }
   if(action==='docs')return $('dialog').showModal();
   if(action==='close')return $('dialog').close();
-  if(action==='keypad')return keypad?.open();
+  if(action==='keypad'||action==='pad-face'){
+   if(!inspection&&!refitting&&geo?.facing&&(rig.wood?geo.frames?.[2]:geo.pad))keypad?.open();
+   return;
+  }
   if(refitting&&action==='lid'){
    if(lid.open)lid.set(false,true);
    return;
   }
   if(action==='lid'){
    // Reopening the cabinet for inspection must not bypass the lid check.
-   if(keypad&&!lid.open){
-    refitting=true;inspection='';lidPhase='refit';
+   if(keypad&&!rig.wood&&!lid.open){
+    refitting=true;lidPhase='refit';
     lid.set(true,true);update();return;
    }
    const active=covers[coverIndex()]||lid;
@@ -621,7 +640,7 @@ export function mountIntruder(root,kit,family){
  // The keypad may replace the cabinet under the finger on pointer-up.
  // Suppress the follow-up compatibility click on that newly exposed key.
  function coverTouch(e){
-  if(e.cancelable&&!diagram()&&(geo?.panel||e.target.dataset.sec?.startsWith('test')))e.preventDefault();
+  if(e.cancelable&&!diagram()&&(geo?.panel||geo?.pad||e.target.dataset.sec==='pad-face'||e.target.dataset.sec?.startsWith('test')))e.preventDefault();
  }
  function interrupt(e){
   if(e.shiftKey||!targets.contains(e.target))taps.cancel();
@@ -647,6 +666,11 @@ export function mountIntruder(root,kit,family){
    }
    if(device!=null){taps.begin(device);return {device}}
    taps.cancel();
+   // The projected keys handle their own presses. A tap on the keypad
+   // surround or LCD can enlarge it without intercepting pan or pinch.
+   const pad=geo.pad;
+   if(pad&&pad.w>0&&pad.h>0&&Math.abs(x-pad.u)<=pad.w/2&&
+      Math.abs(y-pad.v-(x-pad.u)*pad.shear/pad.w)<=pad.h/2)return {command:'pad-face'};
    const action=e.target.closest('button[data-board]')?.dataset.board;
    const held=!action&&cores.begin(e,x,y);if(held)return held;
    return {from:action?null:near(x,y),action,command};
@@ -709,7 +733,7 @@ export function mountIntruder(root,kit,family){
  }
  const leaveModes=labModes(wrap,kit,true,startQuick);
  return ()=>{
-  disposed=true;taps.cancel();
+  disposed=true;taps.cancel();twister.dispose();
   wrap.removeEventListener('pointerdown',interrupt,true);
   targets.removeEventListener('touchstart',coverTouch);
   targets.removeEventListener('keydown',coverKey);

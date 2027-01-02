@@ -1,8 +1,8 @@
 import {boardControls,isWood} from './lab-surface.mjs?findr_release=pair-5';
 import {boardGestures,gestureHint} from './lab-gestures.mjs';
-import {mx,mx2} from './lab-minerva-inspect.mjs';
-import {duonet,twinflex} from './lab-fike-inspect.mjs';
-import {pearl,morley} from './lab-inspect-models.mjs';
+import {mx,mx2} from './lab-minerva-inspect.mjs?findr_release=pair-6';
+import {duonet,twinflex} from './lab-fike-inspect.mjs?findr_release=pair-6';
+import {pearl,morley} from './lab-inspect-models.mjs?findr_release=pair-6';
 import {view3D} from './lab-gl.mjs';
 import {coverMotion,placeLid} from './lab-cover.mjs';
 const cabinets={twinflex,mx,mx2,'fike-duonet':duonet,'notifier-pearl':pearl,'morley-dimension-dx':morley};

@@ -1,6 +1,6 @@
-import {touches,boxNames} from './lab-free-board.mjs';
-import {partName,bare} from './lab-free-controls.mjs';
-import {addressLimit,zoneCount,addressable} from './lab-program.mjs';
+import {touches,boxNames} from './lab-free-board.mjs?findr_release=pair-6';
+import {partName,bare} from './lab-free-controls.mjs?findr_release=pair-6';
+import {addressLimit,zoneCount,addressable,beaconModel,dualSensor} from './lab-program.mjs?findr_release=pair-6';
 
 export const safeLabel=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export function fittingMenu(wrap,o,{board,kit,alarm,icon,title,act,save,canResize}){
@@ -10,12 +10,15 @@ export function fittingMenu(wrap,o,{board,kit,alarm,icon,title,act,save,canResiz
  const panel=o.type==='panel',box=o.type==='box',detector=o.type==='smoke';
  const head=detector&&!bare(o),loop=kit.loop&&addressable(o);
  const name=partName(o)+' '+o.id;
- const details=[panel?title:boxNames[o.box],loop?'D'+o.address+' · Zone '+(o.zone||1):'',count?count+(count===1?' cable':' cables'):''].filter(Boolean);
+ const details=[panel?title:boxNames[o.box],o.beacon?beaconModel(kit):'',loop?'D'+o.address+' · Zone '+(o.zone||1):'',count?count+(count===1?' cable':' cables'):''].filter(Boolean);
  d.setAttribute('aria-label',name+' options');
  const key=(k,s,t,cls='')=>'<button type="button" data-fit="'+k+'" class="'+cls+'">'+icon(s)+'<span>'+t+'</span></button>';
  let actions='';
  if(box&&!alarm)actions+=key('base','fit','Fit base','next');
- if(bare(o))actions+=key('smoke','fit','Fit smoke head','next')+key('heat','fit','Fit heat head','next');
+ if(box&&kit.loop)actions+=key('beacon','fit','Fit sounder beacon'+(kit.gent?' kit':' base')+' · '+beaconModel(kit),'next');
+ if(bare(o)&&dualSensor(o))actions+=key('beacon','fit','Fit optical heat sounder strobe','next');
+ else if(bare(o))actions+=key('smoke','fit','Fit smoke head','next')+key('heat','fit','Fit heat head','next');
+ if(bare(o)&&kit.gent&&!o.beacon)actions+=key('beacon','fit','Fit sounder strobe · '+beaconModel(kit),'next');
  if(head)actions+=key('head','minus','Remove head');
  if(!box&&!detector)actions+=key('cover',o.open?'plus':'minus',o.open?'Refit cover':'Take off cover');
  actions+=key('focus','zoom','Zoom in');
@@ -30,6 +33,7 @@ export function fittingMenu(wrap,o,{board,kit,alarm,icon,title,act,save,canResiz
   '<div class="pffactions">'+actions+'</div>'+
   '<form><label>Device name<input name="label" maxlength="32" placeholder="'+name+'" autocomplete="off"></label>'+
   (loop?'<div class="pffnumbers"><label>Address<input inputmode="numeric" type="number" name="address" required min="1" max="'+addressLimit+'"></label>'+
+   (o.beacon==='45681-330'?'<label>Base address<input inputmode="numeric" type="number" name="beaconAddress" required min="1" max="'+addressLimit+'"></label>':'')+
    '<label>Zone<input inputmode="numeric" type="number" name="zone" required min="1" max="'+zoneCount(kit)+'"></label></div>':'')+
   '<small role="alert"></small><button type="submit">'+icon('check')+'Save changes</button></form>'+
   '<div class="pffremove">'+key('remove','delete','Remove from board')+'</div>';
@@ -37,6 +41,7 @@ export function fittingMenu(wrap,o,{board,kit,alarm,icon,title,act,save,canResiz
  form.elements.label.value=o.label||'';
  if(loop){
   form.elements.address.value=o.address||1;
+  if(form.elements.beaconAddress)form.elements.beaconAddress.value=o.beaconAddress;
   form.elements.zone.value=o.zone||1;
  }
  form.onsubmit=e=>{

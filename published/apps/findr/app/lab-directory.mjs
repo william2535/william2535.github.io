@@ -1,12 +1,12 @@
-import {cabinetFor,inspectCabinet} from './lab-inspect.mjs?findr_release=pair-5';
+import {cabinetFor,inspectCabinet} from './lab-inspect.mjs?findr_release=pair-6';
 import {schematicView} from './wiring-device-view.mjs';
 import devices from './wiring-devices.mjs';
 import {dedicatedModels} from './wiring-model-ids.mjs';
 const modelIds=new Set([...dedicatedModels,...Object.keys(devices)]);
 import {families} from './lab-families.mjs';
-import {mountIntruder} from './lab-security-ui.mjs?findr_release=pair-5';
-import {securityKits} from './lab-security-models.mjs';
-import {mountWiringLab} from './lab-ui.mjs?findr_release=pair-5';
+import {mountIntruder} from './lab-security-ui.mjs?findr_release=pair-6';
+import {securityKits} from './lab-security-models.mjs?findr_release=pair-6';
+import {mountWiringLab} from './lab-ui.mjs?findr_release=pair-6';
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const byId=id=>families.find(f=>f.id===id);
 const home='#wiring-lab/panels';

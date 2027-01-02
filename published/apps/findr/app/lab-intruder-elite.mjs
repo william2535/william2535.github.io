@@ -8,6 +8,7 @@ export function elite48(bank){
   const detector=i=>[aux.pins[i],aux.pins[i+2],zones[i].pins[0],zones[i].pins[3]];
   return {
     name:'Texecom Premier Elite 48',width,height,pins:[detector(0),detector(1),net.pins],
+    entries:[[-78,35,20,20],[-26,35,20,20],[-130,35,20,20]],
     source:'Texecom INS176-15 · pp. 9, 14, 20–21 and 32',
     url:'https://texecom-live.s3.eu-west-2.amazonaws.com/wp-content/uploads/2022/02/01102934/INS176-15_Premier_Elite_Series_Installation_Manual-3.pdf#page=14',
     note:'Wired Elite 48, metal case. Use AUX 12V and the outer A and T screws for each EOL zone. The detector has 2k2 end of line and 4k7 across alarm. Keypad on Network 1.',
