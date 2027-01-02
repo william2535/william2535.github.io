@@ -16,9 +16,36 @@ export function mcpTail(o,key,kit){
 const red='#cc222b',scarlet='#df3539',oxblood='#92121e',deep='#611421',silver='#bbc6c9',
  ink='#171e25',ivory='#f7f8f3',gold='#d6a75a',yellow='#ffce24';
 const {PI}=Math;
-function slab(m,x,y,z,w,h,d,r,c){
+// Both backplate layers stop at the same rounded entry. The moulded
+// rim fills the edge of the cutout, leaving a clear 26 × 11 mm slot.
+const slotY=12,endX=7.5,outer=7.5,inner=5.5,steps=16;
+function plate(m,a,b,z,d,c){
+ for(const s of [-1,1]){
+  const h=b-s*slotY-outer;
+  m.box(0,s*(b-h*.5),z,2*a,h,d,c);
+  // Bridge the curved end of the slot to the straight side of the case.
+  const arc=i=>{
+   const t=PI*(i/steps-s*.5);
+   return [s*endX+outer*Math.cos(t),slotY+outer*Math.sin(t)];
+  };
+  for(let i=0;i<steps;i++){
+   const [x,y]=arc(i),[X,Y]=arc(i+1);
+   m.quad([x,y,z+d],[s*a,y,z+d],[s*a,Y,z+d],[X,Y,z+d],c);
+   m.quad([X,Y,z],[s*a,Y,z],[s*a,y,z],[x,y,z],c);
+  }
+ }
+}
+function entryRim(m,z,d,c){
+ for(const s of [-1,1]){
+  const t=-s*PI/2;
+  m.ring(s*endX,slotY,z,inner,outer,d,c,t,t+PI,steps);
+  m.box(0,slotY+s*(inner+outer)/2,z,2*endX,outer-inner,d,c);
+ }
+}
+function slab(m,x,y,z,w,h,d,r,c,entry=false){
  const a=w*.5-r,b=h*.5-r;
- m.box(x,y,z,2*a,h,d,c);
+ if(entry)plate(m,a,h*.5,z,d,c);
+ else m.box(x,y,z,2*a,h,d,c);
  for(const s of [-1,1]){
   m.box(x+s*(a+r*.5),y,z,r,2*b,d,c);
   for(const t of [-1,1]){
@@ -32,8 +59,10 @@ function line(m,x,y,X,Y,z,w,c){
 }
 
 export function mcpBase(m,kit){
- slab(m,0,0,0,94,94,3.2,3,red);
- slab(m,0,0,3.2,89,89,.6,2,oxblood);
+ slab(m,0,0,0,94,94,3.2,3,red,true);
+ slab(m,0,0,3.2,89,89,.6,2,oxblood,true);
+ entryRim(m,0,3.8,oxblood);
+ entryRim(m,3.8,.75,red);
  for(const s of [-1,1]){
   m.box(s*45.3,0,3,3.4,88,19.2,red);
   m.box(0,s*45.3,3,88,3.4,19.2,red);
@@ -48,8 +77,6 @@ export function mcpBase(m,kit){
   slab(m,s*34,6,5.2,5.4,18,.2,2.5,deep);
   m.screw(s*34,3,7.1,3.6,s*.3);
  }
- slab(m,0,12,3.8,30,15,.75,6,red);
- slab(m,0,12,4.55,26,11,.25,5,ink);
  const green=kit.gent?'#187964':'#318c50';
  slab(m,0,-23,4,72,32,2,2,'#145a45');
  for(const s of [-1,1]){

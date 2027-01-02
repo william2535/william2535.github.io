@@ -113,3 +113,112 @@ export function frontLead({pin,box,entry,line,panel,call,top,full,reverse,wide})
  const arc=curve([lip,[lip[0]-u*reach,lip[1]-v*reach,h],[aim[0],aim[1],h],aim]);
  return [...rise,...arc.slice(1),pin];
 }
+
+// In Quick Wire the rear of a device is visible. Turn each core through
+// the actual aperture before curving towards its clamp. Keep the last few
+// millimetres straight for the stripped copper. All dimensions are in mm.
+const rearZ=-14;
+export function rearLead({box,pin,call,kit,line,reverse,vertical,full=false}){
+ const {x,y,z}=box;
+ // The XPERT address card covers the upper half of the throat. S4 has
+ // an asymmetric opening, rotated with the moulding. The call point slot
+ // is just above the switch. Leave room for both runs in the board view.
+ const side=line?1:-1,bank=reverse?-1:1;
+
+ // Order apertures like the clamps so the insulated tails cannot
+ // intersect inside a call point or behind an address card.
+ const hand=call?(reverse||kit.gent?-1:1):kit.loop&&!kit.gent?-1:1;
+ const dx=full?bank*5.5+side*hand*2.45:side*hand*(vertical?5:2.7);
+ const dy=full||vertical?0:side*(call?2.55:4.3);
+ const ex=x+(kit.gent&&!call?-3:0)+dx;
+ const ey=y+(call||kit.gent?12:kit.loop?8:0)+dy;
+ const [u,v,h]=pin;
+ const d=Math.hypot(u-x,v-y);
+ const ux=call?0:(x-u)/d,uy=call?1:(y-v)/d;
+ const aim=t=>[u+ux*t,v+uy*t,h];
+ // Round the turn in the face of the base as well as in depth. A
+ // straight climb through the open centre looks like a kink head-on.
+ const sx=vertical?Math.sign(u-ex):0,sy=vertical?0:Math.sign(v-ey);
+ const bend=call?0:Math.min(7,Math.abs(vertical?u-ex:v-ey)*.45);
+ const throat=[ex,ey,z+(call?6:2)];
+ const tangent=[ex+sx*bend,ey+sy*bend,h+1];
+ const rear=[ex-sx*bend*.27,ey-sy*bend*.27,-3];
+ return [rear,...curve([throat,tangent,aim(14),aim(3.6)]),pin];
+}
+
+// The magnified panel is an exposed terminal strip on a small plinth.
+// Wrap its free edge on the side the clamp faces, including the Sigma's
+// upward-facing bank. Never pass through the PCB or its printed legend.
+function stripLead({box,pin,kit,line,vertical}){
+ const [x,y,z]=pin,sign=kit.activeEol?-1:1;
+ const edge=box.y+sign*56+(vertical?0:(line?4.3:-4.3));
+ const aim=[x,y+sign*4,z];
+ const bend=curve([[x,edge,5],[x,edge,z],[x,edge,z],aim]);
+ return [[x,edge,-3],...bend,pin];
+}
+
+// A short, parallel run with quarter turns behind the two devices. This
+// works even when the front rims overlap and the old rim-to-rim span
+// would have had zero or negative length.
+export function quickPairPath(a,b,vertical,line,kit){
+ // The return section shows the panel first, even though the
+ // connection runs back from the last detector.
+ if(b.panel)[a,b]=[b,a];
+ const lead=end=>(end.panel?stripLead:rearLead)({...end,vertical,line,kit});
+ const left=lead(a),right=lead(b);
+ const axis=vertical?1:0;
+ // Keep one cable diameter clear if two banks need opposite orders.
+ const depth=rearZ-5*line;
+ const turn=(p,sign)=>{
+  const [x,y,h]=p;
+  const t=[x,y,depth];
+  t[axis]+=sign*10;
+  const q=[x,y,depth];
+  q[axis]+=sign*4.5;
+  return curve([p,[x,y,h-6],q,t],9);
+ };
+ const one=turn(left[0],1),two=turn(right[0],-1);
+ const start=one.at(-1),end=two.at(-1);
+ const blend=(a,b)=>{
+  const ctrl=(p,q)=>p.map((v,i)=>i===axis?(v+q[i])*.5:v);
+  return curve([a,ctrl(a,b),ctrl(b,a),b],14);
+ };
+ // If the terminal banks are reversed, make the crossover behind the
+ // red case. Leave the visible length of both cores running in parallel.
+ const distance=end[axis]-start[axis];
+ const hide=vertical&&(a.call||b.call);
+ let span;
+ if(hide){
+  const [near,far]=a.call?[start,end]:[end,start];
+  const join=[far[0],near[1]+(a.call?1:-1)*Math.min(distance*.72,a.call?23:33),depth];
+  if(a.panel)join[0]=a.box.x+(line?4.3:-4.3)*(kit.id==='mxpro4'?-1:1);
+  span=[...blend(start,join),...blend(join,end).slice(1)];
+ }else span=blend(start,end);
+ return [...left.reverse(),...one.slice(1),...span.slice(1,-1),
+  ...two.reverse().slice(0,-1),...right];
+}
+
+// Continue the board's routed span behind each base up to its own entry.
+// The mounting plane and its editable waypoints stay unchanged.
+export function rearSpan(path,line,ends){
+ const core=pairPath(path,line);
+ const depth=rearZ-5*line;
+ for(const p of core)p[2]=depth;
+ for(const [i,end] of ends.entries()){
+  if(i)core.reverse();
+  const p=core[0],q=core[1];
+  if(end.panel){
+   // Retain the cabinet's existing gland and internal cable dressing.
+   p[2]=4;
+  }else{
+   const [x,y,z]=end.path[0];
+   const d=Math.hypot(q[0]-p[0],q[1]-p[1]);
+   const bend=curve([[x,y,z],[x,y,depth],
+    [p[0]+(p[0]-q[0])*14/d,p[1]+(p[1]-q[1])*14/d,depth],p]);
+   core.unshift(...bend.slice(0,-1));
+   if(end.covered)core.unshift(end.path[1]);
+  }
+  if(i)core.reverse();
+ }
+ return core;
+}

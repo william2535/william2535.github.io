@@ -917,6 +917,41 @@ body:has(.wirelab){overflow:hidden}
  .wirelab[data-board=black][data-step=wire] .lfoot .lsub{padding-inline:4px}
 }
 
+/* Use the vacant space between Full board and Restart. Absolute positioning
+   keeps the row, the divider and the board exactly the same size. */
+.wirelab .lfoot [data-quick-next]{display:none}
+.wirelab .lbody:has(>.lside[inert])+.lfoot [data-quick-next]{display:inline-flex}
+.wirelab .lfoot .lspacer:has([data-quick-next]){
+ position:relative;container:quick-slot / inline-size;min-width:0
+}
+.wirelab button[data-quick-next]{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:min(100%,72px);min-height:36px;gap:3px;background:var(--gold);color:#111309;
+ font:700 12px/1 system-ui,sans-serif;letter-spacing:-.2px
+}
+.wirelab button[data-quick-next]:disabled{background:#303944;color:#c5cfdb;opacity:.8}
+.wirelab button[data-quick-next]:focus-visible{outline-color:white}
+.wirelab button[data-quick-next] svg{width:15px;height:15px;stroke-width:2.2}
+@container quick-slot (max-width:53px){.wirelab [data-quick-next] svg{display:none}}
+@container quick-slot (24px <= width < 34px){
+ .wirelab [data-quick-next] span{display:none}
+ .wirelab [data-quick-next] svg{display:block}
+}
+/* With no usable gap, use the vacant end of the Slide strip instead.
+   Narrow intruder footers already distribute the space between buttons. */
+@media(max-width:420px){
+ .ilab .lfoot:has([data-quick-next]){position:relative}
+ .ilab[data-board=black] .lfoot:has(.lboard-toggle) .lspacer:has([data-quick-next]){
+  display:block;position:absolute;right:62px;width:0
+ }
+}
+@container quick-slot (width < 24px){
+ .wirelab button[data-quick-next]{
+  left:calc(100% + 8px);top:-20px;transform:translateY(-100%);
+  width:52px;min-height:24px;border-radius:8px
+ }
+}
+
 /* Quick Wire pair layout, available with the Wire Index slid fully down. */
 .wirelab .lstage .lpairtools{
  inset:calc(50% - 20.5px) auto auto 2px;transform:translateY(-50%);flex-direction:column;

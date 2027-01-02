@@ -198,6 +198,35 @@ function wireDivider(wrap){
  return ()=>{observer.disconnect();grip.remove()};
 }
 
+// Mirror the drawer's own action, including its completion checks. The
+// existing spacer keeps neighbouring buttons fixed when the drawer closes.
+export function quickNext(wrap){
+ const slot=wrap.querySelector('.lfoot .lspacer');
+ const action=wrap.querySelector('.lside :is([data-lab=next],[data-sec=next])');
+ if(!slot||!action)return;
+ const button=document.createElement('button');
+ button.type='button';
+ button.dataset.quickNext='';
+ button.disabled=action.disabled;
+ button.title=action.textContent.trim();
+ button.setAttribute('aria-label','Next');
+ button.innerHTML='<span>Next</span>'+icon('M4 12h16m-7-7 7 7-7 7');
+ slot.append(button);
+}
+
+// Fire and intruder labs share the same preference for this tab. Retain it
+// across lab remounts even when a private browser blocks session storage.
+const pairKey='findr.wiring.quickPair.v1';
+let pairPreference;
+function readPair(){
+ try{
+  const p=JSON.parse(sessionStorage.getItem(pairKey));
+  if((p?.vertical===null||typeof p?.vertical==='boolean')&&
+     Number.isInteger(p.spacing)&&p.spacing>=0&&p.spacing<=100)return p;
+ }catch{}
+ return pairPreference??{vertical:null,spacing:50};
+}
+
 // Only a fully lowered Quick Wire drawer makes room for these controls.
 // Keep the DOM separate from terminal overlays, which are rebuilt on every draw.
 export function quickPairControls(wrap,change){
@@ -224,7 +253,13 @@ export function quickPairControls(wrap,change){
  stage.append(tools);
  const [swap,toggle]=tools.querySelectorAll('button');
  const slider=tools.querySelector('#quick-pair-slider'),input=tools.querySelector('input');
- let vertical=null,stacked=false;
+ const saved=readPair();
+ let vertical=saved.vertical,stacked=false;
+ input.valueAsNumber=saved.spacing;
+ function remember(){
+  pairPreference={vertical,spacing:input.valueAsNumber};
+  try{sessionStorage.setItem(pairKey,JSON.stringify(pairPreference))}catch{}
+ }
  function expand(open){
   slider.hidden=!open;
   toggle.setAttribute('aria-expanded',String(open));
@@ -238,15 +273,16 @@ export function quickPairControls(wrap,change){
   expand(false);
   vertical=null;
   input.value='50';
-  mark();
+  mark();remember();
  }
  swap.onclick=()=>{
   vertical=!stacked;
+  remember();
   expand(false);
   change(true);
  };
  toggle.onclick=()=>expand(slider.hidden);
- input.oninput=()=>{mark();change(false)};
+ input.oninput=()=>{mark();remember();change(false)};
  tools.onkeydown=e=>{
   if(e.key==='Escape'&&!slider.hidden){
    e.stopPropagation();expand(false);toggle.focus();
@@ -258,7 +294,8 @@ export function quickPairControls(wrap,change){
  mark();
  function current(eligible,automatic){
   const down=grip.offsetHeight>0&&side.getBoundingClientRect().height===0;
-  if(!down&&(!tools.hidden||vertical!==null||input.valueAsNumber!==50))reset();
+  // Raising the drawer temporarily uses auto-fit. Only Fit view resets
+  // the layout the engineer chose for wiring with the drawer down.
   if(!down||!eligible){
    if(!tools.hidden){tools.hidden=true;expand(false)}
    return null;

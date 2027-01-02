@@ -4,12 +4,12 @@ import {boardSound} from './lab-sound.mjs';
 import {alarmPreview,confirmPlacement,placementSound} from './lab-preview.mjs';
 import {alarmInstaller} from './lab-alarm-install.mjs';
 import {routeControls,boardLayer,workModes} from './lab-install.mjs';
-import {boardControls,isWood,quickPairControls} from './lab-surface.mjs?findr_release=pair-2';
+import {boardControls,isWood,quickNext,quickPairControls} from './lab-surface.mjs?findr_release=pair-3';
 import {coreControls,busyMark,lens} from './lab-core-ui.mjs';
 import {boardTasks,taskTitle} from './lab-task.mjs';
 import {cameraLock,quickLock,fastTap,boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs';
 import {circuit,addr,deviceLabels,detectors,names,colours} from './lab-intruder-circuit.mjs';
-import {makeSecurityScene} from './lab-security-scene.mjs?findr_release=pair-1';
+import {makeSecurityScene} from './lab-security-scene.mjs?findr_release=pair-3';
 import {actionLabel} from './lab-intruder-devices.mjs';
 import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
@@ -375,6 +375,7 @@ export function mountIntruder(root,kit,family){
   }
   $('.lside').innerHTML=body;
   $('.lfoot').innerHTML=foot;
+  if(wiring&&!rig.wood&&!diagram())quickNext(wrap);
   if(study)fastTap($('.lfoot .lgo'));
   if(phase!==lidPhase){
    lidPhase=phase;
@@ -582,6 +583,7 @@ export function mountIntruder(root,kit,family){
  function click(e){
   const b=e.target.closest('button');
   if(!b||b.disabled)return;
+  if(b.hasAttribute('data-quick-next'))return handle('next');
   if(b.dataset.board&&e.detail===0)return controller.hit(b.dataset.board);
   if(b.dataset.sec&&e.detail>0&&targets.contains(b))return;
   if(b.dataset.sec)return handle(b.dataset.sec);

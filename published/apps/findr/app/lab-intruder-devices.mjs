@@ -18,13 +18,14 @@ const shell='#efefed',ice='#e4ebf0',lip='#b5bfc7',white='#fcfcfa',slate='#414e5e
 const dark='#0c141c',ink='#1f2935',silver='#abb8bd',gold='#d2ab59';
 const solder='#cad2ce',pcb='#12583f',trace='#278164',jade='#2e9a71';
 
-// Each section is [height, width, length, corner radius, colour].
-function mould(m,x,y,sections,steps=4){
+export const cableSlotY=-47;
+// Each section is [height, width, length, corner radius, colour, Y offset].
+function mould(m,x,y,sections,steps=4,cap=true){
  let last;
- for(const [z,w,h,r,c] of sections){
+ for(const [z,w,h,r,c,dy=0] of sections){
   const row=[];
   for(let k=0;k<4;k++){
-   const u=x+(k===0||k===3?1:-1)*(w/2-r),v=y+(k<2?1:-1)*(h/2-r);
+   const u=x+(k===0||k===3?1:-1)*(w/2-r),v=y+dy+(k<2?1:-1)*(h/2-r);
    for(let j=0;j<=steps;j++){
     const a=(k+j/steps)*PI/2;
     row.push([u+r*cos(a),v+r*sin(a),z]);
@@ -36,16 +37,23 @@ function mould(m,x,y,sections,steps=4){
   });
   last=row;
  }
+ if(!cap)return;
  const [z,,,,c]=sections.at(-1);
  last.forEach((p,i)=>m.tri([x,y,z],p,last[(i+1)%last.length],c));
 }
 function pad(m,x,y,z,w,h,d,r,c){
  mould(m,x,y,[[z,w,h,r],[z+d,w,h,r,c]],3);
 }
-function casing(m,face){
+function casing(m,face,throughSlot){
  const w=face?.w??66,h=face?112:110,r=face?.r??11;
- mould(m,0,0,[[0,w-7,h-7,r-2],[2,w-2,h-2,r,lip],[3,w,h,r,shell],[4,w,h,r,ice],
-   [4,w-5,h-5,r-1,white],[2.6,w-5.2,h-5.2,r-1,lip]],6);
+ const section=[[0,w-7,h-7,r-2],[2,w-2,h-2,r,lip],[3,w,h,r,shell],[4,w,h,r,ice],
+   [4,w-5,h-5,r-1,white],[2.6,w-5.2,h-5.2,r-1,lip]];
+ // Return the inner wall through the slot to the back rim. A solid
+ // face here would hide the cores when the close-up is turned over.
+ if(throughSlot)section.push([2.6,39,8,3.9,lip,cableSlotY],[3,39,8,3.9,ice,cableSlotY],
+   [3.25,37.4,6.6,3.2,ink,cableSlotY],[0,37.4,6.6,3.2,dark,cableSlotY],
+   [0,39,8,3.9,slate,cableSlotY],[0,w-7,h-7,r-2,shell]);
+ mould(m,0,0,section,6,!throughSlot);
  for(const i of [-1,1]){
   m.box(i*(w/2-1.2),0,4,2.25,h-21,8,ice);
   m.box(i*(w/2-2.4),0,4,.4,h-22,6,lip);
@@ -60,9 +68,11 @@ function casing(m,face){
   }
   m.box(i*12,51,3,9,2.2,5.5,lip);
  }
- pad(m,0,-47,2.6,39,8,.4,3.9,lip);
- pad(m,0,-47,3,37.4,6.6,.25,3.2,ink);
- m.box(0,-47,3.25,34,4.9,.04,dark);
+ if(!throughSlot){
+  pad(m,0,cableSlotY,2.6,39,8,.4,3.9,lip);
+  pad(m,0,cableSlotY,3,37.4,6.6,.25,3.2,ink);
+  m.box(0,cableSlotY,3.25,34,4.9,.04,dark);
+ }
  pad(m,0,50,2.6,10,4.6,2.2,.98,slate);
  m.box(0,51.4,4.8,8.6,.72,.36,lip);
 }
@@ -206,11 +216,11 @@ function radioModule(m){
  const antenna=[[-20,-18,7],[-20,-23,11],[-20,-36,11],[-20,-41,12],[19,-41,12],[19,-36,11]];
  m.tube(antenna,.54,'#525961',8);
 }
-export function device(m,type,id,labels){
+export function device(m,type,id,labels,throughSlot=false){
  const key=type==='keypad',points=key?keypadPins(id):devicePins[type];
  const face=key?keypads[id]:null;
  const names=labels??(key?face.pins:id==='ade-accenta-optima'?['+','−','NC','C']:['+','−','EOL','COM']);
- casing(m,face);board(m,face);
+ casing(m,face,throughSlot);board(m,face);
  if(names.length)terminals(m,points,names);else radioModule(m);
  if(key)keyBoard(m,id,face);
  else motionBoard(m,type==='dt',!names.length?'RF':names.includes('NC')?'NC':'EOL');

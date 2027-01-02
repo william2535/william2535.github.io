@@ -1,7 +1,7 @@
 import {quickPanel} from './lab-quick-panel.mjs';
 import {preparePanel} from './lab-console.mjs';
 import {labModes,zoomQuick} from './lab-modes.mjs';
-import {boardControls,isWood,quickPairControls} from './lab-surface.mjs?findr_release=pair-2';
+import {boardControls,isWood,quickNext,quickPairControls} from './lab-surface.mjs?findr_release=pair-3';
 import {boardSound} from './lab-sound.mjs';
 import {firePreview,confirmPlacement,placementSound} from './lab-preview.mjs';
 import {coreControls,busyMark,usedBy,lens} from './lab-core-ui.mjs';
@@ -11,7 +11,7 @@ import {buildController,routeControls,boardLayer,workModes} from './lab-install.
 import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
 import {keyName,mcpName,mcpSource,keys,matchingKey} from './lab-mcp-info.mjs';
-import {makeScene,leads} from './lab-scene.mjs?findr_release=pair-1';
+import {makeScene,leads} from './lab-scene.mjs?findr_release=pair-3';
 import {alarmAt,poleFrame,smokeLayer} from './lab-smoke.mjs';
 import {trainingZone,linkEnds,pointTerminal,pointName,pairId,trainerKit} from './lab-zone.mjs';
 const icons={
@@ -503,6 +503,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    if(existing){
     existing.textContent='See full board';existing.classList.add('lboard-toggle');
    }else foot.insertAdjacentHTML('afterbegin',btn('overview','See full board','lsub lboard-toggle'));
+   if(wire||cap||heads)quickNext(wrap);
   }
   if(placing){
    $('.lfoot').innerHTML=btn('back','Back','lsub')+btn('guided',state.hints?'✓ Hints':'Hints','lsub',false,'aria-pressed="'+!!state.hints+'"')+
@@ -594,7 +595,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   state.feedback=null;state.blink=true;state.inspection='all';if(!state.wood)state.view=camera(m);
   state.action='smoke';animate('head',i,action==='remove');
  }
- function proceed(){
+ function proceed(shortcut){
   const {mode:m,leg:j,zone:z}=state;
   if(m==='study'&&state.quick&&!state.wood){
    const leg=z.links.findIndex((_,i)=>!z.done(i));
@@ -608,7 +609,12 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   }else if(m==='detail'||m==='study')mode('setup',0);
   else if(m==='wire'&&z.done(j)){
    if(z.links.every((_,i)=>z.done(i)))mode(loop?'heads':'eol',z.count);
-   else if(state.quick&&!state.wood)mode('wire',z.links.findIndex((_,i)=>!z.done(i)));
+   else if(!state.wood&&(state.quick||shortcut)){
+    // A custom circuit can start anywhere. Continue after this section,
+    // then wrap to any unfinished one without opening the section picker.
+    const after=z.links.findIndex((_,i)=>i>j&&!z.done(i));
+    mode('wire',after<0?z.links.findIndex((_,i)=>!z.done(i)):after);
+   }
    else controller.stage('terminate');
   }
   else if(m==='eol'&&z.eol)mode('heads');
@@ -642,7 +648,8 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(el.dataset.board&&e.detail===0)return controller.hit(el.dataset.board);
   if(el.dataset.port&&e.detail===0)return pick(geo.targets.find(q=>q.id===el.dataset.port).p);
   if(el.dataset.head&&e.detail===0)return seat(Number(el.dataset.head));
-  let k=el.dataset.lab;
+  const shortcut=el.hasAttribute('data-quick-next');
+  let k=shortcut?'next':el.dataset.lab;
   if(!k)return;
   if(k==='place-item'&&state.preview)k='add-'+state.preview.type;
   const {zone:z,leg:j,mode:m}=state;
@@ -699,7 +706,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    else{place('clear');mode('place',0)}
   }
   if(k==='back'){place('example');mode('setup',0)}
-  if(k==='next')proceed();
+  if(k==='next')proceed(shortcut);
   if(m==='setup'&&k.startsWith('slot')){state.selected=Number(k.slice(4));state.inspection='all'}
   if(m==='place'&&state.wood&&k.startsWith('add-')){
    const type=k.slice(4);
