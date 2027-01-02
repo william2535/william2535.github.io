@@ -62,7 +62,7 @@ export function circuit(kit){
    else if(links.every((_,i)=>wired(i)))stage='ready';
    else return false;
   }else if(stage==='ready')stage='walk';
-  else if(stage==='walk'&&walked.size===2){stage='tamper';last=null}
+  else if(stage==='walk'&&open===null&&walked.size===2){stage='tamper';last=null}
   else return false;
   first=null;return true;
  }
@@ -76,24 +76,32 @@ export function circuit(kit){
   else if(stage!=='setup'){stage='wire';leg=2}
   reset();
  }
- function test(i){
-  if(![0,1].includes(i))return false;
-  if(stage==='walk'){walked.add(i);last=i;return true}
-  if(stage!=='tamper'||(open!==null&&i!==open))return false;
-  if(open===null){open=i;last=i}
-  else{
-   checked.add(i);open=last=null;
+ // An inspection in walk mode is a real fault, but only the tamper
+ // exercise scores a refit. A completed circuit must stay closed to pass.
+ function toggleCover(i){
+  if(![0,1].includes(i)||!['walk','tamper','pass'].includes(stage)||open!==null&&open!==i)return false;
+  if(stage==='pass')stage='tamper';
+  open=open===null?i:null;
+  last=stage==='tamper'?open:null;
+  if(stage==='tamper'){
+   if(open===null)checked.add(i);else checked.delete(i);
    if(checked.size===2)stage='pass';
   }
   return true;
  }
- return {devices,links,walked,checked,fit,pick,enrol,next,selectWire,back,test,wired,
+ function test(i){
+  if(stage==='tamper')return toggleCover(i);
+  if(stage!=='walk'||open!==null||![0,1].includes(i))return false;
+  walked.add(i);last=i;return true;
+ }
+ return {devices,links,walked,checked,fit,pick,enrol,next,selectWire,back,test,toggleCover,wired,
   get stage(){return stage},get leg(){return leg},get first(){return first},
   get open(){return open},get last(){return last},
   get lcd(){
+   if(open!==null)return 'tamper'+(open+1);
    if(stage==='ready')return 'normal';
    if(stage==='walk')return last===null?'walk':'zone'+(last+1);
-   if(stage==='tamper')return open===null?'tamper':'tamper'+(open+1);
+   if(stage==='tamper')return 'tamper';
    return stage==='pass'?'pass':'off';
   },
   clear(){first=null},

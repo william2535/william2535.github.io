@@ -108,6 +108,39 @@ export function fastTap(button){
  },{passive:false});
 }
 
+// Wait for a second tap before starting a test. Once the second finger
+// goes down, a drag, pinch or cancellation must discard both taps.
+export function deviceTaps(single,double,keepDistinct=false){
+ let pending=null,down=null,timer,started;
+ function cancel(){
+  clearTimeout(timer);
+  pending=down=null;
+ }
+ return {
+  cancel,
+  get active(){return pending!=null||down!=null},
+  begin(id){
+   // Walk tests allow two different detectors in quick succession.
+   if(id==null||id!==pending){
+    const previous=pending;
+    cancel();
+    if(keepDistinct&&previous!=null&&id!=null)single(previous);
+   }
+   else clearTimeout(timer);
+   down=id;
+   started=performance.now();
+  },
+  end(id){
+   if(id==null||id!==down||performance.now()-started>500)return cancel();
+   const twice=pending===id;
+   cancel();
+   if(twice)return double(id);
+   pending=id;
+   timer=setTimeout(()=>{cancel();single(id)},320);
+  }
+ };
+}
+
 function pair(points,rect){
  const [[x,y],[u,v]]=points.values();
  return {x:(x+u-rect.width)/2,y:(y+v-rect.height)/2,d:Math.max(1,Math.hypot(x-u,y-v))};

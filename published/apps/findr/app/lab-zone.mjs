@@ -53,8 +53,8 @@ export function trainingZone(count=3,kit=cfpKit,mcp=0){
  if(!Number.isInteger(mcp)||mcp<0||mcp>count)throw new RangeError('Select an installed position for the call point');
  if(!loop&&mcp===count)throw new RangeError('Keep a detector at the end of the radial for the end-of-line device');
  const links=Array.from({length:count+(loop?1:0)},()=>[null,null]);
- const heads=new Set(),history=[],tested=new Set();
- let eol=null,first=null,misses=0,fire=0,removed=0,restored=false,operated=false;
+ const heads=new Set(),history=[],tested=new Set(),missing=new Set();
+ let eol=null,first=null,misses=0,fire=0,restored=false,operated=false;
  const label=p=>pointTerminal(p,kit,mcp);
  // Base terminals can share a strip. The four call-point screws each have
  // their own role, even when the two common terminals look alike.
@@ -72,12 +72,15 @@ export function trainingZone(count=3,kit=cfpKit,mcp=0){
  const response=(ok,title,detail='',extra={})=>({ok,title,detail,...extra});
  function retry(title,detail){misses++;return response(false,title,detail)}
  return {
-  count,mcp,links,heads,tested,done,used,
+  count,mcp,links,heads,tested,missing,done,used,
+  fitted(i){return heads.has(i)&&!missing.has(i)},
   get first(){return first},get eol(){return eol},get misses(){return misses},
   get linked(){return links.flat().filter(Boolean).length},
-  get fire(){return fire},get removed(){return removed},
+  get fire(){return fire},
+  // An open call point cover is not a missing detector.
+  get removed(){for(const i of missing)if(i!==mcp)return i;return 0},
   get operated(){return operated},
-  get cleared(){return tested.size===count&&(restored||(count===1&&mcp===1))&&!removed&&!fire},
+  get cleared(){return tested.size===count&&(restored||(count===1&&mcp===1))&&!missing.size&&!fire},
   get canUndo(){return !!first||!!history.length},
   clear(){first=null},
   accepts(run,line,side,p){
@@ -133,11 +136,23 @@ export function trainingZone(count=3,kit=cfpKit,mcp=0){
    if(mcp)return response(true,heads.size===count?'All devices fitted':i===mcp?'Call point face fitted':'Head '+i+' fitted',heads.size+' of '+count+' devices fitted.');
    return response(true,heads.size===count?'All heads fitted':'Head '+i+' fitted',heads.size+' of '+count+' optical heads seated.');
   },
+  unfit(i){
+   if(!heads.has(i)||missing.size||fire)return false;
+   heads.delete(i);history.push({head:i,unfit:true});
+   return true;
+  },
+  toggleCover(i){
+   if(!ready()||heads.size!==count||!heads.has(i)||fire)return false;
+   if(missing.delete(i)){
+    if(i!==mcp)restored=true;
+   }else missing.add(i);
+   return true;
+  },
   undo(){
    if(first){first=null;return}
    const item=history.pop();if(!item)return;
-   fire=removed=0;tested.clear();restored=operated=false;
-   if(item.head)heads.delete(item.head);
+   fire=0;missing.clear();tested.clear();restored=operated=false;
+   if(item.head){if(item.unfit)heads.add(item.head);else heads.delete(item.head)}
    else if(item.eol)eol=null;
    else links[item.leg][item.line]=null;
    return item;
@@ -145,12 +160,12 @@ export function trainingZone(count=3,kit=cfpKit,mcp=0){
   simulate(action,i){
    if(heads.size!==count||!ready()||!Number.isInteger(i)||i<1||i>count)return false;
    // A key restores the element. The panel still needs a separate reset.
-   if(action==='press'&&i===mcp&&!fire&&!removed){fire=i;operated=true;tested.add(i)}
+   if(action==='press'&&i===mcp&&!fire&&!missing.size){fire=i;operated=true;tested.add(i)}
    else if(action==='key'&&i===mcp&&operated)operated=false;
-   else if(action==='smoke'&&i!==mcp&&!fire&&!removed){fire=i;tested.add(i)}
+   else if(action==='smoke'&&i!==mcp&&!fire&&!missing.size){fire=i;tested.add(i)}
    else if(action==='reset'&&fire&&!operated)fire=0;
-   else if(action==='remove'&&i!==mcp&&!fire&&!removed)removed=i;
-   else if(action==='refit'&&i!==mcp&&removed===i){removed=0;restored=true}
+   else if(action==='remove'&&i!==mcp&&!fire&&!missing.size)missing.add(i);
+   else if(action==='refit'&&i!==mcp&&missing.delete(i))restored=true;
    else return false;
    return true;
   }

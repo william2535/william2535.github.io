@@ -13,8 +13,8 @@ import {layout} from './lab-first-fix.mjs';
 import {guides} from './lab-fixings.mjs';
 import {addSheath,mountedRun,smooth,fireEntryDepth} from './lab-sheath.mjs';
 import {frontLead,rearLead,rearSpan,quickPairPath} from './lab-dress.mjs?findr_release=pair-3';
-import {view3D} from './lab-gl.mjs?findr_release=pair-1';
-import {canvas3D} from './lab-canvas.mjs?findr_release=pair-1';
+import {view3D} from './lab-gl.mjs?findr_release=pair-4';
+import {canvas3D} from './lab-canvas.mjs?findr_release=pair-4';
 import {tester,projectCup,smokeLayer} from './lab-smoke.mjs';
 import {pairId,cfpKit,linkEnds} from './lab-zone.mjs';
 // This exercise uses the brown and blue detector pair. Keep fire LEDs independent.
@@ -201,7 +201,7 @@ export function makeScene(canvas,kit=cfpKit){
    const clearance=contact+tab+(first?0:12);
    loc.get(second).z=(first?27:52)*smooth(clearance+14-2*half,0,14);
   }
-  const covered=i=>i===0?closed:preview?(state.covers.get(i)||0)<.5:mode!=='progress'&&zone.heads.has(i)&&zone.removed!==i&&
+  const covered=i=>i===0?closed:preview?(state.covers.get(i)||0)<.5:mode!=='progress'&&zone.fitted(i)&&
     !(animation?.kind==='head'&&animation.i===i&&animation.t<.55);
   function cable(path,line,j,tip=false){
    const dim=focus>=0&&line!==focus||diagram&&study&&section>=0&&j!==section;
@@ -330,7 +330,7 @@ export function makeScene(canvas,kit=cfpKit){
     ghost=ghostAt(i)||!!(state.wood&&fitting&&!zone.heads.has(i)&&!anim);
     const off=!ghost&&(preview||placing)?state.covers.get(i)||0:0;
     if(off>=1)continue;
-    if(preview||placing||ghost||zone.heads.has(i)&&zone.removed!==i||anim){
+    if(preview||placing||ghost||zone.fitted(i)||anim){
      const t=anim?animation.t:1;
      const lift=clamp(1-t/.7,0,1),turn=clamp(1-(t-.64)/.36,0,1);
      if(placing&&!devices[i-1])continue;

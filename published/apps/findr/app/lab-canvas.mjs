@@ -1,6 +1,6 @@
 // Small software renderer for devices without WebGL 2. The same 3D parts,
 // terminal projections, depth ordering and pointer targets work in either mode.
-import {woodTexture,boardSpan,isWood,mountingBoard,boardGrid,gridStep} from './lab-surface.mjs';
+import {woodTexture,boardSpan,isWood,mountingBoard,boardGrid,gridStep} from './lab-surface.mjs?findr_release=pair-4';
 import {geometry} from './lab-mesh.mjs';
 
 // Reconstruct world height from each visible device pixel. Project it
@@ -48,7 +48,8 @@ export function canvas3D(canvas){
   const {x=0,y=0,dx=0,dy=0,width,height,yaw=0,pitch=.4}=view;
   const scale=Math.min(w/width,h/height);
   // Bound work and memory on phones. Supersample smaller boards for fine labels.
-  const d=Math.min(2,Math.sqrt(1140000/(w*h))),s=scale*d;
+  const density=Math.min(3,Math.max(2,globalThis.devicePixelRatio||1));
+  const d=Math.min(density,Math.sqrt((density>2?2400000:1140000)/(w*h))),s=scale*d;
   const W=Math.max(1,Math.round(w*d)),H=Math.max(1,Math.round(h*d));
   if(!img||W!==img.width||H!==img.height){
    canvas.width=W;canvas.height=H;

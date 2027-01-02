@@ -4,7 +4,7 @@ import {mountedRun,smooth} from './lab-sheath.mjs';
 import {alarmLayout} from './lab-alarm-layout.mjs';
 import {addAlarmCable,alarmOutlet} from './lab-alarm-cable.mjs';
 import {looseCore,isSeated} from './lab-cores.mjs';
-import {view3D} from './lab-gl.mjs?findr_release=pair-1';
+import {view3D} from './lab-gl.mjs?findr_release=pair-4';
 import {placeLid} from './lab-cover.mjs';
 import {device,cover,devicePins,keypadPins,keypadWidth,actionPin,cableSlotY} from './lab-intruder-devices.mjs?findr_release=pair-3';
 import {deviceLabels,leads,colours} from './lab-intruder-circuit.mjs';
@@ -222,7 +222,7 @@ export function makeSecurityScene(canvas,kit){
    }
    return obj;
   }
-  let width,height,cy=0,slab,focus,keypad;
+  let width,height,cy=0,slab,focus,keypad,panel;
   const runs=[];
   const portrait=wood?!rig.landscape:canvas.clientHeight>canvas.clientWidth*.91;
   const setup=stage==='setup',wiring=stage==='wire',rf=wiring&&!kit.pins[leg].length;
@@ -238,6 +238,7 @@ export function makeSecurityScene(canvas,kit){
    const top=-height/2+9,pb=cabinet(0,top+ph/2,ps);
    const row=top+ph+gap+56*sc;
    if(inspection==='panel'){
+    panel=pb;
     width=kit.width*ps+16;height=ph+20;cy=pb.y;
    }
    let edge=-157;
@@ -266,7 +267,7 @@ export function makeSecurityScene(canvas,kit){
    }
   }else if(!wood&&inspection==='panel'){
    width=kit.width*1.14;height=kit.height*1.14;cy=-7;
-   cabinet();
+   panel=cabinet();
    slab={width:kit.width+144,height:kit.height+144};
   }else if(wood){
    const board=rig.job?.board||alarmLayout(kit,portrait);
@@ -550,7 +551,9 @@ export function makeSecurityScene(canvas,kit){
    }
   }
   const port=({point,radius,...p})=>({...p,...pos(point),r:radius&&radius*scale});
-  return {scale,portrait,facing,project,focus,pad,frames,terminals,runs:runs.map(path=>path?.map(([x,y])=>project([x,y,4]))),spares:spares.map(pos),
+  return {scale,portrait,facing,project,focus,pad,frames,terminals,
+   panel:panel&&facing?bounds(project,panel,kit.width*panel.scale,kit.height*panel.scale,46*panel.scale):null,
+   runs:runs.map(path=>path?.map(([x,y])=>project([x,y,4]))),spares:spares.map(pos),
    ports:ports.map(port),allPorts:allPorts.map(port),loose,
    targets:focus?[]:targets.map(({i,obj:o,box})=>({i,...pos(world(o,[0,0,17])),
     tag:pos(box?[o.x,o.y+(i<0?-1:1)*(box.h/2+22),o.z]:world(o,[0,71,0])),

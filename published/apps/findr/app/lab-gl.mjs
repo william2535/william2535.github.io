@@ -1,5 +1,5 @@
-import {woodTexture,boardSpan,isWood,mountingBoard,boardGrid,gridStep} from './lab-surface.mjs';
-import {canvas3D} from './lab-canvas.mjs?findr_release=pair-1';
+import {woodTexture,boardSpan,isWood,mountingBoard,boardGrid,gridStep} from './lab-surface.mjs?findr_release=pair-4';
+import {canvas3D} from './lab-canvas.mjs?findr_release=pair-4';
 import {geometry,labelAtlas} from './lab-mesh.mjs';
 const vert=`#version 300 es
 precision highp float;
@@ -114,7 +114,7 @@ export function view3D(canvas){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);
  const uni=Object.fromEntries('cam clipBox model viewport slide light rot labels depthMap shadowPass material texel board preview grid'.split(' ').map(k=>[k,gl.getUniformLocation(program,k)]));
- const shadow=gl.createTexture(),fbo=gl.createFramebuffer(),size=1536;
+ const shadow=gl.createTexture(),fbo=gl.createFramebuffer(),size=devicePixelRatio>=2?2048:1536;
  const bind=t=>gl.bindTexture(gl.TEXTURE_2D,t);
  function texture(t,mode=gl.LINEAR){
   bind(t);
@@ -189,7 +189,10 @@ export function view3D(canvas){
  function emit(part){gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.length)}
  function draw(items,cam){
   const w=cam.displayWidth??canvas.clientWidth,h=cam.displayHeight??canvas.clientHeight;if(!w||!h)return;
-  const d=Math.min(devicePixelRatio||1,2.5),W=Math.round(w*d),H=Math.round(h*d);
+  // Render at the phone's native density, with a 4K budget for large
+  // displays. Keep projections in CSS pixels so taps stay on the screws.
+  const d=Math.min(devicePixelRatio||1,4,Math.sqrt(8294400/(w*h)));
+  const W=Math.max(1,Math.round(w*d)),H=Math.max(1,Math.round(h*d));
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
   const wood=isWood(canvas);
   if(wood)bindBoard();

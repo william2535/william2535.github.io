@@ -27,10 +27,11 @@ export function quickPanel(wrap,kit,id,z,update){
  function read(){
   power.alarmId=z.fire||null;
   if(!z.fire)power.silenced=false;
-  for(const d of devices)d.head=d.id!==z.removed;
+  for(const d of devices)d.head=z.fitted(d.id);
   circuit.ok=circuit.connected=!z.removed;
   power.tests=devices.filter(d=>d.head).map(d=>({panel:0,id:d.id,zone:d.zone}));
-  power.faults=z.removed?[{id:z.removed,zone:devices[z.removed-1].zone,code:'head',message:'Detector '+z.removed+' · Head removed'}]:[];
+  power.faults=devices.filter(d=>!d.head&&d.type==='smoke').map(({id,zone})=>
+   ({id,zone,code:'head',message:'Detector '+id+' · Head removed'}));
  }
  function program(o,patch){
   const next=programBoard(board,0,patch,kit.loop?circuit:null,Array.from({length:zoneCount(kit)},(_,i)=>String(i+1)));
@@ -80,7 +81,7 @@ export function quickPanel(wrap,kit,id,z,update){
     if(guided)line.setAttribute('data-guided','');
     guide();
    }
-   const value=[z.removed,z.fire,z.operated].join('-');
+   const value=[z.fire,z.operated,...z.missing].join('-');
    if(snapshot!==value){snapshot=value;read();control.sync()}
    const {animation,lidOpen,fullBoard}=state;
    const show=!animation&&!fullBoard&&!lidOpen;

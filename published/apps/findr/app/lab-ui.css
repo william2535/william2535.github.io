@@ -442,8 +442,14 @@ body:has(.wirelab){overflow:hidden}
 .pfboard .pfends .pfactive{border-color:#6ce4f7;color:#baf7ff}
 .pfboard .pfends .lsub.pfactive{background:#17323c}
 
-/* Keep Quick wire free of moving marks behind the screw heads. */
-.wirelab[data-board=black] .lstage .lbsky i{display:none}
+/* The transparent scene occludes the gold field, including behind every
+   terminal. Keep the finest points small even on a high-density display. */
+.wirelab .lstage .lbsky i:nth-child(4n){
+ width:1px;height:1px;background:#fff2b6;box-shadow:0 0 3px #ffd34280
+}
+.wirelab .lstage .lbsky i:nth-child(5n+1){
+ width:2.5px;height:2.5px;background:#ffe888;box-shadow:0 0 3px #ffd029aa,0 0 8px #ffac223d
+}
 .wirelab .lhead .lmodes{font-size:13px;color:var(--gold);white-space:nowrap}
 @media(max-width:470px){.wirelab .lhead:has(.lmodes) b{display:none}}
 .pfboard .pftray:has([aria-label=Cable]){gap:5px}
@@ -848,11 +854,11 @@ body:has(.wirelab){overflow:hidden}
 
 /* The handle stays outside the scrolling controls in every Quick Wire view. */
 .wirelab .lwiregrip{display:none}
-.wirelab[data-board=black]:not([data-step=setup],[data-step=place],.lbfull:not(.lbmenus)) .lbody:has(>.lwiregrip){
+.wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place],.lbfull:not(.lbmenus)) .lbody:has(>.lwiregrip){
  gap:0;overflow:clip
 }
-.wirelab[data-board=black] .lbody:has(>.lwiregrip) :is(.lfboard,.iboard){order:-1}
-.wirelab[data-board=black]:not([data-step=setup],[data-step=place],.lbfull:not(.lbmenus)) .lwiregrip{
+.wirelab[data-board]:not(.pfboard) .lbody:has(>.lwiregrip) :is(.lfboard,.iboard){order:-1}
+.wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place],.lbfull:not(.lbmenus)) .lwiregrip{
  display:flex;align-items:center;justify-content:center;align-self:center;position:relative;z-index:1;
  width:min(160px,47%);height:22px;flex:none;touch-action:none;cursor:ns-resize;
  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent
@@ -871,30 +877,30 @@ body:has(.wirelab){overflow:hidden}
 .wirelab .lwiregrip:is(:focus-visible,.lpulling) span::after{background:var(--gold)}
 .wirelab .lwiregrip:focus-visible{outline:1px solid var(--gold);outline-offset:-1px;border-radius:8px}
 @media(min-width:761px) and (orientation:landscape){
- .wirelab[data-board=black]:not([data-step=setup],[data-step=place],.lbfull:not(.lbmenus)) .lbody:has(>.lwiregrip){
+ .wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place],.lbfull:not(.lbmenus)) .lbody:has(>.lwiregrip){
   grid-template-columns:minmax(0,1fr) 24px min(var(--wire-width,clamp(295px,27vw,394px)),55%)
  }
- .wirelab[data-board=black]:not([data-step=setup],[data-step=place],.lbfull:not(.lbmenus)) .lwiregrip{
+ .wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place],.lbfull:not(.lbmenus)) .lwiregrip{
   height:160px;width:24px;cursor:ew-resize
  }
  .wirelab .lwiregrip span{transform:rotate(-90deg)}
  .wirelab .lwiregrip::before{inset:0 -7px 0 -5px}
 }
 @media(max-width:760px),(orientation:portrait){
- .wirelab[data-board=black]:not([data-step=setup],[data-step=place]):has(.lwiregrip){
+ .wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place]):has(.lwiregrip){
   box-sizing:border-box;overflow:hidden;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 4px)
  }
- .wirelab[data-board=black]:not([data-step=setup],[data-step=place]) .lwrap{min-height:0}
- .wirelab[data-board=black]:not([data-step=setup],[data-step=place]) .lbody{display:flex;flex-direction:column}
- .wirelab[data-board=black]:not([data-step=setup],[data-step=place]) :is(.lfboard,.iboard,.lstage){min-height:0;flex:1}
- .wirelab[data-board=black]:not([data-step=setup],[data-step=place]) .lside{
+ .wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place]) .lwrap{min-height:0}
+ .wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place]) .lbody{display:flex;flex-direction:column}
+ .wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place]) :is(.lfboard,.iboard,.lstage){min-height:0;flex:1}
+ .wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place]) .lside{
   flex:none;height:var(--wire-height,auto);max-height:var(--wire-limit,55%);min-height:0;
   padding:0 8px;gap:5px;border:0;box-shadow:inset 0 0 0 1px #2c353e;border-radius:13px;
   overscroll-behavior:contain;scrollbar-width:thin;overflow-anchor:none
  }
- .wirelab[data-board=black]:not([data-step=setup],[data-step=place]) .lside>*{flex-shrink:0}
- .wirelab[data-board=black]:not([data-step=setup],[data-step=place],[data-step=wire]) .lside>:first-child{margin-top:7px}
- .wirelab[data-board=black]:not([data-step=setup],[data-step=place],[data-step=wire]) .lside>:last-child{margin-bottom:7px}
+ .wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place]) .lside>*{flex-shrink:0}
+ .wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place],[data-step=wire]) .lside>:first-child{margin-top:7px}
+ .wirelab[data-board]:not(.pfboard):not([data-step=setup],[data-step=place],[data-step=wire]) .lside>:last-child{margin-bottom:7px}
 }
 @media(max-width:760px){
  .wirelab[data-board=black][data-step=wire] .ltitle{margin:6px 2px 0}
@@ -1003,4 +1009,33 @@ body:has(.wirelab){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
  .wirelab #quick-pair-slider:not([hidden]){animation:lpair-open .16s ease-out}
  @keyframes lpair-open{from{opacity:0;transform:scaleX(.25)}}
+}
+
+.wirelab:is([data-step=heads],.ilab[data-step=tamper],.ilab[data-step=refit]) .lsteps h1{
+ font-size:clamp(15px,3.9vw,23px);letter-spacing:-.35px;line-height:1.14;
+ white-space:normal;text-wrap:balance
+}
+.wirelab[data-step=heads] .lcontrols:empty{display:none}
+
+
+/* The drawing reaches almost to the edge. Keep the footer and button hit
+   boxes in place and draw the fine edge above the opaque black backdrop. */
+.wirelab:not(.pfboard,.lbfull) .lstage{
+ border:0;border-radius:12px;background:#000
+}
+.wirelab:not(.pfboard,.lbfull) .lstage::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ box-shadow:inset 0 0 0 1px #b0c8df20
+}
+.wirelab:not(.pfboard,.lbfull) .lbody:has(>.lwiregrip){
+ margin-inline:calc(-2.1vw + clamp(5px,1vw,16px))
+}
+@media(min-resolution:2dppx){
+ .wirelab:not(.pfboard,.lbfull) .lstage::after{box-shadow:inset 0 0 0 .5px #b0c8df35}
+}
+@media(max-width:760px),(orientation:portrait){
+ .wirelab:not(.pfboard,.lbfull) .lbody:has(>.lwiregrip){margin-inline:-5px}
+ .wirelab[data-board]:not(.pfboard,[data-step=setup],[data-step=place]) .lside{
+  border-radius:10px;box-shadow:inset 0 0 0 1px #b0c8df14
+ }
 }

@@ -1,6 +1,6 @@
 // Repeatable birch grain. One tile is generated locally on first use and
 // shared by the GPU and software renderers, including in the offline app.
-const size=512;
+const size=1024;
 export const boardSpan=560;
 let tile;
 export function woodTexture(){
@@ -19,7 +19,7 @@ export function woodTexture(){
   };
  }
  const rise=field(4,8),figure=field(4,16),band=field(8,64);
- const fibre=field(16,256),pore=field(64,512),speck=field(256,512);
+ const fibre=field(16,256),pore=field(64,512),speck=field(512,1024);
  const pixels=new Uint8ClampedArray(size*size*4);
  const knots=[[.23,.25,.029,.016],[.76,.416,.011,.007],[.61,.872,.017,.009],[.085,.758,.008,.006]];
  for(let y=0;y<size;y++){

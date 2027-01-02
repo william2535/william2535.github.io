@@ -56,8 +56,9 @@ export function quickIntruder(wrap,kit,z,key,begin){
      lcd.querySelector('.practice-lcd-lines span:nth-child(2)')?.textContent!==idle||
      lcd.querySelector('.practice-lcd-lines span:nth-child(3)')?.textContent===retry)return;
   const ready=z.stage==='ready',walk=z.stage==='walk',pass=z.stage==='pass';
-  const lines=ready?['SYSTEM READY',key+' · Walk test']:pass?['TEST PASSED','Both zones']:
-   z.last!==null?[kit.nc&&!walk?'TAMPER LOOP':'ZONE '+zones[z.last].zone,walk?'Movement':'Cover open']:
+  const lines=z.open!==null?[kit.nc?'TAMPER LOOP':'ZONE '+zones[z.open].zone,'Cover open']:
+   ready?['SYSTEM READY',key+' · Walk test']:pass?['TEST PASSED','Both zones']:
+   z.last!==null?['ZONE '+zones[z.last].zone,'Movement']:
    walk?['WALK TEST','Check zones']:['TAMPER TEST','Check covers'];
   const text=document.createElement('div');text.className='practice-lcd-lines qi-display';
   for(const line of lines){
@@ -88,7 +89,7 @@ export function quickIntruder(wrap,kit,z,key,begin){
  });
  let last='';
  function sync(){
-  const state=z.stage+'/'+z.last;
+  const state=z.stage+'/'+z.last+'/'+z.open;
   if(state===last)return;
   last=state;
   zones.forEach((zone,i)=>zone.ok=z.open!==i);
