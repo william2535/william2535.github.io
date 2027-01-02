@@ -1,7 +1,7 @@
 // Scaled training geometry. Terminal groups share a common pitch to keep
 // the screws large enough for fingertip placement in the close-up view.
 const pins=n=>Array.from({length:n},(_,i)=>[(i-(n-1)/2)*12,-32,17.5]);
-export const devicePins={pir:pins(4),dt:pins(4),keypad:pins(4)};
+export const devicePins={pir:pins(4),dt:pins(4),shock:pins(4),glass:pins(4),keypad:pins(4)};
 export const keypadPins=id=>{
  if(id==='hkc-quantum70')return [];
  // Accenta LCD keypad, II1-0040 EU rev 2 p.1. TB1 and TB2 are separate.
@@ -187,6 +187,74 @@ function motionBoard(m,dual,mode){
   m.cyl(x,-9.52,9.8,1.58,1.24,x>0?'#69b7ca':'#b84237',1.3,14);
  }
 }
+// The two perimeter detectors share the exercise backplate and terminal
+// pitch. Keep the light pipe, microphone opening and cover switch in register.
+function perimeterBoard(m,glass,mode){
+ // Reinforcements and fixing points on the back stay clear of the entry.
+ for(const side of [-1,1]){
+  m.box(25*side,0,-.55,1.94,83,.55,ice);
+  for(const end of [-1,1]){
+   const x=25*side,y=47.5*end;
+   m.ring(x,y,-.65,2.35,4.3,.65,lip,0,2*PI,20);
+   m.cyl(x,y,-.48,2.35,.48,slate,2.35,18);
+   m.cyl(x,y,-.51,1.4,.13,silver,1.4,14);
+  }
+  m.box(3.1*side,-22,-.61,10.2,1.59,.61,lip,PI/4*side);
+ }
+ m.box(0,-19,-.61,1.58,12,.61,lip);
+ switchBody(m,-13,-10);
+ m.text('TAMP',-13,-5.1,6.43,2.1,white);
+ capacitor(m,-21.5,-10.1);
+ capacitor(m,21.5,-10.1);
+ for(let k=0;k<2;k++)resistor(m,13,-12.2+k*3.2,k?ink:'#d5ab73');
+ m.text(mode,13,-5.1,6.43,2.1,white);
+ m.box(0,-14,6.39,5.4,4.2,2.08,white);
+ m.lathe(0,-14,[[2,8.47],[2,11.1],[1.42,11.85],[0,11.85]],'#af2928',18);
+ m.cyl(-.35,-14.4,11.86,.82,.08,'#f59077',.77,12);
+ for(const sign of [-1,1]){
+  chip(m,sign*17,6,5);
+  for(let i=0;i<4;i++)resistor(m,sign*18,15+i*3.36,i%2?ink:'#dcb179');
+  for(let i=0;i<3;i++)m.cyl(sign*6.7,4+4*i,6.39,.83,.13,solder,.83,10);
+ }
+ if(glass){
+  // Electret capsule in a rubber cradle with a perforated metal screen.
+  m.lathe(0,8,[[6.33,6.37],[6.33,8.8],[5.68,9.41],[0,9.41]],slate,28);
+  m.lathe(0,8,[[5.36,9.41],[5.36,14.37],[4.82,14.95],[0,14.95]],solder,32);
+  m.cyl(0,8,14.95,3.96,.16,slate,3.83,30);
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+   if(i*i+j*j<=5)m.cyl(i*1.38,8+1.38*j,15.11,.46,.09,dark,.44,8);
+  }
+  m.text('MIC',0,17.02,6.46,2.7,white);
+  // Slotted sensitivity trimmer and the signal processor.
+  const x=7.4,y=28.4;
+  pad(m,x,y,6.4,9.7,9.7,3,.94,'#2462ab');
+  m.cyl(x,y,9.4,3.88,1.63,shell,3.73,24);
+  m.box(x,y,11.04,6.77,1.32,.09,slate,-.64);
+  m.text('SENS',x,36.22,6.43,2.28,white);
+  chip(m,-6.8,28.8,8);
+ }else{
+  // Surface-mounted accelerometer. The printed axes distinguish it
+  // from the IR can, even at a steep angle in the wiring view.
+  m.ring(0,8,6.4,9.4,9.73,.13,white,0,2*PI,36);
+  m.box(0,8,6.38,9.52,9.52,1.1,dark);
+  m.box(0,8,7.48,8.91,8.91,.41,ink);
+  m.cyl(-3.1,5,7.91,.58,.1,silver,.51,8);
+  m.text('XYZ',0,8.3,7.97,2.84,solder);
+  m.text('MEMS',0,20.1,6.45,2.05,white);
+  // Tactile setup control and five-position legend.
+  const x=-7.5,y=30;
+  m.box(x,y,6.41,8.31,8,2.2,ink);
+  m.box(x,y,8.61,8.12,7.81,.42,silver);
+  m.cyl(x,y,9.03,2.45,2.32,'#2272aa',2.29,18);
+  m.text('SET',x,37.2,6.46,2.22,white);
+  for(let k=0;k<5;k++){
+   const u=.4+3.3*k;
+   m.box(u,30,6.43,2.06,3.73,.89,solder);
+   m.box(u,30,7.32,1.82,2.19,.66,'#ecce84');
+   m.text(String(k+1),u,34.61,6.44,2.14,white);
+  }
+ }
+}
 function keyBoard(m,id,face){
  const {w,model}=face;
  const k=Math.min(1,(w-15)/116);
@@ -230,8 +298,10 @@ export function device(m,type,id,labels,throughSlot=!!labels?.length){
  const names=labels??(key?face.pins:id==='ade-accenta-optima'?['+','−','NC','C']:['+','−','EOL','COM']);
  casing(m,face,throughSlot);board(m,face);
  if(names.length)terminals(m,points,names);else radioModule(m);
+ const mode=!names.length?'RF':names.includes('NC')?'NC':'EOL';
  if(key)keyBoard(m,id,face);
- else motionBoard(m,type==='dt',!names.length?'RF':names.includes('NC')?'NC':'EOL');
+ else if(type==='shock'||type==='glass')perimeterBoard(m,type==='glass',mode);
+ else motionBoard(m,type==='dt',mode);
 }
 
 // Cylindrical lens: each band has a different number of collecting facets.
@@ -292,9 +362,10 @@ function detector(m,dual,status){
  pad(m,0,-19,35,w,7.2,6.92,3.55,body);
  pad(m,0,-19,41.93,w-2,5.6,.27,2.72,dark);
  for(const x of dual?[-5.8,5.8]:[0]){
-  const c=tripped?(x>0?'#44beff':'#ff2c1f'):(x>0?'#314f61':'#782e2d');
+  const lit=tripped||dual&&status===(x>0?'mw':'pir');
+  const c=lit?(x>0?'#44beff':'#ff2c1f'):(x>0?'#314f61':'#782e2d');
   pad(m,x,-19,42.21,dual?10:13,4.5,.37,2.14,c);
-  pad(m,x,-19.6,42.59,dual?7:9,1.41,.12,.69,tripped?'#fffbbf':'#aa8584');
+  pad(m,x,-19.6,42.59,dual?7:9,1.41,.12,.69,lit?'#fffbbf':'#aa8584');
  }
  m.text(dual?'DT':'PIR',0,-33,39.63,5.09,slate,0,14);
  if(dual)for(const s of [-1,1])for(let k=0;k<3;k++){
@@ -304,6 +375,62 @@ function detector(m,dual,status){
   };
   m.quad(point(-2,0),point(2,0),point(2,1),point(-2,1),'#8b979e');
  }
+}
+
+function perimeterCover(m,glass,status){
+ const on=status==='zone1'||status==='zone2';
+ // The first lip meets the edges of the shared backplate. Leave the
+ // inside hollow so the board is visible under a tilted, detached lid.
+ mould(m,0,0,[[12.42,61,105,9],[12.42,66,110,11,lip],[13.17,66,110,11,shell],
+  [13.45,65.6,109.6,10.7,slate],[14.31,65.6,109.6,10.7,lip],
+  [14.91,66,110,11,white],[20.1,65,109,10.8,ice],
+  [21.83,62.9,106.9,10.4,shell],[22.44,60.5,104.5,9.7,glass?white:lip]],8);
+ // A moulded spring post closes the board switch when the cover is seated.
+ m.cyl(-13,-10,12.39,1.86,9.24,shell,2.65,14);
+ const top=glass?22.44:26.3;
+ if(glass){
+  // Concentric sound ports over the capsule. The openings sit below
+  // rounded, individually moulded ribs and connect across four bridges.
+  const y=8;
+  m.lathe(0,y,[[18.64,top],[18.19,23.07],[17.67,23.26],[0,23.26]],lip,64);
+  m.cyl(0,y,23.26,17.24,.18,slate,17.21,64);
+  m.cyl(0,y,23.44,16.99,.12,dark,16.97,64);
+  for(const r of [5.2,9.5,13.8,18.1]){
+   const start=r===5.2?0:r-2.74;
+   m.lathe(0,y,[[start,23.56],[r,23.56],[r-.25,24.57],[r-.85,25.07],
+    [start&&start+.51,25.07],[start,24.41],[start,23.56]],shell,56);
+  }
+  for(const angle of [PI/4,-PI/4])m.box(0,y,23.57,34.1,2.23,1.51,shell,angle);
+  m.ring(0,y,25.08,1.73,2.24,.09,lip,0,2*PI,24);
+  m.cyl(0,y,25.08,1.74,.13,slate,1.68,22);
+  for(const x of [-18,18])for(let i=0;i<3;i++){
+   pad(m,x,32+i*3.1,top,8.1,1.52,.17,.75,lip);
+   pad(m,x,31.78+i*3.1,top+.17,7.5,1.04,.09,.51,slate);
+  }
+ }else{
+  // The shock unit has a narrow raised centre and full-length side rails.
+  mould(m,0,0,[[22.44,48,103,8],[22.84,46.8,101.8,7.64,slate],
+   [24.9,44,100,7.3,ice],[25.88,42.2,98,7.21,white],[top,39.9,95.8,6.9,shell]],8);
+  for(const s of [-1,1]){
+   pad(m,s*27.2,0,22.44,2.8,83.2,.49,1.36,ice);
+   for(let i=0;i<5;i++)pad(m,s*27.2,24+3.2*i,22.93,3.6,1.34,.28,.65,white);
+  }
+  // Shallow embossed impact waveform.
+  for(let i=-3;i<=3;i++){
+   const h=[24,13,6,3][Math.abs(i)];
+   pad(m,i*3.82,10,top,2.38,h,.43,1.14,lip);
+   pad(m,i*3.82,9.8,top+.43,1.99,h-.35,.18,.97,white);
+  }
+ }
+ m.text(glass?'GLASS':'SHOCK',0,-31,top+.06,4.43,slate,0,27);
+ pad(m,0,-14,top,14.81,5.62,.38,2.77,lip);
+ pad(m,0,-14,top+.38,13.27,4.53,.39,2.2,dark);
+ pad(m,0,-14,top+.77,11.63,3.44,.3,1.67,on?'#ff3618':'#862f2b');
+ pad(m,0,-14.42,top+1.07,8.75,1.11,.12,.54,on?'#fff3bb':'#bb7772');
+ // Flush locking screw and witness mark.
+ m.cyl(0,39,top,3.22,.14,lip,3.09,24);
+ m.cyl(0,39,top+.14,2.65,.12,slate,2.58,22);
+ m.screw(0,39,top+1.01,2.06,.38);
 }
 
 // The recognition cues and key order match the individual FINDR faces
@@ -519,5 +646,6 @@ function keypad(m,id,status){
 }
 export function cover(m,type,status='off',id){
  if(type==='keypad')keypad(m,id,status);
+ else if(type==='shock'||type==='glass')perimeterCover(m,type==='glass',status);
  else detector(m,type==='dt',status);
 }

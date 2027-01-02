@@ -124,3 +124,25 @@
  .ilab[data-board=wood]:is([data-step=fix],[data-step=clips],[data-step=strip]) .lmessage span{display:block;font-size:11px}
 }
 
+
+/* Keep the four detector choices visible together on a phone. */
+.ilab[data-board=wood] .itray:not([hidden]){grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:920px){
+ .ilab[data-board=black] .itray:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .ilab[data-board=black] .itray .ipick{min-width:0;gap:2px;padding:3px 0;flex-direction:column}
+ .ilab[data-board=black] .itray .ipick img{width:42px;height:42px}
+ .ilab[data-board=black] .itray .ipick :is(svg,small){display:none}
+ .ilab[data-board=black] .itray .ipick b{font-size:clamp(11px,3.25vw,14px)}
+ .ilab[data-board=wood] .itray:not([hidden]){gap:2px}
+ .ilab[data-board=wood] .itray .ipick{padding:3px 0;text-align:center}
+ .ilab[data-board=wood] .itray .ipick b{font-size:clamp(10px,2.8vw,12px);line-height:1.05}
+}
+.wirelab.ilab .ltag.icompact{font-size:10px;text-align:center;line-height:1.05;padding:1px 0;letter-spacing:-.25px}
+.wirelab.ilab .ltag.icompact span{display:block;font-size:9px;letter-spacing:.3px}
+
+.ilab .ipanelname{display:none}
+@media(max-width:480px){
+ .ilab[data-step=setup] .lfoot .llabel{display:none}
+ .ilab[data-step=setup] .lfoot .ipoints{margin-right:auto}
+ .ilab .ipanelname{display:inline}
+}

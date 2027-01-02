@@ -1,5 +1,5 @@
-import {touches,boxNames} from './lab-free-board.mjs?findr_release=pair-6';
-import {partName,bare} from './lab-free-controls.mjs?findr_release=pair-7';
+import {touches,boxNames} from './lab-free-board.mjs?findr_release=pair-8';
+import {partName,bare} from './lab-free-controls.mjs?findr_release=pair-8';
 import {addressLimit,zoneCount,addressable,beaconModel,dualSensor} from './lab-program.mjs?findr_release=pair-6';
 
 export const safeLabel=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');

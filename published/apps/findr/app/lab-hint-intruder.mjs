@@ -1,8 +1,8 @@
 // Guidance only. checkNetwork decides what the trainer can actually test.
-import {inputBank} from './lab-free-network.mjs?findr_release=pair-7';
-import {deviceLabels,names} from './lab-intruder-circuit.mjs?findr_release=pair-7';
+import {inputBank} from './lab-free-network.mjs?findr_release=pair-8';
+import {deviceLabels,names} from './lab-intruder-circuit.mjs?findr_release=pair-8';
 
-const detector=o=>o?.type==='pir'||o?.type==='dt';
+import {inputDetector as detector} from './lab-free-board.mjs?findr_release=pair-8';
 const title=o=>names[o.type]+' '+o.id;
 const pin=(r,s,i)=>r.stripped===false?null:r.ends?.[s+':'+i];
 const prefer=(keys,chosen)=>[...new Set(keys.includes(chosen)?[chosen,...keys]:keys)];
@@ -177,6 +177,6 @@ export function intruderPath(board,kit,pins,report,advise){
   if(detector(o)&&!devices.has(o.id))note||='Cable '+title(o)+' to a free panel input.';
   if(o.type==='keypad'&&bank.keypad.length&&!keypads.has(o.id))note||='Cable '+title(o)+' to a panel bus.';
  }
- if(!board.objects.some(detector))note||='Fit a PIR or DT to start an input.';
+ if(!board.objects.some(detector))note||='Fit a detector to start an input.';
  return note||spare;
 }

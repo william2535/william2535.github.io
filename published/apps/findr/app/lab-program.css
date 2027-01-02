@@ -55,3 +55,12 @@
 .pfboard .pfprogram button{-webkit-tap-highlight-color:transparent}
 .pfboard .pfprogram .pgscan button:active{background:#9cebc0}
 .pfboard .pfprogram footer button.pgsave:active{background:#f2c91c}
+
+/* The two live sensor actions fit the same row on narrow handsets. */
+.pfboard .pftest .pftesttools .lsub:first-child{flex:1.6;color:var(--gold);letter-spacing:-.15px}
+.pfboard .pftest .pftesttools .lsub{line-height:1.1;text-align:center;min-width:0}
+
+@media(max-height:680px) and (orientation:portrait){
+ .pfboard .pfdesk .pftest:has(.pftesttools){gap:5px;padding:1px}
+ .pfboard .pfdesk .pftest:has(.pftesttools) section .lsub{min-height:34px}
+}

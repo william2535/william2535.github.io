@@ -1,5 +1,5 @@
-import {coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-7';
-import {seatEnd,undoEnd,assistedPick} from './lab-cores.mjs?findr_release=pair-7';
+import {coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-8';
+import {seatEnd,undoEnd,assistedPick} from './lab-cores.mjs?findr_release=pair-8';
 import {pairId,pointName} from './lab-zone.mjs?findr_release=pair-6';
 
 const at=(x,y)=>'left:'+x+'px;top:'+y+'px;';

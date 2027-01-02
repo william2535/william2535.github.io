@@ -1,7 +1,7 @@
-@import url('./lab-fitting.css?findr_release=pair-6');
+@import url('./lab-fitting.css?findr_release=pair-8');
 @import url('./lab-hints.css');
 @import url('./lab-hint-lens.css');
-@import url('./lab-program.css');
+@import url('./lab-program.css?findr_release=pair-8');
 @import url('./lab-test-menu.css');
 @import url('./lab-surface.css?findr_release=pair-5');
 body:has(.wirelab){overflow:hidden}
@@ -1123,4 +1123,53 @@ body:has(.wirelab){overflow:hidden}
 }
 @media(max-width:365px){
  .wirelab.ilab .lfoot:has(.itestgo) :is(.lsub,.itestgo){padding-inline:3px;font-size:10px}
+}
+
+/* The detector workshop is shared by the guided and free boards. */
+.wirelab dialog.isensors{
+ box-sizing:border-box;width:min(432px,calc(100vw - 24px));margin:auto;padding:13px 16px 15px;
+ background:#000;color:#f6f8fb;border:1px solid #40391b;border-radius:22px;
+ max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;
+ overscroll-behavior:contain;box-shadow:0 16px 80px #000a;font:500 14px/1.4 system-ui,-apple-system,sans-serif;
+}
+.wirelab .isensors::backdrop{background:#000a;backdrop-filter:blur(6px)}
+.wirelab .isensors header{display:flex;justify-content:space-between;align-items:center}
+.wirelab .isensors header strong{font-size:23px;letter-spacing:-.7px;font-weight:760}
+.wirelab .isensors header button{color:var(--gold);height:40px;width:40px}
+.wirelab .isensors p{margin:3px 0 13px;color:#c4c9d0;font-size:13px}
+.wirelab .isensors .isignals{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.wirelab .isensors button[data-signal]{
+ min-width:0;min-height:60px;justify-content:flex-start;gap:9px;padding:8px;
+ text-align:left;border:1px solid #252725;border-radius:14px;font-size:14px;line-height:1.2;background:#000;
+}
+.wirelab .isensors button[data-signal] svg{color:var(--gold);width:21px}
+.wirelab .isensors [data-signal] small{display:block;margin-top:3px;color:#b4bdc9;font-size:11px;font-weight:500}
+.wirelab .isensors fieldset{margin:16px 0 0;padding:0;border:0;min-width:0}
+.wirelab .isensors legend{font-size:13px;font-weight:700}
+.wirelab .isensors fieldset div{display:flex;align-items:center;gap:4px;margin:6px 0}
+.wirelab .isensors fieldset div span{font-size:12px;width:77px;font-weight:600}
+.wirelab .isensors fieldset[hidden]{display:none}
+.wirelab .isensors fieldset button{flex:1;min-width:0;border:1px solid #2f3437;border-radius:12px;background:#000}
+.wirelab .isensors fieldset small{display:flex;justify-content:space-between;font-size:11px;color:#aab2bc}
+.wirelab .isensors button:is([data-force],[data-vibration],[data-signal])[aria-pressed=true]{border-color:#ffdc36;background:#191500;color:var(--gold)}
+.wirelab .isensors p.inote{margin:14px 0 0;font-size:11px;color:#aab2bc}
+@media(max-width:375px){
+ .wirelab dialog.isensors{padding:9px}
+ .wirelab .isensors button[data-signal]{font-size:12px;gap:5px;padding:6px;min-height:55px}
+ .wirelab .isensors button[data-signal] svg{width:16px}
+ .wirelab .isensors [data-signal] small{font-size:10px}
+}
+.wirelab.ilab .icabinet [data-sec=test-tool]{color:var(--gold);gap:5px}
+.wirelab.ilab .icabinet [data-sec=test-tool] svg{width:16px}
+.wirelab.ilab .icabinet:has([data-sec=test-tool]:not([hidden])){z-index:3}
+.wirelab.ilab .ievent svg{stroke:var(--gold);fill:none;stroke-width:2.3;filter:drop-shadow(0 1px 2px #000)}
+.wirelab.ilab .ievent svg path{stroke-width:4}
+@media(max-width:460px){
+ .wirelab.ilab .lstage .icabinet:has([data-sec=test-tool]:not([hidden])){left:3px;gap:2px;max-width:calc(100% - 117px)}
+ .wirelab.ilab .lstage .icabinet:has([data-sec=test-tool]:not([hidden])) button{font-size:12px;min-height:36px;padding-inline:4px;min-width:0}
+ .wirelab.ilab .lstage .icabinet:has([data-sec=test-tool]:not([hidden])) [data-sec=panel]{flex:0 1 auto}
+}
+@media(max-width:369px){
+ .wirelab.ilab .lstage .icabinet:has([data-sec=test-tool]:not([hidden])) button{font-size:11px;padding-inline:2px}
+ .wirelab.ilab .lstage .icabinet [data-sec=test-tool] svg{display:none}
 }

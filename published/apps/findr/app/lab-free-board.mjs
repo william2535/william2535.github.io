@@ -1,10 +1,12 @@
 import {portsFor} from './lab-galv.mjs';
 import {freeRoute} from './lab-free-route.mjs';
 import {clipSet} from './lab-fixings.mjs';
+import {names as intruderNames,detectors} from './lab-intruder-circuit.mjs?findr_release=pair-8';
 import {gridStep} from './lab-surface.mjs';
 
 export const boxNames={stop:'Stop end',through:'Through',u:'U box',tee:'T box',corner:'Corner'};
-export const names={panel:'Panel',box:'Box',smoke:'Smoke',mcp:'Call point',pir:'PIR',dt:'DT',keypad:'Keypad'};
+export const names={panel:'Panel',box:'Box',smoke:'Smoke',mcp:'Call point',...intruderNames};
+export const inputDetector=o=>detectors.some(d=>d.id===o?.type);
 export const direction=[[0,-1],[1,0],[0,1],[-1,0]];
 export const dims=({size,landscape})=>{
  const width=Math.round(360*size)*2,height=Math.round(480*size)*2;

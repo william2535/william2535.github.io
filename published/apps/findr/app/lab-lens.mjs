@@ -1,5 +1,5 @@
-import {twistControl} from './lab-core-ui.mjs?findr_release=pair-7';
-import {leads,coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-7';
+import {twistControl} from './lab-core-ui.mjs?findr_release=pair-8';
+import {leads,coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-8';
 // Use the real screw IDs even for repeated labels. Four positions at
 // once leave enough room for fingers on a narrow phone.
 export function lensPages(groups){

@@ -6,7 +6,11 @@ export function panelSignal(board,power,panel){
  const panels=board.objects.filter(o=>o.type==='panel');
  const zones=power.zones.filter(z=>z.id===panel.id);
  const tests=power.tests.filter(t=>t.panel===panel.id);
- const alarm=tests.find(t=>t.id===power.alarmId);
+ // Opening a detector cover makes it unavailable as a fresh test.
+ // Retain the source of a latched tamper on this keypad until reset.
+ const tripped=power.faults.some(f=>f.code==='tamper'&&f.id===power.alarmId)&&
+  zones.find(z=>z.devices.includes(power.alarmId));
+ const alarm=tests.find(t=>t.id===power.alarmId)||(tripped&&{id:power.alarmId,zone:tripped.zone});
  // Follow unfinished runs too. The zone checker may not have found the
  // circuit yet, e.g. with one end of the first cable still loose.
  const reachable=new Set([panel.id]);
@@ -27,10 +31,10 @@ export function panelSignal(board,power,panel){
 }
 
 async function engine(id,alarm){
- if(alarm)return import('./lab-console-intruder.mjs?findr_release=pair-7');
+ if(alarm)return import('./lab-console-intruder.mjs?findr_release=pair-8');
  if(id==='c-tec-cfp-standard'||id==='kentec-sigma-cp')return import('./lab-console-conventional.mjs?findr_release=pair-5');
  if(['gent-vigilon','gent-nano','xfp16','xfp32'].includes(id))return import('./lab-console-addressable.mjs?findr_release=pair-6');
- return import('./lab-console-bench.mjs?findr_release=pair-6');
+ return import('./lab-console-bench.mjs?findr_release=pair-8');
 }
 // Fetch the engine during assembly. Its volatile session starts at power-up.
 export function preparePanel(id,alarm){engine(id,alarm).then(m=>m.preload?.()).catch(()=>{})}
@@ -155,7 +159,7 @@ function unitZoom(host,root){
  }};
 }
 
-export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice,program,inline=false,onRender,onWalkChange,panelItems=p=>[p]}){
+export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice,program,inline=false,onRender,onWalkChange,onArmChange,panelItems=p=>[p]}){
  const dialog=document.createElement('dialog');
  dialog.className='pfconsole';dialog.setAttribute('aria-label','Panel controls');
  dialog.innerHTML=`<div class="pcbar">
@@ -253,7 +257,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   const zone=/^\d+$/.test(s.alarmZone)?'Zone '+s.alarmZone:s.alarmZone;
   const text=panel.zoneNames?.[s.alarmZone];
   $('.pcline strong').textContent=s.alarmId?(alarm?'Alarm':'Fire')+' · '+zone+(text?' · '+text:''):
-   s.faults.length?s.faults.length+(s.faults.length===1?' fault':' faults'):s.tests.length?'System normal':'Supply present';
+   s.faults.length?s.faults.length+(s.faults.length===1?' fault':' faults'):api?.armed?.()?'System set':s.tests.length?'System normal':'Supply present';
   $('.pcline small').textContent=s.alarmId?(s.silenced?'Silenced':'Active'):'Practice board';
  };
  function sync(){
@@ -313,7 +317,9 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
     const {createConsole}=await engine(id,alarm);
     if(disposed)return;
     const initial=panelSignal(board,power,panel);
-    const api=await createConsole({root,id,kit,board,panel,signal:initial,emit,css,onRender,onWalkChange,extras});
+    const api=await createConsole({root,id,kit,board,panel,signal:initial,emit,css,onRender,extras,
+     onArmChange:armed=>onArmChange?.(armed,panel.id),
+     onWalkChange:running=>onWalkChange?.(running,panel.id)});
     if(disposed){api.dispose();return}
     entry.api=api;
     if(entry.cabinetOpen!=null)api.setCabinetOpen?.(entry.cabinetOpen);
@@ -363,6 +369,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   canWalk:(panel,zone)=>sessions.get(panel)?.api?.canWalk?.(zone),
   finishWalk:panel=>sessions.get(panel)?.api?.finishWalk?.(),
   walkRunning:panel=>sessions.get(panel)?.api?.walkRunning?.()??false,
+  pulse:(panel,zone)=>sessions.get(panel)?.api?.pulse?.(zone),
   walk:(panel,zone)=>sessions.get(panel)?.api?.walk?.(zone),
   disabled:(panel,zone,id)=>sessions.get(panel)?.api?.disabled?.(zone,id),
   sounders:panel=>sessions.get(panel)?.api?.sounders?.(),

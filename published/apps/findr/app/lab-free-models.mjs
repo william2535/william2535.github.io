@@ -11,8 +11,8 @@ import * as xp from './lab-xp95.mjs?findr_release=pair-6';
 import * as series from './lab-series65.mjs';
 import {pointTerminal} from './lab-zone.mjs?findr_release=pair-6';
 import {layout} from './lab-first-fix.mjs';
-import {device,cover,devicePins,keypadPins,keypadWidth,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-6';
-import {deviceLabels} from './lab-intruder-circuit.mjs?findr_release=pair-7';
+import {device,cover,devicePins,keypadPins,keypadWidth,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-8';
+import {deviceLabels} from './lab-intruder-circuit.mjs?findr_release=pair-8';
 import {curve} from './lab-routing.mjs';
 
 // Once a panel is cached, gl.mesh skips its builder. Keep the complete pin
@@ -142,7 +142,8 @@ export function freeModels(gl,kit,alarm){
  const sizes={
   panel:{w:face.w,h:face.h},smoke:{w:smoke,h:smoke},mcp:{w:96,h:96},sounder:{w:100,h:100},
   beacon:kit.gent?{w:118,h:118}:{w:115,h:115},
-  pir:{w:66,h:110},dt:{w:66,h:110},keypad:{w:alarm?keypadWidth(kit.id):140,h:112},
+  pir:{w:66,h:110},dt:{w:66,h:110},shock:{w:66,h:110},glass:{w:66,h:110},
+  keypad:{w:alarm?keypadWidth(kit.id):140,h:112},
   box:{w:70,h:70}
  };
  const dimensions=type=>({...sizes[type]});
@@ -235,7 +236,7 @@ export function freeModels(gl,kit,alarm){
    const panel=power?.keypads?.[item.id];
    const trip=pad&&power?.zones?.find(z=>z.devices.includes(power.alarmId)&&(panel===z.id||!power.keypads));
    const zone=trip?.zone,label=trip?.name||'';
-   let state=lit?'zone1':'off';
+   let state=power?.lights?.get(item.id)?.state||'off';
    if(pad&&power&&!power.booting&&(!power.keypads||panel!=null)&&!power.faults.some(f=>f.id===item.id)){
     const issue=power.faults.some(f=>singlePanel||f.panel===panel||f.id===panel||power.zones.some(z=>z.id===panel&&z.devices.includes(f.id)));
     state=zone!=null?'zone1':issue?'tamper':'normal';

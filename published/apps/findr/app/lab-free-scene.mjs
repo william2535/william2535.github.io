@@ -1,16 +1,16 @@
-import {fixingMarks} from './lab-fitting.mjs?findr_release=pair-6';
+import {fixingMarks} from './lab-fitting.mjs?findr_release=pair-8';
 import {view3D} from './lab-gl.mjs';
 import {testView,testerLayer} from './lab-test-effects.mjs';
-import {freeModels} from './lab-free-models.mjs?findr_release=pair-7';
-import {outlets,direction,dims,used,findItem,touches} from './lab-free-board.mjs?findr_release=pair-6';
+import {freeModels} from './lab-free-models.mjs?findr_release=pair-8';
+import {outlets,direction,dims,used,findItem,touches} from './lab-free-board.mjs?findr_release=pair-8';
 import {addGalv,addGland,screwPoints} from './lab-galv.mjs';
 import {driverFrame,driverProgress,driverScale} from './lab-driver.mjs';
 import {addSheath,mountedRun,smooth} from './lab-sheath.mjs';
-import {addAlarmCable,alarmOutlet,alarmPeer,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-7';
-import {leads} from './lab-intruder-circuit.mjs?findr_release=pair-7';
-import {looseCore,endId} from './lab-cores.mjs?findr_release=pair-7';
+import {addAlarmCable,alarmOutlet,alarmPeer,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-8';
+import {leads} from './lab-intruder-circuit.mjs?findr_release=pair-8';
+import {looseCore,endId} from './lab-cores.mjs?findr_release=pair-8';
 import {curve} from './lab-routing.mjs';
-import {snipsFrame} from './lab-snips.mjs?findr_release=pair-7';
+import {snipsFrame} from './lab-snips.mjs?findr_release=pair-8';
 
 const pair=['#ad6331','#1396e8'];
 const midpoint=(a,b)=>a.map((v,i)=>(v+b[i])/2);
@@ -155,7 +155,7 @@ export function freeScene(canvas,kit,alarm){
    // in place. Still collect all their pins for the circuit checker.
    const wiring=tool==='wire'&&(o.type!=='smoke'||s.selected===o.id||
     s.drag?.owner===o.id||activeRun&&touches(activeRun,o.id));
-   const opening=bare||!power&&(wiring||o.open);
+   const opening=bare||(power?alarm&&o.tamper:wiring||o.open);
    const moving=active&&(a.kind==='head'||a.kind==='cover'&&!bare);
    const cover=moving?(opening?smooth(a.t):1-smooth(a.t)):Number(!!opening);
    const p=outlets(o);

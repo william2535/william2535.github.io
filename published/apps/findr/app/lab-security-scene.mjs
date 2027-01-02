@@ -2,12 +2,12 @@ import {holdScale,rectBoard} from './lab-gestures.mjs';
 import {boxScene} from './lab-boxes.mjs';
 import {mountedRun,smooth} from './lab-sheath.mjs';
 import {alarmLayout} from './lab-alarm-layout.mjs';
-import {addAlarmCable,alarmOutlet,alarmPeer,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-7';
-import {looseCore,isSeated} from './lab-cores.mjs?findr_release=pair-7';
+import {addAlarmCable,alarmOutlet,alarmPeer,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-8';
+import {looseCore,isSeated} from './lab-cores.mjs?findr_release=pair-8';
 import {view3D} from './lab-gl.mjs?findr_release=pair-4';
 import {placeLid} from './lab-cover.mjs';
-import {device,cover,devicePins,keypadPins,keypadWidth,actionPin,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-6';
-import {deviceLabels,leads,colours} from './lab-intruder-circuit.mjs?findr_release=pair-7';
+import {device,cover,devicePins,keypadPins,keypadWidth,actionPin,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-8';
+import {deviceLabels,leads,colours} from './lab-intruder-circuit.mjs?findr_release=pair-8';
 
 const world=(o,[x,y,z])=>{
  const a=o.angle||0,c=Math.cos(a),s=Math.sin(a);
@@ -255,7 +255,8 @@ export function makeSecurityScene(canvas,kit){
    const dz=mounting?1-smooth(install.t):a?.kind==='mount'?1-a.t:0;
    const obj={x,y,z:rise,scale:sc};
    if(!t)return obj;
-   const status=i===2?z.lcd:z.lcd==='off'?'off':(z.stage==='walk'&&z.last===i||z.alarm===i)?'zone1':'normal';
+   const status=i===2?z.lcd:z.lcd==='off'?'off':rig?.indicators?
+    rig.indicators[i]||'normal':(z.stage==='walk'&&z.last===i||z.alarm===i)?'zone1':'normal';
    const props={z:rise+dz*65,angle:dz*.26};
    if(mounting||wood&&a?.kind==='mount'){
     // A small lateral approach keeps the seating motion visible head-on.

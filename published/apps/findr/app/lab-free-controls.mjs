@@ -1,9 +1,9 @@
 import {zoneNumber} from './lab-program.mjs?findr_release=pair-6';
-import {findItem,names} from './lab-free-board.mjs?findr_release=pair-6';
+import {findItem,names} from './lab-free-board.mjs?findr_release=pair-8';
 import {sounding} from './lab-sounder.mjs';
 export {sounding};
 import {checkPower} from './lab-free-power.mjs';
-import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-7';
+import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-8';
 
 export const bare=o=>o?.type==='smoke'&&o.head===false;
 export const partName=o=>o.beacon?(bare(o)?'Sounder beacon base':o.sensor==='multi'?'Optical heat + strobe':(o.sensor==='heat'?'Heat':'Smoke')+' + beacon'):o.type==='sounder'?'Sounder':bare(o)?'Base':o.type==='smoke'&&o.sensor==='heat'?'Heat':names[o.type];
@@ -54,25 +54,33 @@ function description(board,test){
  return zoneName(test.zone)+(name?' · '+name:'');
 }
 const zoneName=z=>z?/^[0-9]+$/.test(z)?'Zone '+z:String(z):'Board';
-export function powerPanel(p,board,alarm,button){
- const {faults,tests,booting,index,alarmId}=p,issue=faults[index],tripped=tests.find(t=>t.id===alarmId);
+export function powerPanel(p,board,alarm,button,tools){
+ const {faults,tests,booting,index,alarmId}=p,issue=faults[index],tripped=p.coverTrip||tests.find(t=>t.id===alarmId);
  const manual=p.manualOutputs?.length>0;
+ const armed=p.armed?.size,walking=p.walking?.size;
+ const live=armed||walking;
+ const state=live&&board.objects.filter(o=>o.type==='panel').length>1?
+  [armed&&armed+' set',walking&&walking+' in walk test'].filter(Boolean).join(' · '):
+  armed?'System set':walking?'Walk test':'';
  const section=issue&&p.zones.find(z=>z.zone===issue.zone&&(z.id===issue.id||z.devices.includes(issue.id)));
  const faultText=section?description(board,{panel:section.id,zone:section.zone}):zoneName(issue?.zone);
- const status=booting?'Starting up…':tripped?(alarm?'Intruder alarm':'Fire')+' · '+description(board,tripped):
-  issue?faultText+' fault':manual?'Sounders active':tests.length||p.outputs?.some(c=>c.ok&&c.devices.length)?'System normal':'Supply present';
+ const status=booting?'Starting up…':tripped?(alarm?(p.coverTrip?'Tamper alarm':'Intruder alarm'):'Fire')+' · '+description(board,tripped):
+  issue?faultText+(issue.code==='tamper'?' tamper':' fault'):live?state:manual?'Sounders active':tests.length||p.outputs?.some(c=>c.ok&&c.devices.length)?'System normal':'Supply present';
  const mode=booting?'starting':tripped?'alarm':issue?'fault':'normal';
  const tag=booting?'Lamp test':tripped?(p.silenced?'Silenced':'Alarm latched'):issue?(index+1)+' of '+faults.length:manual?'Manual':tests.length?tests.length+' available':p.outputs?.length?'Outputs':'0 available';
  let html='<header><i></i><b>'+escape(status)+'</b><span>'+tag+'</span></header>';
  if(booting)return {mode,html:html+'<div class="pfboot"><i></i></div>'};
  if(tripped){
-  html+='<section><span>'+escape(part(findItem(board,tripped.id)))+' · Test activated</span>'+(p.operated?button('restore-call','Reset key','','pfgo'):button('locate','Show device'))+'</section>';
+  const obj=findItem(board,tripped.id);
+  const action=obj.tamper?button('refit-sensor','Refit cover','','pfgo'):
+   p.operated?button('restore-call','Reset key','','pfgo'):button('locate','Show device');
+  html+='<section><span>'+escape(part(obj))+' · '+escape(p.event||'Test activated')+'</span>'+action+'</section>';
  }else{
   if(issue){
    const obj=findItem(board,issue.id);
    html+='<p><b>Trainer</b> '+escape(issue.message)+'</p><section>';
    if(obj)html+=button('locate','Show '+partName(obj).toLowerCase());
-   html+=button('repair','Edit board');
+   html+=issue.code==='tamper'?button('refit-sensor','Refit cover','','pfgo'):button('repair','Edit board');
    if(faults.length>1)html+=button('next-fault','Next fault');
    html+='</section>';
   }else if(!tests.length&&!p.outputs?.length)html+='<p>Panel on · No devices to test</p>';
@@ -81,6 +89,9 @@ export function powerPanel(p,board,alarm,button){
     const obj=findItem(board,t.id);
     return option(i,description(board,t)+(p.zones.some(z=>z.zone==='Loop 1')?' · D'+obj.address:'')+' · '+part(obj),i===p.test);
    }).join('')+'</select>'+button('test','Test device','','pfgo')+'</section>';
+   if(alarm&&tools)html+='<section class="pftesttools">'+
+    button('stimulus','Test tool · '+escape(tools.label))+
+    button('sensor-cover','Remove cover')+'</section>';
   }
  }
  if(p.outputs?.length){
@@ -89,7 +100,7 @@ export function powerPanel(p,board,alarm,button){
   const ready=p.outputs.filter(c=>c.ok).reduce((n,c)=>n+c.devices.length,0);
   if(ids.length)html+='<p>Sounders · '+(active?active+' of '+ids.length+' sounding':ready+' of '+ids.length+' connected')+'</p>';
  }
- html+='<section class="pcopen">'+(tripped?button('operate',alarm?'Use keypad':'Use panel'):button('program','Zones &amp; programming'))+
+ html+='<section class="pcopen">'+(tripped||live?button('operate',alarm?'Use keypad':'Use panel'):button('program','Zones &amp; programming'))+
   button('controls',alarm?'Full keypad':'Full controls')+'</section>';
  return {mode,html};
 }

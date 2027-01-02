@@ -1,27 +1,29 @@
-import {upgradePanels} from './lab-panel-size.mjs?findr_release=pair-6';
-import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-7';
-import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs?findr_release=pair-6';
-import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-7';
-import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-7';
+import {upgradePanels} from './lab-panel-size.mjs?findr_release=pair-8';
+import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-8';
+import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs?findr_release=pair-8';
+import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-8';
+import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-8';
 import {programBoard,addressable,nextAddress,beaconModel,dualSensor,addressLimit} from './lab-program.mjs?findr_release=pair-6';
-import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-7';
-import {terminalLens} from './lab-lens.mjs?findr_release=pair-7';
+import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-8';
+import {terminalLens} from './lab-lens.mjs?findr_release=pair-8';
+import {detectors,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-8';
+import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-8';
 import {testMenu} from './lab-test-menu.mjs?findr_release=pair-6';
-import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-7';
+import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-8';
 import {boardControls} from './lab-surface.mjs?findr_release=pair-5';
 import {boardGestures,boardZoom,holdScale,cameraLock,fastTap} from './lab-gestures.mjs';
-import {boardTasks} from './lab-task.mjs?findr_release=pair-7';
-import {twistControl} from './lab-core-ui.mjs?findr_release=pair-7';
+import {boardTasks} from './lab-task.mjs?findr_release=pair-8';
+import {twistControl} from './lab-core-ui.mjs?findr_release=pair-8';
 import {boardSound} from './lab-sound.mjs?findr_release=pair-7';
 import {placementSound} from './lab-preview.mjs';
 import {unproject,nearRun,halfway} from './lab-plan.mjs';
-import {freeScene} from './lab-free-scene.mjs?findr_release=pair-7';
+import {freeScene} from './lab-free-scene.mjs?findr_release=pair-8';
 import {portsFor} from './lab-galv.mjs';
 import {freeRoute} from './lab-free-route.mjs';
-import {boxNames,names,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant,snapped,pickGland,
- addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs?findr_release=pair-6';
+import {boxNames,names,inputDetector,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant,snapped,pickGland,
+ addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs?findr_release=pair-8';
 
-import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-7';
+import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-8';
 const icons={
  program:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  hand:'M8 12V5a1.5 1.5 0 0 1 3 0v6V3a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-5-1-7-4l-3-5a1.7 1.7 0 0 1 2.6-2L8 14Z',
@@ -157,12 +159,12 @@ export function practiceBoard(owner,kit,alarm,leave){
  preparePanel(id,alarm);
  const storage='findr.wiring.sandbox.v1.'+id;
  const title=alarm?kit.name:kit.title;
- const elements=alarm?['panel','box','pir','dt','keypad']:['panel','box','smoke','mcp'];
+ const elements=alarm?['panel','box',...detectors.map(d=>d.id),'keypad']:['panel','box','smoke','mcp'];
  const conventional=!alarm&&!kit.loop;
  if(conventional)elements.push('sounder');
  const tiles=alarm?elements:['panel','box','base',...(kit.loop?['beacon']:[]),'smoke','heat','mcp',...(conventional?['sounder']:[])];
  const art={panel:kit.xfp?'xfp':id,smoke:kit.sen?'sen':kit.gent?'s4':kit.loop?'xp95':'series65',
-  mcp:kit.gent?'mcp-gent':kit.loop?'mcp-apollo':'mcp-zone',keypad:'pad-'+id,pir:'pir',dt:'dt'};
+  mcp:kit.gent?'mcp-gent':kit.loop?'mcp-apollo':'mcp-zone',keypad:'pad-'+id};
  const wrap=document.createElement('section');
  wrap.className='wirelab pfboard';
  wrap.setAttribute('aria-label','Practice board');
@@ -190,8 +192,9 @@ export function practiceBoard(owner,kit,alarm,leave){
  <div class="pffoot"><span class="pfstats"></span>${btn('hints','Hints')}${btn('example','Worked example')}</div></aside></div></div>
  <dialog class="lref"><header><b>Practice board</b>${btn('shut',icon('close'),'Close options','pfkey')}</header>
  <p>Tap Box to choose the entries. Drag the preview into position and tap Place at the top left. Turn on the grid to snap fittings, cable bends and clips into line.</p>
- <p>Fit a back box first. Select the fitted box, fit a Base, then choose a smoke or heat head. ${kit.loop?(kit.gent?'Choose Beacon for an S4-700 base with the '+beaconModel(kit)+' optical heat sounder strobe head.':'Choose Beacon for an Apollo 45681-330 base. Wire the inner terminal blocks and use separate addresses for the base and detector.'):''} Tap a fitting for wiring, naming and programming options. Drag a fitted part to move it. Lift off keeps the back box and cable runs in place so you can fit a different device.</p>
+ <p>${alarm?'Choose a PIR, dual technology, shock or acoustic glass break detector. Use a separate input for each and fit a keypad for controls.':'Fit a back box first. Select the fitted box, fit a Base, then choose a smoke or heat head.'} ${kit.loop?(kit.gent?'Choose Beacon for an S4-700 base with the '+beaconModel(kit)+' optical heat sounder strobe head.':'Choose Beacon for an Apollo 45681-330 base. Wire the inner terminal blocks and use separate addresses for the base and detector.'):''} Tap a fitting for wiring, naming and programming options. Drag a fitted part to move it. Lift off keeps the back box and cable runs in place so you can fit a different device.</p>
  <p>In Cable, drag between glands or tap bends along the way. Select a cable and tap Tidy run to simplify its route. Tap any cable in Clips to add or remove a fixing. In Wire, select a cable, strip the ends, then drag each core to a terminal. Tap an end of the cable in the toolbar to see its terminals. Select a fitted core and tap Disconnect to free it. Unwire frees this cable at the selected device only. Ticks appear once the circuit passes its checks. Turn on Hints for terminal guidance. On loop panels, Path shows every leg back to the panel.</p>
+ ${alarm?'<p>With power on, Test tool lets you simulate different events. Auto uses a matching event. Choose a device in the tray or tap it on the board. Double-tap a powered detector to open or refit its cover and check the tamper indication. These tests leave your saved wiring unchanged.</p>':''}
  <p>Double-tap to focus and lock the view. Tap the padlock or zoom out to release focus. With the padlock open, drag to spin and tilt. Close it to hold the angle and slide the board with one finger. This setting stays on across views until you tap the padlock again. With power on, tap a detector to test it. Tap the hand to work on the live ${alarm?'keypad':'panel'}. Drag on empty space, or anywhere in View. Pinch to zoom and slide with two fingers. Tap Fit whole board to return to the front. On desktop, use the wheel and Shift + drag.</p>
  <p>On a phone, drag or tap the small bar between Undo and Zoom to hide or restore the tools.</p>
  <p>${alarm?'':'Choose Base for an empty detector base. Use Fit head or Remove head to change it without disturbing the wiring. '}${conventional?'Tap EOL at the last base, call point or sounder. Tap two screws or drag between them. Choose a new pair to move the component, or tap Remove EOL. ':''}In Wire, tap the magnifying glass above a panel to see the terminals and cable cores together. Select a core and tap a screw, or drag it there. Power on starts a simulation with a virtual supply and checks the circuits you built. Unused zones are assumed healthy. Tap the ${alarm?'connected keypad':'powered cabinet'} or the hand to use its keys. ${alarm?'Full keypad':'Full controls'} opens the larger view. Practice access lists the training codes and access method. Use Test device to trigger an alarm and the ${alarm?'keypad':'panel'} to silence and reset it. Power off to edit.</p>
@@ -232,6 +235,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   fx.play('clip');refresh();tell('Both pairs ready · Connect the cores');
  }
  const twister=alarm?twistControl(stage,finishTwist,previewTwist):null;
+ const stimuli=alarm?sensorTools(wrap,()=>refresh(),()=>s.board.objects.some(o=>o.type==='shock')):null;
  function tell(msg){
   const toast=$('.pfmessage');
   clearTimeout(notice);toast.textContent=msg;toast.hidden=!msg;
@@ -446,7 +450,7 @@ export function practiceBoard(owner,kit,alarm,leave){
    updateOutputs();
    placeButton.hidden=true;
    el('undo').disabled=el('redo').disabled=true;
-   const {mode,html}=powerPanel(s.power,b,alarm,btn);
+   const {mode,html}=powerPanel(s.power,b,alarm,btn,stimuli);
    wrap.dataset.power=mode;
    $('.pftest').innerHTML=html;
    return;
@@ -468,7 +472,14 @@ export function practiceBoard(owner,kit,alarm,leave){
   const cancel=key('cancel','Cancel');
   if(tool==='fit'){
    const tile=p?.beacon?'beacon':bare(p)?'base':p?.sensor==='heat'?'heat':p?.type;
-   tray=tiles.map(k=>k==='beacon'?btn('pick-beacon',beaconIcon+'Beacon','Sounder beacon '+(kit.gent?'kit':'base')+' · '+beaconModel(kit),tile===k?'pfactive':''):btn('pick-'+k,(k==='base'?baseIcon:k==='sounder'?sounderIcon:k==='box'?'<span class="pfbox"></span>':'<img alt="" src="./lab-'+art[k==='heat'?'smoke':k]+'.webp">')+(k==='base'?'Base':k==='heat'?'Heat':k==='sounder'?'Sounder':names[k])+(k==='box'?icon('down'):''),'',tile===k?'pfactive':'')).join('');
+   tray=tiles.map(k=>{
+    const cls=tile===k?'pfactive':'';
+    if(k==='beacon')return btn('pick-beacon',beaconIcon+'Beacon','Sounder beacon '+(kit.gent?'kit':'base')+' · '+beaconModel(kit),cls);
+    const part=k==='base'?baseIcon:k==='sounder'?sounderIcon:k==='box'?'<span class="pfbox"></span>':
+     '<img alt="" draggable="false" src="'+(alarm&&inputDetector({type:k})?detectorArt(k):'./lab-'+art[k==='heat'?'smoke':k]+'.webp')+'">';
+    const text=k==='base'?'Base':k==='heat'?'Heat':k==='sounder'?'Sounder':names[k];
+    return btn('pick-'+k,part+text+(k==='box'?icon('down'):''),'',cls);
+   }).join('');
    if(p){
     const warning=trouble(b,p);
     const old=findItem(b,p.id);
@@ -889,6 +900,7 @@ export function practiceBoard(owner,kit,alarm,leave){
    if(last&&now-last.time<360&&last.id===item.id&&Math.hypot(last.x-x,last.y-y)<26){
     previousTap=null;
     hand=null;
+    if(s.power&&alarm&&inputDetector(item))return sensorCover(item.id);
     return focusPart(item);
    }
   }else previousTap=null;
@@ -903,7 +915,17 @@ export function practiceBoard(owner,kit,alarm,leave){
       previousTap=null;
       if(s.power&&!disposed&&!s.animation&&s.selected===item.id)showTests(item.id);
      },285);
-    }else if(alarm&&item.type!=='panel'&&!s.power.alarmId)testDevice(s.power.tests.findIndex(t=>t.id===item.id));
+    }else if(alarm&&inputDetector(item)&&!s.power.alarmId){
+     // Let a second tap open the cover before submitting any stimulus.
+     const p=s.power;
+     pendingTap=setTimeout(()=>{
+      previousTap=null;
+      if(disposed||p!==s.power||p.alarmId||s.animation||s.selected!==item.id)return;
+      const index=p.tests.findIndex(t=>t.id===item.id);
+      if(index<0)return tell(item.tamper?'Double-tap to refit the cover':'Check the wiring before testing this device.');
+      testDevice(index);
+     },360);
+    }
    }
    draw();return;
   }
@@ -1014,7 +1036,7 @@ export function practiceBoard(owner,kit,alarm,leave){
      .sort((a,b)=>a.side-b.side||a.line-b.line)};
   },
   apply(core,pin,index){
-   if(pin&&(core.line===2||core.line===3)&&needsTwist(findRun(s.board,core.run)))return false;
+   if(pin&&core.line<4&&needsTwist(findRun(s.board,core.run)))return false;
    if(!commit(pin?connect(s.board,core,pin):releaseCore(s.board,core)))return false;
    chosen=null;s.selected=core.owner;activeCable=core.run;bankIndex=index;
    fx.play('clip');refresh();return true;
@@ -1099,7 +1121,7 @@ export function practiceBoard(owner,kit,alarm,leave){
     consoles.dispose();
     s.selected=panel.id;
     if(hand)hand=panel.id;
-    consoles=panelConsole(wrap,{board:s.board,kit,id,alarm,panelItems,power:p,title,command:panelCommand,notice:tell,program:nativeProgram});
+    consoles=mountConsoles(p);
     const session=consoles;
     session.ready.then(()=>{
      if(session===consoles&&!disposed){p.booting=false;refresh()}
@@ -1119,10 +1141,47 @@ export function practiceBoard(owner,kit,alarm,leave){
  }
  function programming(){
   if(s.power?.booting||s.power?.alarmId!=null||s.preview||s.route)return;
+  if(s.power?.armed.size||s.power?.walking.size)return tell('Unset the system and finish walk tests before programming.');
   const report=s.power||inspect(s.board,kit,alarm,geo.allPins);
   const active=selected()?.type==='panel'?s.selected:report.zones.find(z=>z.devices.includes(s.selected))?.id
    ??(s.power?currentPanel()?.id:null);
   openProgram(wrap,{board:s.board,kit,alarm,title,pins:geo.allPins,report,active,powered:!!s.power,apply:applyProgram});
+ }
+ // A detector LED follows its own sensing channels. The panel and siren
+ // can stay latched after this short local indication has finished.
+ function clearLights(id){
+  const lights=s.power?.lights;
+  if(!lights)return;
+  for(const [key,light] of lights){
+   if(id!=null&&key!==id)continue;
+   clearTimeout(light.timer);lights.delete(key);
+  }
+ }
+ function illuminate(id,state='zone1',duration=2000){
+  const p=s.power;
+  clearLights(id);
+  const timer=setTimeout(()=>{
+   if(!disposed&&p===s.power){p.lights.delete(id);draw()}
+  },duration);
+  p.lights.set(id,{state,timer});
+ }
+ function mountConsoles(power){
+  clearLights();
+  if(alarm)power.lights=new Map();
+  // Each fitted keypad controls only its own panel. Keep the drawer in
+  // step with real menu actions, without rebuilding the mounted controls.
+  const mode=(panels,active,panel)=>{
+   if(disposed||power!==s.power)return;
+   if(active)panels.add(panel);else panels.delete(panel);
+   stimuli?.clear();clearLights();
+   refresh();
+  };
+  power.armed=new Set();
+  power.walking=new Set();
+  return panelConsole(wrap,{board:s.board,kit,id,alarm,panelItems,power,title,
+   command:panelCommand,notice:tell,program:nativeProgram,
+   onArmChange:(active,panel)=>mode(power.armed,active,panel),
+   onWalkChange:(active,panel)=>mode(power.walking,active,panel)});
  }
  function powerOn(){
   if(s.preview)return tell('Place or cancel the preview first');
@@ -1137,7 +1196,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   s.board={...s.board,objects:s.board.objects.map(o=>({...o}))};
   s.power=inspect(s.board,kit,alarm,geo.allPins);
   s.power.operated=null;
-  consoles=panelConsole(wrap,{board:s.board,kit,id,alarm,panelItems,power:s.power,title,command:panelCommand,notice:tell,program:nativeProgram});
+  consoles=mountConsoles(s.power);
   s.tool='test';s.selected=panel.id;s.view=centre();
   el('empty').disabled=true;
   fx.play('clip');refresh();
@@ -1151,9 +1210,9 @@ export function practiceBoard(owner,kit,alarm,leave){
   });
  }
  function powerOff(repair){
-  clearTimeout(bootTimer);clearTimeout(flashTimer);flashTimer=null;fx.signal();fx.cancel();
+  clearTimeout(bootTimer);clearLights();clearTimeout(flashTimer);flashTimer=null;fx.signal();fx.cancel();
   clearTimeout(pendingTap);previousTap=null;hand=null;s.board=editState.board;
-  consoles.dispose();consoles=null;s.power=null;
+  consoles.dispose();consoles=null;s.power=null;stimuli?.reset();
   const {tool,view,selected:previous,chosen:core}=editState;
   s.tool=tool;s.selected=previous;s.view=view;chosen=core;
   editState=null;el('empty').disabled=false;
@@ -1204,17 +1263,60 @@ export function practiceBoard(owner,kit,alarm,leave){
    if(correct)testDevice(index);
   });
  }
+ function sensorCover(id){
+  const p=s.power,o=findItem(s.board,id);
+  if(!p||p.booting||!inputDetector(o)||s.animation)return;
+  if(p.alarmId&&!(p.alarmId===id&&o.tamper))return tell('Reset the alarm before changing a cover.');
+  const target=p.tests.find(t=>t.id===id);
+  if(!o.tamper&&!target)return tell('Check the wiring before testing this device.');
+  // Only the temporary powered copy is touched. Keep the live keypad
+  // session and other faults as the input opens and closes.
+  o.tamper=!o.tamper;
+  stimuli.clear(id);clearLights(id);
+  s.selected=id;
+  const report=inspect(s.board,kit,alarm,geo.allPins);
+  if(o.tamper&&p.armed.has(target.panel)){
+   // Keep the latched input address even though this detector can no
+   // longer be tested. Replacing the cover alone must not clear an alarm.
+   p.coverTrip=target;p.alarmId=id;p.silenced=false;p.event='Cover tamper';
+  }
+  report.alarmId=p.alarmId;
+  Object.assign(p,report,{booting:false,
+   index:Math.max(0,report.faults.findIndex(f=>f.id===id)),
+   test:Math.max(0,report.tests.findIndex(t=>t.id===id))});
+  consoles.sync();update();
+  if(o.tamper&&!p.alarmId)fx.play('buzzer');
+  tell(o.tamper?'Tamper · Double-tap to refit the cover':p.alarmId?'Cover refitted · Reset on the keypad':'Cover refitted');
+  animate('cover',id);
+ }
  function testDevice(index){
   const p=s.power;
   const device=p.tests[index];
-  if(!device)return;
+  if(!device||p.booting||p.alarmId)return;
   if(consoles.disabled(device.panel,device.zone,device.id))return tell('Device or zone disabled on the practice panel');
-  const hit=alarm&&consoles.walk(device.panel,device.zone);
-  if(hit){
-   p.test=index;s.selected=device.id;refresh();fx.play('clip');tell(hit);return;
+  const item=findItem(s.board,device.id);
+  if(alarm){
+   if(consoles.walkRunning(device.panel)&&p.zones.some(z=>z.id===device.panel&&z.devices.some(id=>findItem(s.board,id)?.tamper)))
+    return tell('Refit the open cover to resume this walk test.');
+   if(consoles.canWalk(device.panel,device.zone)===false)return tell('Zone '+device.zone+' is outside this walk test');
+   const result=stimuli.try(item.type,device.id);
+   p.test=index;s.selected=device.id;
+   if(!result.hit){
+    if(result.indication)illuminate(device.id,result.indication,result.duration);
+    refresh();tell(result.message);return;
+   }
+   illuminate(device.id);
+   p.event=result.display;
+   if(consoles.walkRunning(device.panel)){
+    const hit=consoles.pulse(device.panel,device.zone);
+    if(!consoles.walkRunning(device.panel))p.walking.delete(device.panel);
+    if(!hit?.accepted){refresh();tell(hit?.message||'Zone not yet confirmed');return}
+    refresh();fx.play('clip');tell(hit.message);return;
+   }
+   tell(result.message);
   }
-  if(findItem(s.board,device.id)?.type==='mcp')p.operated=device.id;
-  p.test=index;p.alarmId=p.tests[index].id;p.silenced=false;
+  if(item?.type==='mcp')p.operated=device.id;
+  p.test=index;p.alarmId=device.id;p.silenced=false;
   s.selected=p.alarmId;
   consoles.sync();
   if(consoles.sounders(device.panel)===false){p.silenced=true;consoles.sync()}
@@ -1251,18 +1353,21 @@ export function practiceBoard(owner,kit,alarm,leave){
   }
   if(!p?.alarmId)return;
   fx.cancel();
+  if(action==='reset'&&alarm&&findItem(s.board,p.alarmId)?.tamper){
+   tell('Refit the cover before resetting.');return;
+  }
   if(action==='reset'&&p.operated){
    // An operated call point is still an active input. Re-latch after reset.
    p.alarmId=null;consoles.sync();p.alarmId=p.operated;p.silenced=false;
    consoles.sync();refresh();tell('Restore the call point with its key first');return;
   }
   p.silenced=action==='silence';
-  if(action==='reset'){p.alarmId=null;s.selected=hand??p.faults[p.index]?.id}
+  if(action==='reset'){stimuli?.clear();clearLights();p.coverTrip=null;p.alarmId=null;s.selected=hand??p.faults[p.index]?.id}
   consoles.sync();refresh();
  }
  function currentPanel(){
   const p=s.power,issue=p.faults[p.index];
-  const target=p.tests.find(t=>t.id===p.alarmId);
+  const target=p.coverTrip||p.tests.find(t=>t.id===p.alarmId);
   const area=p.zones.find(z=>z.zone===issue?.zone&&(z.id===issue?.id||z.devices.includes(issue?.id)));
   const focus=selected()?.type==='panel'?s.selected:p.keypads?.[s.selected]??p.tests[p.test]?.panel;
   return findItem(s.board,target?.panel??area?.id??focus)||s.board.objects.find(o=>o.type==='panel');
@@ -1275,6 +1380,9 @@ export function practiceBoard(owner,kit,alarm,leave){
   if(k==='hand'&&hand){hand=null;s.view=centre();refresh();return}
   if(alarm&&k==='show-panel'){hand=null;return focusPart(currentPanel())}
   if(k==='show-panel'||k==='hand'||k==='operate')return usePanel(currentPanel(),null,k==='hand');
+  if(k==='stimulus')return stimuli?.open();
+  if(k==='sensor-cover')return sensorCover(p.tests[p.test]?.id);
+  if(k==='refit-sensor')return sensorCover(p.coverTrip?.id??issue?.id);
   if(k==='restore-call')return showTests(p.operated);
   if(k==='test'){
    // A remote test from the tray should return to the same keypad or
@@ -1470,7 +1578,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  if(geo&&!s.board.objects.length)pick('panel',[0,-dims(s.board).height*.23]);
  refresh();
  return ()=>{
-  disposed=true;consoles?.dispose();clearTimeout(bootTimer);clearTimeout(flashTimer);clearTimeout(notice);cancelAnimationFrame(busyFrame);watcher.disconnect();
-  clearTimeout(pendingTap);deviceMenu?.dispose();twister?.dispose();lens.dispose();drawer.dispose();gestures.dispose();tasks.dispose();fx.dispose();scene.dispose();surface();wrap.remove();
+  disposed=true;consoles?.dispose();clearTimeout(bootTimer);clearLights();clearTimeout(flashTimer);clearTimeout(notice);cancelAnimationFrame(busyFrame);watcher.disconnect();
+  clearTimeout(pendingTap);deviceMenu?.dispose();stimuli?.dispose();twister?.dispose();lens.dispose();drawer.dispose();gestures.dispose();tasks.dispose();fx.dispose();scene.dispose();surface();wrap.remove();
  };
 }

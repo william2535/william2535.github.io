@@ -6,13 +6,21 @@ import {newPracticeAccess,practiceAccessChoices,practiceAccessKey,practiceAccess
 import {keypadFace,practiceKeyboardKey} from './practice.mjs';
 import {loadVerifiedKeypadMap} from './keypad-map-cache.mjs';
 import {prepareMenuMap} from './menu-map-engine.mjs';
-import {names} from './lab-intruder-circuit.mjs?findr_release=pair-7';
-import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-7';
+import {names} from './lab-intruder-circuit.mjs?findr_release=pair-8';
+import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-8';
 import {cleanText as clean} from './lab-program.mjs?findr_release=pair-6';
 
 const resetKeys={
  'ade-accenta-optima':['back','RESET'],
  'texecom-premier-elite':['reset-key','Reset']
+};
+// These keypads start a full set from code entry, outside their menus.
+// The wired training board represents one protected area (or one ward).
+const fullSet={
+ 'scantronic-ion':{key:'set-a',label:'A',unset:'open padlock'},
+ 'risco-lightsys2':{key:'arm',label:'closed padlock'},
+ 'pyronix-enforcer':{key:'logout',label:'A',selection:'Area A',cancel:'NO'},
+ 'menvier-mseries':{key:'1',label:'1',selection:'Ward 1',cancel:'ESC'}
 };
 function wiredProfile(profile,board,signal,panel,addressFor){
  const devices=new Map(board.objects.map(d=>[d.id,d]));
@@ -23,9 +31,11 @@ function wiredProfile(profile,board,signal,panel,addressFor){
   const name=clean(panel?.zoneNames?.[z.zone])||clean(z.name)||
    (device?(names[device.type]||'Detector')+' '+device.id:'Zone '+z.zone);
   const config=panel?.inputConfig?.[z.zone];
-  return {...standard,...(config?{type:config.type,areas:config.areas,omitEnabled:config.omitEnabled}:{}),address,name,wireless:false};
+  return {...standard,...(config?{type:config.type,areas:config.areas,omitEnabled:config.omitEnabled}:{}),address,name,wireless:!!device?.wireless};
  }).sort((a,b)=>Number(a.address)-Number(b.address));
- return {...profile,zones,events:[]};
+ const keys=profile.id==='scantronic-ion'?[...profile.keys,
+  {id:'set-a',label:'A',ariaLabel:'A · full set'},{id:'unset',label:'Unset',ariaLabel:'Unset'}]:profile.keys;
+ return {...profile,keys,zones,events:[]};
 }
 
 // Replace the standalone rehearsal site's inventory in the CP-50's own
@@ -47,7 +57,7 @@ function orisecInventory(model,state,count){
  state.runtimeState.recentZones=state.records.zone.map(z=>z.id);
 }
 
-export function intruderSession({profile,map,board,signal,emit,panel,keypadCount=0,onWalkChange}){
+export function intruderSession({profile,map,board,signal,emit,panel,keypadCount=0,onWalkChange,onArmChange}){
  panel??=board.objects.find(o=>o.type==='panel'&&o.id===signal.zones[0]?.id)||board.objects.find(o=>o.type==='panel');
  // The PCB can read "1" where the actual menu selector expects "01" or
  // "001". Retain the physical number for tests, omission checks and storage.
@@ -56,15 +66,29 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
  const physical=new Map(signal.zones.map(z=>[addressFor(z.zone),String(z.zone)]));
  const wired=wiredProfile(profile,board,signal,panel,addressFor);
  const model=buildEmulatorModel(prepareMenuMap(map),wired);
+ // Accenta's user programs normally include eight demonstration inputs.
+ // Restrict the default masks to real contacts on this particular board.
+ if(model.id==='ade-accenta-optima'){
+  for(const number of [1,2,3]){
+   const node=model.nodes['a-eP-'+number+'-used'];
+   for(const choice of node.choices)if(!physical.has(choice.code))node.defaultValue[choice.id]=false;
+  }
+ }
  const choices=practiceAccessChoices(model.roots);
+ const users=choices.filter(c=>!/engineer|installer/i.test(model.rootById[c.id].role));
  const [resetKey,resetLabel]=resetKeys[model.id]||['enter',profile.enterLabel];
+ const direct=fullSet[model.id];
+ const unsetLabel=direct?.unset||profile.enterLabel;
  const guide=[
   'FINDR practice codes only',
   ...choices.map(c=>c.label+' · '+c.code),
   'Enter four digits and press '+profile.enterLabel+(model.id==='risco-lightsys2'?' (green padlock)':'')+'.',
+  ...(direct?['Full set · User code + '+direct.label+(direct.selection?' + '+profile.enterLabel:'')]:[]),
+  'Setting is immediate in this exercise. To unset, enter a user practice code and press '+unsetLabel+'. This also silences a set alarm.',
   'During a test alarm, use '+profile.enterLabel+' to silence, then '+resetLabel+' to reset.'
  ].join('\n');
- let gate=newPracticeAccess(),state=createEmulatorState(model),current,disposed=false;
+ let gate=newPracticeAccess(),state=createEmulatorState(model),current,selecting=false,disposed=false;
+ let awaitingReset=false,settingEvent=0;
  state.records.zone=wired.zones.map(z=>({id:z.address,label:z.name}));
  if(model.id==='orisec-cp')orisecInventory(model,state,keypadCount);
  const committed={...state.zoneNames};
@@ -94,52 +118,133 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
  }
  // Pulse only the tested detector. Let the engine decide whether this
  // zone is in scope, needs a second activation or was already recorded.
- const canWalk=zone=>!walkRunning()||state.walk.allowed.includes(addressFor(zone));
- function walk(zone){
-  if(!walkRunning())return;
+ const disabled=zone=>state.omittedZones[addressFor(zone)]===true||state.diagnosticOmissions[addressFor(zone)]===true;
+ const canWalk=zone=>!disposed&&physical.has(addressFor(zone))&&
+  (!walkRunning()||state.walk.allowed.includes(addressFor(zone)));
+ function pulse(zone){
   const address=addressFor(zone);
-  if(!state.walk.allowed.includes(address))return 'Zone '+zone+' is outside this walk test';
+  const reject=message=>({accepted:false,message});
+  if(!canWalk(zone))return reject('Zone '+zone+' is outside this walk test');
+  if(disabled(zone))return reject('Zone '+zone+' is omitted on the keypad.');
+  if(state.armed||current.firing||state.zoneStates[address]!=='secure')
+   return reject('Restore the panel and zone '+zone+' before testing.');
+  const native=walkRunning();
   state=setEmulatorZone(model,state,address,'active');
   const message=state.feedback;
   state=setEmulatorZone(model,state,address,'secure');
-  return message||'Zone '+zone+' activated';
+  // A double knock or a selected walk can require additional activations.
+  // Never advance the guided score before the keypad accepts this zone.
+  const accepted=!native||state.walk.hits.includes(address);
+  return {accepted,message:accepted?message||'Zone '+zone+' activated':state.feedback||message};
+ }
+ function walk(zone){
+  if(walkRunning())return pulse(zone).message;
  }
  function sync(next){
   if(disposed)return;
   const fired=next.zones.find(z=>z.devices.includes(next.alarmId));
   const firing=!!fired,alarmZone=fired?.zone;
+  // An open detector drops out of the test picker, but the alarm
+  // remains latched as a tamper even if the cover is refitted first.
+  const openTrip=firing&&next.faults.some(f=>f.code==='tamper'&&f.id===next.alarmId);
+  const tamper=next.faults.find(f=>f.code==='tamper'&&(!openTrip||f.id===next.alarmId));
+  const coverTrip=openTrip||firing&&current?.coverTrip&&current.alarmId===next.alarmId;
+  if(firing||next.faults.length)selecting=false;
+  // Only a successful reset on the live board ends this user's alarm
+  // acknowledgement. Keep reset accessible across refit and rejected resets.
+  if(awaitingReset&&!firing){
+   awaitingReset=false;
+   gate=newPracticeAccess();
+  }
   state.alarm=firing;
   for(const zone of next.zones){
    const address=addressFor(zone.zone);
-   const status=zone===fired?'active':zone.ok?'secure':'tamper';
+   const open=next.faults.some(f=>f.code==='tamper'&&zone.devices.includes(f.id));
+   const status=zone===fired&&!coverTrip?'active':zone.ok&&!open?'secure':'tamper';
    if(state.zoneStates[address]!==status)state=setEmulatorZone(model,state,address,status);
   }
-  current={firing,alarmZone,silenced:next.silenced,issue:next.faults[0]};
+  current={firing,alarmZone,silenced:next.silenced,alarmId:next.alarmId,issue:tamper||next.faults[0],tamper,openTrip,coverTrip};
+ }
+ function logSetting(label){
+  state.events.unshift({id:'setting-'+(++settingEvent),label,
+   details:'Training keypad',time:new Date().toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}),simulated:true});
+  state.events.length=Math.min(state.events.length,state.eventCapacity);
+ }
+ function settingBlock(){
+  if(current.issue||current.firing||!physical.size||[...physical.keys()].some(id=>state.zoneStates[id]!=='secure'))
+   return 'Resolve the board faults before setting.';
+  return onArmChange?.(true)===false?'Finish the guided test before setting.':'';
+ }
+ function fullSetRequest(){
+  selecting=false;
+  gate=newPracticeAccess();
+  gate.notice=settingBlock();
+  if(gate.notice)return;
+  state.armed=true;state.armingMode='Full set';
+  logSetting(state.armingMode);
+ }
+ function unset(){
+  // A training user code ends the setting period without replacing the
+  // keypad session, zone settings, test results or activity counters.
+  state.armed=false;state.armingMode='Unset';
+  if(model.id!=='orisec-cp')for(const id in state.omittedZones)state.omittedZones[id]=false;
+  state.alarm=current.firing;
+  logSetting(model.id==='ade-accenta-optima'?'SYSTEM UNSET':'Unset');
+  state.feedback='System unset.';
+  awaitingReset=current.firing;
+  if(!awaitingReset)gate=newPracticeAccess();
+  onArmChange?.(false);
+  if(current.firing&&!current.silenced)emit('silence');
  }
  sync(signal);
  function press(key){
   if(disposed)return;
-  const prior=level(),walking=walkRunning();
-  if(gate.locked){
-   const result=practiceAccessKey(gate,choices,key);
+  const prior=level(),armed=state.armed,walking=walkRunning(),hits=state.walk.hits.length;
+  if(selecting){
+   if(key==='enter')fullSetRequest();
+   else if(key==='back'||key===direct.key)selecting=false;
+  }else if(gate.locked){
+   // A numeric ward key only becomes a selector after all four digits.
+   const setting=direct?.key===key&&!state.armed&&!current.firing&&gate.digits.length===4;
+   const unlocking=state.armed&&direct?.unset&&key==='unset';
+   const result=practiceAccessKey(gate,state.armed||setting?users:choices,setting||unlocking?'enter':key);
    gate=result.gate;
-   if(result.role)state=setEmulatorRoot(model,state,result.role);
+   if(result.role&&setting){
+    gate=newPracticeAccess();
+    if(direct.selection&&!current.issue)selecting=true;
+    else fullSetRequest();
+   }else if(result.role){
+    state=setEmulatorRoot(model,state,result.role);
+    if(state.armed)unset();
+   }
   }else if(current.firing){
    if(!current.silenced&&key==='enter')emit('silence');
-   else if(current.silenced&&key===resetKey)emit('reset');
-  }else{
-   state=pressEmulatorKey(model,state,key);
+   else if(current.silenced&&!current.openTrip&&key===resetKey)emit('reset');
+  }else if(!current.tamper){
+   const next=pressEmulatorKey(model,state,key);
+   if(next.armed&&!state.armed){
+    // The native menu owns the confirmation, programmed omissions and
+    // eligibility checks. A blocked or cancelled set never arms the rig.
+    const block=settingBlock();
+    if(block){
+     state.confirm=null;
+     state.feedback=block;
+     return;
+    }
+    gate=newPracticeAccess();
+   }
+   state=next;
    publish();
    if(state.loggedOut)gate=newPracticeAccess();
   }
-  if(prior!==level())emit('level');
+  if(prior!==level()||armed!==state.armed)emit('level');
   // Notify Quick Wire when a real keypad command starts or stops a walk.
   // Detector pulses use walk() and can complete a selected test on their
   // own. Do not treat that final pulse as an instruction to leave the board.
-  if(walking!==walkRunning())onWalkChange?.(walkRunning());
+  if(walking!==walkRunning()||walking&&hits>0&&!state.walk.hits.length)onWalkChange?.(walkRunning());
  }
  function textField(){
-  if(disposed||gate.locked||current.firing||state.editor?.kind!=='text')return null;
+  if(disposed||gate.locked||current.firing||current.tamper||state.editor?.kind!=='text')return null;
   const node=model.nodes[state.editor.nodeId];
   if(node.bind!=='zoneName')return null;
   return {max:Math.min(32,node.maxLength||32),value:String(state.editor.draft??''),mode:node.textMode};
@@ -156,27 +261,41 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
   publish();
  }
  function view(){
-  const {firing,alarmZone,silenced,issue}=current;
+  const {firing,alarmZone,silenced,issue,tamper,openTrip,coverTrip}=current;
   const name=firing?state.zoneNames[addressFor(alarmZone)]:issue&&state.zoneNames[addressFor(issue.zone)];
-  const headline=firing?(silenced?'SILENCED':'ALARM')+' · Z'+alarmZone:issue?'WIRING FAULT':'';
+  const common=model.id==='ade-accenta-optima';
+  const cover=common?'TAMPER LOOP':'TAMPER · Z'+(coverTrip?alarmZone:tamper?.zone);
+  const headline=firing?(coverTrip?(silenced?'SILENCED · ':'')+cover:
+   (silenced?'SILENCED':'ALARM')+' · Z'+alarmZone):tamper?cover:issue?'WIRING FAULT':'';
+  const description=name&&!(common&&(coverTrip||!firing&&tamper))?' · '+name:'';
   if(gate.locked){
+   if(selecting)return {screen:{heading:'Full set',lines:['Full set?',direct.selection,profile.enterLabel+' to set']},
+    feedback:direct.cancel+' to cancel.'};
    const screen=practiceAccessScreen(gate,profile.enterLabel);
    if(headline){
     screen.heading=headline;
-    screen.lines[0]=headline+(name?' · '+name:'');
+    screen.lines[0]=headline+description;
+   }else if(state.armed){
+    screen.heading='SYSTEM SET';
+    screen.lines[0]='SYSTEM SET · '+state.armingMode;
    }
+   if(state.armed&&!gate.notice)screen.lines[2]='User code + '+unsetLabel+' to unset';
    return {screen,feedback:gate.notice||issue?.message||'Enter a FINDR practice code on the keypad.'};
   }
   if(firing){
-   const prompt=silenced?resetLabel+' to reset':profile.enterLabel+' to silence';
-   return {screen:{heading:headline,lines:[headline+(name?' · '+name:''),prompt]},feedback:'Input '+alarmZone+(name?' · '+name:'')};
+   const prompt=!silenced?profile.enterLabel+' to silence':openTrip?'Refit cover first':resetLabel+' to reset';
+   return {screen:{heading:headline,lines:[headline+description,prompt]},
+    feedback:openTrip?'Return to the board and refit the cover before reset.':common&&coverTrip?'Tamper loop restored':'Input '+alarmZone+description};
   }
+  // Suspend the display while a tamper is open. The actual menu and
+  // walk-test record remain underneath and resume when the cover closes.
+  if(tamper)return {screen:{heading:cover,lines:[cover,'Cover open','Refit to resume']},feedback:issue.message};
   const v=emulatorView(model,state);
   if(v.zone)v.zone.address=physical.get(v.zone.address)??v.zone.address;
   return v;
  }
- return {guide,level,press,sync,view,textField,input,apply,walk,walkRunning,canWalk,
-  disabled:zone=>state.omittedZones[addressFor(zone)]===true||state.diagnosticOmissions[addressFor(zone)]===true,
+ return {guide,level,press,sync,view,textField,input,apply,walk,walkRunning,canWalk,pulse,disabled,
+  armed:()=>state.armed,
   face:()=>{
    const lamps=current.issue?{...state,alarm:true,zoneStates:null}:state;
    return keypadFace(wired,view().screen,lamps).replaceAll('data-practice-','data-lab-keypad-');
@@ -211,7 +330,7 @@ export function preload(){
   return r.json();
  }).catch(e=>{profiles=null;throw e});
 }
-export async function createConsole({root,id,board,kit,panel,signal,emit,css,extras=[],onWalkChange}){
+export async function createConsole({root,id,board,kit,panel,signal,emit,css,extras=[],onWalkChange,onArmChange}){
  const [map,data]=await Promise.all([
   loadVerifiedKeypadMap(id),preload(),
   ...[{css},...extras].flatMap(f=>[f.css('practice.css'),f.css('lab-console-intruder.css')])
@@ -219,7 +338,7 @@ export async function createConsole({root,id,board,kit,panel,signal,emit,css,ext
  const profile=data.profiles.find(p=>p.id===id);
  if(!profile)throw Error('Missing practice keypad profile.');
  const keypadCount=id==='orisec-cp'?Object.values(checkNetwork(board,kit,{alarm:true}).keypads||{}).filter(n=>n===panel.id).length:0;
- const session=intruderSession({profile,map,board,panel,signal,emit,keypadCount,onWalkChange});
+ const session=intruderSession({profile,map,board,panel,signal,emit,keypadCount,onWalkChange,onArmChange});
  const hosts=[{root},...extras].map(({root})=>{
   const host=document.createElement('div');
   host.className='lab-keypad practice-page';
@@ -291,8 +410,9 @@ export async function createConsole({root,id,board,kit,panel,signal,emit,css,ext
   };
  }
  render();
- return {guide:session.guide,level:session.level,disabled:session.disabled,walkRunning:session.walkRunning,canWalk:session.canWalk,
+ return {guide:session.guide,level:session.level,armed:session.armed,disabled:session.disabled,walkRunning:session.walkRunning,canWalk:session.canWalk,
   finishWalk(){if(session.walkRunning()){session.press('back');render()}},
+  pulse(zone){const result=session.pulse(zone);render();return result},
   walk(zone){const message=session.walk(zone);if(message)render();return message},
   sync(next){session.sync(next);render()},
   dispose(){session.dispose();for(const host of hosts)host.remove()}

@@ -1,9 +1,9 @@
 // Sandbox checks use the same terminal roles as the guided exercises.
 // Only the field connections modelled by each kit are in scope.
 import {supervisedLoop,addressLimit,cleanText,addresses as loopAddresses,beaconModel,dualSensor} from './lab-program.mjs?findr_release=pair-6';
-import {panelContacts} from './lab-free-models.mjs?findr_release=pair-7';
-import {addr} from './lab-intruder-circuit.mjs?findr_release=pair-7';
-import {names} from './lab-free-board.mjs?findr_release=pair-6';
+import {panelContacts} from './lab-free-models.mjs?findr_release=pair-8';
+import {addr} from './lab-intruder-circuit.mjs?findr_release=pair-8';
+import {names,inputDetector} from './lab-free-board.mjs?findr_release=pair-8';
 
 const end=(r,side)=>Number((side?r.b:r.a).split(':')[0]);
 const pin=(r,side,line)=>r.stripped?r.ends[side+':'+line]:undefined;
@@ -191,7 +191,7 @@ function alarms(board,kit,panels,pins,fault,keypads){
  const banks=panels.map(o=>({id:o.id,names:o.zoneNames,...inputBank(kit,o,pins)}));
  for(const o of board.objects){
   const pad=o.type==='keypad';
-  if(!pad&&o.type!=='pir'&&o.type!=='dt')continue;
+  if(!pad&&!inputDetector(o))continue;
   if(pad&&!kit.pins[2].length){
    // No enrolment target is modelled for an RF keypad on a multi-panel board.
    if(panels.length===1)keypads[o.id]=panels[0].id;
@@ -219,8 +219,10 @@ function alarms(board,kit,panels,pins,fault,keypads){
    existing.devices.push(o.id);existing.ok=false;existing.testable=[];
    fail('shared','Input already in use',zone);continue;
   }
-  const ok=panel.power.every((options,i)=>options.includes(ids[i]));
-  if(!ok)fail('supply','Detector supply fault',zone);
+  const supplied=panel.power.every((options,i)=>options.includes(ids[i]));
+  const ok=supplied&&!o.tamper;
+  if(!supplied)fail('supply','Detector supply fault',zone);
+  else if(o.tamper)fail('tamper','Cover open',zone);
   zones.push({id:panel.id,zone,name,devices:[o.id],ok,testable:ok?[o.id]:[]});
  }
  for(const panel of panels)if(!zones.some(z=>z.id===panel.id))

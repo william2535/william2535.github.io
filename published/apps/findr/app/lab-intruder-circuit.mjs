@@ -2,9 +2,31 @@
 // returns and network conductors are actually present in each exercise.
 export const detectors=[
  {id:'pir',label:'PIR',detail:'Passive infrared'},
- {id:'dt',label:'DT',detail:'Dual technology'}
+ {id:'dt',label:'DT',detail:'Dual technology'},
+ {id:'shock',label:'Shock',detail:'Frame vibration'},
+ {id:'glass',label:'Glass break',detail:'Acoustic'}
 ];
-export const names={pir:'PIR',dt:'DT',keypad:'Keypad'};
+export const names={...Object.fromEntries(detectors.map(d=>[d.id,d.label])),keypad:'Keypad'};
+export const sensorEvent=type=>type==='shock'?'Impact':type==='glass'?'Glass break':'Movement';
+const artwork=new Map();
+export function detectorArt(type){
+ if(!['shock','glass'].includes(type))return './lab-'+type+'.webp';
+ if(artwork.has(type))return artwork.get(type);
+ const shock=type==='shock';
+ const drawing=`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+ <defs><linearGradient id="p"><stop stop-color="#939ca5"/><stop offset=".13" stop-color="#fafaf9"/><stop offset=".44" stop-color="white"/><stop offset=".8" stop-color="#e8ebee"/><stop offset="1" stop-color="#87919a"/></linearGradient></defs>
+ <rect x="31" y="10" width="68" height="111" rx="11" fill="#606973"/>
+ <rect x="30" y="7" width="68" height="111" rx="11" fill="url(#p)" stroke="#acb6be"/>
+ <path stroke="#949ca4" d="M53 19h22M59 22h10" stroke-width="1.75"/>
+ ${shock?`<rect x="43" y="28" width="42" height="79" rx="7" fill="url(#p)" stroke="#bbc0c8"/>
+ <g fill="none" stroke="#86929f" stroke-width="2.1"><path d="M52 69v6m4-10v14m4-18v22m4-26v30m4-26v22m4-18v14m4-10v6"/></g>`:
+ `<g fill="none" stroke="#58616d" stroke-width="2.8" stroke-dasharray="9 2"><circle cx="64" cy="74" r="20"/><circle cx="64" cy="74" r="15"/><circle cx="64" cy="74" r="10"/></g>
+ <circle cx="64" cy="74" r="4.4" fill="#353c44"/>`}
+ <rect x="56" y="38" width="16" height="6" rx="3" fill="#3e3940"/><rect x="58" y="39" width="12" height="3" rx="1.5" fill="#ff6262"/>
+ <path stroke="#677179" stroke-width="1.5" d="M61 113h6"/></svg>`;
+ artwork.set(type,'data:image/svg+xml,'+encodeURIComponent(drawing));
+ return artwork.get(type);
+}
 // Each row is one physical core in cable order. Keep its insulation,
 // brighter trace and spoken name together. Terminal IDs stay unchanged.
 const cores=[
@@ -27,13 +49,13 @@ export function circuit(kit){
  const devices=[null,null,'keypad'];
  const links=[[],[],[]],twists=[0,0,0];
  const walked=new Set(),checked=new Set();
- let alarmMode=false,alarm=null,silenced=false;
+ let armed=false,alarmMode=false,alarm=null,silenced=false;
  let first=null,stage='setup',leg=0,open=null,last=null;
  const wired=i=>links[i].length===(kit.pins[i].length||1);
  function endAlarm(){
-  alarm=null;alarmMode=silenced=false;
+  alarm=null;alarmMode=armed;silenced=false;
  }
- const reset=()=>{first=open=last=null;walked.clear();checked.clear();endAlarm()};
+ const reset=()=>{first=open=last=null;walked.clear();checked.clear();armed=false;endAlarm()};
  const result=(ok,text)=>({ok,text});
  const pinName=p=>p.side==='p'?kit.pins[leg][p.i].label:deviceLabels(kit,leg)[p.i];
  function fit(i,type){
@@ -76,24 +98,30 @@ export function circuit(kit){
    if(leg<2)leg++;
    else if(links.every((_,i)=>wired(i)))stage='ready';
    else return false;
-  }else if(stage==='ready'&&alarm===null){alarmMode=false;stage='walk'}
+  }else if(stage==='ready'&&!armed&&open===null&&alarm===null){alarmMode=false;stage='walk'}
   else if(stage==='walk'&&open===null&&walked.size===2){stage='tamper';last=null}
   else return false;
   first=null;return true;
  }
  // Keep a practice alarm separate from a silent walk. Keypad commands
  // acknowledge the alarm on the same circuit the trainee just wired.
+ function setArmed(value){
+  if(stage!=='ready'||typeof value!=='boolean'||value&&(open!==null||alarm!==null))return false;
+  armed=value;
+  alarmMode=armed||alarm!==null;
+  return true;
+ }
  function alarmCommand(action,i){
   if(stage!=='ready')return false;
-  if(action==='choose'&&alarm===null)alarmMode=!alarmMode;
-  else if(action==='activate'&&alarmMode&&alarm===null&&[0,1].includes(i))alarm=i;
+  if(action==='choose'&&!armed&&alarm===null&&open===null)alarmMode=!alarmMode;
+  else if(action==='activate'&&alarmMode&&open===null&&alarm===null&&[0,1].includes(i))alarm=i;
   else if(action==='silence'&&alarm!==null)silenced=true;
-  else if(action==='reset'&&silenced)endAlarm();
+  else if(action==='reset'&&silenced&&open===null&&!armed)endAlarm();
   else return false;
   return true;
  }
  function keypadWalk(running){
-  if(open!==null||alarm!==null||!['ready','walk','tamper','pass'].includes(stage))return false;
+  if(armed||open!==null||alarm!==null||!['ready','walk','tamper','pass'].includes(stage))return false;
   if(running){reset();stage='walk';return true}
   // Exiting the panel menu after both hits must keep Check tampers available.
   if(stage!=='walk'||walked.size===2)return false;
@@ -112,7 +140,18 @@ export function circuit(kit){
  // An inspection in walk mode is a real fault, but only the tamper
  // exercise scores a refit. A completed circuit must stay closed to pass.
  function toggleCover(i){
-  if(![0,1].includes(i)||!['walk','tamper','pass'].includes(stage)||open!==null&&open!==i)return false;
+  if(![0,1].includes(i)||open!==null&&open!==i)return false;
+  // A set system latches a tamper separately from a scored test. Closing
+  // the cover restores the contact, but the keypad must still reset it.
+  if(stage==='ready'){
+   if(open===i)open=null;
+   else if(alarm===null){
+    open=i;
+    if(armed)alarm=i;
+   }else return false;
+   return true;
+  }
+  if(!['walk','tamper','pass'].includes(stage))return false;
   if(stage==='pass')stage='tamper';
   open=open===null?i:null;
   last=stage==='tamper'?open:null;
@@ -127,7 +166,8 @@ export function circuit(kit){
   if(stage!=='walk'||open!==null||![0,1].includes(i))return false;
   walked.add(i);last=i;return true;
  }
- return {devices,links,twists,walked,checked,keypadWalk,alarmCommand,
+ return {devices,links,twists,walked,checked,keypadWalk,alarmCommand,setArmed,
+  get armed(){return armed},
   get alarmMode(){return alarmMode},get alarm(){return alarm},get silenced(){return silenced},
   fit,pick,enrol,next,selectWire,back,test,toggleCover,wired,
   get stage(){return stage},get leg(){return leg},get first(){return first},
