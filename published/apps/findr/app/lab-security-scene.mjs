@@ -2,12 +2,12 @@ import {holdScale,rectBoard} from './lab-gestures.mjs';
 import {boxScene} from './lab-boxes.mjs';
 import {mountedRun,smooth} from './lab-sheath.mjs';
 import {alarmLayout} from './lab-alarm-layout.mjs';
-import {addAlarmCable,alarmOutlet,alarmPeer,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-9';
-import {looseCore,isSeated} from './lab-cores.mjs?findr_release=pair-9';
+import {addAlarmCable,alarmOutlet,alarmPeer,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-10';
+import {looseCore,isSeated} from './lab-cores.mjs?findr_release=pair-10';
 import {view3D} from './lab-gl.mjs?findr_release=pair-4';
 import {placeLid} from './lab-cover.mjs';
-import {device,cover,devicePins,keypadPins,keypadWidth,actionPin,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-9';
-import {deviceLabels,leads,colours} from './lab-intruder-circuit.mjs?findr_release=pair-9';
+import {device,cover,devicePins,keypadPins,keypadWidth,actionPin,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-10';
+import {deviceLabels,leads,colours} from './lab-intruder-circuit.mjs?findr_release=pair-10';
 
 const world=(o,[x,y,z])=>{
  const a=o.angle||0,c=Math.cos(a),s=Math.sin(a);

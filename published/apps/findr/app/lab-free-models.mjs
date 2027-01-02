@@ -11,8 +11,8 @@ import * as xp from './lab-xp95.mjs?findr_release=pair-6';
 import * as series from './lab-series65.mjs';
 import {pointTerminal} from './lab-zone.mjs?findr_release=pair-6';
 import {layout} from './lab-first-fix.mjs';
-import {device,cover,devicePins,keypadPins,keypadWidth,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-9';
-import {deviceLabels} from './lab-intruder-circuit.mjs?findr_release=pair-9';
+import {device,cover,devicePins,keypadPins,keypadWidth,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-10';
+import {deviceLabels} from './lab-intruder-circuit.mjs?findr_release=pair-10';
 import {curve} from './lab-routing.mjs';
 
 // Once a panel is cached, gl.mesh skips its builder. Keep the complete pin

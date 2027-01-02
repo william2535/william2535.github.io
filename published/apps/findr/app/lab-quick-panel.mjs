@@ -1,7 +1,7 @@
 // Bridge a completed guided circuit to the same volatile panel session
 // as the free board. The zone keeps ownership of alarms and test credit.
 import {accessSwitch} from './lab-cfp.mjs?findr_release=pair-5';
-import {panelConsole} from './lab-console.mjs?findr_release=pair-9';
+import {panelConsole} from './lab-console.mjs?findr_release=pair-10';
 import {resetHint} from './lab-reset-hint.mjs';
 import {programBoard,zoneCount} from './lab-program.mjs?findr_release=pair-6';
 

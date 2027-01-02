@@ -1,8 +1,8 @@
 // Quick Wire has a fixed exercise circuit. Use the same keypad session for
 // the projected face, programming menus, and the larger accessible dialog.
-import {panelConsole} from './lab-console.mjs?findr_release=pair-9';
-import {addr,names,sensorEvent} from './lab-intruder-circuit.mjs?findr_release=pair-9';
-import {inputBank} from './lab-free-network.mjs?findr_release=pair-9';
+import {panelConsole} from './lab-console.mjs?findr_release=pair-10';
+import {addr,names,sensorEvent} from './lab-intruder-circuit.mjs?findr_release=pair-10';
+import {inputBank} from './lab-free-network.mjs?findr_release=pair-10';
 import {newPracticeAccess,practiceAccessScreen} from './practice-access.mjs';
 
 const idle=practiceAccessScreen(newPracticeAccess()).lines[1];
@@ -30,6 +30,15 @@ export function quickIntruder(wrap,kit,z,key,{begin,walkChanged,update}){
  wrap.dataset.quickConsole='intruder';
  const controls=panelConsole(wrap,{
   board,kit,power,id:kit.id,title:kit.name,alarm:true,inline:true,
+  onTimeout(_,zone){
+   const i=zones.findIndex(x=>x.zone===String(zone));
+   if(z.armed&&z.alarmCommand('activate',i))update();
+  },
+  onTimer(_,text){
+   if(!text)return update();
+   const label=wrap.querySelector('.lside .lpanel');
+   if(label?.lastChild?.nodeType===3)label.lastChild.textContent=text;
+  },
   command(action){if(z.alarmCommand(action))update()},
   onArmChange(armed,_panel,omitted=[]){
    if(disposed||!z.setArmed(armed,omitted.map(zone=>zones.findIndex(x=>x.zone===zone))))return false;
@@ -123,7 +132,7 @@ export function quickIntruder(wrap,kit,z,key,{begin,walkChanged,update}){
   const y=clamp(v-Math.abs(h)/2+Math.sign(w)*shear/2,6,stage.clientHeight-82);
   glass.style.left=x+'px';glass.style.top=y+'px';
  }
- return {sync,position,open:()=>controls.open(panel),
+ return {sync,position,countdown:()=>controls.countdown(panel.id),delayed:i=>controls.delayed(panel.id,zones[i].zone),open:()=>controls.open(panel),
   shortcutReady:()=>!!shadow.querySelector('[data-walk-start]'),
   finishWalk:()=>controls.finishWalk(panel.id),
   canWalk:i=>controls.canWalk(panel.id,zones[i].zone),

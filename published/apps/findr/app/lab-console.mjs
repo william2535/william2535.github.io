@@ -32,10 +32,10 @@ export function panelSignal(board,power,panel){
 }
 
 async function engine(id,alarm){
- if(alarm)return import('./lab-console-intruder.mjs?findr_release=pair-9');
+ if(alarm)return import('./lab-console-intruder.mjs?findr_release=pair-10');
  if(id==='c-tec-cfp-standard'||id==='kentec-sigma-cp')return import('./lab-console-conventional.mjs?findr_release=pair-5');
  if(['gent-vigilon','gent-nano','xfp16','xfp32'].includes(id))return import('./lab-console-addressable.mjs?findr_release=pair-6');
- return import('./lab-console-bench.mjs?findr_release=pair-9');
+ return import('./lab-console-bench.mjs?findr_release=pair-10');
 }
 // Fetch the engine during assembly. Its volatile session starts at power-up.
 export function preparePanel(id,alarm){engine(id,alarm).then(m=>m.preload?.()).catch(()=>{})}
@@ -160,7 +160,7 @@ function unitZoom(host,root){
  }};
 }
 
-export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice,program,inline=false,onRender,onWalkChange,onArmChange,panelItems=p=>[p]}){
+export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice,program,inline=false,onRender,onWalkChange,onArmChange,onTimer,onTimeout,panelItems=p=>[p]}){
  const dialog=document.createElement('dialog');
  dialog.className='pfconsole';dialog.setAttribute('aria-label','Panel controls');
  dialog.innerHTML=`<div class="pcbar">
@@ -169,6 +169,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   <div class="pcbody">
    <div class="pcline" role="status"><i></i><strong></strong><small></small></div>
    <details class="pcguide"><summary>Practice access</summary><p></p></details>
+   ${alarm?'<details class="pcguide pctiming"><summary>Entry &amp; exit</summary><div class="pctiming-fields"><label>Entry zone<select data-delay="zone"></select></label><label>Exit delay<select data-delay="exit"></select></label><label>Entry delay<select data-delay="entry"></select></label></div><p>Practice settings for this power session. Other instant zones still trigger immediately.</p></details>':''}
    <div class="pcwait" role="status">Opening controls…</div>
    <div class="pcfaces"></div>
   </div>`;
@@ -247,10 +248,30 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   entry.api?.mount?.();dock(entry);
  }
  let current=null,disposed=false;
+ function timingFields(api,panel){
+  const box=$('.pctiming');
+  if(!box)return;
+  box.hidden=!api?.timing;
+  if(box.hidden)return;
+  const values=api.timing();
+  const zones=power.zones.filter(z=>z.id===panel.id);
+  for(const field of box.querySelectorAll('select')){
+   const key=field.dataset.delay;
+   const options=key==='zone'?[[id==='orisec-cp'?'Keypad zone types':'All instant',''],...zones.map(z=>['Z'+z.zone+' · '+(panel.zoneNames?.[z.zone]||z.name||'Input'),String(z.zone)])]:
+    [...(key==='exit'?[['Immediate',0]]:[]),...[10,20,30,45,60].map(n=>[n+' seconds',n])];
+   field.replaceChildren(...options.map(([label,value])=>new Option(label,value)));
+   field.value=values[key];
+   field.onchange=()=>{
+    const v=api.timing();v[key]=key==='zone'?field.value:Number(field.value);
+    if(!api.configure(v))field.value=api.timing()[key];
+   };
+  }
+ }
  const status=()=>{
   if(!current||disposed)return;
   const {api,panel}=current,s=panelSignal(board,power,panel);
   $('.pcbar b').textContent=title+(board.objects.filter(o=>o.type==='panel').length>1?' · '+panel.id:'');
+  if(alarm)for(const field of dialog.querySelectorAll('[data-delay]'))field.disabled=!!(api?.armed?.()||api?.walkRunning?.()||s.alarmId);
   $('.pclevel').textContent=api?.level()||'';
   $('.pcguide').hidden=!api?.guide;
   $('.pcguide p').textContent=api?.guide||'';
@@ -258,7 +279,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   const zone=/^\d+$/.test(s.alarmZone)?'Zone '+s.alarmZone:s.alarmZone;
   const text=panel.zoneNames?.[s.alarmZone];
   $('.pcline strong').textContent=s.alarmId?(alarm?'Alarm':'Fire')+' · '+zone+(text?' · '+text:''):
-   s.faults.length?s.faults.length+(s.faults.length===1?' fault':' faults'):api?.armed?.()?'System set':
+   s.faults.length?s.faults.length+(s.faults.length===1?' fault':' faults'):api?.armed?.()?(api.countdown?.()||'System set'):
    s.openContacts.length?s.openContacts.length+' open contact'+(s.openContacts.length===1?'':'s'):s.tests.length?'System normal':'Supply present';
   $('.pcline small').textContent=s.alarmId?(s.silenced?'Silenced':'Active'):'Practice board';
  };
@@ -305,6 +326,8 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   });
   const emit=(action,payload)=>{
    if(disposed)return;
+   if(action==='timeout')return onTimeout?.(panel.id,payload);
+   if(action==='timer'){status();return onTimer?.(panel.id,payload)}
    if(action==='program')return program?.(panel,payload);
    if(action==='level'){
     reposition();
@@ -324,6 +347,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
      onWalkChange:running=>onWalkChange?.(running,panel.id)});
     if(disposed){api.dispose();return}
     entry.api=api;
+    if(entry===current)timingFields(api,panel);
     if(entry.cabinetOpen!=null)api.setCabinetOpen?.(entry.cabinetOpen);
     api.sync(panelSignal(board,power,panel));
     reposition();
@@ -346,6 +370,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   returnToBoard();
   const entry=prepare(panel);
   current=entry;
+  timingFields(entry.api,panel);if(alarm)$('.pctiming').open=false;
   const {host}=entry;
   entry.zoom?.reset();
   host.className='';delete host.dataset.mounted;
@@ -367,6 +392,8 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
    entry.cabinetOpen=open;
    if(entry!==current)entry.api?.setCabinetOpen?.(open);
   },
+  countdown:panel=>sessions.get(panel)?.api?.countdown?.()||'',
+  delayed:(panel,zone)=>sessions.get(panel)?.api?.delayed?.(zone),
   internalAccess:panel=>sessions.get(panel)?.api?.pressInternalAccess?.(),
   canWalk:(panel,zone)=>sessions.get(panel)?.api?.canWalk?.(zone),
   finishWalk:panel=>sessions.get(panel)?.api?.finishWalk?.(),

@@ -6,8 +6,8 @@ import {newPracticeAccess,practiceAccessChoices,practiceAccessKey,practiceAccess
 import {keypadFace,practiceKeyboardKey} from './practice.mjs';
 import {loadVerifiedKeypadMap} from './keypad-map-cache.mjs';
 import {prepareMenuMap} from './menu-map-engine.mjs';
-import {names} from './lab-intruder-circuit.mjs?findr_release=pair-9';
-import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-9';
+import {names} from './lab-intruder-circuit.mjs?findr_release=pair-10';
+import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-10';
 import {cleanText as clean} from './lab-program.mjs?findr_release=pair-6';
 
 const resetKeys={
@@ -57,7 +57,7 @@ function orisecInventory(model,state,count){
  state.runtimeState.recentZones=state.records.zone.map(z=>z.id);
 }
 
-export function intruderSession({profile,map,board,signal,emit,panel,keypadCount=0,onWalkChange,onArmChange}){
+export function intruderSession({profile,map,board,signal,emit,panel,keypadCount=0,onWalkChange,onArmChange,clock=Date,onTick=()=>{}}){
  panel??=board.objects.find(o=>o.type==='panel'&&o.id===signal.zones[0]?.id)||board.objects.find(o=>o.type==='panel');
  // The PCB can read "1" where the actual menu selector expects "01" or
  // "001". Retain the physical number for tests, omission checks and storage.
@@ -84,7 +84,7 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
   ...choices.map(c=>c.label+' · '+c.code),
   'Enter four digits and press '+profile.enterLabel+(model.id==='risco-lightsys2'?' (green padlock)':'')+'.',
   ...(direct?['Full set · User code + '+direct.label+(direct.selection?' + '+profile.enterLabel:'')]:[]),
-  'Setting is immediate in this exercise. To unset, enter a user practice code and press '+unsetLabel+'. This also silences a set alarm.',
+  'Use Entry & exit to choose a timed exercise. Immediate setting is the default. To unset, enter a user practice code and press '+unsetLabel+'. This also silences a set alarm.',
   'During a test alarm, use '+profile.enterLabel+' to silence, then '+resetLabel+' to reset.'
  ].join('\n');
  let gate=newPracticeAccess(),state=createEmulatorState(model),current,selecting=false,disposed=false;
@@ -155,6 +155,7 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
   const opened=new Set(next.openContacts||[]);
   const openAlarm=firing&&opened.has(next.alarmId);
   const openZones=next.zones.filter(z=>z.devices.some(id=>opened.has(id))).map(z=>z.zone);
+  if(firing)stopTimer();
   if(firing||next.faults.length)selecting=false;
   // Only a successful reset on the live board ends this user's alarm
   // acknowledgement. Keep reset accessible across refit and rejected resets.
@@ -184,13 +185,60 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
    details:'Training keypad',time:new Date().toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}),simulated:true});
   state.events.length=Math.min(state.events.length,state.eventCapacity);
  }
+ // A single protected area per practice panel. Measure elapsed time even
+ // when the browser throttles callbacks while the page is hidden.
+ let timing={zone:'',exit:0,entry:30},phase='',deadline=0,source=null,timer;
+ const countdown=()=>phase?phase+' · '+Math.max(0,Math.ceil((deadline-clock.now())/1000))+' s':'';
+ function stopTimer(){
+  clearTimeout(timer);phase='';deadline=0;source=null;
+ }
+ function tick(){
+  if(!phase||disposed)return;
+  clearTimeout(timer);
+  const remaining=deadline-clock.now();
+  if(remaining<=0){
+   const entry=phase==='Entry',trip=source;
+   stopTimer();
+   if(entry)emit('timeout',trip);
+   else if(current.issue||current.openZones.some(zone=>!disabled(zone))){
+    unset();gate.notice='Setting cancelled · restore open inputs.';
+    logSetting('Exit failed');
+   }else logSetting('Exit complete');
+  }else timer=setTimeout(tick,Math.min(1000,remaining));
+  onTick();
+ }
+ function startTimer(kind,seconds,zone){
+  stopTimer();phase=kind;source=zone;deadline=clock.now()+seconds*1000;
+  timer=setTimeout(tick,1000);
+ }
+ function configure(value){
+  if(disposed||state.armed||current.firing||walkRunning()||
+   ![0,10,20,30,45,60].includes(value.exit)||![10,20,30,45,60].includes(value.entry)||
+   value.zone!==''&&!physical.has(addressFor(value.zone)))return false;
+  timing={...value};return true;
+ }
+ function delayed(zone){
+  if(disposed||!state.armed||current.firing||disabled(zone))return false;
+  if(phase&&clock.now()>=deadline)tick();
+  if(!state.armed||current.firing)return true;
+  const type=state.zoneTypes[addressFor(zone)];
+  const route=timing.zone?String(zone)===timing.zone:
+   model.id==='orisec-cp'&&['Final Exit 1','Final Exit 2'].includes(type);
+  if(phase&&(route||model.id==='orisec-cp'&&type==='Entry Route'))return true;
+  if(!route)return false;
+  startTimer('Entry',timing.entry,zone);
+  logSetting('Entry started · Z'+zone);
+  return true;
+ }
  function settingBlock(candidate=state){
   if(current.issue||current.firing||!physical.size||[...physical.keys()].some(id=>candidate.zoneStates[id]==='tamper'))
    return 'Resolve the board faults before setting.';
   const blocked=[...physical.keys()].filter(id=>candidate.zoneStates[id]!=='secure'&&!candidate.omittedZones[id]);
   if(blocked.length)return 'Restore open zone '+blocked.map(id=>physical.get(id)).join(', ')+' before setting.';
   const omitted=[...physical.keys()].filter(id=>candidate.omittedZones[id]).map(id=>physical.get(id));
-  return onArmChange?.(true,omitted)===false?'Finish the guided test before setting.':'';
+  if(timing.exit)startTimer('Exit',timing.exit);
+  if(onArmChange?.(true,omitted)===false){stopTimer();return 'Finish the guided test before setting.'}
+  return '';
  }
  function fullSetRequest(){
   selecting=false;
@@ -201,6 +249,7 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
   logSetting(state.armingMode);
  }
  function unset(){
+  stopTimer();
   // A training user code ends the setting period without replacing the
   // keypad session, zone settings, test results or activity counters.
   state.armed=false;state.armingMode='Unset';
@@ -216,6 +265,7 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
  sync(signal);
  function press(key){
   if(disposed)return;
+  if(phase&&clock.now()>=deadline)tick();
   const prior=level(),armed=state.armed,walking=walkRunning(),hits=state.walk.hits.length;
   if(selecting){
    if(key==='enter')fullSetRequest();
@@ -294,8 +344,8 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
     screen.heading=headline;
     screen.lines[0]=headline+description;
    }else if(state.armed){
-    screen.heading='SYSTEM SET';
-    screen.lines[0]='SYSTEM SET · '+state.armingMode;
+    screen.heading=countdown()||'SYSTEM SET';
+    screen.lines[0]=countdown()||'SYSTEM SET · '+state.armingMode;
    }
    if(state.armed&&!gate.notice)screen.lines[2]='User code + '+unsetLabel+' to unset';
    return {screen,feedback:gate.notice||issue?.message||'Enter a FINDR practice code on the keypad.'};
@@ -312,13 +362,13 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
   if(v.zone)v.zone.address=physical.get(v.zone.address)??v.zone.address;
   return v;
  }
- return {guide,level,press,sync,view,textField,input,apply,walk,walkRunning,canWalk,pulse,disabled,
+ return {guide,level,press,sync,configure,countdown,delayed,timing:()=>({...timing}),view,textField,input,apply,walk,walkRunning,canWalk,pulse,disabled,
   armed:()=>state.armed,
   face:()=>{
    const lamps=current.issue?{...state,alarm:true,zoneStates:null}:state;
    return keypadFace(wired,view().screen,lamps).replaceAll('data-practice-','data-lab-keypad-');
   },
-  dispose(){disposed=true;state=leaveEmulator(model,state);gate=newPracticeAccess()}
+  dispose(){stopTimer();disposed=true;state=leaveEmulator(model,state);gate=newPracticeAccess()}
  };
 }
 
@@ -356,7 +406,17 @@ export async function createConsole({root,id,board,kit,panel,signal,emit,css,ext
  const profile=data.profiles.find(p=>p.id===id);
  if(!profile)throw Error('Missing practice keypad profile.');
  const keypadCount=id==='orisec-cp'?Object.values(checkNetwork(board,kit,{alarm:true}).keypads||{}).filter(n=>n===panel.id).length:0;
- const session=intruderSession({profile,map,board,panel,signal,emit,keypadCount,onWalkChange,onArmChange});
+ const session=intruderSession({profile,map,board,panel,signal,emit,keypadCount,onWalkChange,onArmChange,onTick(){
+  // Preserve the live keypad buttons under a finger during the countdown.
+  const text=session.countdown();
+  if(text){
+   for(const host of hosts){
+    const line=host.querySelector('.practice-lcd-lines span');
+    if(line)line.textContent=text;
+   }
+  }else render();
+  emit('timer',text);
+ }});
  const hosts=[{root},...extras].map(({root})=>{
   const host=document.createElement('div');
   host.className='lab-keypad practice-page';
@@ -428,7 +488,7 @@ export async function createConsole({root,id,board,kit,panel,signal,emit,css,ext
   };
  }
  render();
- return {guide:session.guide,level:session.level,armed:session.armed,disabled:session.disabled,walkRunning:session.walkRunning,canWalk:session.canWalk,
+ return {configure:session.configure,timing:session.timing,countdown:session.countdown,delayed:session.delayed,guide:session.guide,level:session.level,armed:session.armed,disabled:session.disabled,walkRunning:session.walkRunning,canWalk:session.canWalk,
   finishWalk(){if(session.walkRunning()){session.press('back');render()}},
   pulse(zone,status){const result=session.pulse(zone,status);render();return result},
   walk(zone){const message=session.walk(zone);if(message)render();return message},

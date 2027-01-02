@@ -1,29 +1,29 @@
-import {upgradePanels} from './lab-panel-size.mjs?findr_release=pair-9';
-import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-9';
-import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs?findr_release=pair-9';
-import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-9';
-import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-9';
+import {upgradePanels} from './lab-panel-size.mjs?findr_release=pair-10';
+import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-10';
+import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs?findr_release=pair-10';
+import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-10';
+import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-10';
 import {programBoard,addressable,nextAddress,beaconModel,dualSensor,addressLimit} from './lab-program.mjs?findr_release=pair-6';
-import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-9';
-import {terminalLens} from './lab-lens.mjs?findr_release=pair-9';
-import {detectors,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-9';
-import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-9';
+import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-10';
+import {terminalLens} from './lab-lens.mjs?findr_release=pair-10';
+import {detectors,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-10';
+import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-10';
 import {testMenu} from './lab-test-menu.mjs?findr_release=pair-6';
-import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-9';
+import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-10';
 import {boardControls} from './lab-surface.mjs?findr_release=pair-5';
 import {boardGestures,boardZoom,holdScale,cameraLock,fastTap} from './lab-gestures.mjs';
-import {boardTasks} from './lab-task.mjs?findr_release=pair-9';
-import {twistControl} from './lab-core-ui.mjs?findr_release=pair-9';
+import {boardTasks} from './lab-task.mjs?findr_release=pair-10';
+import {twistControl} from './lab-core-ui.mjs?findr_release=pair-10';
 import {boardSound} from './lab-sound.mjs?findr_release=pair-7';
 import {placementSound} from './lab-preview.mjs';
 import {unproject,nearRun,halfway} from './lab-plan.mjs';
-import {freeScene} from './lab-free-scene.mjs?findr_release=pair-9';
+import {freeScene} from './lab-free-scene.mjs?findr_release=pair-10';
 import {portsFor} from './lab-galv.mjs';
 import {freeRoute} from './lab-free-route.mjs';
 import {boxNames,names,inputDetector,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant,snapped,pickGland,
- addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs?findr_release=pair-9';
+ addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs?findr_release=pair-10';
 
-import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-9';
+import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-10';
 const icons={
  program:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  hand:'M8 12V5a1.5 1.5 0 0 1 3 0v6V3a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-5-1-7-4l-3-5a1.7 1.7 0 0 1 2.6-2L8 14Z',
@@ -1182,11 +1182,29 @@ export function practiceBoard(owner,kit,alarm,leave){
    stimuli?.clear();clearLights();
    refresh();
   };
-  power.armed=new Set();
+  power.armed=new Set();power.delays=new Map();
   power.walking=new Set();
   return panelConsole(wrap,{board:s.board,kit,id,alarm,panelItems,power,title,
    command:panelCommand,notice:tell,program:nativeProgram,
-   onArmChange:(active,panel)=>mode(power.armed,active,panel),
+   onArmChange:(active,panel)=>{
+    if(!active)power.delays.delete(panel);
+    else if(consoles.countdown(panel))power.delays.set(panel,consoles.countdown(panel));
+    mode(power.armed,active,panel);
+   },
+   onTimer(panel,text){
+    if(power!==s.power)return;
+    if(text)power.delays.set(panel,text);else power.delays.delete(panel);
+    const label=$('.pftest header b');
+    if(text&&label&&!power.alarmId&&!power.faults.length&&power.armed.size===1)label.textContent=text;
+    else if(!text)refresh();
+   },
+   onTimeout(panel,zone){
+    const i=power.tests.findIndex(t=>t.panel===panel&&String(t.zone)===String(zone));
+    if(power!==s.power||!power.armed.has(panel)||power.alarmId||i<0)return;
+    power.test=i;power.alarmId=power.tests[i].id;power.silenced=false;
+    power.event='Entry time expired';s.selected=power.alarmId;
+    consoles.sync();drawer.expand();refresh();
+   },
    onWalkChange:(active,panel)=>mode(power.walking,active,panel)});
  }
  function powerOn(){
@@ -1332,6 +1350,10 @@ export function practiceBoard(owner,kit,alarm,leave){
     refresh();fx.play('clip');tell(hit.message);return;
    }
    if(result.state==='closed'||contactAlarm){consoles.sync();refresh();tell(result.message);return}
+   if(p.armed.has(device.panel)&&consoles.delayed(device.panel,device.zone)){
+    p.delays.set(device.panel,consoles.countdown(device.panel));
+    consoles.sync();refresh();return;
+   }
    tell(result.message);
   }
   if(item?.type==='mcp')p.operated=device.id;

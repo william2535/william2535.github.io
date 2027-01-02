@@ -1,21 +1,21 @@
 import {circuitView,deviceTaps} from './lab-gestures.mjs?findr_release=pair-4';
-import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-9';
+import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-10';
 import {boardSound} from './lab-sound.mjs?findr_release=pair-7';
 import {alarmPreview,confirmPlacement,placementSound} from './lab-preview.mjs';
-import {alarmInstaller} from './lab-alarm-install.mjs?findr_release=pair-9';
+import {alarmInstaller} from './lab-alarm-install.mjs?findr_release=pair-10';
 import {routeControls,boardLayer,workModes} from './lab-install.mjs';
 import {boardControls,isWood,quickNext,quickPairControls} from './lab-surface.mjs?findr_release=pair-5';
-import {twistControl,coreControls,busyMark,lens} from './lab-core-ui.mjs?findr_release=pair-9';
-import {boardTasks,taskTitle} from './lab-task.mjs?findr_release=pair-9';
+import {twistControl,coreControls,busyMark,lens} from './lab-core-ui.mjs?findr_release=pair-10';
+import {boardTasks,taskTitle} from './lab-task.mjs?findr_release=pair-10';
 import {cameraLock,quickLock,fastTap,boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs?findr_release=pair-4';
-import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-9';
-import {circuit,addr,deviceLabels,detectors,names,colours,coreNames,sensorEvent,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-9';
-import {makeSecurityScene} from './lab-security-scene.mjs?findr_release=pair-9';
-import {actionLabel} from './lab-intruder-devices.mjs?findr_release=pair-9';
+import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-10';
+import {circuit,addr,deviceLabels,detectors,names,colours,coreNames,sensorEvent,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-10';
+import {makeSecurityScene} from './lab-security-scene.mjs?findr_release=pair-10';
+import {actionLabel} from './lab-intruder-devices.mjs?findr_release=pair-10';
 import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
-import {quickIntruder} from './lab-quick-intruder.mjs?findr_release=pair-9';
-import {preparePanel} from './lab-console.mjs?findr_release=pair-9';
+import {quickIntruder} from './lab-quick-intruder.mjs?findr_release=pair-10';
+import {preparePanel} from './lab-console.mjs?findr_release=pair-10';
 
 const icons={
  mark:'M4 3v6m6-6v6M2 9h10v2a4 4 0 0 1-4 4v1a4 4 0 0 0 8 0V9a3 3 0 1 1 6 0v3',
@@ -347,7 +347,7 @@ export function mountIntruder(root,kit,family){
    });
    keypad.sync();
   }
-  const ringing=z.alarm!==null,openInputs=z.openContacts();
+  const ringing=z.alarm!==null,openInputs=z.openContacts(),delay=keypad?.countdown();
   fx.signal(testing&&ringing&&!z.silenced?'intruder':'');
   const phase=diagram()?'diagram':setup?'setup':work||wiring?'wire':refitting?'refit':'test';
   const path=rig.wood?['Place','Boxes','Bases','Route','Clips','Strip','Wire','Test']:['Devices','Zones','Keypad','Test'];
@@ -356,7 +356,7 @@ export function mountIntruder(root,kit,family){
   const heading=work?spec.title:wiring?(wireless?'Pair ':'Wire ')+deviceName(leg):refitting?'Double tap the panel to refit its lid':
    z.open!==null&&s==='ready'?'Tamper · '+zone(z.open):
    ringing?(z.silenced?'Silenced':'Alarm')+' · '+zone(z.alarm):
-   {ready:z.armed?'Set · Test a detector':z.alarmMode?'Tap a detector for an alarm':'Tap to start a walk test',walk:'Walk test · '+z.walked.size+' / 2',tamper:coverHint,pass:'Circuit complete'}[s];
+   {ready:delay?delay.startsWith('Entry')?'Unset on the keypad':'Leave the protected area':z.armed?'Set · Test a detector':z.alarmMode?'Tap a detector for an alarm':'Tap to start a walk test',walk:'Walk test · '+z.walked.size+' / 2',tamper:coverHint,pass:'Circuit complete'}[s];
   wrap.dataset.camera=flat()?'flat':'orbit';
   wrap.dataset.step=diagram()?(study?'study':'progress'):work?rig.mode:refitting?'refit':s;
   if(diagram())wrap.dataset.diagram='true';else delete wrap.dataset.diagram;
@@ -438,13 +438,14 @@ export function mountIntruder(root,kit,family){
   }else{
    const walk=s==='walk',end=s==='pass',n=walk?z.walked.size:z.checked.size;
    const start=s==='ready';
-   const display=z.open!==null&&start?(z.silenced?'Silenced · ':'')+zone(z.open)+' · Tamper':ringing?(z.silenced?'Silenced':'Alarm')+' · '+zone(z.alarm):start?(z.armed?'System set':openInputs.length?openInputs.map(zone).join(', ')+' · Contact open':'Keypad online'):end?'Both zones passed':z.open!==null?kit.nc?'Tamper loop open':zone(z.open)+' · Tamper':
+   const display=z.open!==null&&start?(z.silenced?'Silenced · ':'')+zone(z.open)+' · Tamper':ringing?(z.silenced?'Silenced':'Alarm')+' · '+zone(z.alarm):start?(delay|| (z.armed?'System set':openInputs.length?openInputs.map(zone).join(', ')+' · Contact open':'Keypad online')):end?'Both zones passed':z.open!==null?kit.nc?'Tamper loop open':zone(z.open)+' · Tamper':
      walk&&z.last!==null?zone(z.last)+' · '+sensorEvent(z.devices[z.last],z.contactOpen(z.last)?'open':'closed'):walk?'Walk test active':'Tamper test active';
-   body=row('Panel response',ringing?'Alarm':start?(z.open!==null?'Tamper':z.armed?'Set':'Ready'):end?'4 / 4':n+' / 2')+
+   body=row('Panel response',ringing?'Alarm':start?(z.open!==null?'Tamper':delay?'Timed':z.armed?'Set':'Ready'):end?'4 / 4':n+' / 2')+
     '<div class="lpanel '+(ringing||z.open!==null||openInputs.length&&!z.armed?'lfault':'lok')+'" role="status"><i></i>'+display+'</div>';
    if(start&&z.open!==null)body+=msg('Double tap '+zone(z.open)+' to refit its cover',ringing?'Use the keypad to unset and reset the alarm.':'Refit the cover before testing.');
    else if(ringing)body+=msg(z.silenced&&z.contactOpen(z.alarm)?'Restore the magnetic contact':z.silenced?'Reset on the keypad':'Silence on the keypad',
     z.contactOpen(z.alarm)?'Tap the contact with Auto or Close contact to restore it.':'Tap the keypad for controls and practice codes.');
+   else if(start&&delay)body+=msg(delay.startsWith('Entry')?'Enter your user code':'Restore the exit door','Use the keypad to unset before the countdown ends.');
    else if(start&&z.armed)body+=msg('System set','Tap a detector to trigger the alarm. Use the keypad to unset.');
    else if(start)body+=z.alarmMode?msg('Sound the siren','Tap a detector, then use the keypad to silence and reset.'):
     msg('Test either detector','Tap once for Auto, or choose a signal with Test tool. You can also start a walk test on the keypad.')+next('Start walk test');
@@ -713,6 +714,7 @@ export function mountIntruder(root,kit,family){
    if(z.alarm!==null&&!(z.devices[i]==='contact'&&event.state==='closed'))return;
    if(z.alarmMode){
     if(event.state==='closed'){update();tell(event.message);return;}
+    if(z.armed&&keypad?.delayed(i)){update();return}
     if(z.alarmCommand('activate',i)){
      indicate(i,'zone1',2000);update();movement(i);tell('Use the keypad to silence and reset.');
     }

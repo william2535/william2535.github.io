@@ -1,14 +1,14 @@
 // Hints and the powered cabinet read the same installation. Never infer
 // electrical success from the number of ends that happen to be attached.
-import {coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-9';
-import {endId} from './lab-cores.mjs?findr_release=pair-9';
-import {findItem} from './lab-free-board.mjs?findr_release=pair-9';
-import {inspect,partName} from './lab-free-controls.mjs?findr_release=pair-9';
+import {coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-10';
+import {endId} from './lab-cores.mjs?findr_release=pair-10';
+import {findItem} from './lab-free-board.mjs?findr_release=pair-10';
+import {inspect,partName} from './lab-free-controls.mjs?findr_release=pair-10';
 import {pointTerminal} from './lab-zone.mjs?findr_release=pair-6';
-import {loopPath} from './lab-hint-loop.mjs?findr_release=pair-9';
-import {intruderPath} from './lab-hint-intruder.mjs?findr_release=pair-9';
-import {radialPath} from './lab-hint-radial.mjs?findr_release=pair-9';
-export {autoSounder,autoSounderFitted} from './lab-hint-radial.mjs?findr_release=pair-9';
+import {loopPath} from './lab-hint-loop.mjs?findr_release=pair-10';
+import {intruderPath} from './lab-hint-intruder.mjs?findr_release=pair-10';
+import {radialPath} from './lab-hint-radial.mjs?findr_release=pair-10';
+export {autoSounder,autoSounderFitted} from './lab-hint-radial.mjs?findr_release=pair-10';
 
 export function wireGuide(board,kit,alarm,pins=[]){
  const report=inspect(board,kit,alarm,pins);

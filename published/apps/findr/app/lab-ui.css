@@ -1,7 +1,7 @@
-@import url('./lab-fitting.css?findr_release=pair-9');
+@import url('./lab-fitting.css?findr_release=pair-10');
 @import url('./lab-hints.css');
 @import url('./lab-hint-lens.css');
-@import url('./lab-program.css?findr_release=pair-9');
+@import url('./lab-program.css?findr_release=pair-10');
 @import url('./lab-test-menu.css');
 @import url('./lab-surface.css?findr_release=pair-5');
 body:has(.wirelab){overflow:hidden}
@@ -1173,3 +1173,6 @@ body:has(.wirelab){overflow:hidden}
  .wirelab.ilab .lstage .icabinet:has([data-sec=test-tool]:not([hidden])) button{font-size:11px;padding-inline:2px}
  .wirelab.ilab .lstage .icabinet [data-sec=test-tool] svg{display:none}
 }
+.pctiming-fields{display:grid;gap:8px;padding:0 12px 12px}
+.pctiming-fields label{display:grid;grid-template-columns:6em minmax(0,1fr);align-items:center;font-size:14px}
+.pctiming-fields select{width:100%;min-height:40px;color:#fff;background:#000;border:1px solid #49525b;border-radius:9px;padding:5px;font-size:16px}

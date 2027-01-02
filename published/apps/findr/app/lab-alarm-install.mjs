@@ -1,7 +1,7 @@
 import {beginBoxes} from './lab-boxes.mjs';
 import {sizeBoard} from './lab-gestures.mjs';
 import {alarmFix} from './lab-alarm-layout.mjs';
-import {names,addr} from './lab-intruder-circuit.mjs?findr_release=pair-9';
+import {names,addr} from './lab-intruder-circuit.mjs?findr_release=pair-10';
 import {buildController,workModes} from './lab-install.mjs';
 
 // The same route, clip, strip and section controls as the fire exercise.

@@ -1,7 +1,7 @@
 // Isolated training profiles. The time windows follow SATEL SLIM-DUAL
 // section 2 and INDIGO section 3 in normal mode. A panel walk test does
 // not put the detector itself into local calibration mode.
-import {sensorEvent} from './lab-intruder-circuit.mjs?findr_release=pair-9';
+import {sensorEvent} from './lab-intruder-circuit.mjs?findr_release=pair-10';
 
 const tools=[
  ['auto','Auto','Match the device','M4 13l5 5L20 6'],

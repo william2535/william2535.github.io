@@ -1,9 +1,9 @@
 import {zoneNumber} from './lab-program.mjs?findr_release=pair-6';
-import {findItem,names} from './lab-free-board.mjs?findr_release=pair-9';
+import {findItem,names} from './lab-free-board.mjs?findr_release=pair-10';
 import {sounding} from './lab-sounder.mjs';
 export {sounding};
 import {checkPower} from './lab-free-power.mjs';
-import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-9';
+import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-10';
 
 export const bare=o=>o?.type==='smoke'&&o.head===false;
 export const partName=o=>o.beacon?(bare(o)?'Sounder beacon base':o.sensor==='multi'?'Optical heat + strobe':(o.sensor==='heat'?'Heat':'Smoke')+' + beacon'):o.type==='sounder'?'Sounder':bare(o)?'Base':o.type==='smoke'&&o.sensor==='heat'?'Heat':names[o.type];
@@ -62,7 +62,7 @@ export function powerPanel(p,board,alarm,button,tools){
  const live=armed||walking;
  const state=live&&board.objects.filter(o=>o.type==='panel').length>1?
   [armed&&armed+' set',walking&&walking+' in walk test'].filter(Boolean).join(' · '):
-  armed?'System set':walking?'Walk test':'';
+  armed?(p.delays?.values().next().value||'System set'):walking?'Walk test':'';
  const section=issue&&p.zones.find(z=>z.zone===issue.zone&&(z.id===issue.id||z.devices.includes(issue.id)));
  const faultText=section?description(board,{panel:section.id,zone:section.zone}):zoneName(issue?.zone);
  const status=booting?'Starting up…':tripped?(alarm?(p.coverTrip?'Tamper alarm':'Intruder alarm'):'Fire')+' · '+description(board,tripped):
