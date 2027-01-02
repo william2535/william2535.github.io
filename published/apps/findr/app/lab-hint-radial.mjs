@@ -1,6 +1,6 @@
 // Practice CFP / Sigma only. Trace the cable route even before the ends
 // have been stripped. checkPower remains the authority for a powered test.
-import {changeRun} from './lab-free-board.mjs?findr_release=pair-10';
+import {changeRun} from './lab-free-board.mjs?findr_release=pair-11';
 import {sounderCircuits,sounderPair} from './lab-sounder.mjs';
 const zones=Array.from({length:8},(_,i)=>i+1);
 const panelPair=n=>typeof n==='string'?sounderPair(n):n===1?['plus','minus']:n===2?['twoPlus','twoMinus']:['z'+n+'Plus','z'+n+'Minus'];

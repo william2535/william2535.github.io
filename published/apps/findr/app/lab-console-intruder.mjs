@@ -6,8 +6,8 @@ import {newPracticeAccess,practiceAccessChoices,practiceAccessKey,practiceAccess
 import {keypadFace,practiceKeyboardKey} from './practice.mjs';
 import {loadVerifiedKeypadMap} from './keypad-map-cache.mjs';
 import {prepareMenuMap} from './menu-map-engine.mjs';
-import {names} from './lab-intruder-circuit.mjs?findr_release=pair-10';
-import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-10';
+import {names} from './lab-intruder-circuit.mjs?findr_release=pair-11';
+import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-11';
 import {cleanText as clean} from './lab-program.mjs?findr_release=pair-6';
 
 const resetKeys={
@@ -187,7 +187,7 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
  }
  // A single protected area per practice panel. Measure elapsed time even
  // when the browser throttles callbacks while the page is hidden.
- let timing={zone:'',exit:0,entry:30},phase='',deadline=0,source=null,timer;
+ let timing={zone:'',zone2:'',exit:0,entry:30,entry2:45},phase='',deadline=0,source=null,timer;
  const countdown=()=>phase?phase+' · '+Math.max(0,Math.ceil((deadline-clock.now())/1000))+' s':'';
  function stopTimer(){
   clearTimeout(timer);phase='';deadline=0;source=null;
@@ -215,18 +215,23 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
   if(disposed||state.armed||current.firing||walkRunning()||
    ![0,10,20,30,45,60].includes(value.exit)||![10,20,30,45,60].includes(value.entry)||
    value.zone!==''&&!physical.has(addressFor(value.zone)))return false;
-  timing={...value};return true;
+  const zone2=value.zone2??'',entry2=value.entry2??45;
+  if(![10,20,30,45,60].includes(entry2)||zone2!==''&&
+    (model.id!=='orisec-cp'||!physical.has(addressFor(zone2))||addressFor(zone2)===addressFor(value.zone)))return false;
+  timing={...value,zone2,entry2};return true;
  }
  function delayed(zone){
   if(disposed||!state.armed||current.firing||disabled(zone))return false;
   if(phase&&clock.now()>=deadline)tick();
   if(!state.armed||current.firing)return true;
   const type=state.zoneTypes[addressFor(zone)];
-  const route=timing.zone?String(zone)===timing.zone:
-   model.id==='orisec-cp'&&['Final Exit 1','Final Exit 2'].includes(type);
+  const selected=timing.zone!==''||timing.zone2!=='';
+  const second=model.id==='orisec-cp'&&(selected?String(zone)===timing.zone2:type==='Final Exit 2');
+  const route=second||(selected?String(zone)===timing.zone:
+   model.id==='orisec-cp'&&type==='Final Exit 1');
   if(phase&&(route||model.id==='orisec-cp'&&type==='Entry Route'))return true;
   if(!route)return false;
-  startTimer('Entry',timing.entry,zone);
+  startTimer('Entry',second?timing.entry2:timing.entry,zone);
   logSetting('Entry started · Z'+zone);
   return true;
  }

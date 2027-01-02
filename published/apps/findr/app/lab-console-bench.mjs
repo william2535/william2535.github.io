@@ -1,6 +1,6 @@
 import {mxproFascia,sentriFascia,sentriScreen} from './test-builds/panel-faces.mjs';
 import {withNativePracticeAccess,nativeAccessLines} from './test-builds/native-practice-access.mjs';
-import {names,findItem} from './lab-free-board.mjs?findr_release=pair-10';
+import {names,findItem} from './lab-free-board.mjs?findr_release=pair-11';
 const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const button=(id,label,title=label)=>'<button type="button" data-key="'+esc(id)+'" aria-label="'+esc(title)+'">'+esc(label)+'</button>';
 

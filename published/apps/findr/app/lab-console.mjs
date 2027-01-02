@@ -32,10 +32,10 @@ export function panelSignal(board,power,panel){
 }
 
 async function engine(id,alarm){
- if(alarm)return import('./lab-console-intruder.mjs?findr_release=pair-10');
+ if(alarm)return import('./lab-console-intruder.mjs?findr_release=pair-11');
  if(id==='c-tec-cfp-standard'||id==='kentec-sigma-cp')return import('./lab-console-conventional.mjs?findr_release=pair-5');
  if(['gent-vigilon','gent-nano','xfp16','xfp32'].includes(id))return import('./lab-console-addressable.mjs?findr_release=pair-6');
- return import('./lab-console-bench.mjs?findr_release=pair-10');
+ return import('./lab-console-bench.mjs?findr_release=pair-11');
 }
 // Fetch the engine during assembly. Its volatile session starts at power-up.
 export function preparePanel(id,alarm){engine(id,alarm).then(m=>m.preload?.()).catch(()=>{})}
@@ -253,19 +253,39 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   if(!box)return;
   box.hidden=!api?.timing;
   if(box.hidden)return;
+  const dual=id==='orisec-cp';
+  if(dual&&!box.querySelector('[data-delay=zone2]')){
+   box.querySelector('[data-delay=zone]').parentNode.firstChild.textContent='Entry 1';
+   box.querySelector('[data-delay=entry]').parentNode.firstChild.textContent='Delay 1';
+   box.querySelector('.pctiming-fields').insertAdjacentHTML('beforeend',
+    '<label>Entry 2<select data-delay="zone2"></select></label><label>Delay 2<select data-delay="entry2"></select></label>');
+   box.querySelector('p').textContent='Leave both entries on Auto to use programmed Final Exit types. Selecting a zone overrides both routes for this power session.';
+  }
   const values=api.timing();
   const zones=power.zones.filter(z=>z.id===panel.id);
   for(const field of box.querySelectorAll('select')){
    const key=field.dataset.delay;
-   const options=key==='zone'?[[id==='orisec-cp'?'Keypad zone types':'All instant',''],...zones.map(z=>['Z'+z.zone+' · '+(panel.zoneNames?.[z.zone]||z.name||'Input'),String(z.zone)])]:
+   const isZone=key==='zone'||key==='zone2';
+   const options=isZone?[[dual?'Auto':'All instant',''],...zones.map(z=>['Z'+z.zone+' · '+(panel.zoneNames?.[z.zone]||z.name||'Input'),String(z.zone)])]:
     [...(key==='exit'?[['Immediate',0]]:[]),...[10,20,30,45,60].map(n=>[n+' seconds',n])];
    field.replaceChildren(...options.map(([label,value])=>new Option(label,value)));
    field.value=values[key];
    field.onchange=()=>{
-    const v=api.timing();v[key]=key==='zone'?field.value:Number(field.value);
+    const v=api.timing();v[key]=isZone?field.value:Number(field.value);
     if(!api.configure(v))field.value=api.timing()[key];
+    if(dual&&isZone)syncChoices();
    };
   }
+  function syncChoices(){
+   const {zone,zone2}=api.timing();
+   for(const key of ['zone','zone2']){
+    const other=key==='zone'?zone2:zone;
+    const options=box.querySelector('[data-delay="'+key+'"]').options;
+    options[0].textContent=other?'Unused':'Auto';
+    for(const opt of options)opt.disabled=!!other&&opt.value===other;
+   }
+  }
+  if(dual)syncChoices();
  }
  const status=()=>{
   if(!current||disposed)return;

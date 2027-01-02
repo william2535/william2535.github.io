@@ -1,21 +1,21 @@
 import {circuitView,deviceTaps} from './lab-gestures.mjs?findr_release=pair-4';
-import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-10';
+import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-11';
 import {boardSound} from './lab-sound.mjs?findr_release=pair-7';
 import {alarmPreview,confirmPlacement,placementSound} from './lab-preview.mjs';
-import {alarmInstaller} from './lab-alarm-install.mjs?findr_release=pair-10';
+import {alarmInstaller} from './lab-alarm-install.mjs?findr_release=pair-11';
 import {routeControls,boardLayer,workModes} from './lab-install.mjs';
 import {boardControls,isWood,quickNext,quickPairControls} from './lab-surface.mjs?findr_release=pair-5';
-import {twistControl,coreControls,busyMark,lens} from './lab-core-ui.mjs?findr_release=pair-10';
-import {boardTasks,taskTitle} from './lab-task.mjs?findr_release=pair-10';
+import {twistControl,coreControls,busyMark,lens} from './lab-core-ui.mjs?findr_release=pair-11';
+import {boardTasks,taskTitle} from './lab-task.mjs?findr_release=pair-11';
 import {cameraLock,quickLock,fastTap,boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs?findr_release=pair-4';
-import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-10';
-import {circuit,addr,deviceLabels,detectors,names,colours,coreNames,sensorEvent,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-10';
-import {makeSecurityScene} from './lab-security-scene.mjs?findr_release=pair-10';
-import {actionLabel} from './lab-intruder-devices.mjs?findr_release=pair-10';
+import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-11';
+import {circuit,addr,deviceLabels,detectors,names,colours,coreNames,sensorEvent,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-11';
+import {makeSecurityScene} from './lab-security-scene.mjs?findr_release=pair-11';
+import {actionLabel} from './lab-intruder-devices.mjs?findr_release=pair-11';
 import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
-import {quickIntruder} from './lab-quick-intruder.mjs?findr_release=pair-10';
-import {preparePanel} from './lab-console.mjs?findr_release=pair-10';
+import {quickIntruder} from './lab-quick-intruder.mjs?findr_release=pair-11';
+import {preparePanel} from './lab-console.mjs?findr_release=pair-11';
 
 const icons={
  mark:'M4 3v6m6-6v6M2 9h10v2a4 4 0 0 1-4 4v1a4 4 0 0 0 8 0V9a3 3 0 1 1 6 0v3',

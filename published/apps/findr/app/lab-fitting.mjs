@@ -1,7 +1,7 @@
 // The physical box, base and head share one board position and device ID.
 // Changing a head therefore leaves the glands and the landed cores alone.
 import {screwPoints} from './lab-galv.mjs';
-import {findItem,mount,removeItem} from './lab-free-board.mjs?findr_release=pair-10';
+import {findItem,mount,removeItem} from './lab-free-board.mjs?findr_release=pair-11';
 import {addressable,addressLimit,zoneCount,cleanText,addresses,dualSensor,beaconModel} from './lab-program.mjs?findr_release=pair-6';
 
 function marks(board,old){

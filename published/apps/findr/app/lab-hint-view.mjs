@@ -1,6 +1,6 @@
-import {hintText} from './lab-hints.mjs?findr_release=pair-10';
-import {outlets,used} from './lab-free-board.mjs?findr_release=pair-10';
-import {endId} from './lab-cores.mjs?findr_release=pair-10';
+import {hintText} from './lab-hints.mjs?findr_release=pair-11';
+import {outlets,used} from './lab-free-board.mjs?findr_release=pair-11';
+import {endId} from './lab-cores.mjs?findr_release=pair-11';
 
 const element=(tag,text,cls)=>{
  const node=document.createElement(tag);

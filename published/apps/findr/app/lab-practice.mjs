@@ -1,29 +1,29 @@
-import {upgradePanels} from './lab-panel-size.mjs?findr_release=pair-10';
-import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-10';
-import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs?findr_release=pair-10';
-import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-10';
-import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-10';
+import {upgradePanels} from './lab-panel-size.mjs?findr_release=pair-11';
+import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-11';
+import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs?findr_release=pair-11';
+import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-11';
+import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-11';
 import {programBoard,addressable,nextAddress,beaconModel,dualSensor,addressLimit} from './lab-program.mjs?findr_release=pair-6';
-import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-10';
-import {terminalLens} from './lab-lens.mjs?findr_release=pair-10';
-import {detectors,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-10';
-import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-10';
+import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-11';
+import {terminalLens} from './lab-lens.mjs?findr_release=pair-11';
+import {detectors,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-11';
+import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-11';
 import {testMenu} from './lab-test-menu.mjs?findr_release=pair-6';
-import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-10';
+import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-11';
 import {boardControls} from './lab-surface.mjs?findr_release=pair-5';
 import {boardGestures,boardZoom,holdScale,cameraLock,fastTap} from './lab-gestures.mjs';
-import {boardTasks} from './lab-task.mjs?findr_release=pair-10';
-import {twistControl} from './lab-core-ui.mjs?findr_release=pair-10';
+import {boardTasks} from './lab-task.mjs?findr_release=pair-11';
+import {twistControl} from './lab-core-ui.mjs?findr_release=pair-11';
 import {boardSound} from './lab-sound.mjs?findr_release=pair-7';
 import {placementSound} from './lab-preview.mjs';
 import {unproject,nearRun,halfway} from './lab-plan.mjs';
-import {freeScene} from './lab-free-scene.mjs?findr_release=pair-10';
+import {freeScene} from './lab-free-scene.mjs?findr_release=pair-11';
 import {portsFor} from './lab-galv.mjs';
 import {freeRoute} from './lab-free-route.mjs';
 import {boxNames,names,inputDetector,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant,snapped,pickGland,
- addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs?findr_release=pair-10';
+ addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs?findr_release=pair-11';
 
-import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-10';
+import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-11';
 const icons={
  program:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  hand:'M8 12V5a1.5 1.5 0 0 1 3 0v6V3a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-5-1-7-4l-3-5a1.7 1.7 0 0 1 2.6-2L8 14Z',

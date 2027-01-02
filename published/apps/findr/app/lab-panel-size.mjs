@@ -1,6 +1,6 @@
 // Old board saves use positional socket keys. Adding a row of spare glands
 // changes the keys of all later rows, even when a screw did not move.
-import {boxNames,dims,fits,obstacles,outlets,sockets} from './lab-free-board.mjs?findr_release=pair-10';
+import {boxNames,dims,fits,obstacles,outlets,sockets} from './lab-free-board.mjs?findr_release=pair-11';
 import {freeRoute} from './lab-free-route.mjs';
 import {clipSet} from './lab-fixings.mjs';
 import {bendLimit} from './lab-draw.mjs';

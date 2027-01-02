@@ -1,9 +1,9 @@
 import {zoneNumber} from './lab-program.mjs?findr_release=pair-6';
-import {findItem,names} from './lab-free-board.mjs?findr_release=pair-10';
+import {findItem,names} from './lab-free-board.mjs?findr_release=pair-11';
 import {sounding} from './lab-sounder.mjs';
 export {sounding};
 import {checkPower} from './lab-free-power.mjs';
-import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-10';
+import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-11';
 
 export const bare=o=>o?.type==='smoke'&&o.head===false;
 export const partName=o=>o.beacon?(bare(o)?'Sounder beacon base':o.sensor==='multi'?'Optical heat + strobe':(o.sensor==='heat'?'Heat':'Smoke')+' + beacon'):o.type==='sounder'?'Sounder':bare(o)?'Base':o.type==='smoke'&&o.sensor==='heat'?'Heat':names[o.type];
