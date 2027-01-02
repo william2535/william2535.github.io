@@ -165,15 +165,20 @@ export function radialPath(board,kit,report,advise){
  }
  // Reserve seated clamps before suggesting an equivalent spare L2. In
  // particular, the onward core may already occupy the first L2 screw.
- const taken=new Set();
- for(const {e,actual,targets} of advice){
-  if(targets.includes(actual))taken.add(e.owner.id+':'+actual);
-  if(e.owner.eol)for(const key of [e.owner.eol.a,e.owner.eol.b])taken.add(e.owner.id+':'+key);
+ const taken=new Map();
+ for(const {e:{owner}} of advice){
+  if(owner.eol)for(const key of [owner.eol.a,owner.eol.b])taken.set(owner.id+':'+key,owner.eol);
  }
- for(const {e,line,actual,targets,role,sounder} of advice){
-  const free=targets.find(k=>!taken.has(e.owner.id+':'+k));
-  const options=targets.includes(actual)?targets:preferred(targets,free);
-  taken.add(e.owner.id+':'+options[0]);
+ for(const {e,actual,targets} of advice){
+  const key=e.owner.id+':'+actual;
+  if(targets.includes(actual)&&!taken.has(key))taken.set(key,e);
+ }
+ for(const {e,line,targets,role,sounder} of advice){
+  const options=targets.filter(k=>{
+   const occupant=taken.get(e.owner.id+':'+k);
+   return !occupant||occupant===e;
+  });
+  if(options.length)taken.set(e.owner.id+':'+options[0],e);
   advise(e.run,e.side,line,options,role,sounder);
  }
  // Never offer a plausible-looking screw on an ambiguous or floating run.

@@ -1,17 +1,19 @@
+import {twinflexPractice} from './lab-twinflex-practice.mjs?findr_release=pair-13';
 import {cabinetFor,inspectCabinet} from './lab-inspect.mjs?findr_release=pair-6';
 import {schematicView} from './wiring-device-view.mjs';
 import devices from './wiring-devices.mjs';
 import {dedicatedModels} from './wiring-model-ids.mjs';
 const modelIds=new Set([...dedicatedModels,...Object.keys(devices)]);
 import {families} from './lab-families.mjs';
-import {mountIntruder} from './lab-security-ui.mjs?findr_release=pair-12';
+import {mountIntruder} from './lab-security-ui.mjs?findr_release=pair-13';
 import {securityKits} from './lab-security-models.mjs?findr_release=pair-6';
-import {mountWiringLab} from './lab-ui.mjs?findr_release=pair-12';
+import {mountWiringLab} from './lab-ui.mjs?findr_release=pair-13';
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const byId=id=>families.find(f=>f.id===id);
 const home='#wiring-lab/panels';
 const route=f=>'#wiring-lab/'+f.id;
-const caption=f=>securityKits[f.id]?'4 detectors · Keypad':f.kit?'3D circuit':f.accessories?'Cabinet · Device practice':'Cabinet · Panel checks';
+// Each training kit ends with the keypad. An empty pin bank still represents an RF device.
+const caption=f=>securityKits[f.id]?(securityKits[f.id].pins.length-1)+' detectors · Keypad · Panel':f.kit?'3D circuit':f.accessories?'Cabinet · Device practice':'Cabinet · Panel checks';
 const link=(url,title,cls='')=>`<a class="ldir-link ${cls}" href="${esc(url)}">${esc(title)}<span aria-hidden="true">→</span></a>`;
 const shell=(title,sub,body,back='#emulator')=>`<section class="ldir"><div class="ldir-head"><a href="${back}">← ${back===home?'All panels':'Emulators'}</a><span>FINDR &nbsp; / &nbsp; WIRING LAB</span></div><div class="ldir-inner"><h1>${esc(title)}</h1><p>${esc(sub)}</p>${body}</div></section>`;
 const group=(title,rows)=>`<h2>${title}</h2><div class="ldir-grid">${rows.join('')}</div>`;
@@ -50,7 +52,7 @@ function picker(root,filter){
    const rank=f=>f.kit?0:Object.keys(f.pages).length?1:f.accessories?2:3;
    const subset=list.filter(f=>type==='circuit'?f.kit:!f.kit&&f.type===type).sort((a,b)=>rank(a)-rank(b));
    if(!subset.length)return '';
-   return group(type==='circuit'?'Fire circuits':type==='fire'?'More fire panels':'Intruder circuits',subset.map(f=>
+   return group(type==='circuit'?'Fire circuits':type==='fire'?'Cabinets & panel checks':'Intruder circuits',subset.map(f=>
     `<a class="ldir-item ldir-kit" data-kit="${f.id}" href="${route(f)}"><img src="./lab-${f.id}.webp" alt=""><small>${f.kit==='series65'?'Series 65 · Zone':f.kit==='xp95'?'XP95 · Loop':f.kit==='s4'?'S-Quad · Loop':f.kit==='sen'?'SEN-715 · Loop':caption(f)}</small><b>${esc(securityKits[f.id]?.name||f.name)}</b><i>→</i></a>`));
   }).join('')||'<p>No matching panels.</p>';
  }
@@ -74,6 +76,7 @@ function panelPage(root,f,variant,entries){
    cabinet?'<div class="linspect"></div>':'',
    security?group('3D circuit',[link(route(f),'Wire '+security.name,'ldir-go')]):'',
    rows.length?group('Practise the wiring',rows.map(drawCard)):'',
+   f.id==='twinflex'?'<section class="tf-practice" aria-label="Twinflex call points"></section>':'',
    extras.length?group(f.heading,extras.map(drawCard)):'',
    f.scope?`<p>${esc(f.scope)}</p>`:'',
    group('Panel controls',[link(useVariant?f.route+'/variant/'+variant:f.route,'Open emulator','ldir-go'),link(f.check.route+(useVariant?'/'+variant:''),f.check.label)]),
@@ -81,6 +84,7 @@ function panelPage(root,f,variant,entries){
    '<p>Panel controls use a separate simulated site. Completing a drawing will not change the emulator.</p>'
   ].join('');
  root.innerHTML=shell(f.name+suffix,security?'Practise a two-detector circuit or open the separate keypad emulator. The reference drawings below can include other models.':selection?'Choose the model shown on your panel.':extras.length?'These activities cover device terminals. Any other panels in the drawings are separate examples. The full panel layout is awaiting verification.':rows.length?'Choose a drawing to trace the wires or practise the marked connections.':'The terminal layout for this model is awaiting verification. You can practise the panel checks below.',body,home);
+ if(f.id==='twinflex')twinflexPractice(root.querySelector('.tf-practice'));
  if(cabinet)return inspectCabinet(root.querySelector('.linspect'),cabinet);
  return ()=>{};
 }

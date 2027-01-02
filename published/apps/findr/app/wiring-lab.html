@@ -6,8 +6,8 @@
   <title>Wiring Lab · FINDR</title>
   <meta name="description" content="Choose a fire or intruder panel and practise wiring and testing detectors and keypads.">
   <meta name="theme-color" content="#000000">
-  <link rel="stylesheet" href="./lab-ui.css?findr_release=pair-12">
-  <link rel="stylesheet" href="./lab-directory.css?findr_release=pair-12">
+  <link rel="stylesheet" href="./lab-ui.css?findr_release=pair-13">
+  <link rel="stylesheet" href="./lab-directory.css?findr_release=pair-13">
   <style>
     body { margin:0; background:#000000; color:#ffffff; font:16px system-ui,sans-serif }
     .wirelab { box-sizing:border-box }
@@ -18,9 +18,16 @@
 <body>
   <main><p>Opening Wiring Lab… <a href="./#wiring-lab">Open in FINDR</a></p></main>
   <script type="module">
-    import {enterFamily} from './lab-directory.mjs?findr_release=pair-12';
+    import {enterFamily} from './lab-directory.mjs?findr_release=pair-13';
     const root=document.querySelector('main');
     const dispose=enterFamily(root);
+    // The app worker keys this verified entry by path, ignoring the query.
+    // The plain link still opens the chooser. Never advance a resumed section.
+    if(!location.hash && new URLSearchParams(location.search).get('mode')==='quick'){
+      document.title='Quick Wire · FINDR';
+      root.querySelector('[data-start=quick]')?.click();
+      root.querySelector('[data-step=study] .lfoot [data-lab=next]')?.click();
+    }
     function navigate(){
       if(location.hash){
         dispose();

@@ -3,12 +3,12 @@
 import {coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-12';
 import {endId} from './lab-cores.mjs?findr_release=pair-12';
 import {findItem} from './lab-free-board.mjs?findr_release=pair-12';
-import {inspect,partName} from './lab-free-controls.mjs?findr_release=pair-12';
-import {pointTerminal} from './lab-zone.mjs?findr_release=pair-6';
+import {inspect,partName} from './lab-free-controls.mjs?findr_release=pair-13';
+import {pointTerminal} from './lab-zone.mjs?findr_release=pair-13';
 import {loopPath} from './lab-hint-loop.mjs?findr_release=pair-12';
-import {intruderPath} from './lab-hint-intruder.mjs?findr_release=pair-12';
-import {radialPath} from './lab-hint-radial.mjs?findr_release=pair-12';
-export {autoSounder,autoSounderFitted} from './lab-hint-radial.mjs?findr_release=pair-12';
+import {intruderPath} from './lab-hint-intruder.mjs?findr_release=pair-13';
+import {radialPath} from './lab-hint-radial.mjs?findr_release=pair-13';
+export {autoSounder,autoSounderFitted} from './lab-hint-radial.mjs?findr_release=pair-13';
 
 export function wireGuide(board,kit,alarm,pins=[]){
  const report=inspect(board,kit,alarm,pins);
@@ -58,5 +58,6 @@ export function hintEnd(guide,chosen,owner,run){
 export function hintText(e){
  if(!e.stripped&&e.sounder)return 'Strip cable '+e.number+' for this sounder circuit.';
  if(!e.stripped)return 'Strip cable '+e.number+' to expose the cores.';
+ if(e.status==='wrong'&&e.current===e.label)return e.part+' · Move '+e.colour+' to the free '+e.label+' screw.';
  return e.part+' · '+e.colour+' '+(e.status==='wrong'?e.current+' → ':'→ ')+e.label;
 }

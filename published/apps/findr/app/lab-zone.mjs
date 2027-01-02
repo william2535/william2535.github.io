@@ -47,14 +47,15 @@ export const pairId=([i,k])=>i+'-'+k;
 export const pointName=([i,k],kit=cfpKit,mcp=0)=>(i?(i===mcp?'Call point ':'Base ')+i:kit.short)+' · '+pointTerminal([i,k],kit,mcp);
 const match=([i,k],[j,l])=>i===j&&group(k)===group(l);
 const matches=(p,q,ref)=>match(p,ref[0])&&match(q,ref[1])||match(q,ref[0])&&match(p,ref[1]);
-export function trainingZone(count=3,kit=cfpKit,mcp=0){
+export function trainingZone(count=3,kit=cfpKit,mcp=0,initialMisses=0){
+ if(!Number.isSafeInteger(initialMisses)||initialMisses<0)throw new RangeError('Invalid retry count');
  const {activeEol,loop}=kit;
  if(!Number.isInteger(count)||count<1||count>4)throw new RangeError('Select 1–4 devices');
  if(!Number.isInteger(mcp)||mcp<0||mcp>count)throw new RangeError('Select an installed position for the call point');
  if(!loop&&mcp===count)throw new RangeError('Keep a detector at the end of the radial for the end-of-line device');
  const links=Array.from({length:count+(loop?1:0)},()=>[null,null]);
  const heads=new Set(),history=[],tested=new Set(),missing=new Set();
- let eol=null,first=null,misses=0,fire=0,restored=false,operated=false;
+ let eol=null,first=null,misses=initialMisses,fire=0,restored=false,operated=false;
  const label=p=>pointTerminal(p,kit,mcp);
  // Base terminals can share a strip. The four call-point screws each have
  // their own role, even when the two common terminals look alike.
@@ -83,6 +84,8 @@ export function trainingZone(count=3,kit=cfpKit,mcp=0){
   get mcpOpen(){return missing.has(mcp)},
   get resetBlocked(){return operated||missing.has(mcp)},
   get cleared(){return tested.size===count&&(restored||(count===1&&mcp===1))&&!missing.size&&!fire},
+  // Record the exact physical screws and order, including refits, for Undo.
+  actions(){return history.map(a=>a.head?{...a}:a.eol?{leg:count,pair:eol}:{leg:a.leg,pair:links[a.leg][a.line]})},
   get canUndo(){return !!first||!!history.length},
   clear(){first=null},
   accepts(run,line,side,p){

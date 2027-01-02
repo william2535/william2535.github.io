@@ -1,6 +1,7 @@
+import {quickProgress,fireRecord,restoreFire} from './lab-quick-save.mjs?findr_release=pair-13';
 import {quickPanel} from './lab-quick-panel.mjs?findr_release=pair-12';
 import {preparePanel} from './lab-console.mjs?findr_release=pair-12';
-import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-12';
+import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-13';
 import {boardControls,isWood,quickNext,quickPairControls} from './lab-surface.mjs?findr_release=pair-12';
 import {boardSound} from './lab-sound.mjs?findr_release=pair-7';
 import {firePreview,confirmPlacement,placementSound} from './lab-preview.mjs';
@@ -13,7 +14,7 @@ import {coverMotion} from './lab-cover.mjs';
 import {keyName,mcpName,mcpSource,keys,matchingKey} from './lab-mcp-info.mjs';
 import {makeScene,leads} from './lab-scene.mjs?findr_release=pair-12';
 import {alarmAt,poleFrame,smokeLayer} from './lab-smoke.mjs';
-import {trainingZone,linkEnds,pointTerminal,pointName,pairId,trainerKit} from './lab-zone.mjs?findr_release=pair-6';
+import {trainingZone,linkEnds,pointTerminal,pointName,pairId,trainerKit} from './lab-zone.mjs?findr_release=pair-13';
 const icons={
  mark:'M4 3v6m6-6v6M2 9h10v2a4 4 0 0 1-4 4v1a4 4 0 0 0 8 0V9a3 3 0 1 1 6 0v3',
  fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',next:'M4 12h16m-7-7 7 7-7 7',
@@ -78,6 +79,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  const devices=example();
  const state={kit,covers:new Map(),selectedRun:-1,panel:true,job:null,mounts:null,cursor:null,zone:newZone(devices),devices,selected:0,lidOpen:0,mode:'setup',leg:0,focus:-1,showAll:false,view:camera('setup'),animation:null,
   inspection:'all',blink:true,feedback:null,quick:false,hints:false};
+ const progress=quickProgress(id,data=>restoreFire(kit,data));
  const canPlace=i=>state.devices.length>1&&(loop||i!==state.devices.length);
  function place(action){
   state.proposed=null;
@@ -436,6 +438,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   paint();
  }
  function update(){
+  if(!disposed&&progress.active)progress.save(fireRecord(state,lid.open));
   const {zone:z,mode:m,leg,focus,showAll,inspection}=state;
   const setup=m==='setup',placing=m==='place',detail=m==='detail',study=m==='study'||detail,work=workModes.includes(m),wire=m==='wire',cap=m==='eol',heads=m==='heads',test=m==='test';
   if(test&&!state.wood&&!z.fire&&inspection==='panel'){
@@ -757,14 +760,14 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(k==='guided'||k==='hint'){state.guides=state.hints=!state.hints;state.feedback=null;state.focus=-1}
   if(k==='kit'||k==='restart'){
    if(k==='restart'&&!state.confirm){
-    state.confirm=true;$('.lref').insertAdjacentHTML('afterend',`<dialog class="lref lconfirm"><h3>Start a new circuit?</h3><p>This clears the current practice board.</p><header>${btn('cancel','Keep going','lsub')}${btn('confirm','Clear board','lgo')}</header></dialog>`);
+    state.confirm=true;$('.lref').insertAdjacentHTML('afterend',`<dialog class="lref lconfirm"><h3>Start a new circuit?</h3><p>This clears Quick Wire for this model. Your Practice Board stays saved.</p><header>${btn('cancel','Keep going','lsub')}${btn('confirm','New circuit','lgo')}</header></dialog>`);
     const d=$('.lconfirm');d.onclose=()=>{state.confirm=false;d.remove()};d.showModal();return;
    }
    mode('setup',0);
   }
   if(k==='cancel'||k==='confirm'){
    $('.lconfirm').close();if(k==='cancel')return;
-   place('example');mode('setup',0);
+   progress.clear();place('example');mode('setup',0);
   }
   if(k==='fit'){
    if(m==='wire'&&!state.wood&&!state.fullBoard)pairTools.reset();
@@ -900,7 +903,20 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   state.blink=!state.blink;paint();
  },540);
  update();
- function startQuick(){
+ function startQuick(fresh=false){
+  if(fresh){
+   cancelAnimationFrame(raf);state.animation=null;state.hints=state.guides=false;
+   progress.clear();place('example');mode('setup',0);
+  }
+  if(!progress.active){
+   const saved=progress.begin();
+   if(saved){
+    const {lid:open,...rest}=saved;
+    Object.assign(state,rest,{view:camera(rest.mode),selectedRun:rest.mode==='terminate'?rest.leg:-1});
+    if(rest.mode==='test')preparePanel(id,false);
+    lid.set(open);update();return;
+   }
+  }else if(!fresh&&progress.exists&&!state.job)return;
   // Keep a live exercise intact when switching back from a free board.
   if(!['setup','terminate'].includes(state.mode))return;
   const leg=state.zone.links.findIndex((_,i)=>!state.zone.done(i));
@@ -908,6 +924,6 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   state.quick=true;
   mode(state.zone.linked||state.job?'wire':'study',leg);update();
  }
- const leaveModes=labModes(wrap,kit,false,startQuick);
+ const leaveModes=labModes(wrap,kit,false,startQuick,progress);
  return ()=>{disposed=true;taps.cancel();window.removeEventListener('blur',taps.cancel);stage.removeEventListener('wheel',taps.cancel);targets.removeEventListener('keydown',coverKey);consoleFace?.dispose();leaveModes();fx.dispose();tasks.dispose();gestures.dispose();wrap.removeEventListener('boardchange',changeBoard);surface();resetCovers();lid.dispose();clearInterval(blinkTimer);cancelAnimationFrame(raf);vapour(null);resize.disconnect();root.removeEventListener('click',click);renderer.dispose()};
 }

@@ -113,6 +113,23 @@ export function checkPower(board,kit){
   if(from.pins.some(p=>p.role==='in'))fault(c,from.o,'bypass','An onward cable bypasses the outgoing terminals.');
   if(to.pins.some(p=>p.role==='out'))fault(c,to.o,'bypass','The incoming cable bypasses the input terminals.');
  }
+ // A base's two L2 screws form one electrical rail, but each simulated
+ // clamp takes one conductor, including either lead of the end of line.
+ // Count the actual screw IDs before the electrical model groups them.
+ function sharedClamp(o){
+  const keys=o.eol?[o.eol.a,o.eol.b]:[];
+  for(const {run} of edges.get(o)){
+   if(run.stripped===false)continue;
+   const side=run.a.startsWith(o.id+':')?0:1;
+   for(let i=0;i<Math.min(2,run.count);i++){
+    const key=run.ends?.[side+':'+i];
+    if(!key)continue;
+    if(keys.includes(key))return true;
+    keys.push(key);
+   }
+  }
+  return false;
+ }
  function inspect(c){
   const panel=parts.get(String(c.id)),prefix=c.id+':'+c.zone+':';
   if(root(prefix+1)===root(prefix+'-1'))fault(c,panel,'short','The two circuit rails are shorted together.');
@@ -138,6 +155,7 @@ export function checkPower(board,kit){
     continue;
    }
    visited.add(o);reached.add(o);c.devices.push(o.id);
+   if(o.type==='smoke'&&sharedClamp(o))fault(c,o,'clamp','Two leads share a base screw. Use a free screw.');
    if(o.type==='smoke'&&o.head===false)fault(c,o,'head','A detector head is missing.');
    const onward=edges.get(o).filter(e=>e.run!==run);
    if(onward.length>1)fault(c,o,'branch','A branch leaves part of the circuit unmonitored.');

@@ -175,7 +175,8 @@ export function intruderPath(board,kit,pins,report,advise){
   }else reject(r,'Run a separate input cable to each detector.');
  }
  for(const o of board.objects){
-  if(detector(o)&&!devices.has(o.id))note||='Cable '+title(o)+' to a free panel input.';
+  if(detector(o)&&!devices.has(o.id)&&!(o.wireless&&kit.pins[o.wirelessSlot]?.length===0))
+   note||='Cable '+title(o)+' to a free panel input.';
   if(o.type==='keypad'&&bank.keypad.length&&!keypads.has(o.id))note||='Cable '+title(o)+' to a panel bus.';
  }
  if(!board.objects.some(detector))note||='Fit a detector to start an input.';

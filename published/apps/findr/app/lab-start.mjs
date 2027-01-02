@@ -98,7 +98,7 @@ const style=`
 const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
 const option=(id,title,text)=>`<button type="button" data-start="${id}" aria-label="${title}" aria-describedby="ls-${id}">
  <img alt=""><span><b>${title}</b><small id="ls-${id}">${text}</small></span>${icon('M4 12h16m-7-7 7 7-7 7')}</button>`;
-export function startLab(wrap,kit,onChoose){
+export function startLab(wrap,kit,onChoose,progress){
  const alarm=wrap.classList.contains('ilab');
  const id=kit.xfp?'xfp':kit.id||(kit.activeEol?'kentec-sigma-cp':'c-tec-cfp-standard');
  const dialog=document.createElement('dialog');
@@ -110,10 +110,13 @@ export function startLab(wrap,kit,onChoose){
  <a href="#home" class="ls-close" aria-label="Leave Wiring Lab">${icon('M6 6l12 12M6 18 18 6')}</a></div>
  <div class="ls-heading" id="ls-title">Choose your workspace</div>
  <div class="ls-modes">
- ${option('quick','Quick wire','Trace the circuit in 3D, then wire each section.')}
+ ${option('quick','Quick wire',progress.problem||(progress.exists?
+  progress.testing?'Resume your wiring. Panel tests restart safely.':'Resume your circuit saved on this device.':
+  'Trace the circuit in 3D, then wire each section.'))}
  ${option('board','Practice board','Place devices, route cables and test your build.')}
  </div>
  <div class="ls-links">
+ ${progress.exists?'<button type="button" data-new-circuit class="lsub">New circuit</button>':''}
  <a href="#wiring-lab/panels">${icon('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z')}Choose a panel</a>
  </div>`;
  dialog.querySelector('#ls-panel').textContent=alarm?kit.name:kit.title;
@@ -124,6 +127,16 @@ export function startLab(wrap,kit,onChoose){
  }
  dialog.addEventListener('click',event=>{
   event.stopPropagation();
+  if(event.target.closest('[data-new-circuit]')){
+   const links=dialog.querySelector('.ls-links');
+   links.innerHTML='<button type="button" class="lsub" data-keep>Keep going</button><button type="button" class="lgo" data-replace>Start fresh</button>';
+   dialog.querySelector('#ls-quick').textContent='Clear this Quick Wire save? Your Practice Board stays saved.';
+   links.querySelector('[data-keep]').focus();return;
+  }
+  if(event.target.closest('[data-replace],[data-keep]')){
+   const fresh=!!event.target.closest('[data-replace]');
+   close();onChoose(false,fresh);return;
+  }
   const button=event.target.closest('[data-start]');
   if(!button)return;
   close();

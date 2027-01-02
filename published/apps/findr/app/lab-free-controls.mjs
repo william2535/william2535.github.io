@@ -2,7 +2,7 @@ import {zoneNumber} from './lab-program.mjs?findr_release=pair-6';
 import {findItem,names} from './lab-free-board.mjs?findr_release=pair-12';
 import {sounding} from './lab-sounder.mjs';
 export {sounding};
-import {checkPower} from './lab-free-power.mjs';
+import {checkPower} from './lab-free-power.mjs?findr_release=pair-13';
 import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-12';
 
 export const bare=o=>o?.type==='smoke'&&o.head===false;

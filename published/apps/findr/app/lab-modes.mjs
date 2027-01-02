@@ -1,15 +1,15 @@
-import {startLab} from './lab-start.mjs?findr_release=pair-12';
+import {startLab} from './lab-start.mjs?findr_release=pair-13';
 import {isWood} from './lab-surface.mjs';
-import {practiceBoard} from './lab-practice.mjs?findr_release=pair-12';
+import {practiceBoard} from './lab-practice.mjs?findr_release=pair-13';
 
 // Keep the worked circuit intact if the learner visits the free board.
-export function labModes(wrap,kit,alarm,startQuick){
+export function labModes(wrap,kit,alarm,startQuick,progress){
  let closeMenu,closeBoard;
  const surface=wood=>{
   if(isWood(wrap)!==wood)wrap.querySelector('[data-surface=wood]').click();
  };
- function choose(free){
-  if(!free){surface(false);startQuick();return}
+ function choose(free,fresh=false){
+  if(!free){surface(false);startQuick(fresh);return}
   wrap.style.display='none';
   closeBoard=practiceBoard(wrap,kit,alarm,choice=>{
    closeBoard();closeBoard=null;
@@ -23,7 +23,7 @@ export function labModes(wrap,kit,alarm,startQuick){
   // The free board is a sibling of the trainer. Release both native and
   // CSS fullscreen before the chooser hands over to that sibling.
   if(wrap.classList.contains('lbfull'))wrap.querySelector('[data-surface=full]').click();
-  closeMenu=startLab(wrap,kit,choose);
+  closeMenu=startLab(wrap,kit,choose,progress);
  }
  const mode=document.createElement('button');
  mode.type='button';mode.className='lsub';
@@ -33,6 +33,18 @@ export function labModes(wrap,kit,alarm,startQuick){
  const switcher=document.createElement('button');
  switcher.type='button';switcher.className='lmodes';
  switcher.textContent='Modes ▾';
+ const status=document.createElement('span');
+ status.setAttribute('role','status');
+ status.style.cssText='font:650 10px/1.1 system-ui;letter-spacing:0';
+ switcher.style.cssText='flex-direction:column;gap:1px;padding-block:2px';
+ switcher.append(status);
+ progress.observe((label,problem)=>{
+  status.textContent=label;status.hidden=!label;
+  status.style.color=problem?'#ff9775':'#b4c6bf';
+  switcher.title=problem||'Quick Wire saves on this device';
+  switcher.setAttribute('aria-description',problem||label);
+  wrap.dataset.quickSave=label;
+ });
  switcher.setAttribute('aria-label','Lab modes');
  switcher.setAttribute('aria-haspopup','dialog');
  switcher.addEventListener('click',open);

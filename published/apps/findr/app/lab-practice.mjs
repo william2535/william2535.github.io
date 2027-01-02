@@ -1,12 +1,12 @@
 import {upgradePanels} from './lab-panel-size.mjs?findr_release=pair-12';
-import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-12';
+import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-13';
 import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs?findr_release=pair-12';
-import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-12';
+import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-13';
 import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-12';
 import {programBoard,addressable,nextAddress,beaconModel,dualSensor,addressLimit} from './lab-program.mjs?findr_release=pair-6';
 import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-12';
 import {terminalLens} from './lab-lens.mjs?findr_release=pair-12';
-import {detectors,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-12';
+import {detectors,detectorArt,addr} from './lab-intruder-circuit.mjs?findr_release=pair-12';
 import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-12';
 import {testMenu} from './lab-test-menu.mjs?findr_release=pair-6';
 import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-12';
@@ -23,7 +23,7 @@ import {freeRoute} from './lab-free-route.mjs';
 import {boxNames,names,inputDetector,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant,snapped,pickGland,
  addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs?findr_release=pair-12';
 
-import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-12';
+import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-13';
 const icons={
  program:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  hand:'M8 12V5a1.5 1.5 0 0 1 3 0v6V3a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-5-1-7-4l-3-5a1.7 1.7 0 0 1 2.6-2L8 14Z',
@@ -70,7 +70,7 @@ function closest(list,x,y,max){
 function practiceDrawer(wrap){
  const grip=wrap.querySelector('.pfgrip'),drawer=wrap.querySelector('.pfdrawer');
  const desk=drawer.querySelector('.pfdesk');
- const mobile=matchMedia('(max-width:940px) and (orientation:portrait), (max-width:685px)');
+ const mobile=matchMedia('(max-width:940px) and (orientation:portrait), (max-width:639px), (max-width:685px) and (min-height:491px)');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let height=null,prior=null,drag,motion,moved=false;
  const current=()=>drawer.getBoundingClientRect().height;
@@ -283,12 +283,13 @@ export function practiceBoard(owner,kit,alarm,leave){
  // Use the same depth as the projected marker, even when viewed side-on.
  const world=(x,y,z=s.tool==='fit'?10:4)=>unproject(x,y,geo.project,z);
  const facing=()=>Math.cos(s.view.yaw)*Math.cos(s.view.pitch)>.16;
- const freePorts=()=>geo.ports.filter(p=>!used(s.board,p.key));
+ const radio=o=>alarm&&(o?.type==='keypad'?!kit.pins[2].length:inputDetector(o)&&o.wireless);
+ const freePorts=()=>geo.ports.filter(p=>!used(s.board,p.key)&&!radio(findItem(s.board,p.owner)));
  function glandAt(x,y){
   // Test occupied entries as well. A tap on one must not silently connect
   // a cable to its neighbour in a tightly spaced panel bank.
   const p=pickGland(geo.ports,geo.project,x,y,first?25:21);
-  return p&&p.owner!==first?.owner&&!used(s.board,p.key)?p:null;
+  return p&&p.owner!==first?.owner&&!used(s.board,p.key)&&!radio(findItem(s.board,p.owner))?p:null;
  }
  function placement(){
   const p=s.preview,old=findItem(s.board,p.id);
@@ -496,13 +497,13 @@ export function practiceBoard(owner,kit,alarm,leave){
    if(p){
     const warning=trouble(b,p);
     const old=findItem(b,p.id);
-    line=label(p.type==='box'?boxNames[p.box]:partName(p),p.type==='panel'?title:p.type==='box'?'Back box':p.beacon?beaconModel(kit):boxNames[p.box]);
+    line=label(p.type==='box'?boxNames[p.box]:partName(p),p.type==='panel'?title:p.type==='box'?'Back box':radio(p)?'Wireless':p.beacon?beaconModel(kit):boxNames[p.box]);
     if(p.type!=='panel'&&!(bare(p)&&old?.type==='box'))line+=btn('turn',icon('turn')+(p.turn*90)+'°','Rotate box clockwise');
     line+=cancel;
     placeButton.disabled=!!warning;
     placeButton.querySelector('span').textContent=warning||(bare(p)&&old?.type==='box'?'Fit base':old?.type===p.type?'Confirm':'Place');
    }else if(o){
-    line=label(o.type==='box'?boxNames[o.box]:partName(o),o.type==='panel'?title:o.type==='box'?'Back box':o.beacon?beaconModel(kit):boxNames[o.box]);
+    line=label(o.type==='box'?boxNames[o.box]:partName(o),o.type==='panel'?title:o.type==='box'?'Back box':radio(o)?'Wireless':o.beacon?beaconModel(kit):boxNames[o.box]);
     if(o.type!=='panel')line+=key('turn','Rotate box clockwise');
     if(o.type==='smoke')line+=btn('head',bare(o)?'Fit head':'Remove head','','pfhead');
     else if(o.type!=='box')line+=btn('cover',o.open?'Refit cover':'Remove cover');
@@ -631,12 +632,19 @@ export function practiceBoard(owner,kit,alarm,leave){
   const q=point||world(canvas.clientWidth/2,canvas.clientHeight/2);
   const o={id:b.serial+1,type,turn,box,...scene.dimensions(type),open:false,
    address:b.objects.reduce((n,p)=>Math.max(n,p.address||0),0)+1};
-  // The Quantum 70's second detector is an enrolled RF device. Mark the
-  // fitted slot here so Practice Board can test it without inventing cable.
-  const slot=old?.wirelessSlot??b.objects.filter(inputDetector).length;
-  if(alarm&&kit.pins[slot]&&!kit.pins[slot].length)
-   Object.assign(o,{wireless:true,wirelessSlot:slot,rfZone:String(addr(kit,slot))});
   s.preview=old?{...old,type,...scene.dimensions(type)}:vacant(b,o,q,s.grid);
+  // The second Quantum 70 detector is RF. A keypad has its own slot.
+  // Never turn a pre-wired box into a radio device or reuse an occupied RF slot.
+  if(alarm&&isDevice(type)){
+   const part=s.preview;
+   delete part.wireless;delete part.wirelessSlot;delete part.rfZone;delete part.rfPanelId;
+   if(type==='keypad'&&!kit.pins[2].length)part.wireless=true;
+   if(inputDetector(part)&&!kit.pins[1].length&&(!old||!b.runs.some(r=>touches(r,old.id)))){
+    const sensors=b.objects.filter(inputDetector);
+    if((sensors.length||old?.wirelessSlot===1)&&!sensors.some(d=>d.wirelessSlot===1))
+     Object.assign(part,{wireless:true,wirelessSlot:1,rfZone:String(addr(kit,1))});
+   }
+  }
   if(kit.loop&&addressable(s.preview)){
    s.preview.address=old?.zone&&old.address||nextAddress(b.objects);
    s.preview.zone=old?.zone||1;
@@ -822,7 +830,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  function editFitting(o){
   if(disposed||s.power||s.animation||s.preview||s.route||selected()!==o||$('dialog[open]'))return;
   previousTap=null;
-  fittingMenu(wrap,o,{board:s.board,alarm,icon,kit,title,
+  fittingMenu(wrap,o,{board:s.board,alarm,icon,kit,title,wireless:radio(o),
    canResize:!alarm&&o.type==='panel'&&o.w<scene.dimensions('panel').w,
    save(values){
     commit(nameFitting(s.board,o,kit,values,inspect(s.board,kit,alarm,geo.allPins)));
@@ -1006,7 +1014,8 @@ export function practiceBoard(owner,kit,alarm,leave){
      tell(passiveRun(findRun(s.board,core.run))?'Hold to twist yellow with blue':'Hold to twist red with black and yellow with blue');
     }else if(commit(connect(s.board,core,pin))){
      activeCable=core.run;chosen=null;s.selected=pin.owner;const advice=s.hints&&guidance().ends.get(core.id);
-     tell(advice?.status==='wrong'?'Move '+pin.label+' → '+advice.label:'Fitted to '+pin.label);
+     tell(advice?.status!=='wrong'?'Fitted to '+pin.label:pin.label===advice.label?
+      'Use the free '+advice.label+' screw':'Move '+pin.label+' → '+advice.label);
     }
    }else if(g.core&&!pin){
     chosen=g.core;s.selected=chosen.run;

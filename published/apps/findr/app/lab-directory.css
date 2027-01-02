@@ -1,4 +1,4 @@
-@import url('./lab-security.css?findr_release=pair-12');
+@import url('./lab-security.css?findr_release=pair-13');
 .ldir{background:#080b0f;color:#fff;min-height:75vh;border-radius:16px;font:500 15px/1.4 system-ui,sans-serif}
 .ldir .ldir-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#ffdc36;font-size:12px;font-weight:800;letter-spacing:1px;padding:16px 20px;border-bottom:1px solid #313943}
 .ldir .ldir-head a{font-size:14px;color:#d5e0ee;text-decoration:none;letter-spacing:0}
@@ -44,3 +44,16 @@
 .ldir .linspect [data-cover=lid]{background:#ffdc36;color:#191709;margin-right:auto}
 .ldir .linspect p{font-size:12px;margin:0 12px 12px}
 .ldir .linspect a{color:#ffdc36}
+
+.ldir .tf-practice{background:#050505;border:1px solid #484232;border-radius:17px;padding:clamp(12px,3vw,22px);margin:18px 0;max-width:640px}
+.ldir .tf-practice :is(small,a){color:#ffdc36;font-size:12px}
+.ldir .tf-practice h2{margin:4px 0;font-size:20px}
+.ldir .tf-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ldir .tf-row>div{display:grid;gap:7px;font-size:14px}
+.ldir .tf-practice button{border:1px solid #454545;background:#171717;color:white;cursor:pointer;border-radius:10px;min-height:44px;padding:6px 10px;font:700 14px system-ui;touch-action:manipulation}
+.ldir .tf-practice button[aria-pressed=true]{border-color:#ffdc36;color:#ffdc36}
+.ldir .tf-practice button:disabled{opacity:.48;cursor:default}
+.ldir .tf-practice [data-tf-test]{color:white;background:#b52530;border-color:#ee6268}
+.ldir .tf-practice [role=status]{margin:14px 0;min-height:2.8em;color:#ffdc36}
+.ldir .tf-practice[data-complete=true] [role=status]{color:#74e2b4}
+.ldir .tf-practice footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}

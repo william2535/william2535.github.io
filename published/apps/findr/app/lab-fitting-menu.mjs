@@ -1,16 +1,16 @@
 import {touches,boxNames} from './lab-free-board.mjs?findr_release=pair-12';
-import {partName,bare} from './lab-free-controls.mjs?findr_release=pair-12';
+import {partName,bare} from './lab-free-controls.mjs?findr_release=pair-13';
 import {addressLimit,zoneCount,addressable,beaconModel,dualSensor} from './lab-program.mjs?findr_release=pair-6';
 
 export const safeLabel=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-export function fittingMenu(wrap,o,{board,kit,alarm,icon,title,act,save,canResize}){
+export function fittingMenu(wrap,o,{board,kit,alarm,icon,title,act,save,canResize,wireless}){
  const d=document.createElement('dialog');
  d.className='pffitting';
  const count=board.runs.filter(r=>touches(r,o.id)).length;
  const panel=o.type==='panel',box=o.type==='box',detector=o.type==='smoke';
  const head=detector&&!bare(o),loop=kit.loop&&addressable(o);
  const name=partName(o)+' '+o.id;
- const details=[panel?title:boxNames[o.box],o.beacon?beaconModel(kit):'',loop?'D'+o.address+' · Zone '+(o.zone||1):'',count?count+(count===1?' cable':' cables'):''].filter(Boolean);
+ const details=[panel?title:boxNames[o.box],wireless?'Wireless':'',o.beacon?beaconModel(kit):'',loop?'D'+o.address+' · Zone '+(o.zone||1):'',count?count+(count===1?' cable':' cables'):''].filter(Boolean);
  d.setAttribute('aria-label',name+' options');
  const key=(k,s,t,cls='')=>'<button type="button" data-fit="'+k+'" class="'+cls+'">'+icon(s)+'<span>'+t+'</span></button>';
  let actions='';
@@ -23,8 +23,8 @@ export function fittingMenu(wrap,o,{board,kit,alarm,icon,title,act,save,canResiz
  if(!box&&!detector)actions+=key('cover',o.open?'plus':'minus',o.open?'Refit cover':'Take off cover');
  actions+=key('focus','zoom','Zoom in');
  if(canResize)actions+=key('resize','fit','Resize panel');
- if(count&&!box)actions+=key('rewire','wire','Rewire');
- actions+=key('cable','cable','Add cable');
+ if(count&&!box&&!wireless)actions+=key('rewire','wire','Rewire');
+ if(!wireless)actions+=key('cable','cable','Add cable');
  if(!kit.loop&&!alarm&&!box&&!panel)actions+=key('eol','clip',o.eol?'Edit EOL':'Fit EOL');
  if(!box&&!panel&&!head)actions+=key('lift','undo',bare(o)?'Remove base':'Lift off');
  if(!box&&board.objects.some(p=>p.type==='panel'))actions+=key('program','program','Programming');

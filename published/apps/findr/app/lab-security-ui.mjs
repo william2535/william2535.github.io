@@ -1,5 +1,6 @@
+import {quickProgress,intruderRecord,restoreIntruder} from './lab-quick-save.mjs?findr_release=pair-13';
 import {circuitView,deviceTaps} from './lab-gestures.mjs?findr_release=pair-4';
-import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-12';
+import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-13';
 import {boardSound} from './lab-sound.mjs?findr_release=pair-7';
 import {alarmPreview,confirmPlacement,placementSound} from './lab-preview.mjs';
 import {alarmInstaller} from './lab-alarm-install.mjs?findr_release=pair-12';
@@ -34,6 +35,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const camera=stage=>({dx:0,dy:0,zoom:1,pitch:stage==='setup'?.37:(stage==='wire'||workModes.includes(stage))?0:.23,yaw:stage==='setup'?-.12:0});
 
 export function mountIntruder(root,kit,family){
+ const progress=quickProgress(kit.id,data=>restoreIntruder(kit,data));
  let z=circuit(kit),selected=0,study=null,overview=false,inspection='',hint=-1,feedback=null;
  let view=camera('setup'),geo,frame,animation,disposed=false;
  let lidOpen=0,lidPhase='setup',refitting=false,keypad=null;
@@ -79,7 +81,7 @@ export function mountIntruder(root,kit,family){
    <a rel="noopener" target="_blank" href="https://www.texe.com/products/impaq-s/">Texecom Impaq S · sensitivity settings ↗</a>
    <a href="#wiring-lab/${kit.id}/drawings">Drawings and emulator controls →</a>
   </dialog>
-  <dialog class="lref irebuild"><h3>Clear this circuit?</h3><p>This removes both detectors and all your connections.</p><header>${button('cancel','Keep going')}${button('confirm','Clear board','lgo')}</header></dialog>
+  <dialog class="lref irebuild"><h3>Clear this circuit?</h3><p>This clears Quick Wire for this model. Your Practice Board stays saved.</p><header>${button('cancel','Keep going')}${button('confirm','New circuit','lgo')}</header></dialog>
  </section>`;
  const $=s=>root.querySelector(s),wrap=$('.ilab'),stage=$('.lstage'),targets=$('.ltargets');
  const scene=makeSecurityScene($('canvas'),kit);
@@ -319,6 +321,7 @@ export function mountIntruder(root,kit,family){
    '<div class="lcsections">'+sections.join('')+'</div><div class="ltrace" aria-live="polite">'+trace+'</div>';
  }
  function update(){
+  if(!disposed&&progress.active&&!rig.job&&!study)progress.save(intruderRecord(z,selected,refitting));
   const {leg,stage:s,links}=z;
   // A half-confirmed signal must not carry over into another test or set.
   const mode=z.alarm!==null?'alarm':z.armed?'armed':z.alarmMode?'drill':s;
@@ -603,7 +606,7 @@ export function mountIntruder(root,kit,family){
   // confirmation as Restart, since it also removes the connections.
   if(action==='clear')action=rig.job?.routed||z.links.some(leg=>leg.length)?'reset':'confirm';
   if(animation){cancelAnimationFrame(frame);animation=null}
-  if(action==='confirm'){rig.hints=false;rig.proposed=null;z=circuit(kit);selected=0;installer.reset();chosen=rig.wood?-1:0;seatCover(0);seatCover(1);seatCover(2);$('.irebuild').close();restore()}
+  if(action==='confirm'){progress.clear();rig.hints=false;rig.proposed=null;z=circuit(kit);selected=0;installer.reset();chosen=rig.wood?-1:0;seatCover(0);seatCover(1);seatCover(2);$('.irebuild').close();restore()}
   if(action==='reset')return $('.irebuild').showModal();
   if(action==='cancel')return $('.irebuild').close();
   if(action==='next'&&!refitting&&installer.next()){
@@ -856,7 +859,20 @@ export function mountIntruder(root,kit,family){
  targets.addEventListener('keydown',coverKey);
  wrap.addEventListener('boardchange',material);
  root.addEventListener('click',click);resize.observe(stage);update();
- function startQuick(){
+ function startQuick(fresh=false){
+  if(fresh){
+   cancelAnimationFrame(frame);animation=rig.animation=null;
+   study=null;refitting=false;rig.hints=false;progress.clear();
+   z=circuit(kit);installer.reset();chosen=selected=0;restore();update();
+  }
+  if(!progress.active){
+   const saved=progress.begin();
+   if(saved){
+    z=saved.z;selected=chosen=saved.selected;refitting=saved.refitting;
+    if(z.stage==='ready')preparePanel(kit.id,true);
+    view=camera(z.stage);update();return;
+   }
+  }else if(!fresh&&progress.exists&&!rig.job)return;
   if(z.stage!=='setup')return;
   // The model is a read-only reference. Only Start wiring fits defaults.
   if(z.links.some(run=>run.length)){
@@ -867,7 +883,7 @@ export function mountIntruder(root,kit,family){
   study={devices:[z.devices[0]||'pir',z.devices[1]||'dt','keypad'],section:-1,core:-1};
   inspection='';view=camera('wire');update();
  }
- const leaveModes=labModes(wrap,kit,true,startQuick);
+ const leaveModes=labModes(wrap,kit,true,startQuick,progress);
  return ()=>{
   disposed=true;clearLamps();stimuli.dispose();clearTimeout(noteTimer);taps.cancel();twister.dispose();
   wrap.removeEventListener('pointerdown',interrupt,true);

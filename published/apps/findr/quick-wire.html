@@ -3,38 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <base href="./app/">
-  <title>Quick Wire · FINDR</title>
+  <title>Quick Wire · Online shortcut · FINDR</title>
   <meta name="theme-color" content="#000000">
-  <link rel="stylesheet" href="./lab-ui.css?findr_release=pair-12">
-  <link rel="stylesheet" href="./lab-directory.css?findr_release=pair-12">
   <style>
-    body { margin:0; background:#000000; color:white; font:16px system-ui,sans-serif }
-    .wirelab { box-sizing:border-box }
-    main > p { margin:2em }
+    body { margin:2em; background:#000; color:white; font:16px/1.5 system-ui,sans-serif }
     a { color:#ffdc36 }
   </style>
 </head>
 <body>
-  <main><p>Opening Quick Wire… <a href="./#wiring-lab">Open in FINDR</a></p></main>
-  <script type="module">
-    // This direct entry stays outside the offline app's scope. A previous
-    // release can finish updating while the exercise is already usable.
-    import {enterFamily} from './lab-directory.mjs?findr_release=pair-12';
-    const root=document.querySelector('main');
-    const dispose=enterFamily(root);
-    root.querySelector('[data-start=quick]')?.click();
-    root.querySelector('[data-step=study] .lfoot [data-lab=next]')?.click();
-    if('serviceWorker' in navigator){
-      navigator.serviceWorker.getRegistration(document.baseURI)
-       .then(reg=>reg?.update()).catch(()=>{});
-    }
-    addEventListener('hashchange',()=>{
-      if(location.hash){
-        dispose();
-        location.replace(new URL(location.hash,document.baseURI));
-      }
-    });
+  <main>
+    <p>This old shortcut is online only. Bookmark <a id="quick" href="./app/wiring-lab.html?mode=quick">Quick Wire in FINDR</a> for offline use.</p>
+    <p>Open <a href="./app/#wiring-lab/panels">the panel chooser</a> while connected and let FINDR finish offline setup first.</p>
+  </main>
+  <script>
+    // Keep existing bookmarks working without extending FINDR's worker scope.
+    location.replace(document.getElementById('quick').href);
   </script>
 </body>
 </html>
