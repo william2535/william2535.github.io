@@ -12,8 +12,10 @@ const tools=[
  ['impact','Impact','Frame shock + thud','M1 12h5l2-7 4 15 3-16 3 8h5'],
  ['shatter','Shatter','High frequency only','M5 3h14v18H5zM12 3l-2 7 5 2-3 9M5 15l5-5M15 12l4-2'],
  ['break','Glass break','Thud then shatter','M3 3h18v18H3zM12 3l-3 8 6 1-3 9M3 16l6-5M15 12l6-3M4 3l5 8M15 12l6 8']
+ ,['open','Open contact','Separate the magnet','M4 7h7v10H4zM13 7h7v10h-7zM11 12h2']
+ ,['close','Close contact','Bring the magnet back','M4 7h7v10H4zM13 7h7v10h-7zM9 12h6']
 ];
-const defaults={pir:'walk',dt:'walk',shock:'impact',glass:'break'};
+const defaults={pir:'walk',dt:'walk',shock:'impact',glass:'break',contact:'open'};
 const labels=new Map(tools.map(([id,label])=>[id,label]));
 
 // A pulse belongs to one detector in one powered circuit. With a more
@@ -25,10 +27,10 @@ export function sensorBank(clock=()=>performance.now()){
   const time=clock(),input=tool==='auto'?defaults[type]:tool;
   const prev=pending.get(id);
   const within=ms=>prev?.type===type&&time>=prev.time&&time-prev.time<ms;
-  const response=(hit,message)=>({hit,message,display:hit?sensorEvent(type):'No alarm'});
-  function detected(message){
+  const response=(hit,message,state)=>({hit,message,state,display:hit?sensorEvent(type,state):'No alarm'});
+  function detected(message,state){
    pending.delete(id);
-   return response(true,message);
+   return response(true,message,state);
   }
   const hold=message=>{
    pending.set(id,{type,time,input});
@@ -61,6 +63,11 @@ export function sensorBank(clock=()=>performance.now()){
    if(input==='shatter')return response(false,'Shatter alone · A thud must come first.');
    return response(false,'No glass break. Try a thud followed by a shatter.');
   }
+  if(type==='contact'){
+   if(input==='open')return detected('Magnet separated · contact open.','open');
+   if(input==='close')return detected('Magnet restored · contact closed.','closed');
+   return response(false,'No magnet change. Separate or restore the magnet.');
+  }
   return response(false,'Choose a connected detector.');
  }
  return {stimulate,clear:id=>id==null?pending.clear():pending.delete(id)};
@@ -75,7 +82,7 @@ export function sensorTools(wrap,refresh,hasShock=()=>true){
  panel.className='isensors';
  panel.setAttribute('aria-label','Detector test tools');
  panel.innerHTML='<header><strong>Test tool</strong><button type="button" aria-label="Close test tools" data-tool-close><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header>'+
-  '<p>Choose a test, then tap a detector. Auto sends the right signal in one tap.</p>'+
+  '<p>Choose a test, then tap a detector. Auto sends the right signal in one tap.</p>'+ 
   '<div class="isignals">'+tools.map(([id,label,detail,icon])=>
   '<button type="button" data-signal="'+id+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icon+'"/></svg><span>'+label+'<small>'+detail+'</small></span></button>').join('')+'</div>'+
   '<fieldset><legend>Shock sensor</legend>'+

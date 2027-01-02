@@ -142,7 +142,7 @@ export function freeModels(gl,kit,alarm){
  const sizes={
   panel:{w:face.w,h:face.h},smoke:{w:smoke,h:smoke},mcp:{w:96,h:96},sounder:{w:100,h:100},
   beacon:kit.gent?{w:118,h:118}:{w:115,h:115},
-  pir:{w:66,h:110},dt:{w:66,h:110},shock:{w:66,h:110},glass:{w:66,h:110},
+  pir:{w:66,h:110},dt:{w:66,h:110},shock:{w:66,h:110},glass:{w:66,h:110},contact:{w:66,h:110},
   keypad:{w:alarm?keypadWidth(kit.id):140,h:112},
   box:{w:70,h:70}
  };

@@ -1,7 +1,7 @@
 // Scaled training geometry. Terminal groups share a common pitch to keep
 // the screws large enough for fingertip placement in the close-up view.
 const pins=n=>Array.from({length:n},(_,i)=>[(i-(n-1)/2)*12,-32,17.5]);
-export const devicePins={pir:pins(4),dt:pins(4),shock:pins(4),glass:pins(4),keypad:pins(4)};
+export const devicePins={pir:pins(4),dt:pins(4),shock:pins(4),glass:pins(4),contact:pins(4),keypad:pins(4)};
 export const keypadPins=id=>{
  if(id==='hkc-quantum70')return [];
  // Accenta LCD keypad, II1-0040 EU rev 2 p.1. TB1 and TB2 are separate.
@@ -301,6 +301,7 @@ export function device(m,type,id,labels,throughSlot=!!labels?.length){
  const mode=!names.length?'RF':names.includes('NC')?'NC':'EOL';
  if(key)keyBoard(m,id,face);
  else if(type==='shock'||type==='glass')perimeterBoard(m,type==='glass',mode);
+ else if(type==='contact')contactBoard(m,mode);
  else motionBoard(m,type==='dt',mode);
 }
 
@@ -375,6 +376,27 @@ function detector(m,dual,status){
   };
   m.quad(point(-2,0),point(2,0),point(2,1),point(-2,1),'#8b979e');
  }
+}
+
+function contactBoard(m,status){
+ const open=status==='zone1'||status==='zone2';
+ mould(m,0,0,[[3.8,66,110,11],[12.45,66,110,11,shell],[13.8,65,109,10.6,slate],[14.44,66,110,11,white],[22,65,109,11,ice]],7);
+ pad(m,-18,4,22,30,40,4,4,slate); pad(m,-18,4,26,26,36,.6,3.4,white);
+ pad(m,18,4,22,22,31,4,3,slate); pad(m,18,4,26,18,27,.6,2.4,white);
+ m.box(-18,4,27,12,15,1.2,ink);m.box(18,4,27,9,12,1.2,ink);
+ m.cyl(-18,4,28,4.8,.9,open?'#ff4b30':'#3bcf85',4.6,18);
+ m.cyl(18,4,28,4.8,.9,open?'#ff4b30':'#3bcf85',4.6,18);
+ m.box(0,4,28,Math.max(3,Math.abs(open?11:3)),1.8,1.2,open?'#ffdc36':slate);
+ m.text('REED',-18,-18,27.8,3.8,slate);m.text('MAG',18,-18,27.8,3.8,slate);
+ m.text(open?'OPEN':'CLOSED',0,-34,27.8,4.1,open?'#ef463c':'#187d52');
+ m.cyl(0,39,22,3.22,.14,lip,3.09,24);m.screw(0,39,23,2.06,.38);
+}
+function contactCover(m,status){
+ const open=status==='zone1'||status==='zone2';
+ mould(m,0,0,[[12.42,61,105,9],[13.17,66,110,11,shell],[14.91,66,110,11,white],[22.2,65,109,11,ice]],8);
+ pad(m,-18,4,22.3,31,41,.45,4,white);pad(m,18,4,22.3,23,32,.45,3,white);
+ m.box(0,4,22.8,Math.max(3,Math.abs(open?11:3)),2,1.3,open?'#ffdc36':slate);
+ m.text('CONTACT',0,-34,22.3,4.1,slate);
 }
 
 function perimeterCover(m,glass,status){
@@ -647,5 +669,6 @@ function keypad(m,id,status){
 export function cover(m,type,status='off',id){
  if(type==='keypad')keypad(m,id,status);
  else if(type==='shock'||type==='glass')perimeterCover(m,type==='glass',status);
+ else if(type==='contact')contactCover(m,status);
  else detector(m,type==='dt',status);
 }

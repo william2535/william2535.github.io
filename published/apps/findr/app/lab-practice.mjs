@@ -1292,14 +1292,17 @@ export function practiceBoard(owner,kit,alarm,leave){
  function testDevice(index){
   const p=s.power;
   const device=p.tests[index];
-  if(!device||p.booting||p.alarmId)return;
+  const item=device&&findItem(s.board,device.id);
+  const restoring=!!(p.alarmId===device?.id&&item?.type==='contact'&&stimuli?.id==='close');
+  const contactAlarm=!!(p.alarmId===device?.id&&item?.type==='contact');
+  if(!device||p.booting||p.alarmId&&!restoring&&!contactAlarm)return;
   if(consoles.disabled(device.panel,device.zone,device.id))return tell('Device or zone disabled on the practice panel');
-  const item=findItem(s.board,device.id);
   if(alarm){
    if(consoles.walkRunning(device.panel)&&p.zones.some(z=>z.id===device.panel&&z.devices.some(id=>findItem(s.board,id)?.tamper)))
     return tell('Refit the open cover to resume this walk test.');
    if(consoles.canWalk(device.panel,device.zone)===false)return tell('Zone '+device.zone+' is outside this walk test');
    const result=stimuli.try(item.type,device.id);
+   if(result.state)item.contactOpen=result.state==='open';
    p.test=index;s.selected=device.id;
    if(!result.hit){
     if(result.indication)illuminate(device.id,result.indication,result.duration);
@@ -1313,6 +1316,7 @@ export function practiceBoard(owner,kit,alarm,leave){
     if(!hit?.accepted){refresh();tell(hit?.message||'Zone not yet confirmed');return}
     refresh();fx.play('clip');tell(hit.message);return;
    }
+   if(restoring||contactAlarm){refresh();tell(result.message);return}
    tell(result.message);
   }
   if(item?.type==='mcp')p.operated=device.id;
@@ -1355,6 +1359,9 @@ export function practiceBoard(owner,kit,alarm,leave){
   fx.cancel();
   if(action==='reset'&&alarm&&findItem(s.board,p.alarmId)?.tamper){
    tell('Refit the cover before resetting.');return;
+  }
+  if(action==='reset'&&alarm&&findItem(s.board,p.alarmId)?.contactOpen){
+   tell('Restore the magnetic contact before resetting.');return;
   }
   if(action==='reset'&&p.operated){
    // An operated call point is still an active input. Re-latch after reset.

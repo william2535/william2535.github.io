@@ -4,21 +4,25 @@ export const detectors=[
  {id:'pir',label:'PIR',detail:'Passive infrared'},
  {id:'dt',label:'DT',detail:'Dual technology'},
  {id:'shock',label:'Shock',detail:'Frame vibration'},
- {id:'glass',label:'Glass break',detail:'Acoustic'}
+ {id:'glass',label:'Glass break',detail:'Acoustic'},
+ {id:'contact',label:'Magnetic contact',detail:'Door / window reed'}
 ];
 export const names={...Object.fromEntries(detectors.map(d=>[d.id,d.label])),keypad:'Keypad'};
-export const sensorEvent=type=>type==='shock'?'Impact':type==='glass'?'Glass break':'Movement';
+export const sensorEvent=(type,state)=>type==='shock'?'Impact':type==='glass'?'Glass break':type==='contact'?(state==='closed'?'Contact restored':'Contact open'):'Movement';
 const artwork=new Map();
 export function detectorArt(type){
- if(!['shock','glass'].includes(type))return './lab-'+type+'.webp';
+ if(type==='pir'||type==='dt')return './lab-'+type+'.webp';
  if(artwork.has(type))return artwork.get(type);
- const shock=type==='shock';
+ const shock=type==='shock',contact=type==='contact';
  const drawing=`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
  <defs><linearGradient id="p"><stop stop-color="#939ca5"/><stop offset=".13" stop-color="#fafaf9"/><stop offset=".44" stop-color="white"/><stop offset=".8" stop-color="#e8ebee"/><stop offset="1" stop-color="#87919a"/></linearGradient></defs>
  <rect x="31" y="10" width="68" height="111" rx="11" fill="#606973"/>
  <rect x="30" y="7" width="68" height="111" rx="11" fill="url(#p)" stroke="#acb6be"/>
  <path stroke="#949ca4" d="M53 19h22M59 22h10" stroke-width="1.75"/>
- ${shock?`<rect x="43" y="28" width="42" height="79" rx="7" fill="url(#p)" stroke="#bbc0c8"/>
+ ${contact?`<rect x="21" y="26" width="86" height="58" rx="8" fill="url(#p)" stroke="#bbc0c8"/>
+ <rect x="31" y="39" width="28" height="22" rx="3" fill="#4b5662"/><rect x="69" y="39" width="28" height="22" rx="3" fill="#4b5662"/>
+ <path d="M59 50h10" stroke="#ffdc36" stroke-width="3" stroke-dasharray="3 3"/><circle cx="45" cy="50" r="5" fill="#202934"/><circle cx="83" cy="50" r="5" fill="#202934"/>`:
+ shock?`<rect x="43" y="28" width="42" height="79" rx="7" fill="url(#p)" stroke="#bbc0c8"/>
  <g fill="none" stroke="#86929f" stroke-width="2.1"><path d="M52 69v6m4-10v14m4-18v22m4-26v30m4-26v22m4-18v14m4-10v6"/></g>`:
  `<g fill="none" stroke="#58616d" stroke-width="2.8" stroke-dasharray="9 2"><circle cx="64" cy="74" r="20"/><circle cx="64" cy="74" r="15"/><circle cx="64" cy="74" r="10"/></g>
  <circle cx="64" cy="74" r="4.4" fill="#353c44"/>`}
@@ -49,13 +53,14 @@ export function circuit(kit){
  const devices=[null,null,'keypad'];
  const links=[[],[],[]],twists=[0,0,0];
  const walked=new Set(),checked=new Set();
+ const contacts=new Map();
  let armed=false,alarmMode=false,alarm=null,silenced=false;
  let first=null,stage='setup',leg=0,open=null,last=null;
  const wired=i=>links[i].length===(kit.pins[i].length||1);
  function endAlarm(){
   alarm=null;alarmMode=armed;silenced=false;
  }
- const reset=()=>{first=open=last=null;walked.clear();checked.clear();armed=false;endAlarm()};
+ const reset=()=>{first=open=last=null;walked.clear();checked.clear();contacts.clear();armed=false;endAlarm()};
  const result=(ok,text)=>({ok,text});
  const pinName=p=>p.side==='p'?kit.pins[leg][p.i].label:deviceLabels(kit,leg)[p.i];
  function fit(i,type){
@@ -116,7 +121,7 @@ export function circuit(kit){
   if(action==='choose'&&!armed&&alarm===null&&open===null)alarmMode=!alarmMode;
   else if(action==='activate'&&alarmMode&&open===null&&alarm===null&&[0,1].includes(i))alarm=i;
   else if(action==='silence'&&alarm!==null)silenced=true;
-  else if(action==='reset'&&silenced&&open===null&&!armed)endAlarm();
+  else if(action==='reset'&&silenced&&open===null&&!armed&&!Array.from(contacts.values()).some(Boolean))endAlarm();
   else return false;
   return true;
  }
@@ -166,12 +171,17 @@ export function circuit(kit){
   if(stage!=='walk'||open!==null||![0,1].includes(i))return false;
   walked.add(i);last=i;return true;
  }
- return {devices,links,twists,walked,checked,keypadWalk,alarmCommand,setArmed,
+ function setContact(i,state){
+  if(devices[i]!=='contact'||!['open','closed'].includes(state))return false;
+  contacts.set(i,state==='open');return true;
+ }
+ return {devices,links,twists,walked,checked,contacts,keypadWalk,alarmCommand,setArmed,setContact,
   get armed(){return armed},
   get alarmMode(){return alarmMode},get alarm(){return alarm},get silenced(){return silenced},
   fit,pick,enrol,next,selectWire,back,test,toggleCover,wired,
   get stage(){return stage},get leg(){return leg},get first(){return first},
   get open(){return open},get last(){return last},
+  contactOpen:i=>contacts.get(i)===true,
   get lcd(){
    if(open!==null)return 'tamper'+(open+1);
    if(stage==='ready')return alarm===null?'normal':'zone'+(alarm+1);

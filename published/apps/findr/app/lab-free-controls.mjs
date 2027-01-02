@@ -75,6 +75,14 @@ export function powerPanel(p,board,alarm,button,tools){
   const action=obj.tamper?button('refit-sensor','Refit cover','','pfgo'):
    p.operated?button('restore-call','Reset key','','pfgo'):button('locate','Show device');
   html+='<section><span>'+escape(part(obj))+' · '+escape(p.event||'Test activated')+'</span>'+action+'</section>';
+  // A magnetic contact is restored by separating the magnet and then
+  // bringing it back together. Keep the test tray available while its
+  // alarm is latched so the learner can perform that physical restore
+  // without dismissing the live keypad/panel state.
+  if(obj?.type==='contact'&&tools)html+='<section class="pftesttools">'+
+   button('stimulus','Test tool · '+escape(tools.label))+
+   button('test','Test device','','pfgo')+
+   button('sensor-cover','Remove cover')+'</section>';
  }else{
   if(issue){
    const obj=findItem(board,issue.id);
