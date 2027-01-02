@@ -4,7 +4,7 @@ import {mountedRun,smooth} from './lab-sheath.mjs';
 import {alarmLayout} from './lab-alarm-layout.mjs';
 import {addAlarmCable,alarmOutlet} from './lab-alarm-cable.mjs';
 import {looseCore,isSeated} from './lab-cores.mjs';
-import {view3D} from './lab-gl.mjs';
+import {view3D} from './lab-gl.mjs?findr_release=pair-1';
 import {placeLid} from './lab-cover.mjs';
 import {device,cover,devicePins,keypadPins,keypadWidth,actionPin} from './lab-intruder-devices.mjs';
 import {deviceLabels,leads,colours} from './lab-intruder-circuit.mjs';
@@ -26,6 +26,21 @@ function wire(m,a,b,i,full){
   for(const j of [0,25])m.tube(path.slice(j,j+2),.89,'#c78848',10);
   m.tube(path.slice(1,-1),1.24,leads[i],12);
  }else m.tube(path,1.18,leads[i],9);
+}
+
+// Leave the PCB below the screws, then bend back over the device slot.
+// Keep each core visible across the gap without covering either legend.
+function acrossWire(m,a,b,i,channel){
+ const lane=i-(channel.count-1)/2;
+ const x=channel.x+lane*Math.min(3.3,channel.gap/channel.count);
+ const y=34+lane*3.3,v=-55+lane*3.3,h=24+i*1.3;
+ const start=[a[0],a[1]+2,a[2]],end=[b[0],b[1]-2,b[2]];
+ const mid=[x,-9,h];
+ const path=bezier(start,[a[0],y+8,h],[x,y,h],mid);
+ path.push(...bezier(mid,[x,v-14,h],[b[0],v-14,h],end).slice(1));
+ m.tube([a,start],.89,'#c78848',10);
+ m.tube(path,1.24,leads[i],12);
+ m.tube([end,b],.89,'#c78848',10);
 }
 
 // Axis-aligned screen bounds of the projected geometry, in CSS pixels.
@@ -55,7 +70,7 @@ export function makeSecurityScene(canvas,kit){
   const lower=allPins.find(p=>p.y>pin.y&&p.entry[0]===p.x&&pin.x>=p.extent.start&&pin.x<=p.extent.end);
   if(lower)below.set(pin,lower.extent);
  }
- function render({z,rig,view,study,overview,inspection,animation,lidOpen=z.stage==='wire'?1:0,detectorOpen=[]}){
+ function render({z,rig,view,study,overview,inspection,pairLayout,animation,lidOpen=z.stage==='wire'?1:0,detectorOpen=[]}){
   const {stage,leg,links}=z;
   const preview=rig?.wood&&stage==='setup'&&!rig.active&&!inspection?rig.preview:null;
   const devices=study?study.devices:preview&&preview.i>=0?z.devices.map((d,i)=>i===preview.i?preview.type:d):z.devices;
@@ -335,10 +350,10 @@ export function makeSecurityScene(canvas,kit){
    const [left,right]=bounds(pins.map(p=>p.x)),[up,down]=bounds(pins.map(p=>p.y));
    const split=leg!==2&&(right-left>33||down-up>32||(down>up&&right>left));
    const groups=split?[pins.slice(0,2),pins.slice(2)]:[pins];
-   const deviceObj=fit(leg,0,42,1,true);
+
    width=leg===2?151:122;height=194;cy=0;
    slab={width:235,height:270};
-   for(const [j,group] of groups.entries()){
+   const crops=groups.map((group,j)=>{
     const vertical=group[0].entry[0]!==group[0].x;
     let [l,r]=bounds(group.map(p=>p.x)),[u,d]=bounds(group.map(p=>p.y));
     const angle=vertical?-Math.PI/2:0;
@@ -355,7 +370,38 @@ export function makeSecurityScene(canvas,kit){
     const scale=Math.min(2.64,(split?53:102)/((vertical?d-u:r-l)+pad*2));
     const zoom={x:0,y:0,z:0,angle,scale};
     const [xx,yy,zz]=world(zoom,[(l+r)/2,(u+d)/2,30]);
-    const board=put('board',(split?j*58-29:0)-xx,-52-yy,scale,{angle,clip,z:18-zz});
+    return {group,vertical,l,u,lo,hi,pitch,angle,clip,scale,xx,yy,zz,
+     mid:split?j*58-29:0,half:(hi-lo+pitch)*scale/2};
+   });
+   let px=0,py=-52,dx=0,dy=42,channel;
+   if(pairLayout){
+    const vertical=pairLayout.vertical;
+    const spacing=Math.max(0,Math.min(100,pairLayout.spacing??50))/50;
+    // Measure the printed strips including unused screws, keeping split
+    // groups together. At halfway the original vertical framing is exact.
+    const left=Math.min(...crops.map(c=>c.mid-c.half)),right=Math.max(...crops.map(c=>c.mid+c.half));
+    const deviceWidth=leg===2?keypadWidth(id):66;
+    const gap=vertical?94-(leg===2?56:55)-Math.max(...crops.map(c=>9*c.scale)):32;
+    if(!vertical){
+     width=right-left+gap+deviceWidth+16;height=148;
+     px=8-width/2-left;dx=width/2-8-deviceWidth/2;
+    }
+    // Work at 1× so manual zoom and orbit never move the endpoints
+    // relative to the equipment. Permit travel past either canvas edge.
+    const w=canvas.clientWidth||width,h=canvas.clientHeight||height;
+    const span=(vertical?h:w)/Math.min(w/width,h/height);
+    const offscreen=span*.56+(vertical?56-dy:Math.max(px+right,deviceWidth/2-dx));
+    const shift=(spacing-1)*(spacing<=1?(gap-4)/2:offscreen);
+    if(vertical){py-=shift;dy+=shift}
+    else{
+     px-=shift;dx+=shift;py=dy=0;
+     channel={x:(px+right+dx-deviceWidth/2)/2,gap:gap+2*shift,count:pins.length};
+    }
+   }
+   const deviceObj=fit(leg,dx,dy,1,true);
+   for(const [j,crop] of crops.entries()){
+    const {group,vertical,l,u,lo,hi,pitch,angle,clip,scale,xx,yy,zz,mid}=crop;
+    const board=put('board',px+mid-xx,py-yy,scale,{angle,clip,z:18-zz});
     for(let n=lo;n<=hi+.01;n+=pitch){
      if(!group.some(p=>Math.abs((vertical?p.y:p.x)-n)<.01)){
       spares.push(world(board,vertical?[l,n,30]:[n,u,30]));
@@ -370,7 +416,13 @@ export function makeSecurityScene(canvas,kit){
       const c=world(board,pin.entry);
       if(at.filter(p=>p.x===pin.x&&p.y===pin.y).length>1)c[0]+=i===1?-1.3:1.3;
       const end=world(deviceObj,[dp[i][0],-39.1,14.5]);
-      lead(c,end,i);
+      if(!pairLayout)lead(c,end,i);
+      else{
+       const key='pair-wire/'+i;
+       gl.replaceMesh(key,m=>channel?acrossWire(m,c,end,i,channel):wire(m,c,end,i,false),
+        JSON.stringify([c,end,channel]));
+       put(key,0,0,1,{finish:.19});
+      }
      }
     }
    }

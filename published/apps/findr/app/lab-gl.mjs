@@ -1,5 +1,5 @@
 import {woodTexture,boardSpan,isWood,mountingBoard,boardGrid,gridStep} from './lab-surface.mjs';
-import {canvas3D} from './lab-canvas.mjs';
+import {canvas3D} from './lab-canvas.mjs?findr_release=pair-1';
 import {geometry,labelAtlas} from './lab-mesh.mjs';
 const vert=`#version 300 es
 precision highp float;
@@ -170,6 +170,21 @@ export function view3D(canvas){
   parts.set(key,part);return key;
  }
  let lastLight='';
+ function release(part){
+  for(const p of [part,part.print])if(p){gl.deleteBuffer(p.buf);gl.deleteVertexArray(p.vao)}
+  if(part.texture)gl.deleteTexture(part.texture);
+ }
+ // Moving a fitting can generate hundreds of distinct wire shapes. Only
+ // keep the latest shape for each live conductor, including its shadow.
+ function replaceMesh(key,build,signature){
+  const prev=parts.get(key);
+  if(prev&&prev.signature===signature)return key;
+  if(prev){release(prev);parts.delete(key)}
+  mesh(key,build);
+  parts.get(key).signature=signature;
+  lastLight='';
+  return key;
+ }
  const full=[-4000,-4000,4000,4000];
  function emit(part){gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.length)}
  function draw(items,cam){
@@ -238,12 +253,9 @@ export function view3D(canvas){
   return {project,scale};
  }
  function dispose(){
-  for(const part of parts.values()){
-   for(const p of [part,part.print])if(p){gl.deleteBuffer(p.buf);gl.deleteVertexArray(p.vao)}
-   if(part.texture)gl.deleteTexture(part.texture);
-  }
+  for(const part of parts.values())release(part);
   if(board)gl.deleteTexture(board);
   parts.clear();gl.deleteFramebuffer(fbo);gl.deleteTexture(shadow);gl.deleteTexture(dummy);gl.deleteProgram(program);
  }
- return {mesh,draw,dispose};
+ return {mesh,replaceMesh,draw,dispose};
 }

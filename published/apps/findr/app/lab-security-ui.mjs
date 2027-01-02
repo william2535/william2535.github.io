@@ -4,12 +4,12 @@ import {boardSound} from './lab-sound.mjs';
 import {alarmPreview,confirmPlacement,placementSound} from './lab-preview.mjs';
 import {alarmInstaller} from './lab-alarm-install.mjs';
 import {routeControls,boardLayer,workModes} from './lab-install.mjs';
-import {boardControls,isWood} from './lab-surface.mjs?findr_release=slide-2';
+import {boardControls,isWood,quickPairControls} from './lab-surface.mjs?findr_release=pair-1';
 import {coreControls,busyMark,lens} from './lab-core-ui.mjs';
 import {boardTasks,taskTitle} from './lab-task.mjs';
 import {cameraLock,quickLock,fastTap,boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs';
 import {circuit,addr,deviceLabels,detectors,names,colours} from './lab-intruder-circuit.mjs';
-import {makeSecurityScene} from './lab-security-scene.mjs';
+import {makeSecurityScene} from './lab-security-scene.mjs?findr_release=pair-1';
 import {actionLabel} from './lab-intruder-devices.mjs';
 import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
@@ -68,7 +68,7 @@ export function mountIntruder(root,kit,family){
    <p>${kit.note}</p>
    <a href="${kit.url}" target="_blank" rel="noopener">${kit.source} ↗</a>
    <h3>About this exercise</h3>
-   <p>${gestureHint()}. In Quick wire, close the padlock to hold the angle and slide with one finger. The lock stays on across sections and views until you tap it again. Drag from a screw to wire it.</p>
+   <p>${gestureHint()}. In Quick wire, close the padlock to hold the angle and slide with one finger. The lock stays on across sections and views until you tap it again. Drag from a screw to wire it. Slide the Wire Index all the way down to switch the layout or adjust the gap between devices. Fit view restores the original spacing.</p>
    <p>Pick a detector for each position. Use the labelled screw terminals in the close-up. Tap one end then the other, or drag a lead across. Switch on Hints to reveal the connections and select a conductor to highlight its screws.</p>
    <p>The PIR senses infrared movement. The DT exercise checks infrared and microwave together. Refit the panel lid in Quick Wire, then use the keypad or Start walk test. The magnifier opens the full keypad and practice codes. After the walk test, open and refit both detector covers.</p>
    <p>Isolated practice only. Cabinet detail, detector connections, keypad backplates, cable colours and test displays are illustrative. Resistors and device addresses are preset. Power installation and commissioning are outside this exercise.</p>
@@ -80,6 +80,11 @@ export function mountIntruder(root,kit,family){
  const scene=makeSecurityScene($('canvas'),kit);
  const tasks=boardTasks(stage,()=>view,draw);
  const releaseBoard=boardControls(wrap);
+ const pairTools=quickPairControls(wrap,turn=>{
+  tasks.stop();
+  if(turn)view=camera('wire');
+  draw();
+ });
  const installer=alarmInstaller(kit,()=>z,()=>geo,update,restore,installMotion);
  const {state:rig,controller}=installer;
  const fx=rig.fx=boardSound(wrap);
@@ -169,7 +174,9 @@ export function mountIntruder(root,kit,family){
   if(!lock.hidden)cameraLock(lock,view,wrap);else view.panOnly=false;
   const wide=circuitView(view,!rig.wood&&!study&&!overview&&!inspection&&!rig.active&&z.stage==='wire');
   wrap.toggleAttribute('data-zoom-board',!!wide);
-  geo=scene.render({z,rig,view:wide||view,study,overview:overview||!!wide||refitting,inspection:refitting&&!overview?'panel':inspection,animation,lidOpen,detectorOpen});
+  const pairLayout=pairTools.current(!rig.wood&&!study&&!overview&&!wide&&!inspection&&!rig.active&&
+   z.stage==='wire'&&!radio(z.leg),true);
+  geo=scene.render({z,rig,pairLayout,view:wide||view,study,overview:overview||!!wide||refitting,inspection:refitting&&!overview?'panel':inspection,animation,lidOpen,detectorOpen});
   if(!geo)return;
   keypad?.position(geo.pad);
   if(!geo.facing){
@@ -368,6 +375,7 @@ export function mountIntruder(root,kit,family){
   }
   $('.lside').innerHTML=body;
   $('.lfoot').innerHTML=foot;
+  if(study)fastTap($('.lfoot .lgo'));
   if(phase!==lidPhase){
    lidPhase=phase;
    seatCover(0);seatCover(1);seatCover(2);
@@ -564,6 +572,7 @@ export function mountIntruder(root,kit,family){
    }
   }
   if(action==='fit'){
+   if(z.stage==='wire'&&!rig.wood&&!overview)pairTools.reset();
    if(rig.wood)inspection='';
    view=camera(diagram()?'wire':overview?'setup':rig.active?rig.mode:z.stage);
   }

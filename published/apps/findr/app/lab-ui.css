@@ -916,3 +916,56 @@ body:has(.wirelab){overflow:hidden}
 @media(max-width:360px){
  .wirelab[data-board=black][data-step=wire] .lfoot .lsub{padding-inline:4px}
 }
+
+/* Quick Wire pair layout, available with the Wire Index slid fully down. */
+.wirelab .lstage .lpairtools{
+ inset:calc(50% - 20.5px) auto auto 2px;transform:translateY(-50%);flex-direction:column;
+ gap:1px;z-index:4;touch-action:none;-webkit-touch-callout:none
+}
+/* The intruder terminal strip sits above the centre line. */
+.wirelab.ilab .lstage .lpairtools:not(.lacross){top:calc(40% - 35px)}
+/* Leave the PCB clear when the devices are side by side. */
+.wirelab .lstage .lpairtools.lacross{top:max(50%,min(76%,100% - 87px))}
+.wirelab .lstage .lpairtools[hidden],.wirelab #quick-pair-slider[hidden]{display:none}
+.wirelab .lpairtools button{
+ width:40px;height:40px;min-height:40px;border-radius:50%;background:transparent;
+ padding:0;border:0;box-shadow:none;-webkit-tap-highlight-color:transparent
+}
+.wirelab .lpairtools button svg{
+ width:31px;height:31px;padding:5px;border-radius:50%;color:#ecf0f6;
+ border:1px solid #485561;background:#10171ef2;stroke-width:1.9
+}
+.wirelab .lpairtools button:is(:active,[aria-expanded=true],.ladjusted) svg{
+ color:var(--gold);border-color:#aa9046;background:#272310
+}
+.wirelab #quick-pair-slider{
+ position:absolute;left:43px;bottom:1px;height:38px;width:min(218px,60vw);
+ display:flex;align-items:center;gap:2px;padding:0 7px;border-radius:20px;
+ background:#10171efa;border:1px solid #49525c;box-shadow:0 2px 10px #0007;
+ color:var(--gold);transform-origin:left center
+}
+.wirelab #quick-pair-slider svg{width:12px;height:16px}
+.wirelab .lpairscale{position:relative;flex:1;min-width:0;height:100%;display:grid;align-items:center}
+.wirelab .lpairscale i{
+ position:absolute;inset:0 9px;display:flex;align-items:center;justify-content:space-between;
+ pointer-events:none;background:linear-gradient(#84919d,#84919d) center/100% 1px no-repeat
+}
+.wirelab .lpairscale b{width:1px;background:#c1cbd5;border-radius:2px}
+.wirelab .lpairscale b:nth-child(6){width:2px;height:25px!important;background:var(--gold)}
+.wirelab .lpairscale input{
+ position:relative;appearance:none;-webkit-appearance:none;margin:0;padding:0;border:0;
+ width:100%;min-width:0;height:36px;min-height:0;background:transparent;cursor:ew-resize;touch-action:none;
+ border-radius:12px;box-shadow:none;-webkit-tap-highlight-color:transparent
+}
+.wirelab .lpairscale input:focus-visible{outline:1px solid var(--gold);outline-offset:-1px}
+.wirelab .lpairscale input::-webkit-slider-thumb{
+ -webkit-appearance:none;width:19px;height:19px;border:3px solid #ffdc36;border-radius:50%;
+ background:#262313;box-shadow:0 1px 4px #000b
+}
+.wirelab .lpairscale input::-moz-range-thumb{
+ width:13px;height:13px;border:3px solid #ffdc36;border-radius:50%;background:#262313
+}
+@media(prefers-reduced-motion:no-preference){
+ .wirelab #quick-pair-slider:not([hidden]){animation:lpair-open .16s ease-out}
+ @keyframes lpair-open{from{opacity:0;transform:scaleX(.25)}}
+}

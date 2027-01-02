@@ -34,6 +34,11 @@ export function canvas3D(canvas){
  if(!ctx)throw Error('Canvas unavailable');
  const parts=new Map();
  const mesh=(key,build)=>{if(!parts.has(key))parts.set(key,geometry(build));return key};
+ function replaceMesh(key,build,signature){
+  const prev=parts.get(key);
+  if(!prev||prev.signature!==signature)parts.set(key,{...geometry(build),signature});
+  return key;
+ }
  const corners=new Float64Array(21);
  let img,depth,shadow;
  function draw(items,view){
@@ -183,5 +188,5 @@ export function canvas3D(canvas){
   ctx.resetTransform();ctx.globalAlpha=1;
   return {scale,project};
  }
- return {mesh,draw,dispose(){parts.clear();img=depth=shadow=null}};
+ return {mesh,replaceMesh,draw,dispose(){parts.clear();img=depth=shadow=null}};
 }

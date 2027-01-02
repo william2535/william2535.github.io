@@ -13,8 +13,8 @@ import {layout} from './lab-first-fix.mjs';
 import {guides} from './lab-fixings.mjs';
 import {addSheath,mountedRun,smooth,fireEntryDepth} from './lab-sheath.mjs';
 import {frontLead,pairPath} from './lab-dress.mjs';
-import {view3D} from './lab-gl.mjs';
-import {canvas3D} from './lab-canvas.mjs';
+import {view3D} from './lab-gl.mjs?findr_release=pair-1';
+import {canvas3D} from './lab-canvas.mjs?findr_release=pair-1';
 import {tester,projectCup,smokeLayer} from './lab-smoke.mjs';
 import {pairId,cfpKit,linkEnds} from './lab-zone.mjs';
 // This exercise uses the brown and blue detector pair. Keep fire LEDs independent.
@@ -137,7 +137,9 @@ export function makeScene(canvas,kit=cfpKit){
    ghost=false;
   };
   let terminalBox,width,height,cx=0,cy=-4;
-  const vertical=canvas.clientHeight>canvas.clientWidth*.96;
+  const pairLayout=!full&&mode==='wire'?state.pairLayout:null;
+  const vertical=pairLayout?.vertical??(canvas.clientHeight>canvas.clientWidth*.96);
+  const rim=i=>!i||i===mcp?48:kit.gent?59:50;
   if(full){
    const {x:px,y:py,w,h,scale=.5}=board.devices[0];
    if(placing&&!state.panel&&!ghostAt(0))loc.set(0,{x:px,y:py});
@@ -161,8 +163,22 @@ export function makeScene(canvas,kit=cfpKit){
   }else if(cap){
    addBase(count,0,0);width=150;height=126;cy=-4;
   }else{
-   const x=vertical?0:-93,y=vertical?-93:0;
    width=vertical?151:332;height=vertical?332:153;
+   // Keep the existing scale. At the midpoint the centres are exactly
+   // 186 units apart, even after turning the pair or changing the lens.
+   let half=93;
+   if(pairLayout){
+    const t=(pairLayout.spacing-50)/50;
+    if(t<0){
+     const near=(rim(leg)+rim(returning?0:leg+1)+4)/2;
+     half+=(93-near)*t;
+    }else if(t>0){
+     const fit=Math.min(canvas.clientWidth/width,canvas.clientHeight/height);
+     const beyond=(vertical?canvas.clientHeight:canvas.clientWidth)/(2*(fit||1))+20;
+     half+=(beyond-93)*t;
+    }
+   }
+   const x=vertical?0:-half,y=vertical?-half:0;
    if(leg===0||returning){
     const {scale,clip}=bank;
     terminalBox=put('plinth',x,y);
@@ -172,14 +188,17 @@ export function makeScene(canvas,kit=cfpKit){
   }
   const covered=i=>i===0?closed:preview?(state.covers.get(i)||0)<.5:mode!=='progress'&&zone.heads.has(i)&&zone.removed!==i&&
     !(animation?.kind==='head'&&animation.i===i&&animation.t<.55);
-  function cable(path,line,j,tip=false){
+  function cable(path,line,j,tip=false,reverse=false){
    const dim=focus>=0&&line!==focus||diagram&&study&&section>=0&&j!==section;
    const r=tip?(full?1.55:1.4):(full?1.96:1.65);
-   const key='wire/'+JSON.stringify([path[0],path.at(-1),line,dim,r,vertical,tip]);
-   gl.mesh(key,m=>{
+   const shape=JSON.stringify([path[0],path.at(-1),line,dim,r,vertical,tip]);
+   const key=pairLayout?'pair/'+line+'/'+(tip?reverse?'b':'a':'span'):'wire/'+shape;
+   const build=m=>{
     if(tip)m.tube(path.slice(0,2),r*.74,'#d49450',10);
     m.tube(tip?path.slice(1):path,r,dim?'#495963':colours[line],12);
-   });
+   };
+   if(pairLayout)gl.replaceMesh(key,build,shape);
+   else gl.mesh(key,build);
    put(key,0,0,0,1,{finish:dim?.04:.17});
   }
   function attach(p,line,entry,reverse,j){
@@ -193,7 +212,7 @@ export function makeScene(canvas,kit=cfpKit){
    }else pin=wirePoint(p,loc,full);
    const path=frontLead({pin,box:!full&&i===0?terminalBox:box,entry,line,panel:i===0,call,top:topEntry,wide:kit.gent,full,reverse});
    if(galv)for(const q of path)q[2]+=i?6+16*clamp((q[2]-4)/8,0,1):6*clamp((18-q[2])/14,0,1);
-   cable(path.reverse(),line,j,true);
+   cable(path.reverse(),line,j,true,reverse);
   }
   if(!cap&&!placing){
    for(let j=0;j<zone.links.length;j++){
@@ -204,7 +223,7 @@ export function makeScene(canvas,kit=cfpKit){
      const a=loc.get(start),b=loc.get(end);
      const edge=(o,d,i)=>{
       if(!i)o=terminalBox;
-      const radius=!i?48:i===mcp?48:kit.gent?59:50;
+      const radius=rim(i);
       return [o.x+(vertical?0:radius*d),o.y+(vertical?radius*d:0)];
      };
      const d=j===count?-1:1;

@@ -195,6 +195,84 @@ function wireDivider(wrap){
  return ()=>{observer.disconnect();grip.remove()};
 }
 
+// Only a fully lowered Quick Wire drawer makes room for these controls.
+// Keep the DOM separate from terminal overlays, which are rebuilt on every draw.
+export function quickPairControls(wrap,change){
+ const stage=wrap.querySelector('.lstage'),side=wrap.querySelector('.lside');
+ const grip=wrap.querySelector('.lwiregrip');
+ const tools=document.createElement('div');
+ tools.className='lcamera lpairtools';
+ tools.hidden=true;
+ tools.innerHTML=`
+  <button type="button" data-pair-layout>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.2 8.2 0 0 1 14-4l2 2m0-5v5h-5m5 6a8.2 8.2 0 0 1-14 4l-2-2m0 5v-5h5"/></svg>
+  </button>
+  <button type="button" data-pair-spacing aria-label="Adjust device spacing" title="Adjust device spacing" aria-expanded="false" aria-controls="quick-pair-slider">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M8 7l-5 5 5 5m8-10 5 5-5 5"/></svg>
+  </button>
+  <div id="quick-pair-slider" hidden>
+   <svg viewBox="0 0 12 16" aria-hidden="true"><path d="M8 4 4 8l4 4"/></svg>
+   <div class="lpairscale">
+    <i aria-hidden="true">${Array.from({length:11},(_,i)=>'<b style="height:'+(4+i)+'px"></b>').join('')}</i>
+    <input data-pair-range type="range" min="0" max="100" step="1" value="50" aria-label="Device spacing">
+   </div>
+   <svg viewBox="0 0 12 16" aria-hidden="true"><path d="m4 2 6 6-6 6"/></svg>
+  </div>`;
+ stage.append(tools);
+ const [swap,toggle]=tools.querySelectorAll('button');
+ const slider=tools.querySelector('#quick-pair-slider'),input=tools.querySelector('input');
+ let vertical=null,stacked=false;
+ function expand(open){
+  slider.hidden=!open;
+  toggle.setAttribute('aria-expanded',String(open));
+ }
+ function mark(){
+  const n=input.valueAsNumber;
+  input.setAttribute('aria-valuetext',n===50?'Default spacing':n===0?'Closest':n===100?'Farthest':n+' of 100');
+  toggle.classList.toggle('ladjusted',n!==50);
+ }
+ function reset(){
+  expand(false);
+  vertical=null;
+  input.value='50';
+  mark();
+ }
+ swap.onclick=()=>{
+  vertical=!stacked;
+  expand(false);
+  change(true);
+ };
+ toggle.onclick=()=>expand(slider.hidden);
+ input.oninput=()=>{mark();change(false)};
+ tools.onkeydown=e=>{
+  if(e.key==='Escape'&&!slider.hidden){
+   e.stopPropagation();expand(false);toggle.focus();
+  }
+ };
+ wrap.addEventListener('pointerdown',e=>{
+  if(!slider.hidden&&!tools.contains(e.target))expand(false);
+ },true);
+ mark();
+ function current(eligible,automatic){
+  const down=grip.offsetHeight>0&&side.getBoundingClientRect().height===0;
+  if(!down&&(!tools.hidden||vertical!==null||input.valueAsNumber!==50))reset();
+  if(!down||!eligible){
+   if(!tools.hidden){tools.hidden=true;expand(false)}
+   return null;
+  }
+  const next=vertical??automatic;
+  if(tools.hidden||next!==stacked){
+   stacked=next;
+   tools.classList.toggle('lacross',!stacked);
+   swap.title=stacked?'Arrange side by side':'Stack devices vertically';
+   swap.setAttribute('aria-label',swap.title);
+   tools.hidden=false;
+  }
+  return {vertical:stacked,spacing:input.valueAsNumber};
+ }
+ return {current,reset};
+}
+
 export function boardControls(wrap){
  const disposeDivider=wireDivider(wrap);
  const canvas=wrap.querySelector('canvas');

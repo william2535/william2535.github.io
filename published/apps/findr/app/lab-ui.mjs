@@ -1,7 +1,7 @@
 import {quickPanel} from './lab-quick-panel.mjs';
 import {preparePanel} from './lab-console.mjs';
 import {labModes,zoomQuick} from './lab-modes.mjs';
-import {boardControls,isWood} from './lab-surface.mjs?findr_release=slide-2';
+import {boardControls,isWood,quickPairControls} from './lab-surface.mjs?findr_release=pair-1';
 import {boardSound} from './lab-sound.mjs';
 import {firePreview,confirmPlacement,placementSound} from './lab-preview.mjs';
 import {coreControls,busyMark,usedBy,lens} from './lab-core-ui.mjs';
@@ -11,7 +11,7 @@ import {buildController,routeControls,boardLayer,workModes} from './lab-install.
 import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
 import {keyName,mcpName,mcpSource,keys,matchingKey} from './lab-mcp-info.mjs';
-import {makeScene,leads} from './lab-scene.mjs';
+import {makeScene,leads} from './lab-scene.mjs?findr_release=pair-1';
 import {alarmAt,poleFrame,smokeLayer} from './lab-smoke.mjs';
 import {trainingZone,linkEnds,pointTerminal,pointName,pairId,trainerKit} from './lab-zone.mjs';
 const icons={
@@ -140,7 +140,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   console.error(err);root.innerHTML='<h2>Wiring Lab</h2><p>The 3D board could not start. Try reloading or use the drawings.</p><a href="#downloads/wiring">View wiring pictures</a>';return ()=>{};
  }
  dialog.insertAdjacentHTML('beforeend',`<h3>Moving the board</h3>
-  <p>${gestureHint()}. In Quick wire, close the padlock to hold the angle and slide with one finger. The lock stays on across sections and views until you tap it again. Pinch in to see your whole circuit. Spread your fingers to return to the current section. Drag from a screw to wire it.</p>
+  <p>${gestureHint()}. In Quick wire, close the padlock to hold the angle and slide with one finger. The lock stays on across sections and views until you tap it again. Pinch in to see your whole circuit. Spread your fingers to return to the current section. Drag from a screw to wire it. Slide the Wire Index all the way down to switch the layout or adjust the gap between devices. Fit view restores the original spacing.</p>
   <h3>${mcpName(kit)}</h3>
   <p>Manual call point · ${keyName(kit)}. Match the incoming and outgoing pair. The terminal view is simplified for practice. ${loop?'The address is preset.':'This example uses a resistor-equipped call point before the final diode base.'} Press the face to test, release the element with its key, then reset the simulation.</p>
   ${mcpSource(kit)}`);
@@ -149,7 +149,6 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  preparePanel(id,false);
  const wrap=$('.wirelab'),lidButton=$('[data-lab=lid]'),detailButton=$('[data-lab=panel-view]');
  const lock=$('[data-camera-lock]');
- stage.querySelectorAll('.lcamera:not(.lcover) button').forEach(fastTap);
  lock.onclick=()=>{tasks.stop();gestures.toggleLock(wrap)};
  const flat=()=>flatStages.has(state.mode)&&(state.wood||!['wire','eol'].includes(state.mode))&&state.inspection!=='panel'&&!state.showAll&&!state.fullBoard;
  const fx=state.fx=boardSound(wrap);
@@ -158,6 +157,12 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  const cores=coreControls(stage,state,()=>state.zone,()=>geo,paint,update,result=>state.feedback=result);
  boardOptions(stage,state,()=>{state.view=camera(state.mode);state.inspection='all';update()});
  const surface=boardControls(wrap);
+ const pairTools=quickPairControls(wrap,turn=>{
+  tasks.stop();
+  if(turn)state.view=camera('wire');
+  paint();
+ });
+ stage.querySelectorAll('.lcamera:not(.lcover) button').forEach(fastTap);
  state.wood=isWood(wrap);
  function changeBoard(){
   state.fullBoard=null;
@@ -262,7 +267,9 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   const shown=state.fullBoard||wide?{...state,view:wide||state.view,mode:'progress',focus:-1,inspection:'all',lidOpen:1}:state;
   lock.hidden=state.wood||flat()||!!state.animation;
   if(!lock.hidden)cameraLock(lock,state.view,wrap);else state.view.panOnly=false;
-  geo=renderer.render(shown);if(!geo)return;
+  const pairLayout=pairTools.current(shown.mode==='wire'&&!shown.wood&&!shown.showAll&&shown.inspection!=='panel',
+   canvas.clientHeight>canvas.clientWidth*.96);
+  geo=renderer.render(pairLayout?{...shown,pairLayout}:shown);if(!geo)return;
   if(state.mode==='test'&&!state.wood){
    consoleFace??=quickPanel(wrap,kit,id,state.zone,update);
    consoleFace.position(geo,state);
@@ -402,6 +409,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    $('.lside').innerHTML='<div class="ldiagram-title"><b>Trace a section</b><span>Drag to spin · Pinch to zoom</span></div>'+
     route.nav+'<div class="ltrace">'+lines+'</div>';
    $('.lfoot').innerHTML=btn('kit','Setup','lsub')+next('Start wiring');
+   fastTap($('.lfoot .lgo'));
   }
   paint();
  }
@@ -718,6 +726,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    place('example');mode('setup',0);
   }
   if(k==='fit'){
+   if(m==='wire'&&!state.wood&&!state.fullBoard)pairTools.reset();
    if(state.wood)state.inspection='all';
    state.view=camera(state.fullBoard?'study':m);
   }
