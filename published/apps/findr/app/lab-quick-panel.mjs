@@ -1,6 +1,7 @@
 // Bridge a completed guided circuit to the same volatile panel session
 // as the free board. The zone keeps ownership of alarms and test credit.
 import {panelConsole} from './lab-console.mjs';
+import {resetHint} from './lab-reset-hint.mjs';
 import {programBoard,zoneCount} from './lab-program.mjs';
 
 export function quickPanel(wrap,kit,id,z,update){
@@ -49,12 +50,36 @@ export function quickPanel(wrap,kit,id,z,update){
   snapshot=null;update();
  }
  read();
- const control=panelConsole(wrap,{board,kit,id,alarm:false,power,title:kit.title,command,notice,program,inline:true});
+ // Mark a real fascia control so the highlight stays attached through
+ // camera movement, magnification and the emulator's own redraws.
+ let current,face,guided=false;
+ function guide(session=current,root=face){
+  if(!root)return;
+  current=session;face=root;
+  const hint=guided&&z.fire&&!z.operated&&resetHint(session,kit,id);
+  const target=hint&&Array.from(root.querySelectorAll('button')).find(b=>
+   [b.dataset.key,b.dataset.xfpKey,b.dataset.conventionalAction].includes(hint.key)&&!b.disabled);
+  for(const b of root.querySelectorAll('[data-reset-target]'))if(b!==target)b.removeAttribute('data-reset-target');
+  if(target&&!target.hasAttribute('data-reset-target'))target.setAttribute('data-reset-target','');
+  const line=wrap.querySelector('[data-reset-line]');
+  if(line&&guided){
+   const text=hint?.text||'Check the panel display before resetting.';
+   if(line.textContent!==text)line.textContent=text;
+  }
+ }
+ const control=panelConsole(wrap,{board,kit,id,alarm:false,power,title:kit.title,command,notice,program,inline:true,onRender:guide});
  button.onclick=()=>control.open(panel);
  wrap.dataset.quickConsole='fire';
  return {
   disabled:i=>control.disabled(panel.id,devices[i-1]?.zone,i),
   position(geo,state){
+   const line=wrap.querySelector('[data-reset-line]');
+   const next=!!(state.resetHints&&line&&z.fire&&!z.operated);
+   if(guided!==next||next&&!line.hasAttribute('data-guided')){
+    guided=next;
+    if(guided)line.setAttribute('data-guided','');
+    guide();
+   }
    const value=[z.removed,z.fire,z.operated].join('-');
    if(snapshot!==value){snapshot=value;read();control.sync()}
    const {animation,lidOpen,fullBoard}=state;

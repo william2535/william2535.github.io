@@ -26,7 +26,7 @@ export function conventionalSession(model,board,emit){
  function sync(signal){
   const tripped=signal.alarmId;
   const alarmZone=signal.alarmZone??signal.tests?.find(t=>t.id===tripped)?.zone;
-  // The Quick Wire reset button clears the simulated stimulus outside
+  // A board reset can clear the simulated stimulus outside
   // the fascia. Keep the current access, settings and wiring faults. A
   // reset issued by the panel itself already cleared alarm in notify().
   if(tripped==null&&alarm!=null){
@@ -144,7 +144,7 @@ export function preload(){
   }).catch(error=>{profile=null;throw error});
  return profile;
 }
-export async function createConsole({root,id,kit,board,signal,emit,css,panel:cabinet}){
+export async function createConsole({root,id,kit,board,signal,emit,css,panel:cabinet,onRender}){
  const sigma=id?id==='kentec-sigma-cp':!!kit.activeEol;
  const [data]=await Promise.all([
   preload(),css('conventional-fire.css'),css('lab-console-conventional.css')
@@ -182,6 +182,7 @@ export async function createConsole({root,id,kit,board,signal,emit,css,panel:cab
    (v.delayPending?'<button class="lc-time" data-conventional-action="time" type="button">Advance 30 seconds</button>':'');
   root.querySelector('.lc-reading strong').textContent=info;
   root.querySelector('.lc-reading span').textContent=text;
+  onRender?.(panel,root);
   const port=viewport();
   if(port&&zoom==='large'){
    const key=port.querySelector('[data-key="'+(v.coverOpen&&!sigma?'ENGINEER':sigma?'MODE':'SOUNDERS')+'"]');

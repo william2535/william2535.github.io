@@ -342,7 +342,7 @@ export async function benchSession({id,board,signal,emit=()=>{},panel=board.obje
   }
   return {raw,v,plus,sentri,locked:locked(),note:notice||v.note||'',mod};
  }
- return {guide,level,press,screen,sync,disabled,tick,sounders:()=>!cycle&&!signal.silenced};
+ return {guide,level,press,screen,sync,disabled,tick,get signal(){return signal},get autoReset(){return cycle>0},accessCode:choices.find(c=>c.id==='al2')?.code,sounders:()=>!cycle&&!signal.silenced};
 }
 
 function controls(host,selector){
@@ -389,6 +389,7 @@ export async function createConsole(args){
   }
   const msg=document.createElement('p');msg.className='wbench-note';
   msg.setAttribute('role','status');msg.textContent=note;root.append(msg);
+  args.onRender?.(session,root);
   if(focus)Array.from(root.querySelectorAll('button')).find(b=>b.dataset.key===focus)?.focus({preventScroll:true});
  }
  root.onclick=e=>{

@@ -58,6 +58,15 @@ function face(mount){
   :host(.pcunit) .la-face:not(.la-zoom){overflow:visible}
   :host([data-mounted]) button:active{filter:brightness(1.45)}
   :host([data-mounted]) .lc-conventional button:active{outline:3px solid #ffdc36}
+  :host button[data-reset-target]{
+   outline:5px solid #ffe030!important;outline-offset:3px!important;
+   box-shadow:0 0 0 3px #131513,0 0 0 10px #171704,0 0 24px 9px #ffda2880!important;
+   opacity:1!important;z-index:12!important
+  }
+  :host([data-mounted]) .lc-conventional button[data-conventional-action=release]{
+   display:block!important;position:absolute;top:7%;left:30%;width:40%;min-height:44px;
+   border-radius:9px;background:#19212b;color:white;font-weight:700
+  }
  `;
  const root=document.createElement('div');
  shadow.append(style,root);
@@ -135,7 +144,7 @@ function unitZoom(host,root){
  }};
 }
 
-export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice,program,inline=false}){
+export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice,program,inline=false,onRender}){
  const dialog=document.createElement('dialog');
  dialog.className='pfconsole';dialog.setAttribute('aria-label','Panel controls');
  dialog.innerHTML=`<div class="pcbar">
@@ -270,7 +279,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
     const {createConsole}=await engine(id,alarm);
     if(disposed)return;
     const initial=panelSignal(board,power,panel);
-    const api=await createConsole({root,id,kit,board,panel,signal:initial,emit,css});
+    const api=await createConsole({root,id,kit,board,panel,signal:initial,emit,css,onRender});
     if(disposed){api.dispose();return}
     entry.api=api;
     api.sync(panelSignal(board,power,panel));

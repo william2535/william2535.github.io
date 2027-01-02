@@ -232,6 +232,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   tasks.stop();cores.clear();
   const keep=state.wood&&state.inspection!=='panel'&&key!=='setup';
   state.proposed=null;
+  state.resetHints=false;
   state.mode=key;state.zone.clear();state.leg=leg;
   if(!keep)state.view=camera(key);
   else if(flatStages.has(key)||key==='detail'){state.view.pitch=0;state.view.yaw=0}
@@ -404,6 +405,11 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  function update(){
   const {zone:z,mode:m,leg,focus,showAll,inspection}=state;
   const setup=m==='setup',placing=m==='place',detail=m==='detail',study=m==='study'||detail,work=workModes.includes(m),wire=m==='wire',cap=m==='eol',heads=m==='heads',test=m==='test';
+  if(test&&!state.wood&&!z.fire&&inspection==='panel'){
+   state.inspection='all';state.view=camera(m);
+  }
+  const resetFocus=test&&!state.wood&&!!z.fire&&inspection==='panel'&&!state.fullBoard;
+  wrap.dataset.resetFocus=String(resetFocus);
   const diagram=state.fullBoard||!state.wood&&state.quick&&m==='study';
   if(diagram){
    wrap.dataset.diagram='true';
@@ -434,9 +440,12 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   const f=work?install.f:feedback(),colourKeys=study||wire;
   const caption=setup||placing?kit.title:work?(install.caption||'CABLE SECTIONS'):test?'PANEL RESPONSE':cap?'COMPONENT':heads?'DETECTORS':'WIRE INDEX';
   const paused=test&&needsLid();
+  const canGuide=test&&!state.wood&&!paused&&z.fire&&!z.operated;
+  const hints=canGuide?btn('reset-hints',state.resetHints?'✓ Hints':'Hints','lsub',false,
+   'aria-pressed="'+!!state.resetHints+'" title="Highlight the next panel control"'):'';
   const go=setup?next(state.wood?'Place devices':'Start wiring'):placing?confirmPlacement(btn,pending,next(state.wood?'First fix':'Start wiring',!state.panel||placed!==n||!!pending)):work?install.go:study?next('Back to circuit'):wire?next(z.links.every((_,i)=>z.done(i))?loop?'Fit devices':'End of line':'Next section',!z.done(leg)):cap?next('Fit heads',!z.eol):heads?next(needsLid()&&z.heads.size===n?'Refit panel lid':loop?'Test loop':'Test zone',z.heads.size!==n||needsLid()&&!lid.open):
    paused?btn('refit-lid',lid.open?'Refit panel lid':'Refitting…','lgo',!lid.open):
-   applying?btn('cancel-test','Cancel test','lsub'):z.operated?btn('reset',state.animation?.kind==='key'?'Restoring call point…':'Reset panel','lgo',true):z.fire?btn('reset',z.fire===z.mcp?'Reset panel':'Reset simulation','lgo'):z.removed?btn('refit','Refit head','lgo'):btn('remove',state.action==='remove'?'Smoke test':'Remove a head','lgo');
+   applying?btn('cancel-test','Cancel test','lsub'):z.operated?btn('reset',state.animation?.kind==='key'?'Restoring call point…':'Reset panel','lgo',true):z.fire?btn('reset',resetFocus?'Show circuit':z.fire===z.mcp?'Reset panel':'Reset simulation','lgo',false,canGuide?'aria-expanded="'+resetFocus+'"':''):z.removed?btn('refit','Refit head','lgo'):btn('remove',state.action==='remove'?'Smoke test':'Remove a head','lgo');
   const tray=$('.lftray');
   const choosingKey=test&&!paused&&z.operated&&!state.animation;
   // Restore the pictured reset keys if the learner operated a call point
@@ -469,7 +478,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   }else controls=`<div class="lpanel ${z.fire?'lfire':z.removed?'lfault':'lok'}"><i></i>${z.fire?'FIRE':z.removed?'GENERAL FAULT':sigma?'POWER ON':'SUPPLY PRESENT'}</div>${state.wood?btn('inspect',inspection==='panel'?'Show detectors':'Inspect panel','lsub',applying):''}`;
   const status=setup?'Example':placing?selected?'Place at '+selected:'Place panel':work?install.status:wire?z.linked+' / '+(z.links.length*2):test?z.tested.size+' / '+n+' tested':heads?z.heads.size+' / '+n:cap?(z.eol?'1 / 1':'0 / 1'):'';
   $('.lside').innerHTML=`<div class="ltitle">${taskTitle(caption,state.wood&&!showAll&&(work||wire||cap||detail),btn)}<b>${status}</b></div><div class="lcontrols">${controls}</div>
-   <div class="lmessage ${f.ok===false?'lbad':z.fire?'lfire':z.removed?'lfault':f.ok?'lok':''}" role="status"><b>${f.title}</b><span>${f.detail}</span></div>
+   <div class="lmessage ${f.ok===false?'lbad':z.fire?'lfire':z.removed?'lfault':f.ok?'lok':''}" role="status">${hints}<b>${f.title}</b><span${canGuide?' data-reset-line':''}>${resetFocus&&canGuide?'Use the panel controls to reset the alarm.':f.detail}</span></div>
    ${showAll?btn('overview','Back to terminals','lgo'):go}`;
   const reset=state.quick&&wire&&!state.wood&&!state.job&&!z.linked
    ?btn('kit','Setup','lsub',false,'aria-label="Circuit setup"'):btn('restart','New circuit','lsub');
@@ -616,7 +625,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    const k=el.dataset.lab;
    if(state.animation.kind!=='smoke')return;
    if(k==='leave'){location.hash='#home';return}
-   if(k!=='cancel-test'&&k!=='reset'&&k!=='inspect')return;
+   if(k!=='cancel-test'&&k!=='reset'&&k!=='reset-hints'&&k!=='inspect')return;
    cancelAnimationFrame(raf);state.animation=null;
   }
   if(el.dataset.board&&e.detail===0)return controller.hit(el.dataset.board);
@@ -658,7 +667,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   }
   if(k==='lid'){toggleCover();if(m==='heads'||m==='test')update();return}
   if(k==='refit-lid'){if(lid.open)lid.set(false,true);return update()}
-  if(m==='test'&&needsLid()&&(k.startsWith('key-')||['reset','remove','refit'].includes(k)))return;
+  if(m==='test'&&needsLid()&&(k.startsWith('key-')||['reset','reset-hints','remove','refit'].includes(k)))return;
   if(k.startsWith('key-')&&z.operated){
    if(e.detail&&pressedKey!==el)return;
    pressedKey=null;
@@ -736,7 +745,20 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    else state.view=camera(m);
   }
   if(k==='refit')return seat(z.removed);
-  if(k==='reset'){z.simulate('reset',z.fire);state.inspection='all';if(!state.wood)state.view=camera(m)}
+  if(k==='reset'||k==='reset-hints'){
+   if(m!=='test'||!z.fire||z.operated)return;
+   if(state.wood){
+    z.simulate('reset',z.fire);state.inspection='all';
+   }else{
+    // Focus the live fascia. Only its own reset event can clear the fire.
+    if(k==='reset-hints')state.resetHints=!state.resetHints;
+    if(k==='reset'||state.resetHints){
+     state.inspection=k==='reset'&&state.inspection==='panel'?'all':'panel';
+     state.view=camera(m);
+    }
+    state.feedback=null;
+   }
+  }
   if(k==='remove'){state.action=state.action==='smoke'?'remove':'smoke';state.inspection='all';if(!state.wood)state.view=camera(m)}
   update();
  }

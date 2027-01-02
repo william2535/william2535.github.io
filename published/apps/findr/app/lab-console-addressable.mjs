@@ -282,7 +282,7 @@ export function addressableSession({id,board,signal,data,emit=()=>{},panel=board
  return {model,guide,level,disabled,sync,press,view,tick,sounders:()=>state.sounders,get state(){return state}};
 }
 
-export async function createConsole({root,id,board,signal,emit,css,panel}){
+export async function createConsole({root,id,board,signal,emit,css,panel,onRender}){
  const xfp=id.startsWith('xfp'),nano=id==='gent-nano';
  const base=xfp?'xfp':nano?'gent-nano':'gent';
  const [data,face]=await Promise.all([
@@ -347,6 +347,7 @@ export async function createConsole({root,id,board,signal,emit,css,panel}){
     display.querySelector('[data-key="'+focus.dataset.key+'"],[data-xfp-key="'+focus.dataset.xfpKey+'"]')?.focus({preventScroll:true});
   }
   if(!xfp&&!nano)button.textContent=session.state.accessLevel===1?'Open door':'Close door';
+  onRender?.(session,root);
   const message=session.state.message||'';
   if(root.lastElementChild.textContent!==message)root.lastElementChild.textContent=message;
  }
