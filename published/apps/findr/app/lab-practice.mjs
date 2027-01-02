@@ -610,6 +610,11 @@ export function practiceBoard(owner,kit,alarm,leave){
   const q=point||world(canvas.clientWidth/2,canvas.clientHeight/2);
   const o={id:b.serial+1,type,turn,box,...scene.dimensions(type),open:false,
    address:b.objects.reduce((n,p)=>Math.max(n,p.address||0),0)+1};
+  // The Quantum 70's second detector is an enrolled RF device. Mark the
+  // fitted slot here so Practice Board can test it without inventing cable.
+  const slot=old?.wirelessSlot??b.objects.filter(inputDetector).length;
+  if(alarm&&kit.pins[slot]&&!kit.pins[slot].length)
+   Object.assign(o,{wireless:true,wirelessSlot:slot,rfZone:String(addr(kit,slot))});
   s.preview=old?{...old,type,...scene.dimensions(type)}:vacant(b,o,q,s.grid);
   if(kit.loop&&addressable(s.preview)){
    s.preview.address=old?.zone&&old.address||nextAddress(b.objects);

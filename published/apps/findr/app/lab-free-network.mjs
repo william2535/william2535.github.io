@@ -198,6 +198,27 @@ function alarms(board,kit,panels,pins,fault,keypads){
    else fault(o.id,'Keypad','bus',label(o)+' · No panel selected for RF keypad');
    continue;
   }
+  // An enrolled radio input has no cable run or panel screw pair. Practice
+  // Board keeps its kit slot on the fitted object so it is still checked as
+  // a real input, rather than being reported as an unexplained open circuit.
+  // Wired devices continue through the conductor checks below.
+  const wirelessSlot=Number.isInteger(o.wirelessSlot)?o.wirelessSlot:-1;
+  if(!pad&&o.wireless===true&&wirelessSlot>=0&&!kit.pins[wirelessSlot]?.length){
+   const panel=panels.length===1?banks[0]:banks.find(b=>b.id===o.rfPanelId);
+   const fail=(code,msg,zone='RF')=>fault(o.id,zone,code,label(o)+' · '+msg);
+   if(!panel){fail('rf','No panel selected for RF device');continue}
+   const zone=String(o.rfZone??addr(kit,wirelessSlot));
+   const name=cleanText(panel.names?.[zone]);
+   const existing=zones.find(z=>z.id===panel.id&&z.zone===zone);
+   if(existing){
+    existing.devices.push(o.id);existing.ok=false;existing.testable=[];
+    fail('shared','RF input already in use',zone);continue;
+   }
+   const ok=!o.tamper;
+   if(o.tamper)fail('tamper','Cover open',zone);
+   zones.push({id:panel.id,zone,name,devices:[o.id],ok,testable:ok?[o.id]:[],wireless:true});
+   continue;
+  }
   const lines=Array.from({length:pad?kit.pins[2].length:4},(_,i)=>nets.get(o.id+':d'+i)||[]);
   const fail=(code,msg,zone=pad?'Keypad':'Input')=>fault(o.id,zone,code,label(o)+' · '+msg);
   if(lines.some(l=>l.length>1)){fail('short','Panel terminals linked');continue}
