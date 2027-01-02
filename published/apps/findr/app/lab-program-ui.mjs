@@ -1,6 +1,6 @@
-import {inputZones} from './lab-free-network.mjs?findr_release=pair-8';
-import {findItem} from './lab-free-board.mjs?findr_release=pair-8';
-import {partName} from './lab-free-controls.mjs?findr_release=pair-8';
+import {inputZones} from './lab-free-network.mjs?findr_release=pair-9';
+import {findItem} from './lab-free-board.mjs?findr_release=pair-9';
+import {partName} from './lab-free-controls.mjs?findr_release=pair-9';
 import {zoneCount,zoneNumber,cleanText,compareLoop,addressLimit,programBoard} from './lab-program.mjs?findr_release=pair-6';
 
 export function availableZones(kit,panel,alarm,pins){

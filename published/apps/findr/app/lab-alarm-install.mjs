@@ -1,7 +1,7 @@
 import {beginBoxes} from './lab-boxes.mjs';
 import {sizeBoard} from './lab-gestures.mjs';
 import {alarmFix} from './lab-alarm-layout.mjs';
-import {names,addr} from './lab-intruder-circuit.mjs?findr_release=pair-8';
+import {names,addr} from './lab-intruder-circuit.mjs?findr_release=pair-9';
 import {buildController,workModes} from './lab-install.mjs';
 
 // The same route, clip, strip and section controls as the fire exercise.
@@ -17,7 +17,7 @@ export function alarmInstaller(kit,circuit,geometry,refresh,move,animate){
    const z=circuit(),links=this.job.board.legs.map(l=>z.links[l.device]);
    return {links,done:i=>z.wired(device(i)),linked:links.reduce((n,l)=>n+l.length,0)};
   },
-  get total(){return this.job.board.legs.reduce((n,l)=>n+kit.pins[l.device].length,0)},
+  get total(){return this.job.board.legs.reduce((n,l)=>n+circuit().required(l.device).length,0)},
   device:i=>names[circuit().devices[device(i)]],
   cores:i=>pins(i).length,
   label(i){

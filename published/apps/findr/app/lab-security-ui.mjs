@@ -1,21 +1,21 @@
 import {circuitView,deviceTaps} from './lab-gestures.mjs?findr_release=pair-4';
-import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-8';
+import {labModes,zoomQuick} from './lab-modes.mjs?findr_release=pair-9';
 import {boardSound} from './lab-sound.mjs?findr_release=pair-7';
 import {alarmPreview,confirmPlacement,placementSound} from './lab-preview.mjs';
-import {alarmInstaller} from './lab-alarm-install.mjs?findr_release=pair-8';
+import {alarmInstaller} from './lab-alarm-install.mjs?findr_release=pair-9';
 import {routeControls,boardLayer,workModes} from './lab-install.mjs';
 import {boardControls,isWood,quickNext,quickPairControls} from './lab-surface.mjs?findr_release=pair-5';
-import {twistControl,coreControls,busyMark,lens} from './lab-core-ui.mjs?findr_release=pair-8';
-import {boardTasks,taskTitle} from './lab-task.mjs?findr_release=pair-8';
+import {twistControl,coreControls,busyMark,lens} from './lab-core-ui.mjs?findr_release=pair-9';
+import {boardTasks,taskTitle} from './lab-task.mjs?findr_release=pair-9';
 import {cameraLock,quickLock,fastTap,boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs?findr_release=pair-4';
-import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-8';
-import {circuit,addr,deviceLabels,detectors,names,colours,coreNames,sensorEvent,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-8';
-import {makeSecurityScene} from './lab-security-scene.mjs?findr_release=pair-8';
-import {actionLabel} from './lab-intruder-devices.mjs?findr_release=pair-8';
+import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-9';
+import {circuit,addr,deviceLabels,detectors,names,colours,coreNames,sensorEvent,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-9';
+import {makeSecurityScene} from './lab-security-scene.mjs?findr_release=pair-9';
+import {actionLabel} from './lab-intruder-devices.mjs?findr_release=pair-9';
 import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
-import {quickIntruder} from './lab-quick-intruder.mjs?findr_release=pair-8';
-import {preparePanel} from './lab-console.mjs?findr_release=pair-8';
+import {quickIntruder} from './lab-quick-intruder.mjs?findr_release=pair-9';
+import {preparePanel} from './lab-console.mjs?findr_release=pair-9';
 
 const icons={
  mark:'M4 3v6m6-6v6M2 9h10v2a4 4 0 0 1-4 4v1a4 4 0 0 0 8 0V9a3 3 0 1 1 6 0v3',
@@ -69,7 +69,7 @@ export function mountIntruder(root,kit,family){
    <a href="${kit.url}" target="_blank" rel="noopener">${kit.source} ↗</a>
    <h3>About this exercise</h3>
    <p>${gestureHint()}. In Quick wire, close the padlock to hold the angle and slide with one finger. The lock stays on across sections and views until you tap it again. Drag from a screw to wire it. Slide the Wire Index all the way down to switch the layout or adjust the gap between devices. Fit view restores the original spacing.</p>
-   <p>Pick a detector for each position. Use the labelled screw terminals in the close-up. Hold to twist both pairs before wiring. Red twists with black, yellow with blue. Tap one end then the other, or drag a lead across. Switch on Hints to reveal the connections and select a conductor to highlight its screws.</p>
+   <p>Pick a detector for each position. Use the labelled screw terminals in the close-up. Hold to twist the required pairs. Magnetic contacts only use yellow and blue. Red twists with black, yellow with blue. Tap one end then the other, or drag a lead across. Switch on Hints to reveal the connections and select a conductor to highlight its screws.</p>
    <p>The PIR detects changes in infrared energy. Dual technology needs both infrared and microwave movement within three seconds. A magnetic contact uses a passive reed circuit, so separate the magnet to open it and bring it back to restore. Try a light tap or impact on a shock sensor. For an acoustic glass detector, use Glass break, or send Impact then Shatter less than four seconds apart. Choose Test tool to change the signal or shock sensitivity. Auto simulates the right event for each detector.</p>
    <p>Refit the lid and tap either detector to start testing. You can also use the keypad walk test. For a sounding alarm, select Alarm test and tap a detector. Use the keypad to silence and reset it. Tap the keypad display to enlarge it and see the practice codes. Tap a detector once to apply the selected test. In Quick Wire, double tap a detector to remove or refit its cover, or use Shift + Enter when it has focus. After the walk test, check both covers this way. Double tap the cabinet in Panel view to remove or refit its lid.</p>
    <p>Isolated practice only. Cabinet detail, detector connections, keypad backplates, cable colours and test displays are illustrative. The training backplates use a shared four-core layout or radio pairing. Shock sensitivity and impact force are relative exercise settings. Resistors and device addresses are preset. Power installation and commissioning are outside this exercise.</p>
@@ -242,13 +242,14 @@ export function mountIntruder(root,kit,family){
    const same=k=>side==='p'?pins[k]===pins[i]:k===i;
    const id=side+i,sel=z.first?.side===side&&same(z.first.i),done=z.links[z.leg].some(same);
    const tag=side==='p'?'Panel '+kit.pins[z.leg][i].label:names[z.devices[z.leg]]+' '+deviceLabels(kit,z.leg)[i];
-   const guide=rig.hints?(hint>=0?hint:pins.findIndex((_,k)=>!z.links[z.leg].includes(k))):-1;
+   const guide=rig.hints?(hint>=0?hint:z.required(z.leg).find(k=>!z.links[z.leg].includes(k))??-1):-1;
    const r=radius??clamp(scale*5,10,25),lit=sel||guide>=0&&same(guide);
    return '<button type="button" aria-label="'+tag+'" data-port="'+id+'" class="lpin '+(lit?'lhot':'')+'" style="'+pos(x,y,r*2,r*2)+'--lc:'+(sel?'#ffdc36':lit?colours[guide]||'#ffdc36':done?colours[i]:'#ffffffa3')+'"></button>';
   }).join('');
   const items=geo.targets.map(({i,x,y,tag,size,w,h})=>{
    const setup=placing(),panel=i<0,empty=setup&&(rig.wood?!installed(i):!z.devices[i]),walk=z.stage==='walk';
    const contactAlarm=z.alarm===i&&z.devices[i]==='contact';
+   const contactOpen=z.contactOpen(i);
    const test=!refitting&&!panel&&i<2&&(z.alarm===null||z.open===i||contactAlarm)&&(z.stage==='ready'||walk||z.stage==='tamper'||z.stage==='pass');
    const pad=rig.wood&&keypad&&i===2&&!inspection&&!refitting;
    const clickable=pad||setup&&(rig.wood||i<2)||test&&(z.open===null||z.open===i);
@@ -266,7 +267,7 @@ export function mountIntruder(root,kit,family){
    }
    const ghost=setup&&i===rig.preview?.i;
    const choice=setup&&i===(rig.wood?chosen:selected);
-   const tone=ghost?'lghosttag':(z.open===i||z.alarm===i)?'lfault':done?'lok':choice?'ichoice':'';
+   const tone=ghost?'lghosttag':(z.open===i||z.alarm===i||contactOpen)?'lfault':done?'lok':choice?'ichoice':'';
    const title=pad?'Open keypad controls':setup?'Select '+desc:z.alarm===i&&contactAlarm?'Restore '+desc:z.open===i?'Refit cover on '+desc:
     z.stage==='ready'?(z.alarmMode?'Trigger alarm at ':'Test ')+desc:walk?'Test '+desc+'. Shift + Enter to remove cover':'Remove cover on '+desc;
    const overlay=clickable?button(id,empty&&!ghost?svg('plus'):'','itarget'+(choice?' iselected':'')+(ghost?' lghostslot':empty?' iempty':''),false,'aria-label="'+title+'" style="'+style+'"'):'';
@@ -280,7 +281,7 @@ export function mountIntruder(root,kit,family){
     return overlay+'<span class="ltag icompact '+tone+'" style="'+tagStyle+'">'+row+
      (radio(i)||second?'<span>'+second+(radio(i)?(second?' · ':'')+'RF':'')+'</span>':'')+'</span>';
    }
-   const name=ghost?(panel?kit.short||'Panel':names[rig.preview.type])+(panel||w>=36?' · Preview':''):rig.wood&&i>=0&&i<2?'Z'+addr(kit,i)+(z.devices[i]?' · '+names[z.devices[i]]:''):desc;
+   const name=(ghost?(panel?kit.short||'Panel':names[rig.preview.type])+(panel||w>=36?' · Preview':''):rig.wood&&i>=0&&i<2?'Z'+addr(kit,i)+(z.devices[i]?' · '+names[z.devices[i]]:''):desc)+(contactOpen?' · Open':'');
    return overlay+'<span class="ltag '+tone+'" style="'+tagStyle+'">'+(done?'✓ ':'')+name+(!panel&&radio(i)?' · RF':'')+'</span>';
   }).join('');
   const anchors=geo.anchors.map(({action,x,y,r})=>button(action,'','ianchor',false,
@@ -325,7 +326,7 @@ export function mountIntruder(root,kit,family){
   const work=rig.active,setup=placing(),wiring=s==='wire'&&!work,wireless=radio(leg);
   const run=rig.selectedRun,working=work&&['strip','terminate'].includes(rig.mode)&&rig.job?.stripped[run];
   const section=working?rig.job.board.legs[run].device:leg;
-  twister.show(!inspection&&!diagram()&&!overview&&!rig.animation&&(wiring||working)&&rig.twistNeeded(section,2)?section:null);
+  twister.show(!inspection&&!diagram()&&!overview&&!rig.animation&&(wiring||working)&&rig.twistNeeded(section,2)?section:null,z.devices[section]==='contact');
   if(!setup)rig.proposed=null;
   const pending=rig.preview=inspection?null:alarmPreview(rig,z,chosen,selected,rig.proposed);
   wrap.dataset.preview=pending?.type||'';
@@ -346,7 +347,7 @@ export function mountIntruder(root,kit,family){
    });
    keypad.sync();
   }
-  const ringing=z.alarm!==null;
+  const ringing=z.alarm!==null,openInputs=z.openContacts();
   fx.signal(testing&&ringing&&!z.silenced?'intruder':'');
   const phase=diagram()?'diagram':setup?'setup':work||wiring?'wire':refitting?'refit':'test';
   const path=rig.wood?['Place','Boxes','Bases','Route','Clips','Strip','Wire','Test']:['Devices','Zones','Keypad','Test'];
@@ -378,7 +379,7 @@ export function mountIntruder(root,kit,family){
    body=diagramControls();
    foot=button('back',svg('back')+' Choose devices')+next('Start wiring');
   }else if(diagram()){
-   const total=kit.pins.flat().length;
+   const total=links.reduce((n,_,i)=>n+z.required(i).length,0);
    const connected=links.reduce((n,run,i)=>n+(radio(i)?0:run.length),0);
    const paired=links.filter((run,i)=>radio(i)&&z.wired(i)).length;
    const left=total-connected;
@@ -418,9 +419,9 @@ export function mountIntruder(root,kit,family){
      (done?next(leg===1?'Pair keypad':rig.wood?'Fit covers & test':'Finish wiring'):button('enrol','Pair device','lgo'));
    }else{
     const labels=deviceLabels(kit,leg);
-    body=row('Panel → '+names[z.devices[leg]],here.length+' / '+pins.length)+
-     '<div class="iwires">'+pins.map(({label},i)=>button('hint'+i,
-      '<i style="--wire:'+colours[i]+'"></i>'+(rig.hints||here.includes(i)?label+' → '+labels[i]:coreNames[i]+' core')+(here.includes(i)?svg('tick'):''),
+    body=row('Panel → '+names[z.devices[leg]],here.length+' / '+z.required(leg).length)+
+     '<div class="iwires">'+z.required(leg).map(i=>button('hint'+i,
+      '<i style="--wire:'+colours[i]+'"></i>'+(rig.hints||here.includes(i)?pins[i].label+' → '+labels[i]:coreNames[i]+' core')+(here.includes(i)?svg('tick'):''),
       'lsub',false,pressed(!!rig.hints&&hint===i))).join('')+'</div>'+
      (overview?msg('Your circuit so far','Return to the terminals to continue.'):
       feedback?msg(feedback.text,'',feedback.ok===true?'lok':feedback.ok===false?'lbad':''):
@@ -437,12 +438,13 @@ export function mountIntruder(root,kit,family){
   }else{
    const walk=s==='walk',end=s==='pass',n=walk?z.walked.size:z.checked.size;
    const start=s==='ready';
-   const display=z.open!==null&&start?(z.silenced?'Silenced · ':'')+zone(z.open)+' · Tamper':ringing?(z.silenced?'Silenced':'Alarm')+' · '+zone(z.alarm):start?(z.armed?'System set':'Keypad online'):end?'Both zones passed':z.open!==null?kit.nc?'Tamper loop open':zone(z.open)+' · Tamper':
-     walk&&z.last!==null?zone(z.last)+' · '+sensorEvent(z.devices[z.last]):walk?'Walk test active':'Tamper test active';
+   const display=z.open!==null&&start?(z.silenced?'Silenced · ':'')+zone(z.open)+' · Tamper':ringing?(z.silenced?'Silenced':'Alarm')+' · '+zone(z.alarm):start?(z.armed?'System set':openInputs.length?openInputs.map(zone).join(', ')+' · Contact open':'Keypad online'):end?'Both zones passed':z.open!==null?kit.nc?'Tamper loop open':zone(z.open)+' · Tamper':
+     walk&&z.last!==null?zone(z.last)+' · '+sensorEvent(z.devices[z.last],z.contactOpen(z.last)?'open':'closed'):walk?'Walk test active':'Tamper test active';
    body=row('Panel response',ringing?'Alarm':start?(z.open!==null?'Tamper':z.armed?'Set':'Ready'):end?'4 / 4':n+' / 2')+
-    '<div class="lpanel '+(ringing||z.open!==null?'lfault':'lok')+'" role="status"><i></i>'+display+'</div>';
+    '<div class="lpanel '+(ringing||z.open!==null||openInputs.length&&!z.armed?'lfault':'lok')+'" role="status"><i></i>'+display+'</div>';
    if(start&&z.open!==null)body+=msg('Double tap '+zone(z.open)+' to refit its cover',ringing?'Use the keypad to unset and reset the alarm.':'Refit the cover before testing.');
-   else if(ringing)body+=msg(z.silenced?'Reset on the keypad':'Silence on the keypad','Tap the keypad for controls and practice codes.');
+   else if(ringing)body+=msg(z.silenced&&z.contactOpen(z.alarm)?'Restore the magnetic contact':z.silenced?'Reset on the keypad':'Silence on the keypad',
+    z.contactOpen(z.alarm)?'Tap the contact with Auto or Close contact to restore it.':'Tap the keypad for controls and practice codes.');
    else if(start&&z.armed)body+=msg('System set','Tap a detector to trigger the alarm. Use the keypad to unset.');
    else if(start)body+=z.alarmMode?msg('Sound the siren','Tap a detector, then use the keypad to silence and reset.'):
     msg('Test either detector','Tap once for Auto, or choose a signal with Test tool. You can also start a walk test on the keypad.')+next('Start walk test');
@@ -453,13 +455,13 @@ export function mountIntruder(root,kit,family){
     ).join('')+'</div>';
     const detail=walk&&z.last!==null?({dt:'Infrared and microwave detected motion.',pir:'Infrared movement detected.',shock:'Impact detected on the frame.',glass:'The thud and shatter matched.',contact:z.contactOpen(z.last)?'Magnet separated · contact open.':'Magnet restored · contact closed.'})[z.devices[z.last]]:'';
     if(z.open!==null)body+=walk?msg('Double tap '+zone(z.open)+' to refit its cover.','Close the cover to resume the walk test.'):msg('Refit the cover on '+zone(z.open));
-    else if(walk)body+=msg(n===2?'Both zones responded':'Tap a detector to test it',detail||coverHint+'.');
+    else if(walk)body+=msg(n===2&&openInputs.length?'Restore the open contacts':n===2?'Both zones responded':'Tap a detector to test it',detail||coverHint+'.');
     else body+=msg(n?'Check the other detector':'Check both covers, one at a time.');
-    if(walk&&n===2&&z.open===null)body+=next('Check tampers');
+    if(walk&&n===2&&z.open===null)body+=next('Check tampers',!!openInputs.length);
    }
    // Keep the next step reachable even when Slide has just a few pixels open.
    if(start&&!z.alarmMode&&z.open===null)foot+=button('start-walk','Walk test','lgo itestgo');
-   if(walk&&n===2&&z.open===null)foot+=button('check-tampers','Tampers','lgo itestgo');
+   if(walk&&n===2&&z.open===null)foot+=button('check-tampers','Tampers','lgo itestgo',!!openInputs.length);
    if(end)foot+=button('repeat-test','Repeat','lgo itestgo');
    if(rig.wood)foot+=button('overview',overview?'Test view':'Full circuit');
    if(end)foot+='<a class="lsub lpanelgo" href="'+family.route+'">Emulator</a>';
@@ -694,15 +696,20 @@ export function mountIntruder(root,kit,family){
   if(action.startsWith('test')&&(z.stage==='walk'||z.stage==='ready')){
    const i=Number(action.at(-1));
    if(z.open!==null||refitting)return;
-   if(keypad?.disabled(i))return tell(zone(i)+' is omitted on the keypad.');
-   if(!z.alarmMode&&keypad?.canWalk(i)===false)return tell(zone(i)+' is outside this walk test');
-   const event=stimuli.try(z.devices[i],i);
+   const contact=z.devices[i]==='contact',omitted=keypad?.disabled(i);
+   const outside=!z.alarmMode&&keypad?.canWalk(i)===false;
+   if(!contact&&omitted)return tell(zone(i)+' is omitted on the keypad.');
+   if(!contact&&outside)return tell(zone(i)+' is outside this walk test');
+   const event=stimuli.try(z.devices[i],i,z.contactOpen(i));
    if(!event.hit){
     if(event.indication)indicate(i,event.indication,event.duration);
     return tell(event.message);
    }
    note.hidden=true;
-   if(event.state)z.setContact(i,event.state);
+   if(event.state&&!z.setContact(i,event.state))return tell(event.state==='open'?'Contact is already open.':'Contact is already closed.');
+   if(event.state&&(omitted||outside)){
+    update();return tell(event.message+' · '+(omitted?'Zone omitted.':'Outside the selected walk test.'));
+   }
    if(z.alarm!==null&&!(z.devices[i]==='contact'&&event.state==='closed'))return;
    if(z.alarmMode){
     if(event.state==='closed'){update();tell(event.message);return;}
@@ -711,8 +718,12 @@ export function mountIntruder(root,kit,family){
     }
     return;
    }
+   if(event.state==='closed'&&z.stage==='ready'){update();return tell(event.message)}
    if(z.stage==='ready'&&!z.next())return;
-   const result=keypad?.movement(i);
+   const result=keypad?.movement(i,event.state==='open'?'active':event.state==='closed'?'secure':undefined);
+   // Some native walk tests only award a hit when the input restores.
+   // A closure by itself must not score an unopened or unselected input.
+   if(event.state==='closed'&&!keypad?.nativeWalk()&&!result?.accepted){update();return tell(event.message)}
    if(result?.accepted===false){update();return tell(result.message)}
    if(z.test(i)){
     indicate(i,'zone1',2000);update();movement(i);
@@ -748,7 +759,7 @@ export function mountIntruder(root,kit,family){
   return best;
  }
  function spare(){
-  const i=z.first?.side==='d'?z.first.i:kit.pins[z.leg].findIndex((_,k)=>!z.links[z.leg].includes(k));
+  const i=z.first?.side==='d'?z.first.i:z.required(z.leg).find(k=>!z.links[z.leg].includes(k))??-1;
   z.clear();hint=rig.hints?i:-1;
   feedback={ok:false,text:i<0?'Connections complete.':rig.hints?'That screw is outside this run. Try the highlighted pair.':'That screw is outside this run. Try another.'};
   update();

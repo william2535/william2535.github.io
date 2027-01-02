@@ -1,6 +1,6 @@
 import {curve} from './lab-routing.mjs';
 import {pairId,pointName} from './lab-zone.mjs?findr_release=pair-6';
-import {deviceLabels} from './lab-intruder-circuit.mjs?findr_release=pair-8';
+import {deviceLabels} from './lab-intruder-circuit.mjs?findr_release=pair-9';
 
 export const endId=({run,line,side})=>[run,line,side].join('-');
 export const isSeated=(job,run,line,side)=>job?.ends?.get([run,line,side].join('-'));
@@ -45,6 +45,7 @@ export function seatEnd(s,z,core,pin){
  if(ends.has(id)||(alarm?z.links[device].includes(line):z.links[run][line]))return occupied();
  let p,name;
  if(alarm){
+  if(z.devices?.[device]==='contact'&&line<2)return response(false,'Spare core','Leave both ends free.');
   const pins=kit.pins[device];
   const right=pin.side===(side?'d':'p')&&pin.run===run&&pins[line]&&
    (side?line===pin.i:pins[line]===pins[pin.i]);

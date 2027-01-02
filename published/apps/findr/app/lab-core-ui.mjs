@@ -1,5 +1,5 @@
-import {coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-8';
-import {seatEnd,undoEnd,assistedPick} from './lab-cores.mjs?findr_release=pair-8';
+import {coreNames} from './lab-intruder-circuit.mjs?findr_release=pair-9';
+import {seatEnd,undoEnd,assistedPick} from './lab-cores.mjs?findr_release=pair-9';
 import {pairId,pointName} from './lab-zone.mjs?findr_release=pair-6';
 
 const at=(x,y)=>'left:'+x+'px;top:'+y+'px;';
@@ -106,6 +106,8 @@ export function coreControls(stage,s,circuit,geometry,draw,update,message){
   message(null);update();return true;
  }
  function preparePair(){
+  const z=circuit();
+  if(z.devices?.[z.leg]==='contact')return {ok:false,title:'Twist the signal pair',text:'Hold to twist yellow with blue.'};
   return {ok:false,title:'Twist both pairs',text:'Hold to twist red with black and yellow with blue.'};
  }
  function pick(leg,p){
@@ -191,7 +193,12 @@ export function twistControl(host,commit,preview=()=>{}){
  window.addEventListener('blur',cancel);
  document.addEventListener('visibilitychange',cancel);
  host.append(button);
- function show(key){
+ function show(key,passive=false){
+  button.setAttribute('aria-label',passive?'Hold to twist yellow with blue':'Hold to twist both pairs, red with black and yellow with blue');
+  for(const [i,wire] of strands.entries()){
+   wire.style.display=passive&&i<2?'none':'';
+   wire.style.transform=passive?'translateY(-8px)':'';
+  }
   if(target===key)return;
   cancel();clearTimeout(reset);target=key;
   button.hidden=key==null;

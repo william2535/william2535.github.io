@@ -1,9 +1,9 @@
 // Sandbox checks use the same terminal roles as the guided exercises.
 // Only the field connections modelled by each kit are in scope.
 import {supervisedLoop,addressLimit,cleanText,addresses as loopAddresses,beaconModel,dualSensor} from './lab-program.mjs?findr_release=pair-6';
-import {panelContacts} from './lab-free-models.mjs?findr_release=pair-8';
-import {addr} from './lab-intruder-circuit.mjs?findr_release=pair-8';
-import {names,inputDetector} from './lab-free-board.mjs?findr_release=pair-8';
+import {panelContacts} from './lab-free-models.mjs?findr_release=pair-9';
+import {addr} from './lab-intruder-circuit.mjs?findr_release=pair-9';
+import {names,inputDetector} from './lab-free-board.mjs?findr_release=pair-9';
 
 const end=(r,side)=>Number((side?r.b:r.a).split(':')[0]);
 const pin=(r,side,line)=>r.stripped?r.ends[side+':'+line]:undefined;
@@ -203,7 +203,7 @@ function alarms(board,kit,panels,pins,fault,keypads){
   // a real input, rather than being reported as an unexplained open circuit.
   // Wired devices continue through the conductor checks below.
   const wirelessSlot=Number.isInteger(o.wirelessSlot)?o.wirelessSlot:-1;
-  if(!pad&&o.wireless===true&&wirelessSlot>=0&&!kit.pins[wirelessSlot]?.length){
+  if(!pad&&o.wireless===true&&wirelessSlot>=0&&wirelessSlot<2&&kit.pins[wirelessSlot]?.length===0){
    const panel=panels.length===1?banks[0]:banks.find(b=>b.id===o.rfPanelId);
    const fail=(code,msg,zone='RF')=>fault(o.id,zone,code,label(o)+' · '+msg);
    if(!panel){fail('rf','No panel selected for RF device');continue}
@@ -222,10 +222,13 @@ function alarms(board,kit,panels,pins,fault,keypads){
   const lines=Array.from({length:pad?kit.pins[2].length:4},(_,i)=>nets.get(o.id+':d'+i)||[]);
   const fail=(code,msg,zone=pad?'Keypad':'Input')=>fault(o.id,zone,code,label(o)+' · '+msg);
   if(lines.some(l=>l.length>1)){fail('short','Panel terminals linked');continue}
-  if(lines.some(l=>!l.length)){fail('open','Connection open');continue}
-  const panel=banks.find(b=>lines.every(([p])=>p.startsWith(b.id+':')));
+  // Preserve old saved four-core boards, but a passive contact only needs the signal pair.
+  const passive=o.type==='contact'&&!lines[0].length&&!lines[1].length;
+  const connected=passive?lines.slice(2):lines;
+  if(connected.some(l=>!l.length)){fail('open','Connection open');continue}
+  const panel=banks.find(b=>connected.every(([p])=>p.startsWith(b.id+':')));
   if(!panel){fail('mixed','Mixed panel connections');continue}
-  const ids=lines.map(([p])=>p.split(':')[1]);
+  const ids=lines.map(([p])=>p?.split(':')[1]);
   if(pad){
    if(!ids.every((id,i)=>id===panel.keypad[i]))fail('bus','Keypad connection fault');
    else keypads[o.id]=panel.id;
@@ -240,7 +243,7 @@ function alarms(board,kit,panels,pins,fault,keypads){
    existing.devices.push(o.id);existing.ok=false;existing.testable=[];
    fail('shared','Input already in use',zone);continue;
   }
-  const supplied=panel.power.every((options,i)=>options.includes(ids[i]));
+  const supplied=passive||panel.power.every((options,i)=>options.includes(ids[i]));
   const ok=supplied&&!o.tamper;
   if(!supplied)fail('supply','Detector supply fault',zone);
   else if(o.tamper)fail('tamper','Cover open',zone);

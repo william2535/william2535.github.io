@@ -45,7 +45,8 @@ export const coreNames=cores.map(c=>c.name);
 export const colours=cores.map(c=>c.trace);
 export const leads=cores.map(c=>c.lead);
 export const addr=(kit,i)=>kit.zones?.[i]??String(i+1);
-export function deviceLabels(kit,i){
+export function deviceLabels(kit,i,type){
+ if(type==='contact')return ['SP','SP',...(kit.nc?['NC','C']:['EOL','COM'])];
  if(i===2)return kit.pins[i].map(p=>p.to||p.label);
  return kit.nc?['+','−','NC','C']:['+','−','EOL','COM'];
 }
@@ -56,11 +57,13 @@ export function circuit(kit){
  const contacts=new Map();
  let armed=false,alarmMode=false,alarm=null,silenced=false;
  let first=null,stage='setup',leg=0,open=null,last=null;
- const wired=i=>links[i].length===(kit.pins[i].length||1);
+ const required=i=>kit.pins[i].map((_,k)=>k).filter(k=>devices[i]!=='contact'||k>=2);
+ const wired=i=>kit.pins[i].length?required(i).every(k=>links[i].includes(k)):links[i].includes('rf');
  function endAlarm(){
   alarm=null;alarmMode=armed;silenced=false;
  }
- const reset=()=>{first=open=last=null;walked.clear();checked.clear();contacts.clear();armed=false;endAlarm()};
+ const reset=(clearContacts=false)=>{first=open=last=null;walked.clear();checked.clear();if(clearContacts)contacts.clear();armed=false;endAlarm()};
+ const openContacts=()=>[...contacts].filter(([,value])=>value).map(([i])=>i);
  const result=(ok,text)=>({ok,text});
  const pinName=p=>p.side==='p'?kit.pins[leg][p.i].label:deviceLabels(kit,leg)[p.i];
  function fit(i,type){
@@ -77,9 +80,10 @@ export function circuit(kit){
   // A physical common may accept two leads. The device endpoint owns
   // the connection, so either order works without duplicating the screw.
   if(side==='p'){
-   const free=pins.findIndex((pin,k)=>pin===pins[i]&&!links[leg].includes(k));
+   const free=pins.findIndex((pin,k)=>required(leg).includes(k)&&pin===pins[i]&&!links[leg].includes(k));
    if(free>=0)i=free;
   }
+  if(!required(leg).includes(i))return result(false,'Passive contact · use the yellow and blue signal pair only.');
   if(links[leg].includes(i))return result(false,'Already connected. Undo to move a lead.');
   const p={side,i};
   if(!first){first=p;return result(null,pinName(p)+' selected. Tap the other end.')}
@@ -104,14 +108,14 @@ export function circuit(kit){
    else if(links.every((_,i)=>wired(i)))stage='ready';
    else return false;
   }else if(stage==='ready'&&!armed&&open===null&&alarm===null){alarmMode=false;stage='walk'}
-  else if(stage==='walk'&&open===null&&walked.size===2){stage='tamper';last=null}
+  else if(stage==='walk'&&open===null&&walked.size===2&&!openContacts().length){stage='tamper';last=null}
   else return false;
   first=null;return true;
  }
  // Keep a practice alarm separate from a silent walk. Keypad commands
  // acknowledge the alarm on the same circuit the trainee just wired.
- function setArmed(value){
-  if(stage!=='ready'||typeof value!=='boolean'||value&&(open!==null||alarm!==null))return false;
+ function setArmed(value,omitted=[]){
+  if(stage!=='ready'||typeof value!=='boolean'||value&&(open!==null||alarm!==null||openContacts().some(i=>!omitted.includes(i))))return false;
   armed=value;
   alarmMode=armed||alarm!==null;
   return true;
@@ -121,7 +125,7 @@ export function circuit(kit){
   if(action==='choose'&&!armed&&alarm===null&&open===null)alarmMode=!alarmMode;
   else if(action==='activate'&&alarmMode&&open===null&&alarm===null&&[0,1].includes(i))alarm=i;
   else if(action==='silence'&&alarm!==null)silenced=true;
-  else if(action==='reset'&&silenced&&open===null&&!armed&&!Array.from(contacts.values()).some(Boolean))endAlarm();
+  else if(action==='reset'&&silenced&&open===null&&!armed&&!contacts.get(alarm))endAlarm();
   else return false;
   return true;
  }
@@ -140,7 +144,7 @@ export function circuit(kit){
  function back(){
   if(stage==='wire'){if(leg)leg--;else stage='setup'}
   else if(stage!=='setup'){stage='wire';leg=2}
-  reset();
+  reset(true);
  }
  // An inspection in walk mode is a real fault, but only the tamper
  // exercise scores a refit. A completed circuit must stay closed to pass.
@@ -173,15 +177,18 @@ export function circuit(kit){
  }
  function setContact(i,state){
   if(devices[i]!=='contact'||!['open','closed'].includes(state))return false;
-  contacts.set(i,state==='open');return true;
+  const value=state==='open';
+  if(!!contacts.get(i)===value)return false;
+  contacts.set(i,value);return true;
  }
  return {devices,links,twists,walked,checked,contacts,keypadWalk,alarmCommand,setArmed,setContact,
   get armed(){return armed},
   get alarmMode(){return alarmMode},get alarm(){return alarm},get silenced(){return silenced},
-  fit,pick,enrol,next,selectWire,back,test,toggleCover,wired,
+  fit,pick,enrol,next,selectWire,back,test,toggleCover,wired,required,
   get stage(){return stage},get leg(){return leg},get first(){return first},
   get open(){return open},get last(){return last},
   contactOpen:i=>contacts.get(i)===true,
+  openContacts,
   get lcd(){
    if(open!==null)return 'tamper'+(open+1);
    if(stage==='ready')return alarm===null?'normal':'zone'+(alarm+1);

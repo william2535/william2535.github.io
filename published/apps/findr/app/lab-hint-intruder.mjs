@@ -1,8 +1,8 @@
 // Guidance only. checkNetwork decides what the trainer can actually test.
-import {inputBank} from './lab-free-network.mjs?findr_release=pair-8';
-import {deviceLabels,names} from './lab-intruder-circuit.mjs?findr_release=pair-8';
+import {inputBank} from './lab-free-network.mjs?findr_release=pair-9';
+import {deviceLabels,names} from './lab-intruder-circuit.mjs?findr_release=pair-9';
 
-import {inputDetector as detector} from './lab-free-board.mjs?findr_release=pair-8';
+import {inputDetector as detector} from './lab-free-board.mjs?findr_release=pair-9';
 const title=o=>names[o.type]+' '+o.id;
 const pin=(r,s,i)=>r.stripped===false?null:r.ends?.[s+':'+i];
 const prefer=(keys,chosen)=>[...new Set(keys.includes(chosen)?[chosen,...keys]:keys)];
@@ -13,7 +13,7 @@ const lines=(run,side)=>Array.from({length:run.count},(_,line)=>({
 // Match the four to six roles once each, even if colours were swapped or
 // the installer started with the last core. A correct pair outranks all
 // partial matches, then preserve the panel screw in a conflict.
-function assign(cores,targets){
+function assign(cores,targets,offset){
  const size=1<<targets.length,plans=Array(size);
  plans[0]={score:0};
  for(const c of cores){
@@ -23,8 +23,8 @@ function assign(cores,targets){
    for(let i=0;i<targets.length;i++){
     const bit=1<<i;
     if(mask&bit)continue;
-    const a=targets[i].includes(c.source),b=c.field==='d'+i;
-    const score=prior.score+(a&&b?200:a?20:b?16:0)+(i===c.line?1:0);
+    const a=targets[i].includes(c.source),b=c.field==='d'+(i+offset);
+    const score=prior.score+(a&&b?200:a?20:b?16:0)+(i+offset===c.line?1:0);
     if(score>(plans[mask|bit]?.score??-1))plans[mask|bit]={score,prior,c,i};
    }
   }
@@ -34,13 +34,13 @@ function assign(cores,targets){
  return selected;
 }
 
-function recommend(job,targets,roles,advise,checked=false){
- const selected=assign(job.cores,targets);
+function recommend(job,targets,roles,advise,checked=false,offset=0){
+ const selected=assign(job.cores,targets,offset);
  for(const c of job.cores){
   const {run,side,line,source,field}=c;
   let i=selected.get(c);
   // Parallel paths and shared returns can legitimately serve a screw twice.
-  if(i==null&&field)i=targets.findIndex((keys,n)=>field==='d'+n&&keys.includes(source));
+  if(i==null&&field)i=targets.findIndex((keys,n)=>field==='d'+(n+offset)&&keys.includes(source));
   // A verified path can share supply or return screws with another
   // cable. Never tell the user to land empty spares on that path.
   if(i==null||i<0||checked&&(!source||!field)){
@@ -50,7 +50,7 @@ function recommend(job,targets,roles,advise,checked=false){
   }
   const role=roles[i];
   advise(run,side,line,prefer(targets[i],source),role);
-  advise(run,1-side,line,['d'+i],role);
+  advise(run,1-side,line,['d'+(i+offset)],role);
  }
 }
 
@@ -120,7 +120,8 @@ export function intruderPath(board,kit,pins,report,advise){
  for(const job of ordered){
   const {device,panel,cores}=job,occupied=used.get(panel.id);
   const choice=job.choices.find(c=>!occupied.has(c.zone));
-  if(!choice||cores.length<4){
+  const skip=device.type==='contact'?2:0;
+  if(!choice||cores.length<4-skip){
    const msg=!choice?'No free input on Panel '+panel.id+' for '+title(device)+'.':'Use a 4-core cable for '+title(device)+'.';
    for(const run of new Set(cores.map(c=>c.run)))reject(run,msg);
    continue;
@@ -132,7 +133,7 @@ export function intruderPath(board,kit,pins,report,advise){
   const supply=bank.power.map(options=>prefer(options,options[slot]));
   const targets=[...supply,[signal],[common]];
   const roles=['Supply +','Supply −',...deviceLabels(kit,0).slice(2)].map(label=>'Zone '+zone+' · '+label);
-  recommend(job,targets,roles,suggest,report.zones.some(z=>z.id===panel.id&&z.ok&&z.devices.includes(device.id)));
+  recommend(job,targets.slice(skip),roles.slice(skip),suggest,report.zones.some(z=>z.id===panel.id&&z.ok&&z.devices.includes(device.id)),skip);
  }
 
  // A keypad bus can continue through an already fed keypad. Start at the

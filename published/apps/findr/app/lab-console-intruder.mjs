@@ -6,8 +6,8 @@ import {newPracticeAccess,practiceAccessChoices,practiceAccessKey,practiceAccess
 import {keypadFace,practiceKeyboardKey} from './practice.mjs';
 import {loadVerifiedKeypadMap} from './keypad-map-cache.mjs';
 import {prepareMenuMap} from './menu-map-engine.mjs';
-import {names} from './lab-intruder-circuit.mjs?findr_release=pair-8';
-import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-8';
+import {names} from './lab-intruder-circuit.mjs?findr_release=pair-9';
+import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-9';
 import {cleanText as clean} from './lab-program.mjs?findr_release=pair-6';
 
 const resetKeys={
@@ -116,25 +116,28 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
   }
   if(Object.keys(zoneNames).length||Object.keys(inputConfig).length)emit('program',{zoneNames,inputConfig});
  }
- // Pulse only the tested detector. Let the engine decide whether this
- // zone is in scope, needs a second activation or was already recorded.
+ // Momentary sensors pulse, while a reed contact stays in its real
+ // physical state until the trainee brings the magnet back.
  const disabled=zone=>state.omittedZones[addressFor(zone)]===true||state.diagnosticOmissions[addressFor(zone)]===true;
  const canWalk=zone=>!disposed&&physical.has(addressFor(zone))&&
   (!walkRunning()||state.walk.allowed.includes(addressFor(zone)));
- function pulse(zone){
+ function pulse(zone,status){
   const address=addressFor(zone);
   const reject=message=>({accepted:false,message});
   if(!canWalk(zone))return reject('Zone '+zone+' is outside this walk test');
   if(disabled(zone))return reject('Zone '+zone+' is omitted on the keypad.');
-  if(state.armed||current.firing||state.zoneStates[address]!=='secure')
+  const persistent=status==='active'||status==='secure';
+  if(state.armed||current.firing||state.zoneStates[address]==='tamper'||
+      (!persistent&&state.zoneStates[address]!=='secure'))
    return reject('Restore the panel and zone '+zone+' before testing.');
+  if(persistent&&state.zoneStates[address]===status)return reject('No change at zone '+zone+'.');
   const native=walkRunning();
-  state=setEmulatorZone(model,state,address,'active');
+  state=setEmulatorZone(model,state,address,persistent?status:'active');
   const message=state.feedback;
-  state=setEmulatorZone(model,state,address,'secure');
+  if(!persistent)state=setEmulatorZone(model,state,address,'secure');
   // A double knock or a selected walk can require additional activations.
   // Never advance the guided score before the keypad accepts this zone.
-  const accepted=!native||state.walk.hits.includes(address);
+  const accepted=persistent&&!native?status==='active':!native||state.walk.hits.includes(address);
   return {accepted,message:accepted?message||'Zone '+zone+' activated':state.feedback||message};
  }
  function walk(zone){
@@ -149,6 +152,9 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
   const openTrip=firing&&next.faults.some(f=>f.code==='tamper'&&f.id===next.alarmId);
   const tamper=next.faults.find(f=>f.code==='tamper'&&(!openTrip||f.id===next.alarmId));
   const coverTrip=openTrip||firing&&current?.coverTrip&&current.alarmId===next.alarmId;
+  const opened=new Set(next.openContacts||[]);
+  const openAlarm=firing&&opened.has(next.alarmId);
+  const openZones=next.zones.filter(z=>z.devices.some(id=>opened.has(id))).map(z=>z.zone);
   if(firing||next.faults.length)selecting=false;
   // Only a successful reset on the live board ends this user's alarm
   // acknowledgement. Keep reset accessible across refit and rejected resets.
@@ -160,20 +166,31 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
   for(const zone of next.zones){
    const address=addressFor(zone.zone);
    const open=next.faults.some(f=>f.code==='tamper'&&zone.devices.includes(f.id));
-   const status=zone===fired&&!coverTrip?'active':zone.ok&&!open?'secure':'tamper';
-   if(state.zoneStates[address]!==status)state=setEmulatorZone(model,state,address,status);
+   const contact=zone.devices.some(id=>board.objects.find(o=>o.id===id)?.type==='contact');
+   const status=!zone.ok||open?'tamper':zone.devices.some(id=>opened.has(id))||
+    zone===fired&&!coverTrip&&!contact?'active':'secure';
+   if(state.zoneStates[address]!==status){
+    // Omission suppresses scoring/alarm, never the physical input state.
+    const walking=state.walk.running;
+    if(walking&&disabled(zone.zone))state.walk.running=false;
+    state=setEmulatorZone(model,state,address,status);
+    if(walking&&disabled(zone.zone))state.walk.running=true;
+   }
   }
-  current={firing,alarmZone,silenced:next.silenced,alarmId:next.alarmId,issue:tamper||next.faults[0],tamper,openTrip,coverTrip};
+  current={firing,alarmZone,silenced:next.silenced,alarmId:next.alarmId,issue:tamper||next.faults[0],tamper,openTrip,coverTrip,openAlarm,openZones};
  }
  function logSetting(label){
   state.events.unshift({id:'setting-'+(++settingEvent),label,
    details:'Training keypad',time:new Date().toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}),simulated:true});
   state.events.length=Math.min(state.events.length,state.eventCapacity);
  }
- function settingBlock(){
-  if(current.issue||current.firing||!physical.size||[...physical.keys()].some(id=>state.zoneStates[id]!=='secure'))
+ function settingBlock(candidate=state){
+  if(current.issue||current.firing||!physical.size||[...physical.keys()].some(id=>candidate.zoneStates[id]==='tamper'))
    return 'Resolve the board faults before setting.';
-  return onArmChange?.(true)===false?'Finish the guided test before setting.':'';
+  const blocked=[...physical.keys()].filter(id=>candidate.zoneStates[id]!=='secure'&&!candidate.omittedZones[id]);
+  if(blocked.length)return 'Restore open zone '+blocked.map(id=>physical.get(id)).join(', ')+' before setting.';
+  const omitted=[...physical.keys()].filter(id=>candidate.omittedZones[id]).map(id=>physical.get(id));
+  return onArmChange?.(true,omitted)===false?'Finish the guided test before setting.':'';
  }
  function fullSetRequest(){
   selecting=false;
@@ -219,13 +236,13 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
    }
   }else if(current.firing){
    if(!current.silenced&&key==='enter')emit('silence');
-   else if(current.silenced&&!current.openTrip&&key===resetKey)emit('reset');
+   else if(current.silenced&&!current.openTrip&&!current.openAlarm&&!state.armed&&key===resetKey)emit('reset');
   }else if(!current.tamper){
    const next=pressEmulatorKey(model,state,key);
    if(next.armed&&!state.armed){
     // The native menu owns the confirmation, programmed omissions and
     // eligibility checks. A blocked or cancelled set never arms the rig.
-    const block=settingBlock();
+    const block=settingBlock(next);
     if(block){
      state.confirm=null;
      state.feedback=block;
@@ -261,12 +278,13 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
   publish();
  }
  function view(){
-  const {firing,alarmZone,silenced,issue,tamper,openTrip,coverTrip}=current;
+  const {firing,alarmZone,silenced,issue,tamper,openTrip,coverTrip,openAlarm,openZones}=current;
   const name=firing?state.zoneNames[addressFor(alarmZone)]:issue&&state.zoneNames[addressFor(issue.zone)];
   const common=model.id==='ade-accenta-optima';
   const cover=common?'TAMPER LOOP':'TAMPER · Z'+(coverTrip?alarmZone:tamper?.zone);
   const headline=firing?(coverTrip?(silenced?'SILENCED · ':'')+cover:
-   (silenced?'SILENCED':'ALARM')+' · Z'+alarmZone):tamper?cover:issue?'WIRING FAULT':'';
+   (silenced?'SILENCED':'ALARM')+' · Z'+alarmZone):tamper?cover:issue?'WIRING FAULT':
+   !state.armed&&openZones.length?'OPEN · Z'+openZones.join(', Z'):'';
   const description=name&&!(common&&(coverTrip||!firing&&tamper))?' · '+name:'';
   if(gate.locked){
    if(selecting)return {screen:{heading:'Full set',lines:['Full set?',direct.selection,profile.enterLabel+' to set']},
@@ -283,9 +301,9 @@ export function intruderSession({profile,map,board,signal,emit,panel,keypadCount
    return {screen,feedback:gate.notice||issue?.message||'Enter a FINDR practice code on the keypad.'};
   }
   if(firing){
-   const prompt=!silenced?profile.enterLabel+' to silence':openTrip?'Refit cover first':resetLabel+' to reset';
+   const prompt=!silenced?profile.enterLabel+' to silence':openTrip?'Refit cover first':openAlarm?'Restore contact first':resetLabel+' to reset';
    return {screen:{heading:headline,lines:[headline+description,prompt]},
-    feedback:openTrip?'Return to the board and refit the cover before reset.':common&&coverTrip?'Tamper loop restored':'Input '+alarmZone+description};
+    feedback:openTrip?'Return to the board and refit the cover before reset.':openAlarm?'Bring the magnet back to the contact before resetting.':common&&coverTrip?'Tamper loop restored':'Input '+alarmZone+description};
   }
   // Suspend the display while a tamper is open. The actual menu and
   // walk-test record remain underneath and resume when the cover closes.
@@ -412,7 +430,7 @@ export async function createConsole({root,id,board,kit,panel,signal,emit,css,ext
  render();
  return {guide:session.guide,level:session.level,armed:session.armed,disabled:session.disabled,walkRunning:session.walkRunning,canWalk:session.canWalk,
   finishWalk(){if(session.walkRunning()){session.press('back');render()}},
-  pulse(zone){const result=session.pulse(zone);render();return result},
+  pulse(zone,status){const result=session.pulse(zone,status);render();return result},
   walk(zone){const message=session.walk(zone);if(message)render();return message},
   sync(next){session.sync(next);render()},
   dispose(){session.dispose();for(const host of hosts)host.remove()}

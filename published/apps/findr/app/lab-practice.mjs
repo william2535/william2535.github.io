@@ -1,29 +1,29 @@
-import {upgradePanels} from './lab-panel-size.mjs?findr_release=pair-8';
-import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-8';
-import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs?findr_release=pair-8';
-import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-8';
-import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-8';
+import {upgradePanels} from './lab-panel-size.mjs?findr_release=pair-9';
+import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-9';
+import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs?findr_release=pair-9';
+import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-9';
+import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-9';
 import {programBoard,addressable,nextAddress,beaconModel,dualSensor,addressLimit} from './lab-program.mjs?findr_release=pair-6';
-import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-8';
-import {terminalLens} from './lab-lens.mjs?findr_release=pair-8';
-import {detectors,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-8';
-import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-8';
+import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-9';
+import {terminalLens} from './lab-lens.mjs?findr_release=pair-9';
+import {detectors,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-9';
+import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-9';
 import {testMenu} from './lab-test-menu.mjs?findr_release=pair-6';
-import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-8';
+import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-9';
 import {boardControls} from './lab-surface.mjs?findr_release=pair-5';
 import {boardGestures,boardZoom,holdScale,cameraLock,fastTap} from './lab-gestures.mjs';
-import {boardTasks} from './lab-task.mjs?findr_release=pair-8';
-import {twistControl} from './lab-core-ui.mjs?findr_release=pair-8';
+import {boardTasks} from './lab-task.mjs?findr_release=pair-9';
+import {twistControl} from './lab-core-ui.mjs?findr_release=pair-9';
 import {boardSound} from './lab-sound.mjs?findr_release=pair-7';
 import {placementSound} from './lab-preview.mjs';
 import {unproject,nearRun,halfway} from './lab-plan.mjs';
-import {freeScene} from './lab-free-scene.mjs?findr_release=pair-8';
+import {freeScene} from './lab-free-scene.mjs?findr_release=pair-9';
 import {portsFor} from './lab-galv.mjs';
 import {freeRoute} from './lab-free-route.mjs';
 import {boxNames,names,inputDetector,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant,snapped,pickGland,
- addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs?findr_release=pair-8';
+ addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs?findr_release=pair-9';
 
-import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-8';
+import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-9';
 const icons={
  program:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  hand:'M8 12V5a1.5 1.5 0 0 1 3 0v6V3a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-5-1-7-4l-3-5a1.7 1.7 0 0 1 2.6-2L8 14Z',
@@ -222,6 +222,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  let geo,first,chosen,activeCable,busyFrame,disposed=false,notice,box=alarm?'stop':'through',turn=alarm?0:1,cores=alarm?4:2;
  const tasks=boardTasks(stage,()=>s.view,draw);
  let twistDraft;
+ const passiveRun=r=>!!r&&s.board.objects.some(o=>o.type==='contact'&&touches(r,o.id));
  const needsTwist=r=>alarm&&r?.stripped&&r.count>=4&&r.twist!==1&&
   !Object.keys(r.ends).some(k=>/:[23]$/.test(k));
  function previewTwist(id,amount){
@@ -430,7 +431,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   const b=s.board,p=s.preview,o=selected(),r=run(),tool=s.tool;
   const on=!!s.power;
   const pending=alarm&&tool==='wire'&&!on&&!s.animation&&selectedRun();
-  twister?.show(needsTwist(pending)?pending.id:null);
+  twister?.show(needsTwist(pending)?pending.id:null,passiveRun(pending));
   const guide=!on&&!eol&&(tool==='wire'||s.hints&&tool==='cable')?guidance():null;
   const hint=s.hints&&guide&&tool==='wire'?cue(guide):null;
   guideCard($('.pfguide'),s.hints?guide:null,hint,tool);
@@ -920,12 +921,12 @@ export function practiceBoard(owner,kit,alarm,leave){
       previousTap=null;
       if(s.power&&!disposed&&!s.animation&&s.selected===item.id)showTests(item.id);
      },285);
-    }else if(alarm&&inputDetector(item)&&!s.power.alarmId){
+    }else if(alarm&&inputDetector(item)&&(!s.power.alarmId||s.power.alarmId===item.id&&item.type==='contact')){
      // Let a second tap open the cover before submitting any stimulus.
      const p=s.power;
      pendingTap=setTimeout(()=>{
       previousTap=null;
-      if(disposed||p!==s.power||p.alarmId||s.animation||s.selected!==item.id)return;
+      if(disposed||p!==s.power||p.alarmId&&!(p.alarmId===item.id&&item.type==='contact')||s.animation||s.selected!==item.id)return;
       const index=p.tests.findIndex(t=>t.id===item.id);
       if(index<0)return tell(item.tamper?'Double-tap to refit the cover':'Check the wiring before testing this device.');
       testDevice(index);
@@ -982,7 +983,7 @@ export function practiceBoard(owner,kit,alarm,leave){
    if(core&&pin&&core.owner===pin.owner){
     if(core.line<4&&needsTwist(findRun(s.board,core.run))){
      activeCable=core.run;s.selected=core.run;chosen=null;
-     tell('Hold to twist red with black and yellow with blue');
+     tell(passiveRun(findRun(s.board,core.run))?'Hold to twist yellow with blue':'Hold to twist red with black and yellow with blue');
     }else if(commit(connect(s.board,core,pin))){
      activeCable=core.run;chosen=null;s.selected=pin.owner;const advice=s.hints&&guidance().ends.get(core.id);
      tell(advice?.status==='wrong'?'Move '+pin.label+' → '+advice.label:'Fitted to '+pin.label);
@@ -1298,30 +1299,39 @@ export function practiceBoard(owner,kit,alarm,leave){
   const p=s.power;
   const device=p.tests[index];
   const item=device&&findItem(s.board,device.id);
-  const restoring=!!(p.alarmId===device?.id&&item?.type==='contact'&&stimuli?.id==='close');
   const contactAlarm=!!(p.alarmId===device?.id&&item?.type==='contact');
-  if(!device||p.booting||p.alarmId&&!restoring&&!contactAlarm)return;
-  if(consoles.disabled(device.panel,device.zone,device.id))return tell('Device or zone disabled on the practice panel');
+  if(!device||p.booting||p.alarmId&&!contactAlarm)return;
+  const contact=alarm&&item?.type==='contact',omitted=consoles.disabled(device.panel,device.zone,device.id);
+  if(omitted&&!contact)return tell('Device or zone disabled on the practice panel');
   if(alarm){
    if(consoles.walkRunning(device.panel)&&p.zones.some(z=>z.id===device.panel&&z.devices.some(id=>findItem(s.board,id)?.tamper)))
     return tell('Refit the open cover to resume this walk test.');
-   if(consoles.canWalk(device.panel,device.zone)===false)return tell('Zone '+device.zone+' is outside this walk test');
-   const result=stimuli.try(item.type,device.id);
-   if(result.state)item.contactOpen=result.state==='open';
+   const outside=consoles.canWalk(device.panel,device.zone)===false;
+   if(outside&&!contact)return tell('Zone '+device.zone+' is outside this walk test');
+   const result=stimuli.try(item.type,device.id,item.contactOpen);
+   if(result.state){
+    const opened=result.state==='open';
+    if(!!item.contactOpen===opened)return tell(opened?'Contact is already open.':'Contact is already closed.');
+    item.contactOpen=opened;
+   }
    p.test=index;s.selected=device.id;
    if(!result.hit){
     if(result.indication)illuminate(device.id,result.indication,result.duration);
     refresh();tell(result.message);return;
    }
-   illuminate(device.id);
+   if(result.state==='closed')clearLights(device.id);else illuminate(device.id);
    p.event=result.display;
+   if(result.state&&(omitted||outside)){
+    consoles.sync();refresh();return tell(result.message+' · '+(omitted?'Zone omitted.':'Outside the selected walk test.'));
+   }
    if(consoles.walkRunning(device.panel)){
-    const hit=consoles.pulse(device.panel,device.zone);
+    const hit=consoles.pulse(device.panel,device.zone,result.state==='open'?'active':result.state==='closed'?'secure':undefined);
     if(!consoles.walkRunning(device.panel))p.walking.delete(device.panel);
+    if(result.state)consoles.sync();
     if(!hit?.accepted){refresh();tell(hit?.message||'Zone not yet confirmed');return}
     refresh();fx.play('clip');tell(hit.message);return;
    }
-   if(restoring||contactAlarm){refresh();tell(result.message);return}
+   if(result.state==='closed'||contactAlarm){consoles.sync();refresh();tell(result.message);return}
    tell(result.message);
   }
   if(item?.type==='mcp')p.operated=device.id;
@@ -1362,6 +1372,9 @@ export function practiceBoard(owner,kit,alarm,leave){
   }
   if(!p?.alarmId)return;
   fx.cancel();
+  if(action==='reset'&&alarm&&p.armed.has((p.coverTrip||p.tests.find(t=>t.id===p.alarmId))?.panel)){
+   tell('Unset the system before resetting.');return;
+  }
   if(action==='reset'&&alarm&&findItem(s.board,p.alarmId)?.tamper){
    tell('Refit the cover before resetting.');return;
   }
@@ -1418,7 +1431,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   fit:'Move the preview, turn the box, then tap Place.',
   cable:'Drag from a blue entry to another. Tap the board to add bends.',
   clip:'Tap a straight section of cable to fit a clip.',
-  wire:`Select a cable, strip both ends${alarm?', hold to twist red with black and yellow with blue':''} and drag each tip to a screw.`,
+  wire:`Select a cable, strip both ends${alarm?', hold to twist the required pairs':''} and drag each tip to a screw.`,
   orbit:'Drag to spin. Lock the angle to slide. Pinch to zoom.'
  };
  wrap.addEventListener('click',e=>{

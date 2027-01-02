@@ -1,7 +1,7 @@
-@import url('./lab-fitting.css?findr_release=pair-8');
+@import url('./lab-fitting.css?findr_release=pair-9');
 @import url('./lab-hints.css');
 @import url('./lab-hint-lens.css');
-@import url('./lab-program.css?findr_release=pair-8');
+@import url('./lab-program.css?findr_release=pair-9');
 @import url('./lab-test-menu.css');
 @import url('./lab-surface.css?findr_release=pair-5');
 body:has(.wirelab){overflow:hidden}

@@ -1,4 +1,4 @@
-import {isSeated,looseCore} from './lab-cores.mjs?findr_release=pair-8';
+import {isSeated,looseCore} from './lab-cores.mjs?findr_release=pair-9';
 import {holdScale,rectBoard} from './lab-gestures.mjs';
 import {boxScene} from './lab-boxes.mjs';
 import {placeLid} from './lab-cover.mjs';

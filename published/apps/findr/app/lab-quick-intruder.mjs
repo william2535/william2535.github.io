@@ -1,8 +1,8 @@
 // Quick Wire has a fixed exercise circuit. Use the same keypad session for
 // the projected face, programming menus, and the larger accessible dialog.
-import {panelConsole} from './lab-console.mjs?findr_release=pair-8';
-import {addr,names,sensorEvent} from './lab-intruder-circuit.mjs?findr_release=pair-8';
-import {inputBank} from './lab-free-network.mjs?findr_release=pair-8';
+import {panelConsole} from './lab-console.mjs?findr_release=pair-9';
+import {addr,names,sensorEvent} from './lab-intruder-circuit.mjs?findr_release=pair-9';
+import {inputBank} from './lab-free-network.mjs?findr_release=pair-9';
 import {newPracticeAccess,practiceAccessScreen} from './practice-access.mjs';
 
 const idle=practiceAccessScreen(newPracticeAccess()).lines[1];
@@ -31,8 +31,8 @@ export function quickIntruder(wrap,kit,z,key,{begin,walkChanged,update}){
  const controls=panelConsole(wrap,{
   board,kit,power,id:kit.id,title:kit.name,alarm:true,inline:true,
   command(action){if(z.alarmCommand(action))update()},
-  onArmChange(armed){
-   if(disposed||!z.setArmed(armed))return false;
+  onArmChange(armed,_panel,omitted=[]){
+   if(disposed||!z.setArmed(armed,omitted.map(zone=>zones.findIndex(x=>x.zone===zone))))return false;
    if(armed)host.closest('dialog[open]')?.close();
    update();
    return true;
@@ -64,13 +64,13 @@ export function quickIntruder(wrap,kit,z,key,{begin,walkChanged,update}){
   // Respect code entry, access levels and native menu screens. The Quick
   // Wire shortcut is active only at the untouched practice login prompt.
   const lcd=shadow.querySelector('.practice-lcd');
-  if(z.armed||z.alarm!==null||!lcd||!shadow.querySelector('.lab-keypad-guide')||lcd.querySelector('.qi-display')||
+  if(z.armed||z.alarm!==null||z.openContacts().length||!lcd||!shadow.querySelector('.lab-keypad-guide')||lcd.querySelector('.qi-display')||
      lcd.querySelector('.practice-lcd-lines span:nth-child(2)')?.textContent!==idle||
      lcd.querySelector('.practice-lcd-lines span:nth-child(3)')?.textContent===retry)return;
   const ready=z.stage==='ready',walk=z.stage==='walk',pass=z.stage==='pass';
   const lines=z.open!==null?[kit.nc?'TAMPER LOOP':'ZONE '+zones[z.open].zone,'Cover open']:
    ready?z.alarmMode?['ALARM TEST','Trigger a detector']:['SYSTEM READY',key+' · Walk test']:pass?['TEST PASSED','Both zones']:
-   z.last!==null?['ZONE '+zones[z.last].zone,sensorEvent(z.devices[z.last])]:
+   z.last!==null?['ZONE '+zones[z.last].zone,sensorEvent(z.devices[z.last],z.contactOpen(z.last)?'open':'closed')]:
    walk?['WALK TEST','Check zones']:['TAMPER TEST','Check covers'];
   const text=document.createElement('div');text.className='practice-lcd-lines qi-display';
   for(const line of lines){
@@ -101,12 +101,12 @@ export function quickIntruder(wrap,kit,z,key,{begin,walkChanged,update}){
  });
  let last='';
  function sync(){
-  const state=[z.stage,z.last,z.open,z.armed,z.alarmMode,z.alarm,z.silenced].join('/');
+  const state=[z.stage,z.last,z.open,z.armed,z.alarmMode,z.alarm,z.silenced,z.openContacts().join(',')].join('/');
   power.alarmId=devices[z.alarm]?.id??null;
   power.silenced=z.silenced;
   if(state===last)return;
   last=state;
-  zones.forEach((zone,i)=>zone.ok=z.open!==i);
+  zones.forEach((zone,i)=>{zone.ok=z.open!==i;devices[i].contactOpen=z.contactOpen(i)});
   power.faults=z.open===null?[]:[{code:'tamper',id:devices[z.open].id,zone:zones[z.open].zone,message:'Detector cover open'}];
   controls.sync();
  }
@@ -129,7 +129,7 @@ export function quickIntruder(wrap,kit,z,key,{begin,walkChanged,update}){
   canWalk:i=>controls.canWalk(panel.id,zones[i].zone),
   nativeWalk:()=>controls.walkRunning(panel.id),
   disabled:i=>controls.disabled(panel.id,zones[i].zone),
-  movement:i=>controls.pulse(panel.id,zones[i].zone),
+  movement:(i,status)=>controls.pulse(panel.id,zones[i].zone,status),
   dispose(){
    disposed=true;observer.disconnect();controls.dispose();
    glass.hidden=true;delete wrap.dataset.quickConsole;

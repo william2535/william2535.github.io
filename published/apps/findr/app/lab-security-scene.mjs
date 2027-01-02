@@ -2,12 +2,12 @@ import {holdScale,rectBoard} from './lab-gestures.mjs';
 import {boxScene} from './lab-boxes.mjs';
 import {mountedRun,smooth} from './lab-sheath.mjs';
 import {alarmLayout} from './lab-alarm-layout.mjs';
-import {addAlarmCable,alarmOutlet,alarmPeer,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-8';
-import {looseCore,isSeated} from './lab-cores.mjs?findr_release=pair-8';
+import {addAlarmCable,alarmOutlet,alarmPeer,twistPath} from './lab-alarm-cable.mjs?findr_release=pair-9';
+import {looseCore,isSeated} from './lab-cores.mjs?findr_release=pair-9';
 import {view3D} from './lab-gl.mjs?findr_release=pair-4';
 import {placeLid} from './lab-cover.mjs';
-import {device,cover,devicePins,keypadPins,keypadWidth,actionPin,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-8';
-import {deviceLabels,leads,colours} from './lab-intruder-circuit.mjs?findr_release=pair-8';
+import {device,cover,devicePins,keypadPins,keypadWidth,actionPin,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-9';
+import {deviceLabels,leads,colours} from './lab-intruder-circuit.mjs?findr_release=pair-9';
 
 const world=(o,[x,y,z])=>{
  const a=o.angle||0,c=Math.cos(a),s=Math.sin(a);
@@ -227,7 +227,8 @@ export function makeSecurityScene(canvas,kit){
    for(const [i,pin] of pins.entries()){
     const {pitch,start,end}=pin.extent;
     const vertical=pin.entry[0]!==pin.x;
-    if(pins.indexOf(pin)===i){
+    if(devices[index]==='contact'&&i<2)continue;
+    if(pins.indexOf(pin,devices[index]==='contact'?2:0)===i){
      const point=world(panel,[pin.x,pin.y,pin.z]);
      register('p',i,point,.42*pitch*panel.scale);
     }
@@ -255,7 +256,7 @@ export function makeSecurityScene(canvas,kit){
    const dz=mounting?1-smooth(install.t):a?.kind==='mount'?1-a.t:0;
    const obj={x,y,z:rise,scale:sc};
    if(!t)return obj;
-   const status=i===2?z.lcd:z.lcd==='off'?'off':rig?.indicators?
+   const status=t==='contact'?(z.contactOpen(i)?'zone1':'normal'):i===2?z.lcd:z.lcd==='off'?'off':rig?.indicators?
     rig.indicators[i]||'normal':(z.stage==='walk'&&z.last===i||z.alarm===i)?'zone1':'normal';
    const props={z:rise+dz*65,angle:dz*.26};
    if(mounting||wood&&a?.kind==='mount'){
@@ -264,7 +265,7 @@ export function makeSecurityScene(canvas,kit){
     Object.assign(obj,{y},props);
    }
    if(!radio||i<2){
-    gl.mesh(key,m=>device(m,t,id,radio?[]:deviceLabels(kit,i),!radio));
+    gl.mesh(key,m=>device(m,t,id,radio?[]:deviceLabels(kit,i,t),!radio));
     put(key,x,y,sc,props);
    }
    if(!opened||a?.kind==='cover'){
@@ -479,7 +480,8 @@ export function makeSecurityScene(canvas,kit){
     for(const [index,pin] of group.entries()){
      const i=(split?2*j:0)+index;
      const a=world(board,[pin.x,pin.y,pin.z]),b=world(deviceObj,dp[i]);
-     if(at.indexOf(pin)===i)ports.push({point:a,side:'p',i});
+     if(t==='contact'&&i<2)continue;
+     if((t==='contact'?at.indexOf(pin,2):at.indexOf(pin))===i)ports.push({point:a,side:'p',i});
      ports.push({point:b,side:'d',i});
      if(links[leg].includes(i)){
       const c=world(board,pin.entry);

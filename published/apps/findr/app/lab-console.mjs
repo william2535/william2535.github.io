@@ -25,16 +25,17 @@ export function panelSignal(board,power,panel){
  }
  for(const id of reachable)for(const to of net.get(id)||[])if(!panels.some(o=>o.id===to))reachable.add(to);
  const faults=power.faults.filter(f=>panels.length===1||reachable.has(f.id)||zones.some(z=>z.devices.includes(f.id)));
- const signal={zones,tests,faults,alarmId:alarm?.id??null,alarmZone:alarm?.zone??null,silenced:!!alarm&&power.silenced};
+ const openContacts=board.objects.filter(o=>o.type==='contact'&&o.contactOpen&&zones.some(z=>z.devices.includes(o.id))).map(o=>o.id);
+ const signal={zones,tests,faults,openContacts,alarmId:alarm?.id??null,alarmZone:alarm?.zone??null,silenced:!!alarm&&power.silenced};
  if(power.outputs)signal.outputs=power.outputs.filter(c=>c.id===panel.id);
  return signal;
 }
 
 async function engine(id,alarm){
- if(alarm)return import('./lab-console-intruder.mjs?findr_release=pair-8');
+ if(alarm)return import('./lab-console-intruder.mjs?findr_release=pair-9');
  if(id==='c-tec-cfp-standard'||id==='kentec-sigma-cp')return import('./lab-console-conventional.mjs?findr_release=pair-5');
  if(['gent-vigilon','gent-nano','xfp16','xfp32'].includes(id))return import('./lab-console-addressable.mjs?findr_release=pair-6');
- return import('./lab-console-bench.mjs?findr_release=pair-8');
+ return import('./lab-console-bench.mjs?findr_release=pair-9');
 }
 // Fetch the engine during assembly. Its volatile session starts at power-up.
 export function preparePanel(id,alarm){engine(id,alarm).then(m=>m.preload?.()).catch(()=>{})}
@@ -257,7 +258,8 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   const zone=/^\d+$/.test(s.alarmZone)?'Zone '+s.alarmZone:s.alarmZone;
   const text=panel.zoneNames?.[s.alarmZone];
   $('.pcline strong').textContent=s.alarmId?(alarm?'Alarm':'Fire')+' · '+zone+(text?' · '+text:''):
-   s.faults.length?s.faults.length+(s.faults.length===1?' fault':' faults'):api?.armed?.()?'System set':s.tests.length?'System normal':'Supply present';
+   s.faults.length?s.faults.length+(s.faults.length===1?' fault':' faults'):api?.armed?.()?'System set':
+   s.openContacts.length?s.openContacts.length+' open contact'+(s.openContacts.length===1?'':'s'):s.tests.length?'System normal':'Supply present';
   $('.pcline small').textContent=s.alarmId?(s.silenced?'Silenced':'Active'):'Practice board';
  };
  function sync(){
@@ -318,7 +320,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
     if(disposed)return;
     const initial=panelSignal(board,power,panel);
     const api=await createConsole({root,id,kit,board,panel,signal:initial,emit,css,onRender,extras,
-     onArmChange:armed=>onArmChange?.(armed,panel.id),
+     onArmChange:(armed,omitted)=>onArmChange?.(armed,panel.id,omitted),
      onWalkChange:running=>onWalkChange?.(running,panel.id)});
     if(disposed){api.dispose();return}
     entry.api=api;
@@ -369,7 +371,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   canWalk:(panel,zone)=>sessions.get(panel)?.api?.canWalk?.(zone),
   finishWalk:panel=>sessions.get(panel)?.api?.finishWalk?.(),
   walkRunning:panel=>sessions.get(panel)?.api?.walkRunning?.()??false,
-  pulse:(panel,zone)=>sessions.get(panel)?.api?.pulse?.(zone),
+  pulse:(panel,zone,status)=>sessions.get(panel)?.api?.pulse?.(zone,status),
   walk:(panel,zone)=>sessions.get(panel)?.api?.walk?.(zone),
   disabled:(panel,zone,id)=>sessions.get(panel)?.api?.disabled?.(zone,id),
   sounders:panel=>sessions.get(panel)?.api?.sounders?.(),

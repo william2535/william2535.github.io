@@ -394,8 +394,13 @@ function contactBoard(m,status){
 function contactCover(m,status){
  const open=status==='zone1'||status==='zone2';
  mould(m,0,0,[[12.42,61,105,9],[13.17,66,110,11,shell],[14.91,66,110,11,white],[22.2,65,109,11,ice]],8);
- pad(m,-18,4,22.3,31,41,.45,4,white);pad(m,18,4,22.3,23,32,.45,3,white);
- m.box(0,4,22.8,Math.max(3,Math.abs(open?11:3)),2,1.3,open?'#ffdc36':slate);
+ // The simulated magnet is a separate raised moulding. Show the actual
+ // displacement until it is restored, instead of flashing a sensor LED.
+ const magnet=open?23:14;
+ pad(m,-14,4,22.3,23,41,2,4,lip);pad(m,-14,4,24.3,21,39,1,3.5,white);
+ pad(m,magnet,4,22.3,16,32,2,3,lip);pad(m,magnet,4,24.3,14,30,1,2.5,white);
+ m.box(-3,4,22.8,open?9:3,1.25,.5,open?'#ffdc36':slate);
+ m.text(open?'OPEN':'CLOSED',0,33,22.3,4.5,open?'#b15316':'#187d52');
  m.text('CONTACT',0,-34,22.3,4.1,slate);
 }
 

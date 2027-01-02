@@ -11,8 +11,8 @@ import * as xp from './lab-xp95.mjs?findr_release=pair-6';
 import * as series from './lab-series65.mjs';
 import {pointTerminal} from './lab-zone.mjs?findr_release=pair-6';
 import {layout} from './lab-first-fix.mjs';
-import {device,cover,devicePins,keypadPins,keypadWidth,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-8';
-import {deviceLabels} from './lab-intruder-circuit.mjs?findr_release=pair-8';
+import {device,cover,devicePins,keypadPins,keypadWidth,cableSlot} from './lab-intruder-devices.mjs?findr_release=pair-9';
+import {deviceLabels} from './lab-intruder-circuit.mjs?findr_release=pair-9';
 import {curve} from './lab-routing.mjs';
 
 // Once a panel is cached, gl.mesh skips its builder. Keep the complete pin
@@ -159,7 +159,7 @@ export function freeModels(gl,kit,alarm){
    const [x,y]=kit.cableEntry(leg,line,count,runs),s=panelScale(o);
    return [o.x+x*s,o.y+y*s,cabinetZ];
   }
-  const points=fieldPins(o.type);
+  const points=o.wireless?[]:fieldPins(o.type);
   if(!points?.length)return;
   // Share the slot along its long axis. Stacking rows here would push
   // a twisted pair into the lip of a loaded three-way box.
@@ -231,17 +231,18 @@ export function freeModels(gl,kit,alarm){
    front='panel-'+state+(zone?'-z'+zone:'');
    mesh(front,m=>cabinet.lid(m,state,zone));
   }else if(alarm){
-   const pad=type==='keypad',labels=deviceLabels(kit,pad?2:0);
-   const positions=fieldPins(type);
+   const pad=type==='keypad',labels=item.wireless?[]:deviceLabels(kit,pad?2:0,type);
+   const positions=item.wireless?[]:fieldPins(type);
    const panel=power?.keypads?.[item.id];
    const trip=pad&&power?.zones?.find(z=>z.devices.includes(power.alarmId)&&(panel===z.id||!power.keypads));
    const zone=trip?.zone,label=trip?.name||'';
-   let state=power?.lights?.get(item.id)?.state||'off';
+   let state=type==='contact'?(item.contactOpen?'zone1':'normal'):power?.lights?.get(item.id)?.state||'off';
    if(pad&&power&&!power.booting&&(!power.keypads||panel!=null)&&!power.faults.some(f=>f.id===item.id)){
     const issue=power.faults.some(f=>singlePanel||f.panel===panel||f.id===panel||power.zones.some(z=>z.id===panel&&z.devices.includes(f.id)));
     state=zone!=null?'zone1':issue?'tamper':'normal';
    }
    front=type+'-'+state+(pad&&zone!=null?'-'+zone+'-'+label:'');
+   if(item.wireless)body+='-rf';
    mesh(body,m=>device(m,type,kit.id,labels));
    mesh(front,m=>pad?keypadFace(m,type,kit,state,zone,label):cover(m,type,state,kit.id));
    points=positions.map(([x,y,z],i)=>({
