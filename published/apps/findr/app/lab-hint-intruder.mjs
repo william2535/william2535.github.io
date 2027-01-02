@@ -1,8 +1,8 @@
 // Guidance only. checkNetwork decides what the trainer can actually test.
-import {inputBank} from './lab-free-network.mjs?findr_release=pair-11';
-import {deviceLabels,names} from './lab-intruder-circuit.mjs?findr_release=pair-11';
+import {inputBank} from './lab-free-network.mjs?findr_release=pair-12';
+import {deviceLabels,names} from './lab-intruder-circuit.mjs?findr_release=pair-12';
 
-import {inputDetector as detector} from './lab-free-board.mjs?findr_release=pair-11';
+import {inputDetector as detector} from './lab-free-board.mjs?findr_release=pair-12';
 const title=o=>names[o.type]+' '+o.id;
 const pin=(r,s,i)=>r.stripped===false?null:r.ends?.[s+':'+i];
 const prefer=(keys,chosen)=>[...new Set(keys.includes(chosen)?[chosen,...keys]:keys)];

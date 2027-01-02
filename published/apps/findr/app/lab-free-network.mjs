@@ -1,9 +1,9 @@
 // Sandbox checks use the same terminal roles as the guided exercises.
 // Only the field connections modelled by each kit are in scope.
 import {supervisedLoop,addressLimit,cleanText,addresses as loopAddresses,beaconModel,dualSensor} from './lab-program.mjs?findr_release=pair-6';
-import {panelContacts} from './lab-free-models.mjs?findr_release=pair-11';
-import {addr} from './lab-intruder-circuit.mjs?findr_release=pair-11';
-import {names,inputDetector} from './lab-free-board.mjs?findr_release=pair-11';
+import {panelContacts} from './lab-free-models.mjs?findr_release=pair-12';
+import {addr} from './lab-intruder-circuit.mjs?findr_release=pair-12';
+import {names,inputDetector} from './lab-free-board.mjs?findr_release=pair-12';
 
 const end=(r,side)=>Number((side?r.b:r.a).split(':')[0]);
 const pin=(r,side,line)=>r.stripped?r.ends[side+':'+line]:undefined;

@@ -1,4 +1,4 @@
-@import url('./lab-security.css?findr_release=pair-11');
+@import url('./lab-security.css?findr_release=pair-12');
 .ldir{background:#080b0f;color:#fff;min-height:75vh;border-radius:16px;font:500 15px/1.4 system-ui,sans-serif}
 .ldir .ldir-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#ffdc36;font-size:12px;font-weight:800;letter-spacing:1px;padding:16px 20px;border-bottom:1px solid #313943}
 .ldir .ldir-head a{font-size:14px;color:#d5e0ee;text-decoration:none;letter-spacing:0}

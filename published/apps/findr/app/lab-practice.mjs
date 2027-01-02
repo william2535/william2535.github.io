@@ -1,29 +1,29 @@
-import {upgradePanels} from './lab-panel-size.mjs?findr_release=pair-11';
-import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-11';
-import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs?findr_release=pair-11';
-import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-11';
-import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-11';
+import {upgradePanels} from './lab-panel-size.mjs?findr_release=pair-12';
+import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs?findr_release=pair-12';
+import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs?findr_release=pair-12';
+import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs?findr_release=pair-12';
+import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs?findr_release=pair-12';
 import {programBoard,addressable,nextAddress,beaconModel,dualSensor,addressLimit} from './lab-program.mjs?findr_release=pair-6';
-import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-11';
-import {terminalLens} from './lab-lens.mjs?findr_release=pair-11';
-import {detectors,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-11';
-import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-11';
+import {openProgram,availableZones} from './lab-program-ui.mjs?findr_release=pair-12';
+import {terminalLens} from './lab-lens.mjs?findr_release=pair-12';
+import {detectors,detectorArt} from './lab-intruder-circuit.mjs?findr_release=pair-12';
+import {sensorTools} from './lab-sensor-test.mjs?findr_release=pair-12';
 import {testMenu} from './lab-test-menu.mjs?findr_release=pair-6';
-import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-11';
+import {panelConsole,preparePanel} from './lab-console.mjs?findr_release=pair-12';
 import {boardControls} from './lab-surface.mjs?findr_release=pair-5';
 import {boardGestures,boardZoom,holdScale,cameraLock,fastTap} from './lab-gestures.mjs';
-import {boardTasks} from './lab-task.mjs?findr_release=pair-11';
-import {twistControl} from './lab-core-ui.mjs?findr_release=pair-11';
+import {boardTasks} from './lab-task.mjs?findr_release=pair-12';
+import {twistControl} from './lab-core-ui.mjs?findr_release=pair-12';
 import {boardSound} from './lab-sound.mjs?findr_release=pair-7';
 import {placementSound} from './lab-preview.mjs';
 import {unproject,nearRun,halfway} from './lab-plan.mjs';
-import {freeScene} from './lab-free-scene.mjs?findr_release=pair-11';
+import {freeScene} from './lab-free-scene.mjs?findr_release=pair-12';
 import {portsFor} from './lab-galv.mjs';
 import {freeRoute} from './lab-free-route.mjs';
 import {boxNames,names,inputDetector,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant,snapped,pickGland,
- addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs?findr_release=pair-11';
+ addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs?findr_release=pair-12';
 
-import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-11';
+import {bare,partName,baseIcon,beaconIcon,sounding,sounderIcon,inspect,powerPanel,eolTargets,eolPart} from './lab-free-controls.mjs?findr_release=pair-12';
 const icons={
  program:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  hand:'M8 12V5a1.5 1.5 0 0 1 3 0v6V3a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-5-1-7-4l-3-5a1.7 1.7 0 0 1 2.6-2L8 14Z',
@@ -168,7 +168,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  const wrap=document.createElement('section');
  wrap.className='wirelab pfboard';
  wrap.setAttribute('aria-label','Practice board');
- wrap.innerHTML=`<header class="lhead"><a href="#home">FINDR</a><b>Practice board</b><span class="lspacer"></span>
+ wrap.innerHTML=`<header class="lhead"><a href="#home">fINDR</a><b>Practice board</b><span class="lspacer"></span>
  ${key('docs','Board options')}${key('close','Lab modes')}</header>
  <div class="pfbody"><div class="pfsheet">
  <nav class="pftop"><a href="#wiring-lab/panels">${icon('modes')}<span></span></a>
@@ -207,6 +207,18 @@ export function practiceBoard(owner,kit,alarm,leave){
  </dialog>`;
  owner.after(wrap);
  const $=q=>wrap.querySelector(q),el=k=>$('[data-free="'+k+'"]');
+ const shelf=$('.pftray');
+ function showShelfPosition(){
+  const width=shelf.clientWidth,total=shelf.scrollWidth;
+  shelf.toggleAttribute('data-scrollable',width>0&&total>width+1);
+  if(!width||total<=width+1)return;
+  shelf.style.setProperty('--visible',100*width/total+'%');
+  shelf.style.setProperty('--offset',100*Math.max(0,Math.min(1,shelf.scrollLeft/(total-width)))+'%');
+ }
+ shelf.addEventListener('scroll',showShelfPosition,{passive:true});
+ const shelfObserver=new ResizeObserver(showShelfPosition);
+ shelfObserver.observe(shelf);
+
  $('.pftop a span').textContent=title;
  const stage=$('.lstage'),canvas=$('canvas'),layer=$('.ltargets'),options=$('dialog.lref');
  const menu=$('.pfboxmenu'),placeButton=el('place');
@@ -564,9 +576,17 @@ export function practiceBoard(owner,kit,alarm,leave){
    tray=label('Inspect in 3D','Lock to slide · Pinch to zoom')+btn('front','Front view');
    line=label('Practice board',b.landscape?'Landscape':'Portrait');
   }
-  const scroll=$('.pftray').scrollLeft;
+  const scroll=shelf.scrollLeft,prior=shelf.querySelector('.pfactive')?.dataset.free;
   $('.pftray').innerHTML=tray;
-  if(tool==='fit')$('.pftray').scrollLeft=scroll;
+  if(tool==='fit'){
+   shelf.scrollLeft=scroll;
+   const selected=shelf.querySelector('[aria-pressed=true],.pfactive');
+   if(selected&&prior!==selected.dataset.free){
+    const box=selected.getBoundingClientRect(),bounds=shelf.getBoundingClientRect();
+    shelf.scrollLeft+=Math.min(0,box.left-bounds.left)+Math.max(0,box.right-bounds.right);
+   }
+  }
+  showShelfPosition();
   el('pick-box')?.setAttribute('aria-haspopup','dialog');
   const previous=$('.pfends')?.scrollLeft||0;
   $('.pfline').innerHTML=line;
@@ -1625,7 +1645,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  if(geo&&!s.board.objects.length)pick('panel',[0,-dims(s.board).height*.23]);
  refresh();
  return ()=>{
-  disposed=true;consoles?.dispose();clearTimeout(bootTimer);clearLights();clearTimeout(flashTimer);clearTimeout(notice);cancelAnimationFrame(busyFrame);watcher.disconnect();
+  disposed=true;consoles?.dispose();clearTimeout(bootTimer);clearLights();clearTimeout(flashTimer);clearTimeout(notice);cancelAnimationFrame(busyFrame);watcher.disconnect();shelfObserver.disconnect();
   clearTimeout(pendingTap);deviceMenu?.dispose();stimuli?.dispose();twister?.dispose();lens.dispose();drawer.dispose();gestures.dispose();tasks.dispose();fx.dispose();scene.dispose();surface();wrap.remove();
  };
 }

@@ -32,10 +32,10 @@ export function panelSignal(board,power,panel){
 }
 
 async function engine(id,alarm){
- if(alarm)return import('./lab-console-intruder.mjs?findr_release=pair-11');
+ if(alarm)return import('./lab-console-intruder.mjs?findr_release=pair-12');
  if(id==='c-tec-cfp-standard'||id==='kentec-sigma-cp')return import('./lab-console-conventional.mjs?findr_release=pair-5');
  if(['gent-vigilon','gent-nano','xfp16','xfp32'].includes(id))return import('./lab-console-addressable.mjs?findr_release=pair-6');
- return import('./lab-console-bench.mjs?findr_release=pair-11');
+ return import('./lab-console-bench.mjs?findr_release=pair-12');
 }
 // Fetch the engine during assembly. Its volatile session starts at power-up.
 export function preparePanel(id,alarm){engine(id,alarm).then(m=>m.preload?.()).catch(()=>{})}

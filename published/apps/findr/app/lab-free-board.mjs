@@ -1,7 +1,7 @@
 import {portsFor} from './lab-galv.mjs';
 import {freeRoute} from './lab-free-route.mjs';
 import {clipSet} from './lab-fixings.mjs';
-import {names as intruderNames,detectors} from './lab-intruder-circuit.mjs?findr_release=pair-11';
+import {names as intruderNames,detectors} from './lab-intruder-circuit.mjs?findr_release=pair-12';
 import {gridStep} from './lab-surface.mjs';
 
 export const boxNames={stop:'Stop end',through:'Through',u:'U box',tee:'T box',corner:'Corner'};

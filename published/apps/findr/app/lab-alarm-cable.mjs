@@ -1,5 +1,5 @@
 import {addSheath,saddle,smooth,stripJaw} from './lab-sheath.mjs';
-import {leads} from './lab-intruder-circuit.mjs?findr_release=pair-11';
+import {leads} from './lab-intruder-circuit.mjs?findr_release=pair-12';
 
 const standard=leads.slice(0,4);
 const white='#f1f2ef',silver='#b3c1cb',ink='#344654',dark='#1f2b39',copper='#e17d32';

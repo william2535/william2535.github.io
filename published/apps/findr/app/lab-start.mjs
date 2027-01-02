@@ -1,7 +1,7 @@
 import {canvas3D} from './lab-canvas.mjs';
 import {mcpBase,mcpPinsFor} from './lab-mcp.mjs?findr_release=pair-6';
-import {device,devicePins} from './lab-intruder-devices.mjs?findr_release=pair-11';
-import {leads} from './lab-intruder-circuit.mjs?findr_release=pair-11';
+import {device,devicePins} from './lab-intruder-devices.mjs?findr_release=pair-12';
+import {leads} from './lab-intruder-circuit.mjs?findr_release=pair-12';
 import {addGalv} from './lab-galv.mjs';
 import {saddle} from './lab-sheath.mjs';
 import {curve} from './lab-routing.mjs';
@@ -44,7 +44,7 @@ function picture(kit,alarm,wood){
 }
 const style=`
 .wirelab dialog.lstart{
- background:#0d1319;color:#f8fafc;border:1px solid #36414b;border-radius:22px;
+ background:#000;color:#f8fafc;border:1px solid #423d2a;border-radius:22px;
  width:min(540px,94vw);max-width:none;margin:auto;position:fixed;inset:0;padding:clamp(14px,4.5vw,24px);
  max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
  overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 72px #000b;text-align:left;
@@ -52,23 +52,23 @@ const style=`
 }
 .wirelab .lstart::backdrop{background:#000b;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 .wirelab .lstart .ls-top{display:flex;align-items:center;gap:12px;outline:none}
-.wirelab .lstart .ls-top img{width:56px;height:56px;border-radius:11px;border:1px solid #34414b}
+.wirelab .lstart .ls-top img{width:56px;height:56px;object-fit:contain;border-radius:11px;border:1px solid #333}
 .wirelab .lstart .ls-top b{display:block;font-size:clamp(16px,4.5vw,20px);line-height:1.16;letter-spacing:-.45px}
 .wirelab .lstart .ls-top small{display:block;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1.3px;margin-bottom:4px}
 .wirelab .lstart a.ls-close{margin-left:auto;width:38px;min-height:40px;flex-shrink:0;color:#c2cbd2}
-.wirelab .lstart .ls-heading{font-size:clamp(19px,5.6vw,26px);font-weight:760;letter-spacing:-.7px;margin:22px 0 13px;line-height:1.2}
+.wirelab .lstart .ls-heading{font-size:clamp(19px,5.6vw,26px);font-weight:760;letter-spacing:-.7px;margin:20px 0 14px;line-height:1.2}
 .wirelab .lstart button[data-start]{
- display:flex;width:100%;text-align:left;gap:clamp(10px,3vw,16px);border:1px solid #35424e;
- background:#171f27;min-height:48px;padding:10px 13px 10px 10px;border-radius:15px;margin-bottom:11px
+ display:flex;width:100%;text-align:left;gap:clamp(10px,3vw,16px);border:1px solid #343434;
+ background:#080808;min-height:48px;padding:10px 13px 10px 10px;border-radius:15px;margin-bottom:11px
 }
 .wirelab .lstart [data-start] img{
- width:29%;max-width:127px;aspect-ratio:5/4;flex:none;border-radius:9px;
+ width:32%;max-width:127px;aspect-ratio:5/4;flex:none;border-radius:9px;
  background:#000;box-shadow:0 1px 6px #0005;object-fit:cover
 }
 .wirelab .lstart button span{flex:1;display:block}
 .wirelab .lstart button b{display:block;font-size:clamp(16px,4.6vw,21px);letter-spacing:-.45px;line-height:1.2}
-.wirelab .lstart button small{display:block;color:#c0cbd5;font:470 clamp(12px,3.45vw,14px)/1.37 system-ui,sans-serif;margin-top:5px}
-.wirelab .lstart button svg{color:var(--gold);width:18px;height:18px;stroke-width:2.25}
+.wirelab .lstart button small{display:block;color:#c8c8c8;font:470 clamp(12px,3.45vw,14px)/1.37 system-ui,sans-serif;margin-top:5px}
+.wirelab .lstart button svg{color:var(--gold);width:18px;height:18px;flex:none;stroke-width:2.25}
 .wirelab .lstart .ls-links{display:flex;gap:6px;margin-bottom:-6px}
 .wirelab .lstart .ls-links a{
  width:auto;flex:1;gap:6px;min-height:44px;background:transparent;color:#d3dde5;border:0;
@@ -108,10 +108,10 @@ export function startLab(wrap,kit,onChoose){
  <div class="ls-top" tabindex="-1" autofocus><img alt=""><div>
  <small>${alarm?'INTRUDER':'FIRE'} · WIRING LAB</small><b id="ls-panel"></b></div>
  <a href="#home" class="ls-close" aria-label="Leave Wiring Lab">${icon('M6 6l12 12M6 18 18 6')}</a></div>
- <div class="ls-heading" id="ls-title">How do you want to practise?</div>
+ <div class="ls-heading" id="ls-title">Choose your workspace</div>
  <div class="ls-modes">
- ${option('quick','Quick wire','Explore the finished 3D diagram on black, then wire it yourself.')}
- ${option('board','Practice board','Position the equipment and draw your own cable runs.')}
+ ${option('quick','Quick wire','Trace the circuit in 3D, then wire each section.')}
+ ${option('board','Practice board','Place devices, route cables and test your build.')}
  </div>
  <div class="ls-links">
  <a href="#wiring-lab/panels">${icon('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z')}Choose a panel</a>

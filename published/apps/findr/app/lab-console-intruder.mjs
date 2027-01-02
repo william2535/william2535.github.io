@@ -6,8 +6,8 @@ import {newPracticeAccess,practiceAccessChoices,practiceAccessKey,practiceAccess
 import {keypadFace,practiceKeyboardKey} from './practice.mjs';
 import {loadVerifiedKeypadMap} from './keypad-map-cache.mjs';
 import {prepareMenuMap} from './menu-map-engine.mjs';
-import {names} from './lab-intruder-circuit.mjs?findr_release=pair-11';
-import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-11';
+import {names} from './lab-intruder-circuit.mjs?findr_release=pair-12';
+import {checkNetwork} from './lab-free-network.mjs?findr_release=pair-12';
 import {cleanText as clean} from './lab-program.mjs?findr_release=pair-6';
 
 const resetKeys={

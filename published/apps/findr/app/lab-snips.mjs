@@ -1,4 +1,4 @@
-import {leads} from './lab-intruder-circuit.mjs?findr_release=pair-11';
+import {leads} from './lab-intruder-circuit.mjs?findr_release=pair-12';
 import {sleeveSlope} from './lab-driver.mjs';
 
 // The wire stays on the board. Lift one of its ends into the foreground

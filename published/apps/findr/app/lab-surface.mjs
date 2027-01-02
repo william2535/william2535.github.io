@@ -109,7 +109,7 @@ function wireDivider(wrap){
  body.prepend(grip);
  // Width and height are independent preferences. A phone rotation should
  // never turn a short Wire Index into a narrow, unreadable sidebar.
- let axis,drag,limit=0,preferred=null,key,minimum=0;
+ let folded=false,axis,drag,limit=0,preferred=null,key,minimum=0;
  function current(){return side.getBoundingClientRect()[axis]}
  function position(e){return axis==='height'?e.clientY:e.clientX}
  function size(value){
@@ -120,7 +120,7 @@ function wireDivider(wrap){
   if(!drag)return;
   drag=null;
   grip.classList.remove('lpulling');
-  size(preferred);
+  size(folded?0:preferred);
  }
  function measure(){
   if(!grip.offsetHeight){
@@ -133,6 +133,7 @@ function wireDivider(wrap){
   if(axis!==next){
    cancel();
    axis=next;
+   folded=false;
    minimum=stacked?0:240;
    key='findr.wiring.'+axis+'.'+family;
    preferred=null;
@@ -144,7 +145,7 @@ function wireDivider(wrap){
    grip.setAttribute('aria-orientation',stacked?'horizontal':'vertical');
    grip.setAttribute('aria-label','Quick Wire menu '+axis);
    grip.setAttribute('aria-valuemin',String(minimum));
-   grip.title='Drag to resize the menu or tap to restore the default size';
+   grip.title=stacked?'Tap to hide or show controls · Drag to resize':'Drag to resize the menu or tap to restore the default size';
   }
   // The footer and safe insets are outside the available space.
   const room=body.clientHeight-grip.offsetHeight;
@@ -160,6 +161,7 @@ function wireDivider(wrap){
  for(const el of [body,grip,side])observer.observe(el);
  const clamp=n=>Math.max(minimum,Math.min(limit,n));
  function save(value){
+  folded=false;
   preferred=value===null?null:clamp(value);
   size(preferred);
   if(preferred===null)side.scrollTop=0;
@@ -188,7 +190,16 @@ function wireDivider(wrap){
  grip.onpointerup=e=>{
   if(e.pointerId!==drag?.id)return;
   const distance=drag.at-position(e);
-  save(drag.moved||Math.abs(distance)>=3?drag.start+distance:null);
+  if(drag.moved||Math.abs(distance)>=3)save(drag.start+distance);
+  else if(axis==='width')save(null);
+  else if(drag.start>0){
+   // Temporary focus mode leaves the saved drawer size and scroll position alone.
+   folded=true;
+   size(0);
+  }else if(folded){
+   folded=false;
+   size(preferred);
+  }else save(null);
   drag=null;
   grip.classList.remove('lpulling');
  };
