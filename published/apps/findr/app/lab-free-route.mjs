@@ -86,6 +86,37 @@ function gridBend(work,point){
  return best;
 }
 
+// Fit the shortest connection first. The standard 18-unit leads can
+// overlap in a narrow channel. Asking the search to pass through both
+// crossed leads forces a loop around one of the two housings.
+function direct(work,boxes,a,b,start,end,grid){
+ const k=start%2,j=1-k;
+ if(k!==end%2){
+  const corner=a.slice();corner[j]=b[j];
+  if(faces(a,corner,start)&&faces(b,corner,end)&&clear(work,corner)&&
+   distance(a,corner)>=10&&distance(b,corner)>=10&&
+   straight(boxes,a,corner)&&straight(boxes,b,corner))return [a,corner,b];
+  return null;
+ }
+ const gap=(b[j]-a[j])*axes[start][j],offset=Math.abs(b[k]-a[k]);
+ if(start===end||gap<=0||!straight(boxes,a,b))return null;
+ if(!offset)return [a,b];
+ const p=a.slice(),q=b.slice();
+ if(offset<18){
+  // Let the jacket ease across a small mismatch instead of building
+  // two elbows closer together than their normal bend radius.
+  const lead=Math.min(18,Math.max(9,gap*.3));
+  if(2*lead>=gap)return null;
+  p[j]+=axes[start][j]*lead;q[j]+=axes[end][j]*lead;
+ }else{
+  // A single transverse leg, centred identically from either end.
+  // Prefer a grid line whenever both gland approaches still fit.
+  const centre=(a[j]+b[j])/2,line=Math.round(centre/gridStep)*gridStep||0;
+  p[j]=q[j]=grid&&Math.abs(centre-line)+18<=gap/2?line:centre;
+ }
+ return clear(work,p)&&clear(work,q)?[a,p,q,b]:null;
+}
+
 // No circuit order is assumed. Only the first gland is known as the
 // user begins a run. Every point lives on the sheet, independent of zoom.
 export function freeRoute(board,start,grid=false){
@@ -107,17 +138,13 @@ export function freeRoute(board,start,grid=false){
  const sameTarget=end=>end&&target&&end.x===target.x&&end.y===target.y&&end.dir===target.dir;
  function plan(to,dir,via,loose=false){
   if(!Number.isInteger(dir)||!axes[dir]||!valid||!inside(board,to)||same(from,to))return null;
-  if(!via.length&&faces(from,to,start.dir)&&faces(to,from,dir)&&straight(boxes,from,to))return [from,to];
+  if(!via.length){
+   const simple=direct(work,boxes,from,to,start.dir,dir,grid);
+   if(simple)return simple;
+  }
   if(!first)return null;
   const last=approach(work,to,dir);
   if(!last)return null;
-  // Almost aligned opposed outlets would otherwise get an extra loop
-  // to satisfy the minimum length for two perpendicular turns. Preserve
-  // both straight gland entries and ease the small offset between them.
-  if(!via.length&&dir===(start.dir+2)%4){
-   const [u,v]=axes[start.dir],dx=last[0]-first[0],dy=last[1]-first[1];
-   if(dx*u+dy*v>=18&&Math.abs(dx*v-dy*u)<18&&straight(boxes,from,to))return [from,first,last,to];
-  }
   const leg={from,to,dirs:[start.dir,dir],path:[from,first,last,to]};
   // Start the search at the first stub. With no waypoints trace returns
   // the original example path, which a blank board lacks.
@@ -162,7 +189,10 @@ export function freeRoute(board,start,grid=false){
  function follow(point,end=null){
   if(!finite(point))return;
   stroke??=cableStroke(work,path);
-  stroke.follow(point);
+  // Once a nearby gland is highlighted its catch area is not a bend.
+  // Keep earlier, more distant coalesced samples from the same gesture.
+  const atEntry=end&&Math.hypot(point[0]-end.x,point[1]-end.y)<=gridStep;
+  stroke.follow(atEntry?xy(end):point);
   const q=grid&&!end?bendAt(point):null;
   if(!sameTarget(end)&&(!q||!cell||!same(q,cell)))previewPath=null;
   target=end;cell=q;
@@ -209,7 +239,15 @@ export function freeRoute(board,start,grid=false){
    }
    return plan(to,end.dir,via);
   }
-  return stroke?stroke.release(to,to,true,bendLimit,route,grid?bendAt:null)?.path??null:route([]);
+  if(!stroke)return route([]);
+  // A finger can overshoot an adjacent entry by a large fraction of the
+  // gap. Ignore that wobble only for an unobstructed short connection.
+  // A deliberate excursion outside the channel or a tapped bend stays.
+  if(!points.length&&distance(from,to)<=gridStep*3&&stroke.within(to,18)){
+   const simple=route([]);
+   if(simple&&simple.length<=4&&length(simple)<=distance(from,to)+1e-6)return simple;
+  }
+  return stroke.release(to,to,true,bendLimit,route,grid?bendAt:null)?.path??null;
  }
  function finish(end){
   // Holding a finger over a highlighted gland should not add a last

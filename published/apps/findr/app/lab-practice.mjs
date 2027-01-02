@@ -1,7 +1,7 @@
 import {upgradePanels} from './lab-panel-size.mjs';
 import {fittingMenu,safeLabel} from './lab-fitting-menu.mjs';
 import {installFitting,fitHead,removeFitting,nameFitting} from './lab-fitting.mjs';
-import {wireGuide,hintEnd} from './lab-hints.mjs';
+import {wireGuide,hintEnd,autoSounder,autoSounderFitted} from './lab-hints.mjs';
 import {guideCard,showPath,hintPorts} from './lab-hint-view.mjs';
 import {programBoard,addressable,nextAddress} from './lab-program.mjs';
 import {openProgram,availableZones} from './lab-program-ui.mjs';
@@ -18,7 +18,7 @@ import {freeScene} from './lab-free-scene.mjs';
 import {portsFor} from './lab-galv.mjs';
 import {freeRoute} from './lab-free-route.mjs';
 import {boxNames,names,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant,snapped,pickGland,
- addRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs';
+ addRun,tidyRun,toggleClip,connect,changeRun,obstacles,liftDevice,releaseCore,touches} from './lab-free-board.mjs';
 
 import {bare,partName,baseIcon,sounderIcon,inspect,powerPanel,eolTargets,eolMenu} from './lab-free-controls.mjs';
 const icons={
@@ -117,7 +117,13 @@ function practiceDrawer(wrap){
   if(e.pointerId!==drag?.id)return;
   const {start,y,limit}=drag;
   drag=null;grip.classList.remove('pfpull');
-  if(!moved){size(height);return}
+  if(!moved){
+   size(height);
+   // A quick tap just after a drag can lose its synthetic click. Resolve
+   // the touch here once, leaving keyboard and mouse clicks to onclick.
+   if(e.pointerType==='touch'){moved=true;toggle()}
+   return;
+  }
   const visible=clamp(start+y-e.clientY,0,limit);
   if(visible<105)settle(height===0&&y-e.clientY>8?prior:0);
   else settle(visible>=limit-8?null:Math.round(visible));
@@ -184,7 +190,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  <dialog class="lref"><header><b>Practice board</b>${btn('shut',icon('close'),'Close options','pfkey')}</header>
  <p>Tap Box to choose the entries. Drag the preview into position and tap Place at the top left. Turn on the grid to snap fittings, cable bends and clips into line.</p>
  <p>Fit a back box first. Select the fitted box, fit a Base, then choose a smoke or heat head. Tap a fitting for wiring, naming and programming options. Drag a fitted part to move it. Lift off keeps the back box and cable runs in place so you can fit a different device.</p>
- <p>In Cable, drag between glands or tap bends along the way. Tap any cable in Clips to add or remove a fixing. In Wire, select a cable, strip the ends, then drag each core to a terminal. Tap an end of the cable in the toolbar to see its terminals. Tap a fitted core to disconnect that end. Ticks appear once the circuit passes its checks. Turn on Hints for terminal guidance. On loop panels, Path shows every leg back to the panel.</p>
+ <p>In Cable, drag between glands or tap bends along the way. Select a cable and tap Tidy run to simplify its route. Tap any cable in Clips to add or remove a fixing. In Wire, select a cable, strip the ends, then drag each core to a terminal. Tap an end of the cable in the toolbar to see its terminals. Select a fitted core and tap Disconnect to free it. Unwire frees this cable at the selected device only. Ticks appear once the circuit passes its checks. Turn on Hints for terminal guidance. On loop panels, Path shows every leg back to the panel.</p>
  <p>Double-tap to focus and lock the view. Tap the padlock or zoom out to release focus. With the padlock open, drag to spin and tilt. Close it to hold the angle and slide the board with one finger. This setting stays on across views until you tap the padlock again. With power on, tap a detector to test it. Tap the hand to work on the live panel. Drag on empty space, or anywhere in View. Pinch to zoom and slide with two fingers. Tap Fit whole board to return to the front. On desktop, use the wheel and Shift + drag.</p>
  <p>On a phone, drag or tap the small bar between Undo and Zoom to hide or restore the tools.</p>
  <p>${alarm?'':'Choose Base for an empty detector base. Use Fit head or Remove head to change it without disturbing the wiring. '}${conventional?'Tap EOL to fit or remove a component at a detector or call point. ':''}In Wire, tap the magnifying glass above a panel to see the terminals and cable cores together. Select a core and tap a screw, or drag it there. Power on starts a simulation with a virtual supply and checks the circuits you built. Unused zones are assumed healthy. Tap the powered cabinet or the hand to use its keys. Full controls opens the larger view. Practice access lists the training codes and access method. Use Test device to trigger an alarm and the panel to silence and reset it. Power off to edit.</p>
@@ -279,7 +285,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   if(disposed)return;
   const {width,height}=dims(s.board);
   holdScale(s.view,canvas,width,height,maxZoom(),.4);
-  geo=scene.render(s);
+  geo=scene.render(s,s.tool==='wire'?selectedRun():null);
   if(!geo)return;
   wrap.toggleAttribute('data-focused',!!s.view.focusLock);
   cameraLock(el('lock'),s.view,owner);
@@ -359,7 +365,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   const b=s.board,active=findRun(b,activeCable);
   return findRun(b,chosen?.run)||run()||
    (active&&(!selected()||touches(active,s.selected))?active:null)||
-   b.runs.find(r=>touches(r,s.selected))||b.runs.find(r=>!r.stripped)||b.runs[0];
+   (selected()?b.runs.find(r=>touches(r,s.selected)):b.runs.find(r=>!r.stripped)||b.runs[0]);
  }
  const endpoint=(c,side)=>findItem(s.board,Number(c[side].split(':')[0]));
  const isDevice=type=>!['box','panel'].includes(type);
@@ -452,7 +458,7 @@ export function practiceBoard(owner,kit,alarm,leave){
    tray=label(alarm?'Alarm cable':'Fire cable',alarm?'White sheath':'Brown & blue')+
     (alarm?[4,6].map(n=>btn('cores-'+n,n+' core','',cores===n?'pfactive':'')).join(''):'<span class="pfsample"></span>');
    if(first)line=label('Drawing cable',s.route.points.length+' bends')+btn('back','Undo bend','','',!s.route.points.length)+cancel;
-   else line=r?label('Cable '+(b.runs.indexOf(r)+1),r.count+' cores')+removeButton():label('Free routing',freePorts().length+' free entries');
+   else line=r?label('Cable '+(b.runs.indexOf(r)+1),r.count+' cores')+btn('tidy-run','Tidy run','Simplify the route and keep all clips')+removeButton():label('Free routing',freePorts().length+' free entries');
   }
   if(tool==='clip'){
    tray=label('Saddle clips','Tap a run to add or remove')+icon('clip');
@@ -468,12 +474,15 @@ export function practiceBoard(owner,kit,alarm,leave){
      const part=endpoint(target,side),name=partName(part);
      tray+=btn('end-'+side,icon('zoom')+'<span>'+name+'</span>','Zoom to '+name+' '+part.id,'pfend');
     }
-    tray+=target.stripped?btn('release','Unwire','Disconnect both ends of this cable','',!Object.keys(target.ends).length):
-     btn('strip','Strip ends','','pfgo');
+    const focus=chosen?findItem(b,chosen.owner):o;
+    const side=focus&&endSide(target,focus.id);
+    const attached=side!=null&&Object.keys(target.ends).some(key=>key.startsWith(side+':'));
+    tray+=!target.stripped?btn('strip','Strip ends','','pfgo'):
+     chosen?.label!=null?btn('disconnect','Disconnect','Disconnect this core from '+chosen.label):
+     btn('release','Unwire',focus?'Disconnect this cable at '+partName(focus)+' '+focus.id+' only':'Zoom to a cable end to unwire it','',!attached);
     const n=target.count*2-Object.keys(target.ends).length;
     line=chosen?label('Core '+(chosen.line+1),'Cable '+(1+b.runs.indexOf(findRun(b,chosen.run))))+cancel:
      label(o?partName(o):target.stripped?n?n+(n===1?' loose end':' loose ends'):guide.ready?'Checked':'Ends fitted':'Sheathed',o?target.count+' core':target.stripped&&n?'Drag a core to a screw':target.count+' core');
-    const focus=chosen?findItem(b,chosen.owner):o;
     if(focus?.type==='panel'){
      const sets=banks(focus.id);
      if(sets.length>1)line+='<select aria-label="Terminal group">'+sets.map((g,i)=>
@@ -492,8 +501,8 @@ export function practiceBoard(owner,kit,alarm,leave){
        const checked=state==='correct',wrong=s.hints&&state==='wrong';
        const extra=hint?.id===c.id?' pfnext':'';
        if(c.label!=null)return btn('loosen-'+c.id,dot+icon(checked?'check':wrong?'close':'cable'),
-        'Disconnect '+name+' from '+c.label+(checked?' · Checked':wrong?' · Wrong terminal':' · Fitted'),
-        (checked?'pfseated':wrong?'pfwrong':'pfpending')+extra);
+        'Select '+name+' at '+c.label+(checked?' · Checked':wrong?' · Wrong terminal':' · Fitted'),
+        (checked?'pfseated':wrong?'pfwrong':'pfpending')+(chosen?.id===c.id?' pfactive':'')+extra);
        return btn('tip-'+c.id,dot,name,(chosen?.id===c.id?'pfactive':'')+extra);
       }).join('')+'</div>';
      }
@@ -556,7 +565,13 @@ export function practiceBoard(owner,kit,alarm,leave){
  }
  function place(){
   const p=placement(),old=findItem(s.board,p.id);
-  if(!commit(installFitting(s.board,p,s.grid)))return tell(trouble(s.board,p)||'No room to reroute the cable');
+  let next=installFitting(s.board,p,s.grid);
+  if(next&&conventional&&old?.type==='box'&&p.type==='sounder'){
+   const wired=autoSounderFitted(next,kit,p.id);
+   if(next!==wired)tell('Sounder output connected at panel');
+   next=wired;
+  }
+  if(!commit(next))return tell(trouble(s.board,p)||'No room to reroute the cable');
   s.selected=p.id;resetDraft();update();
   if(p.type==='panel')animate('mount',p.id);
   else if(old?.type==='box'&&isDevice(p.type)&&old.turn===p.turn&&old.box===p.box&&old.x===p.x&&old.y===p.y)animate('base',p.id);
@@ -595,7 +610,10 @@ export function practiceBoard(owner,kit,alarm,leave){
    return {item,part:s.preview||findItem(s.board,p.id),draft:s.preview,offset:hitDepth(p)>=0?[p.x-a,p.y-b]:null};
   }
   if(s.tool==='cable'){
-   const start=glandAt(x,y);
+   // A run or its number may be inside a neighbouring gland's enlarged
+   // touch target. Preserve a direct hit on the cable at overview zoom.
+   const onCable=!first&&nearRun(geo.runs,x,y,7)>=0&&!pickGland(geo.ports,geo.project,x,y,6);
+   const start=onCable?null:glandAt(x,y);
    const fresh=!first&&!!start;
    if(fresh){
     first=start;s.route=freeRoute(obstacles(s.board),first,s.grid);
@@ -633,12 +651,53 @@ export function practiceBoard(owner,kit,alarm,leave){
   s.drag=null;
   if(!disposed)refresh();
  }
+ // The stripped tips hang beyond the casing. Frame this fitting's working
+ // area, including the mouth of each connected cable, in a clear part of
+ // the canvas. The bottom tool rail is already outside the canvas.
+ function focusWiring(o){
+  const c=canvas.getBoundingClientRect();
+  const {scale,project}=geo;
+  const [x,y]=project([o.x,o.y,10]);
+  let l=x-o.w*scale/2,r=x+o.w*scale/2,t=y-o.h*scale/2,b=y+o.h*scale/2;
+  function include(u,v){
+   l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,v);b=Math.max(b,v);
+  }
+  for(const pin of geo.pins)if(pin.owner===o.id)include(pin.u,pin.v);
+  for(const port of geo.ports)if(port.owner===o.id&&used(s.board,port.key))include(port.u,port.v);
+  for(const core of geo.loose)if(core.owner===o.id){
+   include(core.u,core.v);include(...project(core.origin));
+  }
+  const width=r-l,height=b-t;
+  // On short phones there is often more room between the buttons than
+  // below them. Pick the largest fit, keeping a finger margin at the edge.
+  const controls=[...stage.querySelectorAll('.pfactions button,.pfstart button')]
+   .map(el=>el.getBoundingClientRect()).filter(box=>box.width&&box.height);
+  let area,best=0;
+  for(const top of [0,...controls.map(box=>box.bottom-c.top)]){
+   let left=0,right=c.width;
+   for(const box of controls){
+    if(box.bottom-c.top<=top)continue;
+    if(box.left-c.left<c.width/2)left=Math.max(left,box.right-c.left);
+    else right=Math.min(right,box.left-c.left);
+   }
+   const w=right-left-24,h=c.height-top-24;
+   const fit=Math.min(w/width,h/height);
+   if(fit<=best)continue;
+   best=fit;
+   area={width:w,height:h,dx:(right+left-c.width)/2,dy:top/2};
+  }
+  tasks.zoomTo({x:(l+r)/2,y:(t+b)/2,width,height,area,fit:.94,maxZoom:maxZoom()});
+ }
  function focusPart(o){
   if(!o)return;
   tasks.stop();s.view.focusLock=o.id;s.view.yaw=s.view.pitch=0;
   s.selected=o.id;chosen=null;
   if(s.tool==='orbit')s.tool='fit';
   refresh();
+  if(!s.power&&s.tool==='wire'){
+   // Selection can add a row of cores, changing the size of the canvas.
+   tell('');draw();return focusWiring(o);
+  }
   const [x,y]=geo.project([o.x,o.y,10]);
   tasks.zoomTo({x,y,width:o.w*geo.scale,height:o.h*geo.scale,fit:o.type==='panel'?.81:.72,maxZoom:maxZoom()});
  }
@@ -673,7 +732,7 @@ export function practiceBoard(owner,kit,alarm,leave){
      const run=list.find(r=>!r.stripped)||list[0];
      s.tool='wire';activeCable=run.id;drawer.expand();
      s.view.yaw=s.view.pitch=0;bankIndex=0;
-     refresh();return zoomSelection();
+     refresh();focusOutput(o,run);return zoomSelection();
     }
     s.tool='fit';
     if(action==='base'){pick('base');return place()}
@@ -688,6 +747,19 @@ export function practiceBoard(owner,kit,alarm,leave){
  function finish(g,x,y,now){
   if(g.inspect)return;
   const item=g.item&&findItem(s.board,g.item.id);
+  if(!g.moved&&s.tool==='wire'&&!chosen){
+   // Opening the core palette on tap one can shift the fitting under the
+   // finger. Resolve a second tap there before picking the newly exposed tip.
+   const last=previousTap;
+   if(last&&now-last.time<360&&last.id===s.selected&&Math.hypot(last.x-x,last.y-y)<12){
+    previousTap=null;clearTimeout(pendingTap);
+    return focusPart(selected());
+   }
+   // At overview scale the generous drag radius can cover the whole PIR.
+   // Keep it for dragging, but let a tap on its body select the fitting.
+   if(g.core&&item&&Math.abs(g.item.u-x)<=item.w*geo.scale/2&&Math.abs(g.item.v-y)<=item.h*geo.scale/2&&
+      Math.hypot(x-g.core.u,y-g.core.v)>Math.max(5,geo.scale*4))g.core=null;
+  }
   if(!g.moved&&!g.core&&item&&!s.preview&&!s.route&&s.tool!=='cable'&&!(s.tool==='wire'&&chosen)){
    // Compare touch times even when the last render held up event delivery.
    const last=previousTap;
@@ -753,16 +825,24 @@ export function practiceBoard(owner,kit,alarm,leave){
    s.selected=r.id;
    if(!commit(toggleClip(s.board,r.id,{x:u,y:v},s.grid)))tell('Pick a straight part of the cable');
   }else if(s.tool==='wire'){
-   const core=g.moved?g.core:chosen;
-   const pin=closest(geo.pins.filter(p=>!core||p.owner===core.owner),x,y,core?20:Math.min(12,geo.scale*3.8));
+   // Inspecting a landed core must never move it on a stray tap.
+   const core=g.moved?g.core:chosen?.inspect?null:chosen;
+   // At low zoom a loose tip on the next detector may be within the
+   // hit radius of a screw on the last one. Resolve the tap in screen
+   // space before restricting a connection to its own end of the cable.
+   const tapTip=!g.moved&&g.core;
+   const range=core?20:Math.min(12,geo.scale*3.8);
+   const near=closest(g.moved&&core?geo.pins.filter(p=>p.owner===core.owner):geo.pins,x,y,range);
+   const preferTip=tapTip&&(!near||Math.hypot(x-tapTip.u,y-tapTip.v)<=Math.hypot(x-near.u,y-near.v));
+   const pin=preferTip?null:near;
    if(pin&&!core)bankIndex=Math.max(0,banks(pin.owner).findIndex(g=>g.includes(pin)));
    s.drag=null;
-   if(core&&pin){
+   if(core&&pin&&core.owner===pin.owner){
     if(commit(connect(s.board,core,pin))){
      activeCable=core.run;chosen=null;s.selected=pin.owner;const advice=s.hints&&guidance().ends.get(core.id);
      tell(advice?.status==='wrong'?'Move '+pin.label+' → '+advice.label:'Fitted to '+pin.label);
     }
-   }else if(g.core){
+   }else if(g.core&&!pin){
     chosen=g.core;s.selected=chosen.run;
    }else if(pin){
     chosen=null;s.selected=pin.owner;tell(pin.label);
@@ -772,7 +852,23 @@ export function practiceBoard(owner,kit,alarm,leave){
   }
   refresh();
  }
+ function endSide(cable,id){
+  return cable.a.startsWith(id+':')?0:cable.b.startsWith(id+':')?1:null;
+ }
+ function finishStrip(id){
+  const stripped=changeRun(s.board,id,{stripped:true});
+  const next=conventional?autoSounder(stripped,kit,id):stripped;
+  if(next!==stripped)tell('Sounder output connected at panel');
+  commit(next);
+ }
  let bankIndex=0;
+ function focusOutput(part,cable){
+  if(!conventional||part.type!=='panel')return;
+  const output=guidance().steps.find(e=>e.sounder&&e.owner===part.id&&e.run===cable.id);
+  if(!output)return;
+  const index=banks(part.id).findIndex(group=>group.some(p=>p.id===(output.actual||output.pin)));
+  if(index>=0)bankIndex=index;
+ }
  // Group nearby screws on the same physical strip. Keep each group
  // small enough to read its markings on a portrait phone.
  function banks(id){
@@ -808,7 +904,7 @@ export function practiceBoard(owner,kit,alarm,leave){
    if(!r||r.stripped)return;
    resetDraft();s.selected=activeCable=id;
    animate('strip',id,()=>{
-    commit(changeRun(s.board,id,{stripped:true}));
+    finishStrip(id);
     draw();done();
    },s.board.runs.indexOf(r));
   }
@@ -1142,6 +1238,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   if(Object.hasOwn(hints,k)){
    resetDraft();s.tool=k;
    if(k!=='orbit')s.view.pitch=s.view.yaw=0;
+   if(k==='wire'&&findItem(b,s.view.focusLock))return focusPart(findItem(b,s.view.focusLock));
    if(k==='wire'&&!run())s.selected=r?.id;
    if(k==='fit'&&!o)s.selected=null;
    tell(s.hints&&!['wire','cable'].includes(k)?hints[k]:'');
@@ -1151,15 +1248,16 @@ export function practiceBoard(owner,kit,alarm,leave){
   if((k==='end-a'||k==='end-b')&&r){
    const part=endpoint(r,k.at(-1));
    if(part.id!==(chosen?.owner??o?.id))bankIndex=0;
-   chosen=null;s.selected=part.id;activeCable=r.id;
+   chosen=null;s.selected=part.id;activeCable=r.id;focusOutput(part,r);
    // Wait for the palette to take up space before measuring the canvas.
    tell('');update();draw();return zoomSelection();
   }
   if(k.startsWith('loosen-')){
    const core=geo.landed.find(c=>c.id===k.slice(7));
-   if(core&&commit(releaseCore(b,core))){
-    chosen=null;s.selected=core.owner;activeCable=core.run;tell(core.label+' disconnected');
-   }
+   if(core){chosen={...core,inspect:true};s.selected=core.owner;activeCable=core.run;tell(core.label+' · Fitted')}
+  }
+  if(k==='disconnect'&&chosen?.label!=null&&chosen.owner===o?.id&&chosen.run===r?.id){
+   if(commit(releaseCore(b,chosen))){tell(chosen.label+' disconnected');chosen=null}
   }
   if(k.startsWith('tip-')){
    chosen=geo.loose.find(c=>c.id===k.slice(4));
@@ -1207,9 +1305,22 @@ export function practiceBoard(owner,kit,alarm,leave){
   if(k==='back')s.route.undo();
   if(k==='strip'&&r){
    resetDraft();s.selected=r.id;
-   return animate('strip',r.id,()=>commit(changeRun(b,r.id,{stripped:true})),b.runs.indexOf(r));
+   return animate('strip',r.id,()=>finishStrip(r.id),b.runs.indexOf(r));
   }
-  if(k==='release'&&r){resetDraft();commit(changeRun(b,r.id,{ends:{}}))}
+  if(k==='release'&&s.tool==='wire'&&r){
+   // The two ends share one run. Only release the clamps in view.
+   const id=chosen?.owner??o?.id,side=endSide(r,id);
+   if(side==null)return;
+   const ends=Object.fromEntries(Object.entries(r.ends).filter(([key])=>!key.startsWith(side+':')));
+   if(Object.keys(ends).length===Object.keys(r.ends).length)return;
+   resetDraft();s.selected=id;commit(changeRun(b,r.id,{ends}));
+  }
+  if(k==='tidy-run'&&s.tool==='cable'&&run()&&!s.route){
+   const next=tidyRun(b,run().id,s.grid);
+   if(!next)return tell('No clear route keeping all clips');
+   if(next===b)return tell('Cable already tidy');
+   tell('Cable tidied');commit(next);
+  }
   refresh();
  });
  const watcher=new ResizeObserver(()=>{positionBoxes();draw()});

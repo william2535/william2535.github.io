@@ -72,6 +72,10 @@ export function cableStroke(board,prefix,leg){
   const bends=inOrder(turns(raw,3,18)).map(i=>raw[i]);
   return [...prefix,...bends,tip];
  }
+ function within(end,margin){
+  return samples.every(p=>p.every((v,k)=>v>=Math.min(origin[k],end[k])-margin&&
+   v<=Math.max(origin[k],end[k])+margin));
+ }
  function release(target,destination,complete,slots,route,gridSnap){
   const end=complete?destination:gridSnap?gridSnap(target):snap(board,target);
   if(!end||!complete&&(!slots||distance(origin,end)<1))return null;
@@ -100,5 +104,5 @@ export function cableStroke(board,prefix,leg){
    candidates.pop();
   }
  }
- return {follow,preview,release};
+ return {follow,preview,release,within};
 }

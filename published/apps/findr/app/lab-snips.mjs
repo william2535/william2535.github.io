@@ -1,4 +1,5 @@
 import {leads} from './lab-intruder-circuit.mjs';
+import {sleeveSlope} from './lab-driver.mjs';
 
 // The wire stays on the board. Lift one of its ends into the foreground
 // at a time. All distances below are in the Zone Sketch glove artwork's
@@ -13,13 +14,13 @@ const rotate=a=>'rotate('+round(a*180/PI)+')';
 const sheet={
  palm:[752,804,4,506,143],thumb:[128,144,4,82,71],drive:[800,720,5,180,130]
 };
-function glove(name,n,x,y,angle,k){
+function glove(name,n,x,y,angle,k,viewport){
  const [w,h,cols,dx,dy]=sheet[name];
  // Clip the screwdriver out of the shared grip. The pivot, jaw shoulders
  // and both insulated handles are drawn independently under the fingers.
  const right=name==='drive';
  const clip=right?'clip-path:polygon(139px 0,139px 109px,152px 135px,174px 158px,144px 172px,139px 213px,100% 100%,100% 0);':'';
- const slope=max(0,1-k/1.75)/(right?620:660);
+ const slope=sleeveSlope(x,y,angle,k,right,viewport,true);
  const perspective=' matrix3d(1,0,0,'+(right?-slope:0)+',0,1,0,'+(right?0:-slope)+',0,0,1,0,0,0,0,1)';
  return '<span style="'+absolute+at(x,y)+'transform:rotate('+round(angle)+'rad) scale('+round(k)+')'+perspective+'">'+
   '<span style="'+absolute+at(1-dx,1-dy)+clip+'width:'+(w-2)+'px;height:'+(h-2)+'px;background:url(./lab-hand-'+name+
@@ -110,8 +111,9 @@ export function snipsFrame(s,geo,canvas){
  const extended=enter-out;
  const [x,y]=path.at(end?-1:0),[u,v]=path.at(end?-2:1);
  const reach=(geo.scale??1)*(s.job?.boxes?39:7)/max(.01,Math.hypot(x-u,y-v));
- const sx=x+(x-u)*reach,sy=y+(y-v)*reach;
- const scale=min(1.32,w/518,h/358);
+ const [sx,sy]=geo.stripEnds?.[Number(end)]??[x+(x-u)*reach,y+(y-v)*reach];
+ const viewport={width:w,height:h};
+ const scale=min(1.22,w/596,h/414);
  // One light nip, relax, roll to the other face, then draw the offcut
  // along the axis. The two wrists move against one another under load.
  const nick=smooth(t,.195,.286)-smooth(t,.312,.387);
@@ -159,6 +161,6 @@ export function snipsFrame(s,geo,canvas){
   bundle(colors,spread)+'</g><g transform="'+falling+'">'+sleeve(s.alarm,drop)+'</g><g transform="'+scene+'">'+front+'</g></svg>';
  const pose=Math.round(2*nick+4*bite);
  return '<span aria-hidden="true" class="lsnips" style="'+absolute+'left:0;top:0;width:'+w+'px;height:'+h+'px;overflow:hidden;opacity:'+round(alpha)+'">'+
-  open+'<g transform="'+scene+'">'+wire+'</g></svg>'+glove('palm',n,cx,cy,palmAngle,k)+svg+
-  glove('thumb',n,cx,cy,palmAngle,k)+glove('drive',pose,rx,ry,wrist-.37,k)+'</span>';
+  open+'<g transform="'+scene+'">'+wire+'</g></svg>'+glove('palm',n,cx,cy,palmAngle,k,viewport)+svg+
+  glove('thumb',n,cx,cy,palmAngle,k,viewport)+glove('drive',pose,rx,ry,wrist-.37,k,viewport)+'</span>';
 }

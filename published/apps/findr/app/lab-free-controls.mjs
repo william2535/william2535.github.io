@@ -7,7 +7,26 @@ import {checkNetwork} from './lab-free-network.mjs';
 
 export const bare=o=>o?.type==='smoke'&&o.head===false;
 export const partName=o=>o.type==='sounder'?'Sounder':bare(o)?'Base':o.type==='smoke'&&o.sensor==='heat'?'Heat':names[o.type];
-export const sounderIcon='<svg class="pfbase" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#cf2029" stroke="#fa6251"/><circle cx="24" cy="24" r="17" fill="#59151e"/><g fill="none" stroke="#ff5147" stroke-width="1.6"><path d="M7 24h34M24 7v34M12 12l24 24M12 36l24-24"/><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="7"/></g><circle cx="24" cy="24" r="4" fill="#dc2931"/></svg>';
+// Shallow red shell, slotted baffle and recessed horn match the mounted unit.
+export const sounderIcon=`<svg class="pfbase" viewBox="0 0 64 64" aria-hidden="true">
+ <defs>
+  <linearGradient id="pf-sounder-shell" x2=".24" y2="1"><stop stop-color="#ff765d"/><stop offset=".32" stop-color="#e72b27"/><stop offset="1" stop-color="#8b0811"/></linearGradient>
+  <radialGradient id="pf-sounder-cone"><stop stop-color="#3a0610"/><stop offset=".55" stop-color="#6e0d12"/><stop offset=".97" stop-color="#db281e"/><stop offset="1" stop-color="#ff5141"/></radialGradient>
+ </defs>
+ <ellipse cx="32" cy="36" rx="29" ry="26" fill="#710c12"/>
+ <ellipse cx="32" cy="33" rx="29" ry="26" fill="#aa0e16"/>
+ <g transform="translate(32 28) scale(1 .89)">
+  <circle r="29" fill="url(#pf-sounder-shell)" stroke="#ff5643" stroke-width="1"/>
+  <circle r="24" fill="#3e080c" stroke="#9d0c16" stroke-width="2"/>
+  <g fill="none" stroke="#f23925" stroke-width="2.8">
+   <circle r="19"/><circle r="13"/>
+   <path d="M0 -24V24M-20.8 -12L20.8 12M-20.8 12L20.8 -12"/>
+  </g>
+  <circle r="10" fill="url(#pf-sounder-cone)"/>
+  <circle r="4.8" fill="#420810"/>
+  <path d="M-24 -10A26 26 0 0 1 12 -23" stroke="#ffb7a0" stroke-width="1.5" fill="none"/>
+ </g>
+</svg>`;
 export const baseIcon='<svg class="pfbase" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#dddeda" stroke="#848c91"/><circle cx="24" cy="24" r="17" fill="#8b9295" stroke="#fcfdfc" stroke-width="3"/><circle cx="24" cy="24" r="9" fill="#656c6f" stroke="#c2c8ca"/><path d="M12 26h9m6-4h9" stroke="#eff0ef" stroke-width="4" stroke-linecap="round"/>'+[32,137,226,314].map(a=>'<g transform="rotate('+a+' 24 24)"><rect x="17" y="3" width="14" height="7" rx="2" fill="#aaaeb0" stroke="#616872"/><path d="M19 6.5h4m-2-2v4m4-2h4m-2-2v4" stroke="#262b2e" stroke-width="1.7"/></g>').join('')+'</svg>';
 export function inspect(board,kit,alarm,pins){
  const report=alarm||kit.loop?checkNetwork(board,kit,{alarm,pins}):checkPower(board,kit);

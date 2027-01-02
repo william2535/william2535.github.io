@@ -119,8 +119,13 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
    const next=nextCore();
    if(next){active=next.id;follow=true}
   }
-  if(!end())active=nextCore()?.id??ends[0]?.id;
-  const suggested=follow&&hint(end())?pageOf(suggestedPin(end())):-1;
+  // Never arm an already fitted core just by switching between cables.
+  // Selecting it deliberately, dragging it or correcting a fault still works.
+  if(!end())active=nextCore()?.id;
+  // A dedicated sounder feed belongs on the output strip even with
+  // guidance off. Only follow it on entry or a change of cable.
+  const output=follow&&data.guide?.steps.find(e=>e.sounder&&e.owner===owner&&e.run===run);
+  const suggested=follow&&hint(end())?pageOf(suggestedPin(end())):output?pageOf(output.actual||output.pin):-1;
   if(suggested>=0)page=suggested;
   jumper.value=String(page);
   $('[data-lens-prev]').disabled=!page;
@@ -215,7 +220,7 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
  function attach(pin){
   const c=end();
   if(!c||pin?.id===c.pin){
-   highlight(pin?pin.label+(c?' · Already connected':''):'Choose a core first.');
+   highlight(pin?pin.label+(c?' · Already connected':' · Choose a core first.'):'Choose a core first.');
    return;
   }
   if(!apply(c,pin,pages[page].bank))return;

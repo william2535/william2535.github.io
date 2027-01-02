@@ -1,5 +1,6 @@
 // Practice CFP / Sigma only. Trace the cable route even before the ends
 // have been stripped. checkPower remains the authority for a powered test.
+import {changeRun} from './lab-free-board.mjs';
 import {sounderCircuits,sounderPair} from './lab-sounder.mjs';
 const zones=Array.from({length:8},(_,i)=>i+1);
 const panelPair=n=>typeof n==='string'?sounderPair(n):n===1?['plus','minus']:n===2?['twoPlus','twoMinus']:['z'+n+'Plus','z'+n+'Minus'];
@@ -18,35 +19,40 @@ function contacts(o,zone,out){
  return o.type==='smoke'?[[feed,feed+'2'],[common,out?'com':'com2']]:[[feed],[common]];
 }
 
-function recommend(edge,zone,advice){
+function orientation(edge,zone){
  const sides=[edge,edge.other];
  const pairs=sides.map((e,i)=>contacts(e.owner,zone,i===0));
  // Preserve a correctly wired pair in either colour order. If one end is
  // reversed, prefer the source end. A fresh cable starts brown + and blue −.
  const score=flip=>pairs.reduce((sum,pair,s)=>sum+(s?2:3)*
   pair.filter((keys,i)=>keys.includes(pin(sides[s],i^flip))).length,0);
- const flip=score(1)>score(0)?1:0;
+ return {sides,pairs,flip:score(1)>score(0)?1:0};
+}
+function recommend(edge,zone,advice){
+ const {sides,pairs,flip}=orientation(edge,zone);
  let done=true;
  for(const line of [0,1]){
   const i=line^flip;
   for(const [s,e] of sides.entries()){
    const actual=pin(e,line),targets=preferred(pairs[s][i],actual);
    if(!targets.includes(actual))done=false;
-   advice.push({e,line,actual,targets,role:title(zone)+' · '+(i?'Common −':'Feed +')});
+   advice.push({e,line,actual,targets,sounder:typeof zone==='string',role:title(zone)+' · '+(i?'Common −':'Feed +')});
   }
  }
  return done;
 }
 
-export function radialPath(board,kit,report,advise){
+// Trace the whole radial before offering any targets. A sounder at the
+// first gland alone cannot distinguish a sounder circuit from a mixed run.
+function traceRadials(board,kit){
  const outputs=sounderCircuits(kit);
  const circuits=[...zones,...outputs];
  const zoneOf=k=>circuits.find(n=>panelPair(n).includes(k));
  const panels=board.objects.filter(o=>o.type==='panel');
  const objects=new Map(board.objects.map(o=>[String(o.id),o]));
  const at=new Map(board.objects.map(o=>[o,[]]));
- const advised=new Set(),number=new Map(),advice=[];
- let topology=panels.length?'':'Place a panel to start a zone.',finish='';
+ const advised=new Set(),number=new Map(),paths=[];
+ let topology=panels.length?'':'Place a panel to start a zone.';
  for(const [index,run] of board.runs.entries()){
   number.set(run,index+1);
   const ends=[run.a,run.b].map((key,side)=>({run,side,owner:objects.get(String(key).split(':')[0])}));
@@ -54,16 +60,20 @@ export function radialPath(board,kit,report,advise){
    e.other=ends[1-e.side];
    at.get(e.owner)?.push(e);
    if(!e.owner)topology||='Replace cable '+(index+1)+' to reach a fitted device.';
-   if(e.owner?.type==='box')topology||='Fit a base or call point on '+name(e.owner)+'.';
+   if(e.owner?.type==='box')topology||='Fit a base, call point or sounder on '+name(e.owner)+'.';
   }
  }
- if(panels.length&&!board.objects.some(field))topology||='Fit a detector or call point to start a zone.';
+ if(panels.length&&!board.objects.some(field))topology||='Fit a detector, call point or sounder to start a circuit.';
  const reached=new Set();
  for(const panel of panels){
   const used=new Set(),spares=new Set();
   for(const e of [...(panel.eols||[]),panel.eol].filter(Boolean)){
    spares.add(zoneOf(e.a));spares.add(zoneOf(e.b));
   }
+  // Keep both screws of a partly used output free of other cables, even
+  // when the other route is incomplete or incorrectly feeds a detector.
+  const occupied=new Set(at.get(panel).flatMap(chosen).map(zoneOf).filter(n=>outputs.includes(n)));
+  const available=outputs.filter(n=>!spares.has(n)&&!occupied.has(n));
   // Reserve complete pairs before partial or empty cables. A second
   // radial sharing those screws needs a separate free pair on this panel.
   const starts=at.get(panel).map(edge=>{
@@ -90,29 +100,67 @@ export function radialPath(board,kit,report,advise){
     current=onward[0];
    }
    if(issue){topology||=issue;continue}
-   const zone=selected.find(n=>!used.has(n))||options.find(n=>!used.has(n)&&!spares.has(n))||options.find(n=>!used.has(n));
+   const zone=selected.find(n=>!used.has(n))||(output?available.find(n=>!used.has(n)):
+    options.find(n=>!used.has(n)&&!spares.has(n))||options.find(n=>!used.has(n)));
+   // Other sheathed cables may have provisional hints, never physical claims.
+   paths.push({path,zone,output,free:available[0]});
    if(!zone){topology||=output?'All sounder pairs are used on panel '+panel.id+'. Extend a sounder circuit.':'All eight pairs on panel '+panel.id+' are used. Extend an existing radial.';continue}
    used.add(zone);
-   let wired=true;
-   for(const e of path){
-    advised.add(e.run);
-    if(!recommend(e,zone,advice))wired=false;
-   }
+   for(const e of path)advised.add(e.run);
    if(spares.has(zone))topology||='Remove the panel EOL bypassing '+title(zone)+'.';
-   if(!wired)continue;
-   const last=path.at(-1).other.owner;
-   const early=path.slice(0,-1).map(e=>e.other.owner).find(o=>o.eol);
-   const bad=report.faults.some(f=>f.id===last.id&&f.zone===zone&&f.code.startsWith('eol'));
-   if(early)finish||='Move the EOL from '+name(early)+' to '+name(last)+'.';
-   else if(!last.eol||bad){
-    const pins=last.type!=='smoke'?['+ OUT','− OUT']:['L1 OUT','L2'];
-    finish||=title(zone)+' · '+name(last)+(output?
-     ' · Fit the EOL resistor across + OUT and − OUT.':kit.activeEol?
-     ' · LCMU pink to '+pins[0]+', black to '+pins[1]+'.':' · Fit the capacitor across '+pins.join(' and ')+'.');
-   }else{
-    const bare=path.find(e=>e.other.owner.head===false);
-    if(bare)finish||='Fit a detector head to '+name(bare.other.owner)+'.';
-   }
+  }
+ }
+ const detached=board.objects.find(o=>field(o)&&!reached.has(o)&&at.get(o).length<2);
+ if(detached)topology||='Cable '+name(detached)+(detached.type==='sounder'?
+  ' to a sounder output or the last sounder.':' to a free panel zone or the end of a radial.');
+ if(board.runs.some(r=>!advised.has(r)))topology||='Break the disconnected ring and cable one end to the panel.';
+ return {panels,paths,advised,topology};
+}
+
+// Only triggered by stripping the feed or fitting the missing sounder.
+// Never run on general edits, so releasing either panel core is permanent.
+function landSounder(board,kit,matches){
+ if(!board||kit?.loop||typeof kit?.activeEol!=='boolean')return board;
+ const route=traceRadials(board,kit).paths.find(r=>r.output&&matches(r.path));
+ if(!route?.free)return board;
+ const edge=route.path[0],{run,side}=edge;
+ if(!run.stripped||route.path.some(e=>e.run.count!==2)||chosen(edge).some(Boolean))return board;
+ const zone=route.zone||route.free;
+ const {pairs,flip}=orientation(edge,zone);
+ // A correctly seated field core fixes the colour order. Leave shorts
+ // and wrong input terminals for the learner to correct.
+ if(chosen(edge.other).some((key,i)=>key&&!pairs[1][i^flip].includes(key)))return board;
+ const ends={...run.ends,[side+':0']:pairs[0][flip][0],[side+':1']:pairs[0][1^flip][0]};
+ return changeRun(board,run.id,{ends});
+}
+export function autoSounder(board,kit,runId){
+ return landSounder(board,kit,path=>path[0].run.id===runId);
+}
+export function autoSounderFitted(board,kit,fittingId){
+ return landSounder(board,kit,path=>path.some(e=>e.other.owner.id===fittingId));
+}
+
+export function radialPath(board,kit,report,advise){
+ const {panels,paths,advised,topology}=traceRadials(board,kit);
+ const advice=[];
+ let finish='';
+ for(const {path,zone,output} of paths){
+  if(!zone)continue;
+  let wired=true;
+  for(const e of path)if(!recommend(e,zone,advice))wired=false;
+  if(!wired)continue;
+  const last=path.at(-1).other.owner;
+  const early=path.slice(0,-1).map(e=>e.other.owner).find(o=>o.eol);
+  const bad=report.faults.some(f=>f.id===last.id&&f.zone===zone&&f.code.startsWith('eol'));
+  if(early)finish||='Move the EOL from '+name(early)+' to '+name(last)+'.';
+  else if(!last.eol||bad){
+   const pins=last.type!=='smoke'?['+ OUT','− OUT']:['L1 OUT','L2'];
+   finish||=title(zone)+' · '+name(last)+(output?
+    ' · Fit the EOL resistor across + OUT and − OUT.':kit.activeEol?
+    ' · LCMU pink to '+pins[0]+', black to '+pins[1]+'.':' · Fit the capacitor across '+pins.join(' and ')+'.');
+  }else{
+   const bare=path.find(e=>e.other.owner.head===false);
+   if(bare)finish||='Fit a detector head to '+name(bare.other.owner)+'.';
   }
  }
  // Reserve seated clamps before suggesting an equivalent spare L2. In
@@ -122,20 +170,16 @@ export function radialPath(board,kit,report,advise){
   if(targets.includes(actual))taken.add(e.owner.id+':'+actual);
   if(e.owner.eol)for(const key of [e.owner.eol.a,e.owner.eol.b])taken.add(e.owner.id+':'+key);
  }
- for(const {e,line,actual,targets,role} of advice){
+ for(const {e,line,actual,targets,role,sounder} of advice){
   const free=targets.find(k=>!taken.has(e.owner.id+':'+k));
   const options=targets.includes(actual)?targets:preferred(targets,free);
   taken.add(e.owner.id+':'+options[0]);
-  advise(e.run,e.side,line,options,role);
+  advise(e.run,e.side,line,options,role,sounder);
  }
  // Never offer a plausible-looking screw on an ambiguous or floating run.
  for(const r of board.runs)if(!advised.has(r)){
   for(const side of [0,1])for(const line of [0,1])advise(r,side,line,[],'Check cable route');
  }
- const detached=board.objects.find(o=>field(o)&&!reached.has(o)&&at.get(o).length<2);
- if(detached)topology||='Cable '+name(detached)+(detached.type==='sounder'?
-  ' to a sounder output or the last sounder.':' to a free panel zone or the end of a radial.');
- if(board.runs.some(r=>!advised.has(r)))topology||='Break the disconnected ring and cable one end to the panel.';
  const panelEol=report.faults.find(f=>panels.some(p=>p.id===f.id&&(p.eols?.length||p.eol))&&
   (f.code.startsWith('eol')||f.code==='bypass'||f.code==='cross'));
  return topology||finish||panelEol?.message||'';

@@ -38,21 +38,28 @@ export function sounderBase(m){
 }
 
 export function sounderFront(m,lit){
- // A recessed grille with raised concentric lips and narrow radial ribs.
- m.cyl(0,0,19,49,4,shadow,50,64);
- m.cyl(0,0,23,50,10,red,47,64);
- m.cyl(0,0,33,47,1.5,rim,45,64);
- m.cyl(0,0,34.5,45,.5,red,44.5,64);
- m.cyl(0,0,35,37,1,dark,37,64);
- for(let i=0;i<4;i++)m.box(0,0,36,76,2.5,1.7,shadow,i*tau/8);
- for(let r=13;r<=37;r+=6){
-  m.ring(0,0,36,r-2,r+1,3,red,0,tau,64);
-  m.ring(0,0,39,r-1.7,r+.4,.4,rim,0,tau,64);
+ // A rounded moulding sits above the twist-lock seam. The grille has
+ // real openings so the cone and the depth of its lip show at an angle.
+ m.cyl(0,0,19,47.7,1.4,'#650d16',47.7,64);
+ m.lathe(0,0,[[47.7,20.4],[49.4,20.8],[50,22],[49.6,29],[48,36],
+  [46.6,38.6]],red);
+ m.ring(0,0,23,49.93,50,.7,shadow);
+ m.lathe(0,0,[[46.6,38.6],[44.8,40],[42,40.5],[39.8,40]],'#e63529');
+ m.lathe(0,0,[[39.8,40],[38.8,38],[38.8,30]],'#940e15');
+ m.cyl(0,0,30,38.8,.6,'#340912',38.8,64);
+ m.lathe(0,0,[[38.6,30.6],[18,35.2],[12,35.7]],'#5e0f16');
+ // Six narrow supports behind three separately bevelled circular louvres.
+ for(let i=0;i<6;i++){
+  const a=tau*(i/6+1/4);
+  m.box(25.6*Math.cos(a),25.6*Math.sin(a),35.9,27,2.9,3.1,'#bb171c',a);
  }
- m.cyl(0,0,36,10,4,red,8,40);
- m.cyl(0,0,40,7,.4,shadow,6,40);
- m.cyl(0,0,40.4,5.5,.9,lit?'#fff9ce':'#941823',4,32);
- if(lit)for(const r of [12,24,36])m.ring(0,0,39.5,r,r+1.2,.2,'#ffaf4c',0,tau,64);
+ for(const r of [18,26,34]){
+  m.lathe(0,0,[[r+1.5,35],[r+1.5,39.6],[r+.9,40.4],[r-.8,40.4],[r-1.5,39.5],[r-1.5,35]],red);
+  m.ring(0,0,40.4,r-.75,r+.85,.15,lit?'#ff9548':'#ec382d',0,tau,56);
+ }
+ m.lathe(0,0,[[13,33],[13,39.2],[12.2,40.6],[10.8,40.9],[9.7,40.2],[6.4,35]],'#db2821',48);
+ m.cyl(0,0,34.8,6.6,.4,lit?'#ffbc57':dark,6.4,36);
+ if(lit)m.cyl(0,0,35.2,4,.8,'#ffefbe',3.6,24);
 }
 
 export function resistor(m){

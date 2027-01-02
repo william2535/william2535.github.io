@@ -7,13 +7,14 @@ import {pointTerminal} from './lab-zone.mjs';
 import {loopPath} from './lab-hint-loop.mjs';
 import {intruderPath} from './lab-hint-intruder.mjs';
 import {radialPath} from './lab-hint-radial.mjs';
+export {autoSounder,autoSounderFitted} from './lab-hint-radial.mjs';
 
 export function wireGuide(board,kit,alarm,pins=[]){
  const report=inspect(board,kit,alarm,pins);
  const ends=new Map(),steps=[],labels=new Map(pins.map(p=>[p.owner+':'+p.id,p.label]));
  const numbers=new Map(board.runs.map((run,i)=>[run.id,i+1]));
  const colours=alarm?['Red','Black','Yellow','Green','Blue','White']:['Brown','Blue'];
- function advise(run,side,line,targets,role){
+ function advise(run,side,line,targets,role,sounder=false){
   const owner=Number((side?run.b:run.a).split(':')[0]);
   const o=findItem(board,owner);
   if(!o||line>=run.count)return;
@@ -22,7 +23,8 @@ export function wireGuide(board,kit,alarm,pins=[]){
   const label=k=>labels.get(owner+':'+k)||(!alarm&&pointTerminal([o.type==='panel'?0:1,k],kit,['mcp','sounder'].includes(o.type)?1:0))||
    k.replace(/^sc([1-4])(Plus|Minus)$/,(_,n,sign)=>(kit.activeEol?'S':'SC')+n+(sign==='Plus'?' +':' −'));
   const status=!actual?'loose':pin&&!targets.includes(actual)?'wrong':'pending';
-  const advice={id,owner,line,run:run.id,side,targets,role,pin,actual,status,
+  const advice={id,owner,line,run:run.id,side,targets,role,sounder,pin,actual,status,
+   blocked:!alarm&&!kit.loop&&!pin,
    colour:colours[line],number:numbers.get(run.id),part:partName(o)+' '+owner,
    stripped:!!run.stripped,label:pin?label(pin):'',current:actual?label(actual):''};
   ends.set(id,advice);
@@ -43,12 +45,17 @@ export function wireGuide(board,kit,alarm,pins=[]){
 // Keep a selected wire in view even when other cables still need attention.
 export function hintEnd(guide,chosen,owner,run){
  if(chosen)return guide.ends.get(chosen.id);
+ // An ambiguous radial or full output bank needs its own route message,
+ // even when the same panel has a detector zone still waiting for cores.
+ const start=guide.ends.get(endId({run,line:0,side:0}));
+ if(start?.blocked)return start;
  const list=guide.pending;
  return list.find(e=>e.owner===owner&&e.run===run)||
-  list.find(e=>e.owner===owner)||list.find(e=>e.run===run)||list[0];
+  list.find(e=>e.run===run&&e.sounder)||list.find(e=>e.owner===owner)||list.find(e=>e.run===run)||list[0];
 }
 
 export function hintText(e){
+ if(!e.stripped&&e.sounder)return 'Strip cable '+e.number+' for this sounder circuit.';
  if(!e.stripped)return 'Strip cable '+e.number+' to expose the cores.';
  return e.part+' · '+e.colour+' '+(e.status==='wrong'?e.current+' → ':'→ ')+e.label;
 }

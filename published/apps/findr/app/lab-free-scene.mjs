@@ -2,9 +2,9 @@ import {fixingMarks} from './lab-fitting.mjs';
 import {view3D} from './lab-gl.mjs';
 import {testView,testerLayer} from './lab-test-effects.mjs';
 import {freeModels} from './lab-free-models.mjs';
-import {outlets,direction,dims,used,findItem} from './lab-free-board.mjs';
+import {outlets,direction,dims,used,findItem,touches} from './lab-free-board.mjs';
 import {addGalv,addGland,screwPoints} from './lab-galv.mjs';
-import {driverFrame,driverProgress} from './lab-driver.mjs';
+import {driverFrame,driverProgress,driverScale} from './lab-driver.mjs';
 import {addSheath,mountedRun,smooth} from './lab-sheath.mjs';
 import {addAlarmCable,alarmOutlet} from './lab-alarm-cable.mjs';
 import {leads} from './lab-intruder-circuit.mjs';
@@ -13,6 +13,29 @@ import {curve} from './lab-routing.mjs';
 import {snipsFrame} from './lab-snips.mjs';
 
 const pair=['#ad6331','#1396e8'];
+// Only adjust the temporary render camera when the work would otherwise
+// leave the stage. Interpolate about the fitting, preserving yaw and pitch.
+export function fittingView(canvas,view,box,t){
+ const {clientWidth:w,clientHeight:h}=canvas;
+ if(!w||!h||!box||t<=0||t>=1)return view;
+ const scale=Math.min(w/view.width,h/view.height);
+ const fit=Math.min(scale,w/222,h/192,3.25);
+ const {yaw=0,pitch=0,dx=0,dy=0}=view;
+ const x=box.x*Math.cos(yaw)+12*Math.sin(yaw);
+ const y=box.y*Math.cos(pitch)+Math.sin(pitch)*(box.x*Math.sin(yaw)-12*Math.cos(yaw));
+ const u=w/2+dx+scale*x,v=h/2+dy+scale*y;
+ // Leave room for the support glove on the left and the full grip to
+ // the right of the second screw, even on short landscape viewports.
+ const hand=driverScale(fit,{width:w,height:h});
+ const a=Math.max(Math.min(w*.38,210*hand),Math.min(w-Math.min(w*.51,310*hand+19*fit),u));
+ const b=Math.max(Math.min(h*.27,116*hand),Math.min(h-Math.min(h*.56,218*hand+19*fit),v));
+ if(fit===scale&&a===u&&b===v)return view;
+ const p=smooth(t,0,.115)*(1-smooth(t,.885,1));
+ const ratio=(fit/scale)**p;
+ return {...view,width:view.width/ratio,height:view.height/ratio,
+  dx:u+(a-u)*p-w/2-scale*ratio*x,dy:v+(b-v)*p-h/2-scale*ratio*y};
+}
+
 // Bring the pair through the back of the base and curl it out to the
 // clamps. Keep the centre clear for the end-of-line component.
 function detectorLead(m,origin,pin,device,line,color){
@@ -35,7 +58,7 @@ export function freeScene(canvas,kit,alarm){
  const gl=view3D(canvas),models=freeModels(gl,kit,alarm);
  let chamber;
  const jacket=alarm?addAlarmCable:addSheath;
- function render(s){
+ function render(s,activeRun){
   const {board:b,tool,preview,view,animation:a,power}=s;
   const sheet=dims(b),items=[],pins=[],allPins=[],ports=[],loose=[],landed=[],seen=[],paths=[];
   const put=(key,x,y,z=0,scale=1,extra={})=>items.push({key,x,y,z,scale,...extra});
@@ -47,7 +70,11 @@ export function freeScene(canvas,kit,alarm){
   function object(o,ghost=false){
    const active=a?.id===o.id;
    const bare=o.type==='smoke'&&o.head===false;
-   const opening=bare||!power&&(tool==='wire'||o.open);
+   // Wiring a different detector should leave the other fitted heads
+   // in place. Still collect all their pins for the circuit checker.
+   const wiring=tool==='wire'&&(o.type!=='smoke'||s.selected===o.id||
+    s.drag?.owner===o.id||activeRun&&touches(activeRun,o.id));
+   const opening=bare||!power&&(wiring||o.open);
    const moving=active&&(a.kind==='head'||a.kind==='cover'&&!bare);
    const cover=moving?(opening?smooth(a.t):1-smooth(a.t)):Number(!!opening);
    const p=outlets(o);
@@ -68,8 +95,8 @@ export function freeScene(canvas,kit,alarm){
     const tint=ghost&&(!existing||existing.x!==x||existing.y!==y||existing.box!==o.box||existing.turn!==o.turn);
     addGalv(gl,(k,u,v,z,r,props)=>put(k,u,v,z+52*lift,r,{...props,ghost:tint}),{x,y,type:o.box,turn:o.turn,drive:turns});
     if(placing){
-     const [u,v,z]=screwPoints(o.box,o.turn,turns)[Number(half)];
-     driver={point:[x+u,y+v,z+52*lift],centre:[x,y,18+52*lift],phase};
+     const screws=screwPoints(o.box,o.turn,turns).map(([u,v,z])=>[x+u,y+v,z+52*lift]);
+     driver={point:screws[Number(half)],other:screws[Number(!half)],centre:[x,y,22+52*lift],phase,box:o};
      return;
     }
    }
@@ -142,7 +169,7 @@ export function freeScene(canvas,kit,alarm){
   if(line?.length>1)jacket(gl,put,line,{preview:true});
   const original={...view,grid:!!s.grid,width:sheet.width*1.08/view.zoom,height:sheet.height*1.08/view.zoom,board:sheet,x:0,y:0};
   const target=a&&power&&!alarm&&findItem(b,a.id);
-  const cam=testView(canvas,original,target,a,gl,items);
+  const cam=driver?fittingView(canvas,original,driver.box,a.t):testView(canvas,original,target,a,gl,items);
   const camera=gl.draw(items,cam);
   if(cam.cup&&!chamber)chamber=testerLayer(canvas,kit);
   chamber?.(camera,camera&&cam.cup,a,power?.alarmId===a?.id);
@@ -153,8 +180,23 @@ export function freeScene(canvas,kit,alarm){
   const geo={scale,project,runs,landed,allPins,ports:ports.map(pos),pins:pins.map(pos),loose:loose.map(c=>{
    const [u,v]=project(c.tip);return {...c,u,v,owner:ends.get(c.side?b.runs.find(r=>r.id===c.run).b:b.runs.find(r=>r.id===c.run).a).owner};
   }),objects:seen.map(pos),effect:''};
-  if(driver)geo.effect=driverFrame(...project(driver.point),driver.phase,1,{time:a.t,centre:project(driver.centre),scale});
-  if(strippingActive(a))geo.effect=snipsFrame({wood:true,alarm,animation:a,cores:i=>b.runs[i].count,job:{boxes:true}},geo,canvas);
+  if(driver){
+   const [x,y,z]=driver.centre;
+   const rim=Array.from({length:40},(_,i)=>{
+    const angle=i*Math.PI/20;
+    return project([x+35*Math.cos(angle),y+35*Math.sin(angle),z]);
+   });
+   const viewport={width:canvas.clientWidth,height:canvas.clientHeight};
+   geo.effect=driverFrame(...project(driver.point),driver.phase,1,{time:a.t,centre:project(driver.centre),
+    other:project(driver.other),rim,viewport,scale});
+  }
+  if(strippingActive(a)){
+   // Extend to the gland in board space, before the camera foreshortens
+   // the cable. Both fire and intruder jackets enter at the same height.
+   const path=mountedRun(paths[a.i],39);
+   if(path.length>1)geo.stripEnds=[path[0],path.at(-1)].map(([x,y])=>project([x,y,10]));
+   geo.effect=snipsFrame({wood:true,alarm,animation:a,cores:i=>b.runs[i].count,job:{boxes:true}},geo,canvas);
+  }
   return geo;
  }
  return {render,dimensions:models.dimensions,dispose(){chamber?.();gl.dispose()}};

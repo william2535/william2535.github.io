@@ -23,8 +23,9 @@ export function boardTasks(stage,camera,draw){
   const c=canvas.getBoundingClientRect(),view=camera();
   const {width:w,height:h}=c;
   const start={...view,x:rect.x-w/2,y:rect.y-h/2},goal={};
-  const zoom=bound(view.zoom*Math.min(w/rect.width,h/rect.height)*(rect.fit??.68),1,rect.maxZoom??boardZoom);
-  reframe(goal,start,c,0,0,zoom);
+  const area=rect.area??c;
+  const zoom=bound(view.zoom*Math.min(area.width/rect.width,area.height/rect.height)*(rect.fit??.68),1,rect.maxZoom??boardZoom);
+  reframe(goal,start,c,area.dx??0,area.dy??0,zoom);
   const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:310;
   const t0=performance.now();
   function glide(now){

@@ -84,7 +84,101 @@ function sparks(canvas,inspector){
  return ()=>sky.remove();
 }
 
+// The wiring controls are rebuilt after each connection. Keep their divider
+// on the stable layout so a redraw can't change the chosen height or capture.
+function wireDivider(wrap){
+ const side=wrap.querySelector('.lbody > .lside');
+ if(!side)return;
+ const body=side.parentElement,grip=document.createElement('div');
+ const key='findr.wiring.height.'+(wrap.classList.contains('ilab')?'intruder':'fire');
+ side.id='quick-wire-controls';
+ grip.className='lwiregrip';
+ grip.tabIndex=0;
+ grip.setAttribute('role','separator');
+ grip.setAttribute('aria-label','Quick Wire menu height');
+ grip.setAttribute('aria-orientation','horizontal');
+ grip.setAttribute('aria-controls',side.id);
+ grip.setAttribute('aria-valuemin','0');
+ grip.title='Drag to resize wiring controls';
+ body.prepend(grip);
+ const current=()=>side.getBoundingClientRect().height;
+ let drag,limit=0,preferred=null;
+ try{
+  const height=Number.parseFloat(localStorage.getItem(key));
+  if(Number.isFinite(height)&&height>=0)preferred=height;
+ }catch{}
+ function size(height){
+  if(height===null)side.style.removeProperty('--wire-height');
+  else side.style.setProperty('--wire-height',height+'px');
+ }
+ size(preferred);
+ function cancel(){
+  if(!drag)return;
+  drag=null;
+  grip.classList.remove('lpulling');
+  size(preferred);
+ }
+ function measure(){
+  if(!grip.offsetHeight){
+   cancel();
+   side.inert=false;
+   return;
+  }
+  // The footer and the phone's safe insets are outside this flex row.
+  // Keep some board visible even when the browser chrome takes up space.
+  const room=body.clientHeight-grip.offsetHeight;
+  const maximum=Math.max(0,room-Math.min(150,Math.ceil(room/2)));
+  if(maximum!==limit){
+   limit=maximum;
+   side.style.setProperty('--wire-limit',limit+'px');
+  }
+  const h=current();
+  side.inert=h===0;
+  grip.setAttribute('aria-valuemax',String(limit));
+  grip.setAttribute('aria-valuenow',String(Math.round(h)));
+  grip.setAttribute('aria-valuetext',h?Math.round(h)+' pixels':'Closed');
+ }
+ const observer=new ResizeObserver(measure);
+ for(const el of [body,grip,side])observer.observe(el);
+ const clamp=n=>Math.max(0,Math.min(limit,n));
+ function save(height){
+  preferred=clamp(height);
+  size(preferred);
+  try{localStorage.setItem(key,String(preferred))}catch{}
+ }
+ grip.onpointerdown=e=>{
+  if(drag||!e.isPrimary||e.button!==0)return;
+  e.preventDefault();
+  measure();
+  drag={id:e.pointerId,y:e.clientY,height:current()};
+  grip.setPointerCapture(e.pointerId);
+  grip.classList.add('lpulling');
+ };
+ grip.onpointermove=e=>{
+  if(e.pointerId===drag?.id)size(clamp(drag.height+drag.y-e.clientY));
+ };
+ grip.onpointerup=e=>{
+  if(e.pointerId!==drag?.id)return;
+  if(e.clientY!==drag.y)save(drag.height+drag.y-e.clientY);
+  else size(preferred);
+  drag=null;
+  grip.classList.remove('lpulling');
+ };
+ grip.onpointercancel=grip.onlostpointercapture=e=>{
+  if(e.pointerId===drag?.id)cancel();
+ };
+ grip.onkeydown=e=>{
+  if(drag||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  e.stopPropagation();
+  const step=e.shiftKey?1:8;
+  save(e.key==='Home'?0:e.key==='End'?limit:current()+(e.key==='ArrowUp'?step:-step));
+ };
+ return ()=>{observer.disconnect();grip.remove()};
+}
+
 export function boardControls(wrap){
+ const disposeDivider=wireDivider(wrap);
  const canvas=wrap.querySelector('canvas');
  const header=wrap.querySelector('.lhead');
  const removeSparks=sparks(canvas,!header);
@@ -157,6 +251,7 @@ export function boardControls(wrap){
  };
  return ()=>{
   disposed=true;
+  disposeDivider?.();
   doc.removeEventListener('fullscreenchange',changed);
   doc.removeEventListener('keydown',escape,true);
   if(wide)leave();

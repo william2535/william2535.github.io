@@ -121,6 +121,44 @@ export function snapped(b,o,[x,y],tolerance,grid=false){
  };
  return {...o,x:snap(x,'x'),y:snap(y,'y')};
 }
+const samePath=(a,b)=>a?.length===b.length&&b.every(([x,y],i)=>a[i][0]===x&&a[i][1]===y);
+
+// Project existing fixings onto the new centreline. Two projections can
+// crowd the same bend. Try evenly spaced positions before declining the
+// whole edit so a tidy or a move can never silently remove fixings.
+function refit(path,clips,grid){
+ if(!clips.length)return clips;
+ function place(points){
+  const fix=clipSet([path]);
+  for(const p of points)if(!fix.toggle(0,p,false,grid?gridStep:0,false))return null;
+  return fix.clips[0].map((c,i)=>({...clips[i],...c}));
+ }
+ const projected=place(clips);
+ if(projected)return projected;
+ const spans=path.slice(1).map(([x,y],i)=>Math.hypot(x-path[i][0],y-path[i][1]));
+ const step=spans.reduce((a,b)=>a+b,0)/clips.length;
+ return place(clips.map((_,i)=>{
+  let offset=step*(i+.5),j=0;
+  while(offset>spans[j])offset-=spans[j++];
+  const [x,y]=path[j],[u,v]=path[j+1],t=offset/spans[j];
+  return {x:x+(u-x)*t,y:y+(v-y)*t};
+ }));
+}
+
+// Explicit command only. Never rewrite a saved board merely by opening it.
+export function tidyRun(board,runId,grid=false){
+ const run=findRun(board,runId);
+ if(!run)return null;
+ const plan=obstacles(board);
+ const a=plan.glands.find(p=>p.key===run.a),b=plan.glands.find(p=>p.key===run.b);
+ if(!a||!b||a.owner===b.owner)return null;
+ const path=freeRoute(plan,a,grid).finish(b);
+ if(!path)return null;
+ if(samePath(path,run.path))return board;
+ const clips=refit(path,run.clips||[],grid);
+ return clips&&changeRun(board,runId,{path,clips});
+}
+
 export function mount(b,o,grid=false){
  if(trouble(b,o))return null;
  const old=findItem(b,o.id);
@@ -128,16 +166,22 @@ export function mount(b,o,grid=false){
  if(!old||old.x===o.x&&old.y===o.y&&old.turn===o.turn&&old.box===o.box)return next;
  // Try to retain each original bend. Roll back the entire move if a
  // changed entry would leave the cable disconnected.
- const ports=new Map(sockets(next).map(p=>[p.key,p]));
+ const plan=obstacles(next),prior=obstacles(b);
+ const ports=new Map(plan.glands.map(p=>[p.key,p]));
+ const oldPorts=new Map(prior.glands.map(p=>[p.key,p]));
  const runs=[];
  for(const r of b.runs){
   if(!touches(r,o.id)){runs.push(r);continue}
   const a=ports.get(r.a),z=ports.get(r.b);
   if(!a||!z)return null;
-  const plan=obstacles(next),route=freeRoute(plan,a,grid);
+  const route=freeRoute(plan,a,grid);
+  // A previously automatic elbow is not a user waypoint. In particular,
+  // retaining both shoulders of a short offset creates a spiral on move.
+  const before=oldPorts.get(r.a),after=oldPorts.get(r.b);
+  const auto=r.path.length===2||before&&after&&samePath(freeRoute(prior,before,grid).finish(after),r.path);
   // A run may predate switching on the grid. Resnap its old bends on
   // this move, leaving the two gland approaches on their exact axes.
-  const bends=r.path.slice(1,-1).map(p=>grid?p.map(v=>Math.round(v/gridStep)*gridStep||0):p.slice());
+  const bends=auto?[]:r.path.slice(1,-1).map(p=>grid?p.map(v=>Math.round(v/gridStep)*gridStep||0):p.slice());
   if(grid&&bends.length){
    bends[0][a.dir%2]=a.dir%2?a.y:a.x;
    bends.at(-1)[z.dir%2]=z.dir%2?z.y:z.x;
@@ -145,9 +189,9 @@ export function mount(b,o,grid=false){
   for(const point of bends)route.bend(point,grid);
   const path=route.finish(z)||freeRoute(plan,a,grid).finish(z);
   if(!path)return null;
-  const fix=clipSet([path]);
-  for(const clip of r.clips)fix.toggle(0,clip,false,grid?gridStep:0,false);
-  runs.push({...r,path,clips:fix.clips[0]});
+  const clips=refit(path,r.clips||[],grid);
+  if(!clips)return null;
+  runs.push({...r,path,clips});
  }
  return {...next,runs};
 }

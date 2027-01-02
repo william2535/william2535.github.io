@@ -226,6 +226,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  const needsLid=()=>!state.wood&&(lid.open||state.lidOpen>0);
  wrap.dataset.lid='closed';
  function mode(key,leg=state.leg){
+  if(!state.wood&&(key!==state.mode||leg!==state.leg))$('.lside').scrollTop=0;
   state.fullBoard=null;
   if(key!=='setup'&&key!=='place')resetCovers();
   if(key==='setup'){state.selected=0;state.quick=false}
@@ -278,7 +279,9 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   z.links.forEach(pair=>pair.forEach((pts,i)=>pts?.forEach(p=>linked.set(pairId(p),colour[i]))));
   z.eol?.forEach((p,i)=>linked.set(pairId(p),sigma?(i?'#b4bfcd':'#ed98b8'):'#ffcd48'));
   const active=document.activeElement?.dataset.port;
-  const occupied=state.wood&&m==='wire'?usedBy(z,state.job):new Map();
+  // A close-up only draws the current cable. Keep the previous cable
+  // marked at its occupied screws on the shared base as we move along.
+  const occupied=m==='wire'?usedBy(z,state.wood?state.job:null):new Map();
   const blocked=geo.targets.map(({id,x,y,r,p})=>{
    const n=occupied.get(id);
    if(n==null||n===leg)return '';

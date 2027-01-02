@@ -478,11 +478,13 @@ export function mountIntruder(root,kit,family){
   if(action==='reset')return $('.irebuild').showModal();
   if(action==='cancel')return $('.irebuild').close();
   if(action==='next'&&!refitting&&installer.next()){
+   if(!rig.wood)$('.lside').scrollTop=0;
    refitting=!rig.wood&&z.stage==='ready';
    if(!rig.wood&&z.stage==='wire'&&z.leg===2)preparePanel(kit.id,true);
    restore();
   }
   if(action==='back'){
+   if(!rig.wood)$('.lside').scrollTop=0;
    if(rig.wood&&z.stage==='wire'&&rig.job?.ready)controller.stage('terminate');
    else{
     z.back();
