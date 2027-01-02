@@ -4,7 +4,7 @@ import {boardSound} from './lab-sound.mjs';
 import {alarmPreview,confirmPlacement,placementSound} from './lab-preview.mjs';
 import {alarmInstaller} from './lab-alarm-install.mjs';
 import {routeControls,boardLayer,workModes} from './lab-install.mjs';
-import {boardControls,isWood,quickPairControls} from './lab-surface.mjs?findr_release=pair-1';
+import {boardControls,isWood,quickPairControls} from './lab-surface.mjs?findr_release=pair-2';
 import {coreControls,busyMark,lens} from './lab-core-ui.mjs';
 import {boardTasks,taskTitle} from './lab-task.mjs';
 import {cameraLock,quickLock,fastTap,boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs';

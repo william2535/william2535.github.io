@@ -173,6 +173,9 @@ function wireDivider(wrap){
   if(Math.abs(distance)>=3)drag.moved=true;
   if(drag.moved)size(clamp(drag.start+distance));
  };
+ // A tap restores the drawer on pointerup. Suppress the later touch click
+ // that would otherwise land on a newly revealed Next section button.
+ grip.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
  grip.onpointerup=e=>{
   if(e.pointerId!==drag?.id)return;
   const distance=drag.at-position(e);
